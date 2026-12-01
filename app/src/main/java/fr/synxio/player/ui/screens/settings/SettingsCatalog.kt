@@ -69,6 +69,7 @@ object SettingsCatalog {
         SettingsSubMenu.BACKUP_AND_RESTORE to listOf(SettingGroupDef("backup", "Données")),
         SettingsSubMenu.SYSTEM_AND_ABOUT to listOf(
             SettingGroupDef("updates", "Mises à jour"),
+            SettingGroupDef("language", "Langue"),
             SettingGroupDef("maintenance", "Maintenance"),
             SettingGroupDef("about", "À propos"),
         ),
@@ -173,6 +174,7 @@ object SettingsCatalog {
 
         val sys = SettingsSubMenu.SYSTEM_AND_ABOUT
         add(e(sys, "updates", "Rechercher une mise à jour", "mise à jour", "update", "version", "github"))
+        add(e(sys, "language", "Langue de l'application", "langue", "language", "english", "anglais", "français", "system"))
         add(e(sys, "maintenance", "Nettoyer les caches", "cache", "espace", "stockage"))
         add(e(sys, "about", "À propos de Synxio", "version", "licence", "diagnostic", "journal"))
     }

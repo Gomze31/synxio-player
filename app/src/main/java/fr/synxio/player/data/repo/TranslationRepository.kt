@@ -38,7 +38,7 @@ class TranslationRepository @Inject constructor() {
      */
     suspend fun translateLyrics(
         lyrics: Lyrics,
-        targetLang: String = TranslateLanguage.FRENCH,
+        targetLang: String = fr.synxio.player.core.util.AppLocale.mlKitLanguage(),
         cacheKey: String,
         sourceLang: String? = null,
     ): Result<Lyrics> = withContext(Dispatchers.IO) {

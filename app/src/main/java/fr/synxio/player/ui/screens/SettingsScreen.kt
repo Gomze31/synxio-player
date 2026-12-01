@@ -1091,7 +1091,24 @@ fun SettingsScreen(
                             )
                         }
 
-                        group(1, "maintenance", "Maintenance") {
+                        group(1, "language", "Langue") {
+                            val selected = remember { fr.synxio.player.core.util.AppLocale.selectedChoice() }
+                            SegmentedSetting(
+                                title = "Langue de l'application",
+                                options = listOf("Système", "Français", "English"),
+                                selectedIndex = fr.synxio.player.core.util.AppLanguageChoice.entries.indexOf(selected),
+                                onSelect = { index ->
+                                    settingsViewModel.setAppLanguage(fr.synxio.player.core.util.AppLanguageChoice.entries[index])
+                                },
+                                icon = Icons.Rounded.Language,
+                                descriptions = listOf(
+                                    "Suit la langue du téléphone",
+                                    "Toujours en français",
+                                    "Always in English",
+                                ),
+                            )
+                        }
+                        group(2, "maintenance", "Maintenance") {
                             ClickableSetting(
                                 title = "Nettoyer les caches",
                                 subtitle = "Pochettes d'album décodées et fichiers temporaires",
@@ -1104,7 +1121,7 @@ fun SettingsScreen(
                             )
                         }
 
-                        group(2, "about", "À propos") {
+                        group(3, "about", "À propos") {
                             ClickableSetting(
                                 title = "À propos de Synxio",
                                 subtitle = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) - Lecteur local, sans pub, open source",

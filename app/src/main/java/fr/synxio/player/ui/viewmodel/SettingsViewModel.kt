@@ -19,6 +19,7 @@ import fr.synxio.player.data.repo.LoudnessProgress
 import fr.synxio.player.data.repo.LoudnessRepository
 import fr.synxio.player.data.repo.MusicRepository
 import fr.synxio.player.data.repo.SimilarityRepository
+import fr.synxio.player.di.ApplicationScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -39,7 +40,19 @@ class SettingsViewModel @Inject constructor(
     private val carDetector: fr.synxio.player.core.car.CarDetector,
     private val playlistRepository: fr.synxio.player.data.repo.PlaylistRepository,
     private val trackTraits: fr.synxio.player.data.repo.TrackTraitsRepository,
+    private val widgetUpdater: fr.synxio.player.widget.WidgetUpdater,
+    @ApplicationScope private val appScope: kotlinx.coroutines.CoroutineScope,
 ) : ViewModel() {
+
+    /**
+     * Change la langue de l'app. AppCompat recrée l'activité ; le rafraîchissement des widgets
+     * part sur la portée application pour survivre à la recréation.
+     */
+    fun setAppLanguage(choice: fr.synxio.player.core.util.AppLanguageChoice) {
+        if (choice == fr.synxio.player.core.util.AppLocale.selectedChoice()) return
+        fr.synxio.player.core.util.AppLocale.apply(choice)
+        appScope.launch { runCatching { widgetUpdater.refresh() } }
+    }
 
     // ========================================================================
     // EMPREINTES SONORES

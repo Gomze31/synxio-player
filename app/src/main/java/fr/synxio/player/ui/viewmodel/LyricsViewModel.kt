@@ -11,7 +11,6 @@ import fr.synxio.player.data.model.Lyrics
 import fr.synxio.player.data.model.Song
 import fr.synxio.player.data.repo.LyricsOutcome
 import fr.synxio.player.data.repo.LyricsRepository
-import com.google.mlkit.nl.translate.TranslateLanguage
 import fr.synxio.player.data.repo.AlreadyInTargetLanguage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -20,7 +19,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.util.Locale
 import javax.inject.Inject
 import fr.synxio.player.data.repo.TranslationRepository
 
@@ -194,9 +192,9 @@ class LyricsViewModel @Inject constructor(
         )
     }
 
-    /** Langue du téléphone si ML Kit sait y traduire, sinon le français. */
+    /** Langue de l'app (ML Kit), pour la traduction des paroles. */
     fun deviceLanguage(): String =
-        TranslateLanguage.fromLanguageTag(Locale.getDefault().language) ?: TranslateLanguage.FRENCH
+        fr.synxio.player.core.util.AppLocale.mlKitLanguage()
 
     fun save(song: Song, content: String) = viewModelScope.launch {
         repository.saveManual(song, content)

@@ -268,7 +268,7 @@ fun LyricsPane(
                     Text("Version originale")
                 }
             } else {
-                TextButton(onClick = { onTranslate(com.google.mlkit.nl.translate.TranslateLanguage.FRENCH) }) {
+                TextButton(onClick = { onTranslate(fr.synxio.player.core.util.AppLocale.mlKitLanguage()) }) {
                     Icon(Icons.Rounded.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(Space.sm))
                     Text("Traduire en français")
