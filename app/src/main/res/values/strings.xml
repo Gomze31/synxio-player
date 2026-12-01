@@ -38,10 +38,12 @@
     <plurals name="common_songs_count">
         <item quantity="one">%d titre</item>
         <item quantity="other">%d titres</item>
+        <item quantity="many">%d de titres</item>
     </plurals>
     <plurals name="common_albums_count">
         <item quantity="one">%d album</item>
         <item quantity="other">%d albums</item>
+        <item quantity="many">%d d’albums</item>
     </plurals>
     <string name="common_duration_hours_minutes">%1$d h %2$d min</string>
     <string name="common_duration_hours">%d h</string>
@@ -75,10 +77,12 @@
     <plurals name="song_sheet_detail_play_count">
         <item quantity="one">%d lecture</item>
         <item quantity="other">%d lectures</item>
+        <item quantity="many">%d de lectures</item>
     </plurals>
     <plurals name="song_sheet_detail_skip_count">
         <item quantity="one">%d coupure</item>
         <item quantity="other">%d coupures</item>
+        <item quantity="many">%d de coupures</item>
     </plurals>
     <string name="song_sheet_detail_completion">Écouté en moyenne</string>
     <string name="song_sheet_detail_last_played">Dernière écoute</string>
@@ -92,6 +96,7 @@
     <plurals name="rating_stars">
         <item quantity="one">%d étoile</item>
         <item quantity="other">%d étoiles</item>
+        <item quantity="many">%d d’étoiles</item>
     </plurals>
     <string name="chapters_go_to_chapter">Aller à ce chapitre</string>
     <string name="mini_player_stop">Arrêter la lecture</string>

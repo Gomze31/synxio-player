@@ -115,6 +115,7 @@ android {
 
     lint {
         disable.add("UnsafeOptInUsageError")
+        error.addAll(listOf("MissingTranslation", "ExtraTranslation", "MissingQuantity"))
     }
 }
 
