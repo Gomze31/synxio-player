@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="app_name">Synxio Player</string>
+    <string name="widget_label">Synxio — Compact</string>
+    <string name="widget_large_label">Synxio — Large</string>
+    <string name="widget_compact_description">Artwork, title and playback controls</string>
+    <string name="widget_large_description">Large artwork, progress and every control</string>
+    <string name="widget_preview_title">Now playing</string>
+    <string name="widget_preview_artist">Artist</string>
+    <string name="widget_eyebrow_playing">Playing</string>
+    <string name="widget_eyebrow_paused">Paused</string>
+    <string name="widget_eyebrow_live">Live</string>
+    <string name="widget_eyebrow_brand">Synxio</string>
+    <string name="widget_empty_title">Your music</string>
+    <string name="widget_empty_subtitle">Tap play to resume</string>
+    <string name="widget_empty_subtitle_large">Tap play to pick up where you left off</string>
+    <string name="shortcut_shuffle_short">Shuffle</string>
+    <string name="shortcut_shuffle_long">Shuffle everything</string>
+    <string name="shortcut_favorites_short">Favorites</string>
+    <string name="shortcut_favorites_long">Play my favorites</string>
+    <string name="shortcut_resume_short">Resume</string>
+    <string name="shortcut_resume_long">Resume playback</string>
+    <string name="shortcut_run_short">Run</string>
+    <string name="shortcut_run_long">Run to the beat</string>
+</resources>

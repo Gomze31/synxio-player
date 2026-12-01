@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
     <string name="app_name">Synxio Player</string>
     <string name="widget_label">Synxio — Compact</string>
     <string name="widget_large_label">Synxio — Grand format</string>
@@ -14,11 +14,6 @@
     <string name="widget_empty_title">Votre musique</string>
     <string name="widget_empty_subtitle">Touchez lecture pour reprendre</string>
     <string name="widget_empty_subtitle_large">Touchez lecture pour reprendre votre écoute</string>
-
-
-
-
-
     <string name="shortcut_shuffle_short">Mélanger</string>
     <string name="shortcut_shuffle_long">Tout lire en aléatoire</string>
     <string name="shortcut_favorites_short">Favoris</string>

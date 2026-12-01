@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="app_name">Synxio</string>
+    <string name="tile_label">Synxio, now playing</string>
+    <string name="complication_label">Synxio, now playing</string>
+    <string name="paused_on_phone">Synxio is paused on the phone</string>
+    <string name="phone_out_of_range">Phone out of range</string>
+    <string name="phone_unreachable">Phone unreachable</string>
+    <string name="play_services_required">Play Services required</string>
+    <string name="update_phone">Update Synxio on your phone</string>
+    <string name="update_watch">Update Synxio on your watch</string>
+    <string name="connecting">Connecting…</string>
+    <string name="resume">Resume</string>
+    <string name="favorites">Favorites</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="surprise">Surprise me</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
+    <string name="favorite">Favorite</string>
+</resources>
