@@ -14,6 +14,7 @@ fun Long.asDuration(): String {
 }
 
 /** Durée « longue » pour les en-têtes : `2 h 14 min`, `47 min`. */
+@Deprecated("Remplacé par fr.synxio.player.ui.text.longDuration (ressources ; retiré à l'étape 7 de la 6.1)")
 fun Long.asLongDuration(): String {
     val totalMinutes = TimeUnit.MILLISECONDS.toMinutes(this)
     val hours = totalMinutes / 60
@@ -25,6 +26,7 @@ fun Long.asLongDuration(): String {
     }
 }
 
+@Deprecated("Remplacé par fr.synxio.player.ui.text.fileSize")
 fun Long.asFileSize(): String {
     if (this < 1024) return "$this o"
     val kb = this / 1024.0
@@ -34,7 +36,10 @@ fun Long.asFileSize(): String {
     return String.format(Locale.getDefault(), "%.2f Go", mb / 1024.0)
 }
 
+@Deprecated("Remplacé par fr.synxio.player.ui.text.songsCount")
 fun Int.pluralSongs(): String = if (this <= 1) "$this titre" else "$this titres"
+
+@Deprecated("Remplacé par fr.synxio.player.ui.text.albumsCount")
 fun Int.pluralAlbums(): String = if (this <= 1) "$this album" else "$this albums"
 
 /**

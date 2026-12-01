@@ -7,6 +7,9 @@ import fr.synxio.player.ui.theme.SynxioTheme
 import fr.synxio.player.ui.theme.glass
 import fr.synxio.player.ui.theme.glowShadow
 import android.os.Build
+import fr.synxio.player.R
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -69,7 +72,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import fr.synxio.player.ui.viewmodel.SongInsightsViewModel
 import fr.synxio.player.core.util.asDuration
-import fr.synxio.player.core.util.asFileSize
+import fr.synxio.player.ui.text.fileSize
 import fr.synxio.player.data.model.Playlist
 import fr.synxio.player.data.model.Song
 import fr.synxio.player.ui.theme.Space
@@ -156,19 +159,19 @@ fun SongOptionsSheet(
             GroupSpacer()
 
             // Lecture
-            SheetAction(Icons.Rounded.SkipNext, "Lire juste après") {
+            SheetAction(Icons.Rounded.SkipNext, stringResource(R.string.song_sheet_play_next)) {
                 actions.onPlayNext(); onDismiss()
             }
-            SheetAction(Icons.AutoMirrored.Rounded.QueueMusic, "Ajouter à la file") {
+            SheetAction(Icons.AutoMirrored.Rounded.QueueMusic, stringResource(R.string.song_sheet_add_to_queue)) {
                 actions.onAddToQueue(); onDismiss()
             }
             actions.onStartRadio?.let {
-                SheetAction(Icons.Rounded.Radio, "Lancer une radio") { it(); onDismiss() }
+                SheetAction(Icons.Rounded.Radio, stringResource(R.string.song_sheet_start_radio)) { it(); onDismiss() }
             }
             actions.onTogglePlayed?.let {
                 SheetAction(
                     icon = if (actions.isPlayed) Icons.Rounded.RemoveDone else Icons.Rounded.DoneAll,
-                    label = if (actions.isPlayed) "Marquer comme non lu" else "Marquer comme lu",
+                    label = stringResource(if (actions.isPlayed) R.string.song_sheet_mark_unplayed else R.string.song_sheet_mark_played),
                 ) { it(); onDismiss() }
             }
 
@@ -177,38 +180,38 @@ fun SongOptionsSheet(
             // Collection
             SheetAction(
                 icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                label = if (isFavorite) "Retirer des favoris" else "Ajouter aux favoris",
+                label = stringResource(if (isFavorite) R.string.song_sheet_remove_favorite else R.string.song_sheet_add_favorite),
             ) { actions.onToggleFavorite(); onDismiss() }
-            SheetAction(Icons.AutoMirrored.Rounded.PlaylistAdd, "Ajouter à une playlist") {
+            SheetAction(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.song_sheet_add_to_playlist)) {
                 actions.onAddToPlaylist(); onDismiss()
             }
             actions.onRemoveFromPlaylist?.let {
-                SheetAction(Icons.Rounded.PlaylistRemove, "Retirer de cette playlist") {
+                SheetAction(Icons.Rounded.PlaylistRemove, stringResource(R.string.song_sheet_remove_from_playlist)) {
                     it(); onDismiss()
                 }
             }
             actions.onOpenAlbum?.let {
-                SheetAction(Icons.Rounded.Album, "Aller à l'album") { it(); onDismiss() }
+                SheetAction(Icons.Rounded.Album, stringResource(R.string.song_sheet_go_to_album)) { it(); onDismiss() }
             }
             actions.onOpenArtist?.let {
-                SheetAction(Icons.Rounded.Person, "Aller à l'artiste") { it(); onDismiss() }
+                SheetAction(Icons.Rounded.Person, stringResource(R.string.song_sheet_go_to_artist)) { it(); onDismiss() }
             }
 
             GroupSpacer()
 
             // Fichier
             actions.onEditTags?.let {
-                SheetAction(Icons.Rounded.Edit, "Modifier les tags") { it(); onDismiss() }
+                SheetAction(Icons.Rounded.Edit, stringResource(R.string.song_sheet_edit_tags)) { it(); onDismiss() }
             }
             actions.onRefetchMetadata?.let {
-                SheetAction(Icons.Rounded.ImageSearch, "Récupérer les infos et la pochette") { it(); onDismiss() }
+                SheetAction(Icons.Rounded.ImageSearch, stringResource(R.string.song_sheet_fetch_info)) { it(); onDismiss() }
             }
             actions.onShare?.let {
-                SheetAction(Icons.Rounded.Share, "Partager le fichier") { it(); onDismiss() }
+                SheetAction(Icons.Rounded.Share, stringResource(R.string.song_sheet_share_file)) { it(); onDismiss() }
             }
-            SheetAction(Icons.Rounded.Info, "Détails du fichier") { showDetails = true }
+            SheetAction(Icons.Rounded.Info, stringResource(R.string.song_sheet_file_details)) { showDetails = true }
             actions.onDelete?.let { delete ->
-                SheetAction(Icons.Rounded.Delete, "Supprimer de l'appareil", destructive = true) {
+                SheetAction(Icons.Rounded.Delete, stringResource(R.string.song_sheet_delete_from_device), destructive = true) {
                     // Android 11+ affiche sa propre confirmation (corbeille système) :
                     // inutile d'en empiler une deuxième. Avant, la suppression est directe
                     // et définitive, d'où notre AlertDialog.
@@ -229,16 +232,16 @@ fun SongOptionsSheet(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Supprimer ce titre ?") },
-            text = { Text("« ${song.title} » sera définitivement supprimé de l'appareil.") },
+            title = { Text(stringResource(R.string.song_sheet_delete_title)) },
+            text = { Text(stringResource(R.string.song_sheet_delete_message, song.title)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
                     actions.onDelete?.invoke()
                     onDismiss()
-                }) { Text("Supprimer", color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.common_action_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Annuler") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.common_action_cancel)) } },
         )
     }
 }
@@ -303,33 +306,32 @@ fun SongDetailsDialog(song: Song, onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Fermer") } },
-        title = { Text("Détails") },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_close)) } },
+        title = { Text(stringResource(R.string.song_sheet_details_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 // Les écoutes d'abord : c'est ce qu'on ne peut lire nulle part ailleurs,
                 // alors que le reste se retrouve dans n'importe quel explorateur.
                 if (insights.hasHistory) {
                     DetailLine(
-                        label = "Écoutes",
+                        label = stringResource(R.string.song_sheet_detail_plays),
                         value = buildString {
-                            append("${insights.playCount} lecture")
-                            if (insights.playCount > 1) append("s")
+                            append(pluralStringResource(R.plurals.song_sheet_detail_play_count, insights.playCount, insights.playCount))
                             if (insights.skipCount > 0) {
-                                append(" · ${insights.skipCount} coupure")
-                                if (insights.skipCount > 1) append("s")
+                                append(" · ")
+                                append(pluralStringResource(R.plurals.song_sheet_detail_skip_count, insights.skipCount, insights.skipCount))
                             }
                         },
                     )
-                    insights.completionLabel?.let { DetailLine("Écouté en moyenne", it) }
-                    insights.lastPlayedLabel?.let { DetailLine("Dernière écoute", it) }
+                    insights.completionLabel?.let { DetailLine(stringResource(R.string.song_sheet_detail_completion), it) }
+                    insights.lastPlayedLabel?.let { DetailLine(stringResource(R.string.song_sheet_detail_last_played), it) }
                 }
-                insights.loudnessLabel?.let { DetailLine("Niveau mesuré", it) }
-                insights.bpmLabel?.let { DetailLine("Tempo", it) }
-                insights.keyLabel?.let { DetailLine("Tonalité", it) }
-                insights.energyLabel?.let { DetailLine("Énergie", it) }
+                insights.loudnessLabel?.let { DetailLine(stringResource(R.string.song_sheet_detail_loudness), it) }
+                insights.bpmLabel?.let { DetailLine(stringResource(R.string.song_sheet_detail_tempo), it) }
+                insights.keyLabel?.let { DetailLine(stringResource(R.string.song_sheet_detail_key), it) }
+                insights.energyLabel?.let { DetailLine(stringResource(R.string.song_sheet_detail_energy), it) }
 
-                DetailLine("Titre", song.title)
+                DetailLine(stringResource(R.string.song_sheet_detail_title), song.title)
                 DetailLine("Artiste", song.displayArtist)
                 DetailLine("Album", song.displayAlbum)
                 song.albumArtist?.takeIf { it.isNotBlank() }?.let { DetailLine("Artiste d'album", it) }
@@ -339,7 +341,7 @@ fun SongDetailsDialog(song: Song, onDismiss: () -> Unit) {
                 DetailLine("Durée", song.durationMs.asDuration())
                 DetailLine("Format", song.extension.ifBlank { song.mimeType })
                 DetailLine("Débit", "~${song.approxBitrateKbps} kb/s")
-                DetailLine("Taille", song.sizeBytes.asFileSize())
+                DetailLine("Taille", fileSize(song.sizeBytes))
                 DetailLine("Chemin", song.path)
             }
         },

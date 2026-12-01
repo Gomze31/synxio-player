@@ -19,6 +19,8 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.pluralStringResource
+import fr.synxio.player.R
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.ui.theme.LocalReduceMotion
@@ -55,7 +57,7 @@ fun StarRating(
             )
             Icon(
                 imageVector = if (filled) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-                contentDescription = if (stars == 1) "1 étoile" else "$stars étoiles",
+                contentDescription = pluralStringResource(R.plurals.rating_stars, stars, stars),
                 tint = if (filled) scheme.primary else scheme.onSurface.copy(alpha = 0.45f),
                 modifier = Modifier
                     .selectable(selected = stars == rating, role = Role.RadioButton) { onRate(stars) }

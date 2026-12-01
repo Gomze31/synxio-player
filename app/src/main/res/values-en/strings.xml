@@ -22,4 +22,78 @@
     <string name="shortcut_resume_long">Resume playback</string>
     <string name="shortcut_run_short">Run</string>
     <string name="shortcut_run_long">Run to the beat</string>
+
+    <!-- Common -->
+    <string name="common_action_cancel">Cancel</string>
+    <string name="common_action_close">Close</string>
+    <string name="common_action_done">Done</string>
+    <string name="common_action_delete">Delete</string>
+    <string name="common_action_retry">Retry</string>
+    <string name="common_action_save">Save</string>
+    <string name="common_action_ok">OK</string>
+    <string name="common_state_on">on</string>
+    <string name="common_state_off">off</string>
+    <string name="common_state_selected">selected</string>
+    <string name="common_state_not_selected">not selected</string>
+    <plurals name="common_songs_count">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <plurals name="common_albums_count">
+        <item quantity="one">%d album</item>
+        <item quantity="other">%d albums</item>
+    </plurals>
+    <string name="common_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="common_duration_hours">%d h</string>
+    <string name="common_duration_minutes">%d min</string>
+    <string name="common_size_bytes">%d B</string>
+    <string name="common_size_kb">%s KB</string>
+    <string name="common_size_mb">%s MB</string>
+    <string name="common_size_gb">%s GB</string>
+
+    <!-- Shared components -->
+    <string name="song_sheet_play_next">Play next</string>
+    <string name="song_sheet_add_to_queue">Add to queue</string>
+    <string name="song_sheet_start_radio">Start a radio</string>
+    <string name="song_sheet_mark_unplayed">Mark as unplayed</string>
+    <string name="song_sheet_mark_played">Mark as played</string>
+    <string name="song_sheet_remove_favorite">Remove from favorites</string>
+    <string name="song_sheet_add_favorite">Add to favorites</string>
+    <string name="song_sheet_add_to_playlist">Add to a playlist</string>
+    <string name="song_sheet_remove_from_playlist">Remove from this playlist</string>
+    <string name="song_sheet_go_to_album">Go to album</string>
+    <string name="song_sheet_go_to_artist">Go to artist</string>
+    <string name="song_sheet_edit_tags">Edit tags</string>
+    <string name="song_sheet_fetch_info">Fetch info and artwork</string>
+    <string name="song_sheet_share_file">Share file</string>
+    <string name="song_sheet_file_details">File details</string>
+    <string name="song_sheet_delete_from_device">Delete from device</string>
+    <string name="song_sheet_delete_title">Delete this song?</string>
+    <string name="song_sheet_delete_message">“%s” will be permanently deleted from the device.</string>
+    <string name="song_sheet_details_title">Details</string>
+    <string name="song_sheet_detail_plays">Plays</string>
+    <plurals name="song_sheet_detail_play_count">
+        <item quantity="one">%d play</item>
+        <item quantity="other">%d plays</item>
+    </plurals>
+    <plurals name="song_sheet_detail_skip_count">
+        <item quantity="one">%d skip</item>
+        <item quantity="other">%d skips</item>
+    </plurals>
+    <string name="song_sheet_detail_completion">Listened on average</string>
+    <string name="song_sheet_detail_last_played">Last played</string>
+    <string name="song_sheet_detail_loudness">Measured level</string>
+    <string name="song_sheet_detail_tempo">Tempo</string>
+    <string name="song_sheet_detail_key">Key</string>
+    <string name="song_sheet_detail_energy">Energy</string>
+    <string name="song_sheet_detail_title">Title</string>
+    <string name="reorder_hint">Drag the handle to move a song</string>
+    <string name="reorder_move_song">Move %s</string>
+    <plurals name="rating_stars">
+        <item quantity="one">%d star</item>
+        <item quantity="other">%d stars</item>
+    </plurals>
+    <string name="chapters_go_to_chapter">Go to this chapter</string>
+    <string name="mini_player_stop">Stop playback</string>
+    <string name="mini_player_previous">Previous song</string>
 </resources>

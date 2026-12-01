@@ -28,6 +28,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.core.util.asDuration
@@ -52,6 +54,7 @@ fun BookChaptersSheet(
     onDismiss: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val goLabel = stringResource(R.string.chapters_go_to_chapter)
     val listState = rememberLazyListState()
     LaunchedEffect(Unit) {
         if (currentIndex > 0) listState.scrollToItem((currentIndex - 1).coerceAtLeast(0))
@@ -86,7 +89,7 @@ fun BookChaptersSheet(
                             .then(
                                 if (isCurrent) Modifier.background(scheme.primary.copy(alpha = 0.12f)) else Modifier
                             )
-                            .clickable(onClickLabel = "Aller à ce chapitre", role = Role.Button) {
+                            .clickable(onClickLabel = goLabel, role = Role.Button) {
                                 onSelect(chapter)
                             }
                             .padding(horizontal = Space.md, vertical = Space.sm)

@@ -37,6 +37,8 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -111,13 +113,13 @@ fun ReorderSongsSheet(
                         modifier = Modifier.semantics { heading() },
                     )
                     Text(
-                        "Fais glisser la poignée pour déplacer un titre",
+                        stringResource(R.string.reorder_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                     )
                 }
                 Spacer(Modifier.width(Space.md))
-                BrandButton(text = "Terminé", onClick = onDismiss, icon = Icons.Rounded.Check)
+                BrandButton(text = stringResource(R.string.common_action_done), onClick = onDismiss, icon = Icons.Rounded.Check)
             }
 
             LazyColumn(
@@ -188,7 +190,7 @@ fun ReorderSongsSheet(
                         ) {
                             Icon(
                                 Icons.Rounded.DragHandle,
-                                contentDescription = "Déplacer ${song.title}",
+                                contentDescription = stringResource(R.string.reorder_move_song, song.title),
                                 tint = handleTint,
                             )
                         }

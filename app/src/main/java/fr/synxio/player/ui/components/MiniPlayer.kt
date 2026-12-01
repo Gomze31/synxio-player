@@ -48,6 +48,8 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -134,6 +136,8 @@ fun MiniPlayer(
     val latestExpandDrag by rememberUpdatedState(onExpandDrag)
     val latestExpandRelease by rememberUpdatedState(onExpandRelease)
     val latestDismiss by rememberUpdatedState(onDismiss)
+    val stopLabel = stringResource(R.string.mini_player_stop)
+    val previousLabel = stringResource(R.string.mini_player_previous)
     val latestHaptics by rememberUpdatedState(haptics)
 
     Box(
@@ -227,8 +231,8 @@ fun MiniPlayer(
             .semantics {
                 customActions = buildList {
                     add(CustomAccessibilityAction("Titre suivant") { latestNext(); true })
-                    add(CustomAccessibilityAction("Arrêter la lecture") { latestDismiss(); true })
-                    latestPrevious?.let { prev -> add(CustomAccessibilityAction("Titre précédent") { prev(); true }) }
+                    add(CustomAccessibilityAction(stopLabel) { latestDismiss(); true })
+                    latestPrevious?.let { prev -> add(CustomAccessibilityAction(previousLabel) { prev(); true }) }
                 }
             },
     ) {

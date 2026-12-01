@@ -65,6 +65,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -312,7 +314,7 @@ fun ToggleIconButton(
     active: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    stateLabel: String = if (active) "activé" else "désactivé",
+    stateLabel: String = if (active) stringResource(R.string.common_state_on) else stringResource(R.string.common_state_off),
     iconSize: Dp = 24.dp,
 ) {
     val reduce = LocalReduceMotion.current
@@ -385,6 +387,8 @@ fun LumenChip(
     val reduce = LocalReduceMotion.current
     val colors = SynxioTheme.colors
     val scheme = MaterialTheme.colorScheme
+    val selectedLabel = stringResource(R.string.common_state_selected)
+    val notSelectedLabel = stringResource(R.string.common_state_not_selected)
     val fill by animateFloatAsState(
         if (selected) 1f else 0f,
         Motion.standardOrSnap(reduce, Motion.SHORT),
@@ -403,7 +407,7 @@ fun LumenChip(
             .glass(SynxioShape.pill, strength = 0.5f)
             .drawBehind { if (fill > 0f) drawRect(colors.brandBrushHorizontal, alpha = fill) }
             .clickable(role = Role.Tab, onClickLabel = label, onClick = onClick)
-            .semantics { stateDescription = if (selected) "sélectionné" else "non sélectionné" }
+            .semantics { stateDescription = if (selected) selectedLabel else notSelectedLabel }
             .padding(horizontal = 14.dp, vertical = Space.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
