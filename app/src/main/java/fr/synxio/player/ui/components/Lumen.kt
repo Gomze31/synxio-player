@@ -62,15 +62,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.res.stringResource
-import fr.synxio.player.R
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import fr.synxio.player.R
 import fr.synxio.player.ui.theme.EyebrowTextStyle
 import fr.synxio.player.ui.theme.LocalGlowEffects
 import fr.synxio.player.ui.theme.LocalReduceMotion
@@ -169,6 +169,8 @@ fun BrandPlayButton(
         animationSpec = Motion.press(),
         label = "brandPlayPress",
     )
+    val playingLabel = stringResource(R.string.common_state_playing)
+    val pausedLabel = stringResource(R.string.common_state_paused)
     Box(modifier.size(size + 14.dp), contentAlignment = Alignment.Center) {
         if (isBuffering) {
             CircularProgressIndicator(
@@ -191,10 +193,10 @@ fun BrandPlayButton(
                     interactionSource = interaction,
                     indication = ripple(color = colors.onBrand),
                     role = Role.Button,
-                    onClickLabel = if (isPlaying) "Mettre en pause" else "Lire",
+                    onClickLabel = stringResource(if (isPlaying) R.string.common_action_pause else R.string.common_action_play),
                     onClick = onClick,
                 )
-                .semantics { stateDescription = if (isPlaying) "Lecture en cours" else "En pause" },
+                .semantics { stateDescription = if (isPlaying) playingLabel else pausedLabel },
             contentAlignment = Alignment.Center,
         ) {
             PlayPauseIcon(
@@ -225,6 +227,8 @@ fun HeartButton(
 ) {
     val reduce = LocalReduceMotion.current
     val favorite = SynxioTheme.colors.favorite
+    val favoriteOnLabel = stringResource(R.string.favorite_state_on)
+    val favoriteOffLabel = stringResource(R.string.favorite_state_off)
     val pop = remember { Animatable(1f) }
     val burst = remember { Animatable(1f) }
     // Ignore le premier passage : un titre déjà favori ne doit pas éclater à l'ouverture.
@@ -278,12 +282,12 @@ fun HeartButton(
                 role = Role.Button,
                 onClick = onToggle,
             )
-            .semantics { stateDescription = if (isFavorite) "dans les favoris" else "pas dans les favoris" },
+            .semantics { stateDescription = if (isFavorite) favoriteOnLabel else favoriteOffLabel },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-            contentDescription = if (isFavorite) "Retirer des favoris" else "Ajouter aux favoris",
+            contentDescription = stringResource(if (isFavorite) R.string.favorite_action_remove else R.string.favorite_action_add),
             tint = tint,
             modifier = Modifier
                 .size(iconSize)
@@ -314,7 +318,7 @@ fun ToggleIconButton(
     active: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    stateLabel: String = if (active) stringResource(R.string.common_state_on) else stringResource(R.string.common_state_off),
+    stateLabel: String = stringResource(if (active) R.string.common_state_on else R.string.common_state_off),
     iconSize: Dp = 24.dp,
 ) {
     val reduce = LocalReduceMotion.current

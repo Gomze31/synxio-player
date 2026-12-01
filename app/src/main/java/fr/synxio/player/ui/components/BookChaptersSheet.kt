@@ -24,14 +24,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.res.stringResource
-import fr.synxio.player.R
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import fr.synxio.player.R
 import fr.synxio.player.core.util.asDuration
 import fr.synxio.player.data.model.BookChapter
 import fr.synxio.player.ui.theme.Space
@@ -68,7 +68,7 @@ fun BookChaptersSheet(
     ) {
         Column(Modifier.navigationBarsPadding()) {
             Text(
-                "Chapitres",
+                stringResource(R.string.chapters_title),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier
                     .padding(horizontal = Space.xl, vertical = Space.sm)

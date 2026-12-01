@@ -44,15 +44,15 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.res.stringResource
-import fr.synxio.player.R
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.synxio.player.R
 import fr.synxio.player.playback.PlayerPosition
 import fr.synxio.player.playback.PlayerUiState
 import fr.synxio.player.ui.theme.LocalArtworkColors
@@ -136,6 +136,7 @@ fun MiniPlayer(
     val latestExpandDrag by rememberUpdatedState(onExpandDrag)
     val latestExpandRelease by rememberUpdatedState(onExpandRelease)
     val latestDismiss by rememberUpdatedState(onDismiss)
+    val nextLabel = stringResource(R.string.mini_player_next)
     val stopLabel = stringResource(R.string.mini_player_stop)
     val previousLabel = stringResource(R.string.mini_player_previous)
     val latestHaptics by rememberUpdatedState(haptics)
@@ -230,7 +231,7 @@ fun MiniPlayer(
             }
             .semantics {
                 customActions = buildList {
-                    add(CustomAccessibilityAction("Titre suivant") { latestNext(); true })
+                    add(CustomAccessibilityAction(nextLabel) { latestNext(); true })
                     add(CustomAccessibilityAction(stopLabel) { latestDismiss(); true })
                     latestPrevious?.let { prev -> add(CustomAccessibilityAction(previousLabel) { prev(); true }) }
                 }
@@ -240,7 +241,7 @@ fun MiniPlayer(
             Modifier.clickable(
                 interactionSource = interaction,
                 indication = ripple(),
-                onClickLabel = "Ouvrir le lecteur",
+                onClickLabel = stringResource(R.string.mini_player_open),
                 role = Role.Button,
                 onClick = onExpand,
             )
@@ -298,7 +299,7 @@ fun MiniPlayer(
                         .background(colors.brandBrush)
                         .clickable(
                             role = Role.Button,
-                            onClickLabel = if (state.isPlaying) "Mettre en pause" else "Lire",
+                            onClickLabel = stringResource(if (state.isPlaying) R.string.common_action_pause else R.string.common_action_play),
                             onClick = { haptics.tap(); onPlayPause() },
                         ),
                     contentAlignment = Alignment.Center,
@@ -314,7 +315,7 @@ fun MiniPlayer(
                     enabled = state.hasNext,
                     modifier = Modifier.size(Space.touchTarget),
                 ) {
-                    Icon(Icons.Rounded.SkipNext, contentDescription = "Titre suivant")
+                    Icon(Icons.Rounded.SkipNext, contentDescription = nextLabel)
                 }
             }
 

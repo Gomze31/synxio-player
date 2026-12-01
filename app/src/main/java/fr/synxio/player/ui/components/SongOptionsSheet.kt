@@ -3,13 +3,11 @@ package fr.synxio.player.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.clip
+import fr.synxio.player.R
 import fr.synxio.player.ui.theme.SynxioTheme
 import fr.synxio.player.ui.theme.glass
 import fr.synxio.player.ui.theme.glowShadow
 import android.os.Build
-import fr.synxio.player.R
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -64,6 +62,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -332,17 +332,17 @@ fun SongDetailsDialog(song: Song, onDismiss: () -> Unit) {
                 insights.energyLabel?.let { DetailLine(stringResource(R.string.song_sheet_detail_energy), it) }
 
                 DetailLine(stringResource(R.string.song_sheet_detail_title), song.title)
-                DetailLine("Artiste", song.displayArtist)
-                DetailLine("Album", song.displayAlbum)
-                song.albumArtist?.takeIf { it.isNotBlank() }?.let { DetailLine("Artiste d'album", it) }
-                song.genre?.takeIf { it.isNotBlank() }?.let { DetailLine("Genre", it) }
-                if (song.year > 0) DetailLine("Année", song.year.toString())
-                if (song.track > 0) DetailLine("Piste", "${song.disc}-${song.track}")
-                DetailLine("Durée", song.durationMs.asDuration())
-                DetailLine("Format", song.extension.ifBlank { song.mimeType })
-                DetailLine("Débit", "~${song.approxBitrateKbps} kb/s")
-                DetailLine("Taille", fileSize(song.sizeBytes))
-                DetailLine("Chemin", song.path)
+                DetailLine(stringResource(R.string.song_sheet_detail_artist), song.displayArtist)
+                DetailLine(stringResource(R.string.song_sheet_detail_album), song.displayAlbum)
+                song.albumArtist?.takeIf { it.isNotBlank() }?.let { DetailLine(stringResource(R.string.song_sheet_detail_album_artist), it) }
+                song.genre?.takeIf { it.isNotBlank() }?.let { DetailLine(stringResource(R.string.song_sheet_detail_genre), it) }
+                if (song.year > 0) DetailLine(stringResource(R.string.song_sheet_detail_year), song.year.toString())
+                if (song.track > 0) DetailLine(stringResource(R.string.song_sheet_detail_track), "${song.disc}-${song.track}")
+                DetailLine(stringResource(R.string.song_sheet_detail_duration), song.durationMs.asDuration())
+                DetailLine(stringResource(R.string.song_sheet_detail_format), song.extension.ifBlank { song.mimeType })
+                DetailLine(stringResource(R.string.song_sheet_detail_bitrate), "~${song.approxBitrateKbps} kb/s")
+                DetailLine(stringResource(R.string.song_sheet_detail_size), fileSize(song.sizeBytes))
+                DetailLine(stringResource(R.string.song_sheet_detail_path), song.path)
             }
         },
     )
@@ -370,6 +370,7 @@ fun AddToPlaylistSheet(
 ) {
     var creating by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
+    val defaultPlaylistName = stringResource(R.string.playlist_sheet_new_title)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -383,14 +384,14 @@ fun AddToPlaylistSheet(
                 .padding(bottom = Space.md)
         ) {
             Text(
-                text = "Ajouter à une playlist",
+                text = stringResource(R.string.song_sheet_add_to_playlist),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier
                     .padding(horizontal = Space.xl, vertical = Space.md)
                     .semantics { heading() },
             )
 
-            SheetAction(Icons.Rounded.Add, "Nouvelle playlist…") { creating = true }
+            SheetAction(Icons.Rounded.Add, stringResource(R.string.playlist_sheet_new_ellipsis)) { creating = true }
             GroupSpacer()
 
             LazyColumn(Modifier.heightIn(max = 380.dp)) {
@@ -408,13 +409,13 @@ fun AddToPlaylistSheet(
     if (creating) {
         AlertDialog(
             onDismissRequest = { creating = false },
-            title = { Text("Nouvelle playlist", style = MaterialTheme.typography.headlineSmall) },
+            title = { Text(stringResource(R.string.playlist_sheet_new_title), style = MaterialTheme.typography.headlineSmall) },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             text = {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Nom") },
+                    label = { Text(stringResource(R.string.playlist_sheet_name)) },
                     singleLine = true,
                     shape = SynxioShape.cardSm,
                     keyboardOptions = KeyboardOptions.Default,
@@ -422,11 +423,11 @@ fun AddToPlaylistSheet(
             },
             confirmButton = {
                 BrandButton(
-                    text = "Créer",
-                    onClick = { onCreate(name.ifBlank { "Nouvelle playlist" }); creating = false; onDismiss() },
+                    text = stringResource(R.string.common_action_create),
+                    onClick = { onCreate(name.ifBlank { defaultPlaylistName }); creating = false; onDismiss() },
                 )
             },
-            dismissButton = { TextButton(onClick = { creating = false }) { Text("Annuler") } },
+            dismissButton = { TextButton(onClick = { creating = false }) { Text(stringResource(R.string.common_action_cancel)) } },
         )
     }
 }

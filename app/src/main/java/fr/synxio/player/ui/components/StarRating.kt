@@ -16,13 +16,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.res.pluralStringResource
-import fr.synxio.player.R
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import fr.synxio.player.R
 import fr.synxio.player.ui.theme.LocalReduceMotion
 import fr.synxio.player.ui.theme.Motion
 
@@ -42,10 +43,12 @@ fun StarRating(
 ) {
     val reduce = LocalReduceMotion.current
     val scheme = MaterialTheme.colorScheme
+    val noRatingLabel = stringResource(R.string.rating_none)
+    val ratingLabel = stringResource(R.string.rating_value, rating)
     Row(
         modifier = modifier
             .selectableGroup()
-            .semantics { contentDescription = if (rating == 0) "Pas de note" else "Note : $rating sur 5" },
+            .semantics { contentDescription = if (rating == 0) noRatingLabel else ratingLabel },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         for (stars in 1..5) {

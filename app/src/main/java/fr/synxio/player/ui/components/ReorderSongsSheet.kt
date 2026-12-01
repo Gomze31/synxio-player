@@ -33,15 +33,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.res.stringResource
-import fr.synxio.player.R
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import fr.synxio.player.R
 import fr.synxio.player.data.model.Song
 import fr.synxio.player.ui.theme.EyebrowTextStyle
 import fr.synxio.player.ui.theme.LocalReduceMotion
@@ -105,7 +105,7 @@ fun ReorderSongsSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("ORDRE DE LECTURE", style = EyebrowTextStyle, color = scheme.primary, maxLines = 1)
+                    Text(stringResource(R.string.reorder_header), style = EyebrowTextStyle, color = scheme.primary, maxLines = 1)
                     Spacer(Modifier.height(Space.xxs))
                     Text(
                         title,
@@ -135,6 +135,8 @@ fun ReorderSongsSheet(
                         label = "handleTint",
                     )
                     val last = reorder.items.lastIndex
+                    val moveUpLabel = stringResource(R.string.reorder_move_up)
+                    val moveDownLabel = stringResource(R.string.reorder_move_down)
                     Row(
                         modifier = Modifier
                             .then(if (dragged) Modifier else Modifier.animateItem(placementSpec = Motion.spatial()))
@@ -151,8 +153,8 @@ fun ReorderSongsSheet(
                             .semantics {
                                 // Alternative au glisser pour le lecteur d'écran.
                                 customActions = buildList {
-                                    if (index > 0) add(CustomAccessibilityAction("Monter") { onMove(index, index - 1); true })
-                                    if (index < last) add(CustomAccessibilityAction("Descendre") { onMove(index, index + 1); true })
+                                    if (index > 0) add(CustomAccessibilityAction(moveUpLabel) { onMove(index, index - 1); true })
+                                    if (index < last) add(CustomAccessibilityAction(moveDownLabel) { onMove(index, index + 1); true })
                                 }
                             }
                             .padding(start = Space.xs, top = Space.xs, bottom = Space.xs),
