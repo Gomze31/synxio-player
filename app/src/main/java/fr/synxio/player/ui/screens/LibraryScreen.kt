@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens
 
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorManager
@@ -491,13 +492,6 @@ private val Mood.icon: ImageVector
         Mood.FOCUS -> Icons.Rounded.Psychology
     }
 
-private val Mood.description: String
-    get() = when (this) {
-        Mood.SPORT -> "Énergique, percussif et brillant"
-        Mood.RELAXATION -> "Doux, peu de percussions"
-        Mood.FOCUS -> "Régulier, sans à-coups"
-    }
-
 /** Part minimale de la bibliothèque à analyser avant de proposer les ambiances. */
 private const val MOOD_ANALYSIS_THRESHOLD = 0.9f
 
@@ -746,10 +740,11 @@ private fun RunCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
 private fun MoodCard(mood: Mood, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     val colors = SynxioTheme.colors
+    val moodLabel = stringResource(mood.labelRes)
     GlassCard(
         modifier = modifier
             .fillMaxWidth()
-            .semantics { contentDescription = "Lancer l'ambiance ${mood.label}" },
+            .semantics { contentDescription = "Lancer l'ambiance $moodLabel" },
         onClick = onClick,
     ) {
         Column {
@@ -765,14 +760,14 @@ private fun MoodCard(mood: Mood, onClick: () -> Unit, modifier: Modifier = Modif
             }
             Spacer(Modifier.height(Space.lg))
             Text(
-                mood.label,
+                moodLabel,
                 style = MaterialTheme.typography.titleLarge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(Space.xs))
             Text(
-                mood.description,
+                stringResource(mood.descriptionRes),
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
                 maxLines = 2,

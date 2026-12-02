@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -221,9 +222,10 @@ private fun AlarmCard(
     }
 }
 
+@Composable
 private fun sourceLabel(alarm: AlarmEntity, playlistName: String?): String =
     if (alarm.sourceKind == AlarmSource.PLAYLIST && playlistName != null) "Playlist « $playlistName »"
-    else alarm.sourceKind.label
+    else stringResource(alarm.sourceKind.labelRes)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -286,7 +288,7 @@ private fun AlarmEditorSheet(
                 AlarmSource.entries
                     .filter { it != AlarmSource.PLAYLIST || playlists.isNotEmpty() }
                     .forEach { option ->
-                        LumenChip(label = option.label, selected = source == option, onClick = { source = option })
+                        LumenChip(label = stringResource(option.labelRes), selected = source == option, onClick = { source = option })
                     }
             }
             if (source == AlarmSource.PLAYLIST) {

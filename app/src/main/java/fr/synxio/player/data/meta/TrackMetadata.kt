@@ -1,23 +1,25 @@
 package fr.synxio.player.data.meta
 
+import androidx.annotation.StringRes
+import fr.synxio.player.R
 import fr.synxio.player.data.media.tidyTag
 import java.util.Calendar
 
 /** D'où vient une valeur affichée. L'ordre est celui de la cascade. */
-enum class MetaSource(val label: String) {
-    FILE_TAGS("tags du fichier"),
-    MEDIASTORE("index Android"),
-    INFERRED("nom du fichier"),
-    ONLINE("MusicBrainz"),
+enum class MetaSource(@StringRes val labelRes: Int) {
+    FILE_TAGS(R.string.enum_metasource_file_tags),
+    MEDIASTORE(R.string.enum_metasource_mediastore),
+    INFERRED(R.string.enum_metasource_inferred),
+    ONLINE(R.string.enum_metasource_online),
 }
 
 /** D'où vient la pochette affichée. L'ordre est celui de la cascade. */
-enum class ArtSource(val label: String) {
-    EMBEDDED("intégrée au fichier"),
-    FOLDER("image du dossier"),
-    MEDIASTORE("index Android"),
-    ONLINE("Cover Art Archive"),
-    NONE("aucune"),
+enum class ArtSource(@StringRes val labelRes: Int) {
+    EMBEDDED(R.string.enum_artsource_embedded),
+    FOLDER(R.string.enum_artsource_folder),
+    MEDIASTORE(R.string.enum_artsource_mediastore),
+    ONLINE(R.string.enum_artsource_online),
+    NONE(R.string.enum_artsource_none),
 }
 
 /**

@@ -1,5 +1,7 @@
 package fr.synxio.player.data.db
 
+import androidx.annotation.StringRes
+import fr.synxio.player.R
 import androidx.room.Dao
 import androidx.room.Entity
 import androidx.room.Query
@@ -8,11 +10,11 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 /** Ce que le réveil fait jouer. */
-enum class AlarmSource(val label: String) {
-    FAVORITES("Mes favoris"),
-    DAILY_MIX("Ton mix du jour"),
-    SHUFFLE("Toute la bibliothèque, au hasard"),
-    PLAYLIST("Une playlist"),
+enum class AlarmSource(@StringRes val labelRes: Int) {
+    FAVORITES(R.string.enum_alarmsource_favorites),
+    DAILY_MIX(R.string.enum_alarmsource_daily_mix),
+    SHUFFLE(R.string.enum_alarmsource_shuffle),
+    PLAYLIST(R.string.enum_alarmsource_playlist),
 }
 
 /**

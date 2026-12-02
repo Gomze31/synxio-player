@@ -1,5 +1,7 @@
 package fr.synxio.player.data.meta
 
+import androidx.annotation.StringRes
+import fr.synxio.player.R
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -45,10 +47,10 @@ import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
-enum class EnrichPhase(val label: String) {
-    IDLE(""),
-    LOCAL("Lecture des tags et des pochettes"),
-    ONLINE("Recherche sur MusicBrainz"),
+enum class EnrichPhase(@StringRes val labelRes: Int?) {
+    IDLE(null),
+    LOCAL(R.string.enum_enrichphase_local),
+    ONLINE(R.string.enum_enrichphase_online),
 }
 
 /** Avancement du traitement, affiché dans les réglages et pendant une récupération manuelle. */

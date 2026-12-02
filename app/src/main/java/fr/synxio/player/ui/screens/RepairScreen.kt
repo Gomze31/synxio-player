@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens
 
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -205,7 +206,7 @@ fun RepairScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 )
 
                 WorkshopPhase.ANALYSING -> ProgressPane(
-                    label = if (cascade.running) cascade.phase.label else "Comparaison avec les fichiers",
+                    label = if (cascade.running) cascade.phase.labelRes?.let { stringResource(it) }.orEmpty() else "Comparaison avec les fichiers",
                     done = if (cascade.running) cascade.done else state.done,
                     total = if (cascade.running) cascade.total else state.total,
                     fraction = if (cascade.running) cascade.overallFraction() else state.fraction,
@@ -304,7 +305,7 @@ private fun IntroPane(
         if (cascade.running) {
             GlassCard(Modifier.fillMaxWidth()) {
                 Column {
-                    Text(cascade.phase.label.uppercase(), style = EyebrowTextStyle, color = scheme.primary)
+                    Text((cascade.phase.labelRes?.let { stringResource(it) } ?: "").uppercase(), style = EyebrowTextStyle, color = scheme.primary)
                     Spacer(Modifier.height(Space.sm))
                     BrandProgressBar(progress = cascade.overallFraction(), height = 6.dp)
                     Spacer(Modifier.height(Space.xs))
@@ -567,9 +568,9 @@ private fun FieldRow(fix: FieldFix, checked: Boolean, onToggle: () -> Unit) {
     ) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(fix.field.label.uppercase(), style = EyebrowTextStyle, color = scheme.primary.copy(alpha = alpha))
+                Text(stringResource(fix.field.labelRes).uppercase(), style = EyebrowTextStyle, color = scheme.primary.copy(alpha = alpha))
                 Spacer(Modifier.width(Space.sm))
-                OriginPill(fix.origin.label)
+                OriginPill(stringResource(fix.origin.labelRes))
             }
             if (fix.current != null) {
                 Text(

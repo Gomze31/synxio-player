@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens
 
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -308,8 +309,8 @@ private fun TargetCard(
             Spacer(Modifier.height(Space.md))
             if (followAvailable) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
-                    LumenChip(label = RunMode.FOLLOW.label, selected = state.mode == RunMode.FOLLOW, onClick = onFollow)
-                    LumenChip(label = RunMode.LOCKED.label, selected = state.mode == RunMode.LOCKED, onClick = onLockToCadence)
+                    LumenChip(label = stringResource(RunMode.FOLLOW.labelRes), selected = state.mode == RunMode.FOLLOW, onClick = onFollow)
+                    LumenChip(label = stringResource(RunMode.LOCKED.labelRes), selected = state.mode == RunMode.LOCKED, onClick = onLockToCadence)
                 }
                 Spacer(Modifier.height(Space.sm))
             }

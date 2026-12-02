@@ -1,17 +1,19 @@
 package fr.synxio.player.playback.engine
 
+import androidx.annotation.StringRes
+import fr.synxio.player.R
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
 /** Forme du fondu entre deux morceaux. */
-enum class CrossfadeCurve(val label: String, val description: String) {
+enum class CrossfadeCurve(@StringRes val labelRes: Int, @StringRes val descriptionRes: Int) {
     /** `cos` / `sin` : la puissance totale reste constante, pas de creux au milieu. */
-    EQUAL_POWER("Equal-power", "Equal-power : volume perçu constant"),
+    EQUAL_POWER(R.string.enum_crossfade_equal_power, R.string.enum_crossfade_equal_power_desc),
     /** Gains complémentaires en ligne droite : léger creux au milieu. */
-    LINEAR("Linéaire", "Linéaire : simple et prévisible"),
+    LINEAR(R.string.enum_crossfade_linear, R.string.enum_crossfade_linear_desc),
     /** Equal-power au carré : départ et arrivée très doux, somme des gains constante. */
-    SMOOTH("Douce", "Douce : départ et fin progressifs");
+    SMOOTH(R.string.enum_crossfade_smooth, R.string.enum_crossfade_smooth_desc);
 
     companion object {
         fun fromName(name: String?): CrossfadeCurve = entries.firstOrNull { it.name == name } ?: EQUAL_POWER

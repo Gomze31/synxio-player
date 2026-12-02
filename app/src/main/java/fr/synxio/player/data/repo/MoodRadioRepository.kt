@@ -1,14 +1,16 @@
 package fr.synxio.player.data.repo
 
+import androidx.annotation.StringRes
+import fr.synxio.player.R
 import fr.synxio.player.data.media.AudioFeatureAnalyzer
 import fr.synxio.player.data.model.Song
 import javax.inject.Inject
 import javax.inject.Singleton
 
-enum class Mood(val label: String) {
-    SPORT("Sport & Énergie"),
-    RELAXATION("Détente & Calme"),
-    FOCUS("Concentration")
+enum class Mood(@StringRes val labelRes: Int, @StringRes val descriptionRes: Int) {
+    SPORT(R.string.enum_mood_sport, R.string.enum_mood_sport_desc),
+    RELAXATION(R.string.enum_mood_relaxation, R.string.enum_mood_relaxation_desc),
+    FOCUS(R.string.enum_mood_focus, R.string.enum_mood_focus_desc)
 }
 
 @Singleton

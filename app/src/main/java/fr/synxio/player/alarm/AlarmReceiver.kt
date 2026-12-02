@@ -1,5 +1,6 @@
 package fr.synxio.player.alarm
 
+import fr.synxio.player.core.util.AppLocale
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -138,7 +139,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notif_alarm)
             .setContentTitle("Réveil · %02d:%02d".format(alarm.hour, alarm.minute))
-            .setContentText(alarm.sourceKind.label)
+            .setContentText(AppLocale.localized(context).getString(alarm.sourceKind.labelRes))
             .setContentIntent(open)
             .addAction(0, "Arrêter", action(context, ACTION_STOP, alarm.id))
             .addAction(0, "Répéter dans $SNOOZE_MINUTES min", action(context, ACTION_SNOOZE, alarm.id))

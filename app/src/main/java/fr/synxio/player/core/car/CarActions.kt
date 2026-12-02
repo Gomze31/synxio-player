@@ -1,13 +1,16 @@
 package fr.synxio.player.core.car
 
+import androidx.annotation.StringRes
+import fr.synxio.player.R
+
 enum class CarEvent { CONNECTED, DISCONNECTED }
 
 /** Ce que « Lancer la lecture » démarre quand la voiture se connecte. */
-enum class CarPlaySource(val label: String) {
-    RESUME("Reprendre la file"),
-    DAILY_MIX("Mix du jour"),
-    FAVORITES("Favoris en aléatoire"),
-    PLAYLIST("Une playlist"),
+enum class CarPlaySource(@StringRes val labelRes: Int) {
+    RESUME(R.string.enum_carplay_resume),
+    DAILY_MIX(R.string.enum_carplay_daily_mix),
+    FAVORITES(R.string.enum_carplay_favorites),
+    PLAYLIST(R.string.enum_carplay_playlist),
 }
 
 /** Les réglages Voiture, tels que [carActions] les lit. */

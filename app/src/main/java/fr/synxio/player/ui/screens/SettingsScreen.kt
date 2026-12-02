@@ -294,9 +294,9 @@ private fun SettingsSubMenu.getSummary(
     library: fr.synxio.player.data.repo.Library,
 ): String = when (this) {
     SettingsSubMenu.APPEARANCE ->
-        "${settings.themeMode.label()} • ${ThemePreset.fromName(settings.themePreset).label} • ${settings.nowPlayingSkin.label()}"
+        "${settings.themeMode.label()} • ${stringResource(ThemePreset.fromName(settings.themePreset).labelRes)} • ${settings.nowPlayingSkin.label()}"
     SettingsSubMenu.PLAYBACK ->
-        "${if (settings.crossfadeMs > 0) "Fondu ${settings.crossfadeMs / 1000}s (${settings.crossfadeCurve.label})" else "Gapless"} • ${if (settings.autoRewindSec > 0) "Rembobinage ${settings.autoRewindSec}s" else "Direct"}"
+        "${if (settings.crossfadeMs > 0) "Fondu ${settings.crossfadeMs / 1000}s (${stringResource(settings.crossfadeCurve.labelRes)})" else "Gapless"} • ${if (settings.autoRewindSec > 0) "Rembobinage ${settings.autoRewindSec}s" else "Direct"}"
     SettingsSubMenu.CAR ->
         "${if (settings.carAddresses.isEmpty()) "Aucune voiture cochée" else "${settings.carAddresses.size} voiture(s)"} • ${if (settings.carOpenDriveMode) "Mode voiture auto" else "Mode voiture manuel"}"
     SettingsSubMenu.VOLUME ->
@@ -620,8 +620,8 @@ fun SettingsScreen(
                             SegmentedSetting(
                                 title = "Courbe du fondu",
                                 icon = Icons.Rounded.LinearScale,
-                                options = curves.map { it.label },
-                                descriptions = curves.map { it.description },
+                                options = curves.map { stringResource(it.labelRes) },
+                                descriptions = curves.map { stringResource(it.descriptionRes) },
                                 selectedIndex = curves.indexOf(settings.crossfadeCurve),
                                 onSelect = { settingsViewModel.setCrossfadeCurve(curves[it]) },
                             )
@@ -801,7 +801,7 @@ fun SettingsScreen(
                                     GroupDivider()
                                     ChipSetting(
                                         title = "Quoi lancer",
-                                        options = fr.synxio.player.core.car.CarPlaySource.entries.map { it.label },
+                                        options = fr.synxio.player.core.car.CarPlaySource.entries.map { stringResource(it.labelRes) },
                                         selectedIndex = settings.carPlaySource.ordinal,
                                         onSelect = { settingsViewModel.setCarPlaySource(fr.synxio.player.core.car.CarPlaySource.entries[it]) },
                                         icon = Icons.Rounded.Shuffle,
@@ -1528,7 +1528,7 @@ private fun BudsSettings(settings: fr.synxio.player.core.prefs.Settings, setting
     GroupDivider()
     ChipSetting(
         title = "À la connexion, si rien ne joue",
-        options = BudsConnectSource.entries.map { it.label },
+        options = BudsConnectSource.entries.map { stringResource(it.labelRes) },
         selectedIndex = settings.budsConnectSource.ordinal,
         onSelect = { settingsViewModel.setBudsConnectSource(BudsConnectSource.entries[it]) },
         icon = Icons.Rounded.Earbuds,
@@ -1655,7 +1655,7 @@ private fun TapActionSetting(
 ) {
     ChipSetting(
         title = title,
-        options = BudsTapAction.entries.map { if (it == BudsTapAction.DEFAULT) defaultLabel else it.label },
+        options = BudsTapAction.entries.map { if (it == BudsTapAction.DEFAULT) defaultLabel else stringResource(it.labelRes) },
         selectedIndex = selected.ordinal,
         onSelect = { onSelect(BudsTapAction.entries[it]) },
         icon = Icons.Rounded.TouchApp,
@@ -2036,7 +2036,7 @@ private fun ThemePresetPicker(
             label = "presetDescription",
         ) { preset ->
             Text(
-                text = preset.description,
+                text = stringResource(preset.descriptionRes),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
@@ -2134,7 +2134,7 @@ private fun PresetSwatch(
         }
         Spacer(Modifier.height(Space.xs))
         Text(
-            preset.label,
+            stringResource(preset.labelRes),
             style = MaterialTheme.typography.labelMedium,
             color = labelColor,
             maxLines = 1,
@@ -2810,7 +2810,7 @@ private fun MetadataStatusRow(
 ) {
     val title = if (progress.running) {
         buildString {
-            append(progress.phase.label)
+            append(progress.phase.labelRes?.let { stringResource(it) }.orEmpty())
             if (progress.total > 0) append(" · ${progress.done}/${progress.total}")
         }
     } else {

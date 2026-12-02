@@ -1,5 +1,7 @@
 package fr.synxio.player.data.repo
 
+import androidx.annotation.StringRes
+import fr.synxio.player.R
 import android.content.Context
 import android.content.IntentSender
 import android.os.Build
@@ -14,12 +16,12 @@ import javax.inject.Singleton
 import kotlin.math.abs
 
 /** Nature du doublon, qui détermine le degré de confiance. */
-enum class DuplicateKind(val label: String) {
+enum class DuplicateKind(@StringRes val labelRes: Int) {
     /** Même durée à la seconde *et* même taille de fichier : c'est deux fois le même fichier. */
-    IDENTICAL("Fichier identique"),
+    IDENTICAL(R.string.enum_duplicatekind_identical),
 
     /** Mêmes titre et artiste, durées très proches : deux copies du même morceau. */
-    SAME_TRACK("Même morceau"),
+    SAME_TRACK(R.string.enum_duplicatekind_same_track),
 }
 
 /**

@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.components
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
@@ -81,7 +82,7 @@ fun MetadataProgressPill(progress: EnrichProgress, modifier: Modifier = Modifier
         }
         Column(Modifier.weight(1f)) {
             Text(
-                text = progress.phase.label.uppercase(),
+                text = (progress.phase.labelRes?.let { stringResource(it) } ?: "").uppercase(),
                 style = EyebrowTextStyle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

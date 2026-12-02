@@ -1,5 +1,7 @@
 package fr.synxio.player.buds
 
+import androidx.annotation.StringRes
+import fr.synxio.player.R
 import android.bluetooth.BluetoothCodecConfig
 import android.view.KeyEvent
 import fr.synxio.player.playback.AudioOutputs
@@ -13,21 +15,21 @@ enum class BudsModel(val displayName: String, val curveId: String?) {
 }
 
 /** Action d'un toucher des Buds, à la place de suivant (double) ou précédent (triple). */
-enum class BudsTapAction(val label: String) {
-    DEFAULT("Par défaut"),
-    FAVORITE("Favori"),
-    SEEK_FORWARD("+10 s"),
-    SEEK_BACK("−10 s"),
-    RESTART("Début du titre"),
-    SHUFFLE("Aléatoire"),
+enum class BudsTapAction(@StringRes val labelRes: Int) {
+    DEFAULT(R.string.enum_budstap_default),
+    FAVORITE(R.string.enum_budstap_favorite),
+    SEEK_FORWARD(R.string.enum_budstap_seek_forward),
+    SEEK_BACK(R.string.enum_budstap_seek_back),
+    RESTART(R.string.enum_budstap_restart),
+    SHUFFLE(R.string.enum_budstap_shuffle),
 }
 
 /** Ce que lance la connexion des Buds quand rien ne joue. */
-enum class BudsConnectSource(val label: String) {
-    NONE("Rien"),
-    DAILY_MIX("Mix du jour"),
-    FAVORITES("Favoris"),
-    SHUFFLE("Aléatoire"),
+enum class BudsConnectSource(@StringRes val labelRes: Int) {
+    NONE(R.string.enum_budsconnect_none),
+    DAILY_MIX(R.string.enum_budsconnect_daily_mix),
+    FAVORITES(R.string.enum_budsconnect_favorites),
+    SHUFFLE(R.string.enum_budsconnect_shuffle),
 }
 
 /** Types de codec absents des constantes publiques. */

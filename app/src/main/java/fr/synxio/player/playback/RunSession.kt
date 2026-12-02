@@ -1,5 +1,7 @@
 package fr.synxio.player.playback
 
+import androidx.annotation.StringRes
+import fr.synxio.player.R
 import fr.synxio.player.data.model.RunTarget
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -10,7 +12,7 @@ import javax.inject.Singleton
 import kotlin.math.roundToInt
 
 /** « Suivre » : la cible suit la cadence ; « Verrouillé » : la cible est choisie à la main. */
-enum class RunMode(val label: String) { FOLLOW("Suivre"), LOCKED("Verrouillé") }
+enum class RunMode(@StringRes val labelRes: Int) { FOLLOW(R.string.enum_runmode_follow), LOCKED(R.string.enum_runmode_locked) }
 
 /**
  * État de la course au tempo, partagé entre l'écran et le service. L'écran écrit la

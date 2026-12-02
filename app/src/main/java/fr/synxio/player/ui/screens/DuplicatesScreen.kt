@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens
 
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -454,7 +455,7 @@ private fun GroupCard(
             Spacer(Modifier.width(Space.sm))
             // Simple étiquette : le type de doublon s'affiche, il ne se clique pas.
             Text(
-                group.kind.label,
+                stringResource(group.kind.labelRes),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier

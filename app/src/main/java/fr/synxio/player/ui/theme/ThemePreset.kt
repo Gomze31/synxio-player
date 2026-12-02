@@ -1,5 +1,7 @@
 package fr.synxio.player.ui.theme
 
+import androidx.annotation.StringRes
+import fr.synxio.player.R
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -19,8 +21,8 @@ import androidx.compose.ui.graphics.Color
  * @param baseLight tonalité de fond en mode clair (papier chaud, blanc pur…)
  */
 enum class ThemePreset(
-    val label: String,
-    val description: String,
+    @StringRes val labelRes: Int,
+    @StringRes val descriptionRes: Int,
     val accentDark: Color,
     val accentLight: Color,
     val baseDark: Color,
@@ -28,67 +30,67 @@ enum class ThemePreset(
     val baseLight: Color = Color(0xFFFBF8FF),
 ) {
     SYNXIO(
-        label = "Lumen",
-        description = "Braise et magenta sur encre profonde — la signature Synxio",
+        labelRes = R.string.enum_themepreset_synxio,
+        descriptionRes = R.string.enum_themepreset_synxio_desc,
         accentDark = Color(0xFFFF8A4C),
         accentLight = Color(0xFFC2410C),
         baseDark = Color(0xFF0C0A10),
         baseLight = Color(0xFFFAF6F1),
     ),
     NOIR(
-        label = "Noir",
-        description = "Noir absolu, surfaces plates, accent blanc — minimal",
+        labelRes = R.string.enum_themepreset_noir,
+        descriptionRes = R.string.enum_themepreset_noir_desc,
         accentDark = Color(0xFFF2F2F5),
         accentLight = Color(0xFF1A1A1A),
         baseDark = Color(0xFF000000),
         flat = true,
     ),
     CARBONE(
-        label = "Carbone",
-        description = "Anthracite mat et ambre chaud",
+        labelRes = R.string.enum_themepreset_carbone,
+        descriptionRes = R.string.enum_themepreset_carbone_desc,
         accentDark = Color(0xFFFFB74D),
         accentLight = Color(0xFFB25E00),
         baseDark = Color(0xFF121212),
         flat = true,
     ),
     NUIT(
-        label = "Nuit",
-        description = "Bleu profond et cyan lumineux",
+        labelRes = R.string.enum_themepreset_nuit,
+        descriptionRes = R.string.enum_themepreset_nuit_desc,
         accentDark = Color(0xFF5CE1E6),
         accentLight = Color(0xFF00707A),
         baseDark = Color(0xFF080D14),
     ),
     BRAISE(
-        label = "Braise",
-        description = "Noir charbon traversé d'orange",
+        labelRes = R.string.enum_themepreset_braise,
+        descriptionRes = R.string.enum_themepreset_braise_desc,
         accentDark = Color(0xFFFF7043),
         accentLight = Color(0xFFC1391A),
         baseDark = Color(0xFF0E0A09),
     ),
     FORET(
-        label = "Forêt",
-        description = "Vert végétal sur fond profond",
+        labelRes = R.string.enum_themepreset_foret,
+        descriptionRes = R.string.enum_themepreset_foret_desc,
         accentDark = Color(0xFF6FE39B),
         accentLight = Color(0xFF00713C),
         baseDark = Color(0xFF08110C),
     ),
     ROSE(
-        label = "Rose",
-        description = "Magenta doux et surfaces tièdes",
+        labelRes = R.string.enum_themepreset_rose,
+        descriptionRes = R.string.enum_themepreset_rose_desc,
         accentDark = Color(0xFFFF6BB8),
         accentLight = Color(0xFFB4275F),
         baseDark = Color(0xFF140A10),
     ),
     OR(
-        label = "Or",
-        description = "Doré sobre, contraste élevé",
+        labelRes = R.string.enum_themepreset_or,
+        descriptionRes = R.string.enum_themepreset_or_desc,
         accentDark = Color(0xFFE3C46B),
         accentLight = Color(0xFF7A5C00),
         baseDark = Color(0xFF0F0D08),
     ),
     IRIS(
-        label = "Iris",
-        description = "Violet électrique sur gris froid — l'ancien Synxio",
+        labelRes = R.string.enum_themepreset_iris,
+        descriptionRes = R.string.enum_themepreset_iris_desc,
         accentDark = Color(0xFF9B6BFF),
         accentLight = Color(0xFF6A3CD1),
         baseDark = Color(0xFF0B0B0F),

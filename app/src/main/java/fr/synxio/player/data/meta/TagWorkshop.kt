@@ -1,29 +1,31 @@
 package fr.synxio.player.data.meta
 
+import androidx.annotation.StringRes
+import fr.synxio.player.R
 import fr.synxio.player.data.media.tidyTag
 import java.util.Calendar
 
 /** Champ que l'atelier peut écrire dans un fichier. */
-enum class FixField(val label: String) {
-    TITLE("Titre"),
-    ARTIST("Artiste"),
-    ALBUM("Album"),
-    ALBUM_ARTIST("Artiste de l'album"),
-    YEAR("Année"),
-    GENRE("Genre"),
-    TRACK("N° de piste"),
-    ARTWORK("Pochette"),
+enum class FixField(@StringRes val labelRes: Int) {
+    TITLE(R.string.enum_fixfield_title),
+    ARTIST(R.string.enum_fixfield_artist),
+    ALBUM(R.string.enum_fixfield_album),
+    ALBUM_ARTIST(R.string.enum_fixfield_album_artist),
+    YEAR(R.string.enum_fixfield_year),
+    GENRE(R.string.enum_fixfield_genre),
+    TRACK(R.string.enum_fixfield_track),
+    ARTWORK(R.string.enum_fixfield_artwork),
 }
 
 /** D'où vient la valeur proposée, en mots pour l'utilisateur. */
-enum class FixOrigin(val label: String) {
-    ENCODING("Accents réparés"),
-    CLEANUP("Nettoyage"),
-    INDEX("Index Android"),
-    FILE_NAME("Nom du fichier"),
-    ONLINE("MusicBrainz"),
-    FOLDER_IMAGE("Image du dossier"),
-    COVER_ART("Cover Art Archive"),
+enum class FixOrigin(@StringRes val labelRes: Int) {
+    ENCODING(R.string.enum_fixorigin_encoding),
+    CLEANUP(R.string.enum_fixorigin_cleanup),
+    INDEX(R.string.enum_fixorigin_index),
+    FILE_NAME(R.string.enum_fixorigin_file_name),
+    ONLINE(R.string.enum_fixorigin_online),
+    FOLDER_IMAGE(R.string.enum_fixorigin_folder_image),
+    COVER_ART(R.string.enum_fixorigin_cover_art),
 }
 
 /** Une valeur à écrire dans un fichier. [doubt] non nul : à vérifier, décochée d'office. */
