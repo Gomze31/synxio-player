@@ -1092,13 +1092,15 @@ fun SettingsScreen(
                         }
 
                         group(1, "language", "Langue") {
-                            val selected = remember { fr.synxio.player.core.util.AppLocale.selectedChoice() }
+                            var selected by remember { mutableStateOf(fr.synxio.player.core.util.AppLocale.selectedChoice()) }
                             SegmentedSetting(
                                 title = "Langue de l'application",
                                 options = listOf("Système", "Français", "English"),
                                 selectedIndex = fr.synxio.player.core.util.AppLanguageChoice.entries.indexOf(selected),
                                 onSelect = { index ->
-                                    settingsViewModel.setAppLanguage(fr.synxio.player.core.util.AppLanguageChoice.entries[index])
+                                    val choice = fr.synxio.player.core.util.AppLanguageChoice.entries[index]
+                                    selected = choice
+                                    settingsViewModel.setAppLanguage(choice)
                                 },
                                 icon = Icons.Rounded.Language,
                                 descriptions = listOf(

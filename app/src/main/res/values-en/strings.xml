@@ -136,4 +136,9 @@
     <string name="bookmarks_note_label">Note (optional)</string>
     <string name="bookmarks_add_confirm">Add</string>
     <string name="bookmarks_open">Go to bookmark</string>
+    <string name="lists_favorite">Favorite</string>
+    <string name="lists_options_for">Options for %s</string>
+    <string name="lists_open_album">Open album</string>
+    <string name="lists_open_artist">Open artist</string>
+    <string name="lists_options">Options</string>
 </resources>

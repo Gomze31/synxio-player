@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.viewmodel
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,6 +28,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+private const val TAG = "SettingsViewModel"
+
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settings: SettingsRepository,
@@ -51,7 +54,10 @@ class SettingsViewModel @Inject constructor(
     fun setAppLanguage(choice: fr.synxio.player.core.util.AppLanguageChoice) {
         if (choice == fr.synxio.player.core.util.AppLocale.selectedChoice()) return
         fr.synxio.player.core.util.AppLocale.apply(choice)
-        appScope.launch { runCatching { widgetUpdater.refresh() } }
+        appScope.launch {
+            runCatching { widgetUpdater.refresh() }
+                .onFailure { Log.w(TAG, "Widgets non rafraîchis après changement de langue", it) }
+        }
     }
 
     // ========================================================================

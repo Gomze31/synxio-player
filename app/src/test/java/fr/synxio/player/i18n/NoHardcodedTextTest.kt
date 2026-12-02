@@ -114,7 +114,7 @@ class NoHardcodedTextTest {
         val IGNORED_LINE = listOf("Log.", "diagnostics.log(", "Diagnostics.Level", "Timber.")
         val LITERAL = Regex(""""((?:[^"\\]|\\.)*)"""")
         val FRENCH = Regex(
-            """«|»|[éèêëàâçùûîïôœÉÈÊÀÂÇÙÛÎÔŒ]|\b(?:le|la|les|des|une?|du|au|aux|et|ou|pour|avec|sans|comme|titres?|lecture|aucune?|cette?|tous|toutes)\b""",
+            """«|»|[éèêëàâçùûîïôœÉÈÊÀÂÇÙÛÎÔŒ]|\b(?:le|la|les|des|une?|du|au|aux|et|ou|pour|avec|sans|comme|titres?|lecture|aucune?|cette?|tous|toutes|de|ouvrir|lire|favoris?|options?)\b|\bl'|\bd'""",
             RegexOption.IGNORE_CASE,
         )
     }

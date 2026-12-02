@@ -141,4 +141,9 @@
     <string name="bookmarks_note_label">Note (facultative)</string>
     <string name="bookmarks_add_confirm">Ajouter</string>
     <string name="bookmarks_open">Aller au signet</string>
+    <string name="lists_favorite">Favori</string>
+    <string name="lists_options_for">Options de %s</string>
+    <string name="lists_open_album">Ouvrir l\'album</string>
+    <string name="lists_open_artist">Ouvrir l\'artiste</string>
+    <string name="lists_options">Options</string>
 </resources>

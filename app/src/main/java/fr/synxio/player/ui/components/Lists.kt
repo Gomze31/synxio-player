@@ -41,8 +41,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.core.util.asDuration
-import fr.synxio.player.core.util.pluralAlbums
-import fr.synxio.player.core.util.pluralSongs
+import fr.synxio.player.ui.text.albumsCount
+import fr.synxio.player.ui.text.songsCount
 import fr.synxio.player.data.model.Album
 import fr.synxio.player.data.model.Artist
 import fr.synxio.player.data.model.Folder
@@ -109,10 +109,10 @@ fun SongRow(
             )
             .combinedClickable(
                 onClick = onClick,
-                onClickLabel = "Lire",
+                onClickLabel = stringResource(R.string.common_action_play),
                 role = Role.Button,
                 onLongClick = onLongClick,
-                onLongClickLabel = if (onLongClick != null) "Options" else null,
+                onLongClickLabel = if (onLongClick != null) stringResource(R.string.lists_options) else null,
             )
             .then(
                 if (isCurrent) Modifier.semantics {
@@ -162,7 +162,7 @@ fun SongRow(
                     Row {
                         Icon(
                             imageVector = Icons.Rounded.Favorite,
-                            contentDescription = "Favori",
+                            contentDescription = stringResource(R.string.lists_favorite),
                             tint = SynxioTheme.colors.favorite,
                             modifier = Modifier.size(14.dp),
                         )
@@ -187,7 +187,7 @@ fun SongRow(
 
         if (onMenuClick != null) {
             IconButton(onClick = onMenuClick, modifier = Modifier.size(Space.touchTarget)) {
-                Icon(Icons.Rounded.MoreVert, contentDescription = "Options de ${song.title}")
+                Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.lists_options_for, song.title))
             }
         }
     }
@@ -210,10 +210,10 @@ fun AlbumCard(
             .clip(SynxioShape.artworkMd)
             .combinedClickable(
                 onClick = onClick,
-                onClickLabel = "Ouvrir l'album",
+                onClickLabel = stringResource(R.string.lists_open_album),
                 role = Role.Button,
                 onLongClick = onLongClick,
-                onLongClickLabel = if (onLongClick != null) "Options" else null,
+                onLongClickLabel = if (onLongClick != null) stringResource(R.string.lists_options) else null,
             )
             .padding(Space.sm),
     ) {
@@ -253,7 +253,7 @@ fun ArtistCard(
         modifier = modifier
             .pressBounce()
             .clip(SynxioShape.artworkMd)
-            .clickable(onClickLabel = "Ouvrir l'artiste", role = Role.Button, onClick = onClick)
+            .clickable(onClickLabel = stringResource(R.string.lists_open_artist), role = Role.Button, onClick = onClick)
             .padding(Space.sm),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -274,7 +274,7 @@ fun ArtistCard(
             textAlign = TextAlign.Center,
         )
         Text(
-            text = artist.albumCount.pluralAlbums(),
+            text = albumsCount(artist.albumCount),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -287,7 +287,7 @@ fun ArtistCard(
 fun GenreRow(genre: Genre, onClick: () -> Unit, modifier: Modifier = Modifier) {
     SimpleRow(
         title = genre.name,
-        subtitle = genre.songCount.pluralSongs(),
+        subtitle = songsCount(genre.songCount),
         onClick = onClick,
         onClickLabel = stringResource(R.string.lists_open_genre),
         modifier = modifier,
@@ -309,7 +309,7 @@ fun PlaylistRow(
 ) {
     SimpleRow(
         title = playlist.name,
-        subtitle = "${playlist.songCount.pluralSongs()} · ${playlist.durationMs.asDuration()}",
+        subtitle = "${songsCount(playlist.songCount)} · ${playlist.durationMs.asDuration()}",
         onClick = onClick,
         onClickLabel = stringResource(R.string.lists_open_playlist),
         modifier = modifier,
@@ -329,7 +329,7 @@ fun PlaylistRow(
 fun FolderRow(folder: Folder, onClick: () -> Unit, modifier: Modifier = Modifier) {
     SimpleRow(
         title = folder.name,
-        subtitle = "${folder.songCount.pluralSongs()} · ${folder.path}",
+        subtitle = "${songsCount(folder.songCount)} · ${folder.path}",
         onClick = onClick,
         onClickLabel = stringResource(R.string.lists_open_folder),
         modifier = modifier,
@@ -391,7 +391,7 @@ private fun SimpleRow(
         }
         if (onMenuClick != null) {
             IconButton(onClick = onMenuClick, modifier = Modifier.size(Space.touchTarget)) {
-                Icon(Icons.Rounded.MoreVert, contentDescription = "Options de $title")
+                Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.lists_options_for, title))
             }
         }
     }
