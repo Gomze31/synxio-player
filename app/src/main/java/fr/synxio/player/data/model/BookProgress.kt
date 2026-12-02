@@ -1,8 +1,8 @@
 package fr.synxio.player.data.model
 
 import androidx.compose.runtime.Immutable
+import fr.synxio.player.R
 import fr.synxio.player.core.util.asDuration
-import fr.synxio.player.core.util.asLongDuration
 import fr.synxio.player.data.db.PodcastProgressEntity
 import fr.synxio.player.data.media.Chapter
 
@@ -228,22 +228,22 @@ fun List<BookChapter>.nextAfter(progress: BookProgress): BookChapter? = getOrNul
 fun BookProgress.msToChapterEnd(speed: Float): Long =
     ((chapterDurationMs - chapterPositionMs).coerceAtLeast(0L) / speed.coerceAtLeast(0.25f)).toLong()
 
-/** `Chapitre 3 sur 12`. */
-fun BookProgress.chapterLabel(): String = "Chapitre ${chapterIndex + 1} sur $chapterCount"
+/** « Chapitre 3 sur 12 ». */
+fun BookProgress.chapterText(): UiText = res(R.string.book_chapter_of, chapterIndex + 1, chapterCount)
 
 /**
- * Temps restant du livre : `encore 2 h 10 min`. « encore » plutôt que « restantes »
+ * Temps restant du livre : « encore 2 h 10 min ». « encore » plutôt que « restantes »
  * évite l'accord (« 1 h restante », « 2 h restantes »).
  */
-fun BookProgress.remainingLabel(): String = when {
-    finished -> "Terminé"
-    remainingMs < 60_000L -> "moins d'une minute"
-    else -> "encore ${remainingMs.asLongDuration()}"
+fun BookProgress.remainingText(): UiText = when {
+    finished -> res(R.string.book_finished)
+    remainingMs < 60_000L -> res(R.string.book_under_a_minute)
+    else -> res(R.string.book_remaining, UiText.Duration(remainingMs))
 }
 
 /** Ligne d'état d'un livre dans la liste : où en est l'écoute, sinon rien (`null`). */
-fun BookProgress.statusLabel(): String? = when {
-    finished -> "Terminé · ${if (chapterCount <= 1) "$chapterCount chapitre" else "$chapterCount chapitres"}"
+fun BookProgress.statusText(): UiText? = when {
+    finished -> UiText.Join(listOf(res(R.string.book_finished), plural(R.plurals.book_chapters_count, chapterCount)))
     !started -> null
-    else -> "${chapterLabel()} · ${remainingLabel()}"
+    else -> UiText.Join(listOf(chapterText(), remainingText()))
 }

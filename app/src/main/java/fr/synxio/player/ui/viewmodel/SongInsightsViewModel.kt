@@ -2,6 +2,8 @@ package fr.synxio.player.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.synxio.player.core.util.AppLocale
+import fr.synxio.player.data.model.KeyNames
 import fr.synxio.player.data.model.Song
 import fr.synxio.player.data.repo.LoudnessRepository
 import fr.synxio.player.data.repo.MusicRepository
@@ -29,7 +31,7 @@ data class SongInsights(
     val traits: fr.synxio.player.data.model.TrackTraits? = null,
 ) {
     val bpmLabel: String? get() = traits?.takeIf { it.hasBpm }?.let { "${it.bpm.roundToInt()} BPM" }
-    val keyLabel: String? get() = traits?.takeIf { it.hasKey }?.let { "${it.keyName} (${it.camelot})" }
+    val keyLabel: String? get() = traits?.takeIf { it.hasKey }?.let { "${KeyNames.label(it.keyIndex, AppLocale.current())} (${it.camelot})" }
     val energyLabel: String? get() = traits?.let { t ->
         val filled = (t.energy * 5).roundToInt().coerceIn(0, 5)
         "●".repeat(filled) + "○".repeat(5 - filled)

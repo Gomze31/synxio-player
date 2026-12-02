@@ -72,12 +72,12 @@ import fr.synxio.player.data.model.Folder
 import fr.synxio.player.data.model.Song
 import fr.synxio.player.data.model.bookChapters
 import fr.synxio.player.data.model.bookPlace
+import fr.synxio.player.data.model.chapterText
+import fr.synxio.player.data.model.remainingText
+import fr.synxio.player.data.model.statusText
 import fr.synxio.player.ui.components.BookmarkRow
-import fr.synxio.player.data.model.chapterLabel
 import fr.synxio.player.data.model.inBookOrder
 import fr.synxio.player.ui.components.BookChaptersSheet
-import fr.synxio.player.data.model.remainingLabel
-import fr.synxio.player.data.model.statusLabel
 import fr.synxio.player.ui.components.Artwork
 import fr.synxio.player.ui.components.BrandProgressBar
 import fr.synxio.player.ui.components.EmptyState
@@ -86,6 +86,7 @@ import fr.synxio.player.ui.components.ScreenHeader
 import fr.synxio.player.ui.components.SkeletonSongRow
 import fr.synxio.player.ui.components.enterCascade
 import fr.synxio.player.ui.components.pressBounce
+import fr.synxio.player.ui.text.resolve
 import fr.synxio.player.ui.theme.LocalReduceMotion
 import fr.synxio.player.ui.theme.Motion
 import fr.synxio.player.ui.theme.Space
@@ -263,7 +264,7 @@ private fun BookRow(
     val scheme = MaterialTheme.colorScheme
     val chapters = book.songCount
     val duration = remember(book) { book.songs.sumOf { it.durationMs }.asLongDuration() }
-    val status = progress?.statusLabel()
+    val status = progress?.statusText()?.resolve()
     Row(
         modifier
             .pressBounce(0.98f)
@@ -399,7 +400,7 @@ fun BookProgressCard(progress: BookProgress, modifier: Modifier = Modifier) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                if (progress.finished) "Livre terminé" else progress.chapterLabel(),
+                if (progress.finished) "Livre terminé" else progress.chapterText().resolve(),
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
@@ -432,7 +433,7 @@ fun BookProgressCard(progress: BookProgress, modifier: Modifier = Modifier) {
                 modifier = Modifier.weight(1f),
             )
             Text(
-                progress.remainingLabel(),
+                progress.remainingText().resolve(),
                 style = MaterialTheme.typography.bodySmall.merge(TabularNumbers),
                 color = scheme.onSurfaceVariant,
             )

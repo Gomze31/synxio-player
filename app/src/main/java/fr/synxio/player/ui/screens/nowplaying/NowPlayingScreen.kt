@@ -111,13 +111,13 @@ import fr.synxio.player.core.util.asDuration
 import fr.synxio.player.data.model.NowPlayingSkin
 import fr.synxio.player.data.model.RepeatMode
 import fr.synxio.player.data.model.Song
-import fr.synxio.player.data.model.chapterLabel
+import fr.synxio.player.data.model.chapterText
 import fr.synxio.player.data.model.previousFrom
 import fr.synxio.player.data.model.nextAfter
 import fr.synxio.player.data.model.msToChapterEnd
 import androidx.compose.material.icons.automirrored.rounded.List
 import fr.synxio.player.data.model.inBookOrder
-import fr.synxio.player.data.model.remainingLabel
+import fr.synxio.player.data.model.remainingText
 import fr.synxio.player.playback.AudioOutput
 import fr.synxio.player.playback.AudioOutputKind
 import fr.synxio.player.playback.PlayerPosition
@@ -135,6 +135,8 @@ import fr.synxio.player.ui.components.SharedKeys
 import fr.synxio.player.ui.components.ToggleIconButton
 import fr.synxio.player.ui.components.pressBounce
 import fr.synxio.player.ui.components.sharedPlayerElement
+import fr.synxio.player.ui.text.resolve
+import fr.synxio.player.ui.text.resolveOrEmpty
 import fr.synxio.player.ui.theme.EyebrowTextStyle
 import fr.synxio.player.ui.theme.LocalArtworkColors
 import fr.synxio.player.ui.theme.LocalGlowEffects
@@ -465,7 +467,7 @@ fun NowPlayingScreen(
                 if (state.flowActive && state.flowReason != null) {
                     Spacer(Modifier.height(Space.xs))
                     Text(
-                        text = "Pourquoi ce titre : ${state.flowReason}",
+                        text = "Pourquoi ce titre : ${state.flowReason.resolveOrEmpty()}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -1285,7 +1287,7 @@ private fun BookControls(
     val muted = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
 
     Text(
-        text = "${book.chapterLabel()} · ${book.percent} % · ${book.remainingLabel()}",
+        text = "${book.chapterText().resolve()} · ${book.percent} % · ${book.remainingText().resolve()}",
         style = MaterialTheme.typography.bodyMedium.merge(fr.synxio.player.ui.theme.TabularNumbers),
         color = muted,
         maxLines = 1,

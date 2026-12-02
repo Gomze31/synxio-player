@@ -63,6 +63,8 @@ class TrackDspTest {
         assertEquals("8A", KeyNames.camelot(21))
         assertEquals("9B", KeyNames.camelot(7))
         assertEquals("la mineur", KeyNames.french(21))
+        assertEquals("A minor", KeyNames.english(KeyNames.parse("la mineur")!!))
+        assertEquals(KeyNames.parse("la mineur"), KeyNames.parse("A minor"))
         assertEquals(21, KeyNames.parse("8A"))
         assertEquals(0, KeyNames.parse("Do majeur"))
         assertEquals(1, KeyNames.distance(0, 21))

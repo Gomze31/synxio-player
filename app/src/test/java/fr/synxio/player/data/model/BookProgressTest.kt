@@ -1,5 +1,6 @@
 package fr.synxio.player.data.model
 
+import fr.synxio.player.R
 import fr.synxio.player.data.db.PodcastProgressEntity
 import fr.synxio.player.data.media.Chapter
 import fr.synxio.player.song
@@ -30,7 +31,7 @@ class BookProgressTest {
         assertEquals(0L, p.elapsedMs)
         assertEquals(3_600_000L, p.totalMs)
         assertFalse(p.started)
-        assertNull(p.statusLabel())
+        assertNull(p.statusText())
     }
 
     @Test
@@ -51,7 +52,10 @@ class BookProgressTest {
         assertEquals(900_000L, p.elapsedMs)
         assertEquals(2_700_000L, p.remainingMs)
         assertEquals(25, p.percent)
-        assertEquals("Chapitre 2 sur 3 · encore 45 min", p.statusLabel())
+        assertEquals(
+            UiText.Join(listOf(res(R.string.book_chapter_of, 2, 3), res(R.string.book_remaining, UiText.Duration(45 * 60_000L)))),
+            p.statusText(),
+        )
     }
 
     @Test
@@ -80,8 +84,11 @@ class BookProgressTest {
         assertTrue(p.finished)
         assertEquals(1f, p.fraction)
         assertEquals(100, p.percent)
-        assertEquals("Terminé", p.remainingLabel())
-        assertEquals("Terminé · 3 chapitres", p.statusLabel())
+        assertEquals(res(R.string.book_finished), p.remainingText())
+        assertEquals(
+            UiText.Join(listOf(res(R.string.book_finished), plural(R.plurals.book_chapters_count, 3))),
+            p.statusText(),
+        )
     }
 
     @Test
@@ -105,7 +112,7 @@ class BookProgressTest {
         assertEquals(2, p.chapterIndex)
         assertEquals(2_700_000L, p.elapsedMs)
         assertEquals(75, p.percent)
-        assertEquals("Chapitre 3 sur 3", p.chapterLabel())
+        assertEquals(res(R.string.book_chapter_of, 3, 3), p.chapterText())
         assertNull(BookProgress.live(chapters, currentSongId = 42, positionMs = 0))
     }
 
@@ -123,9 +130,9 @@ class BookProgressTest {
     @Test
     fun `temps restant - moins d'une minute et heures`() {
         val almost = BookProgress.live(chapters, currentSongId = 3, positionMs = 1_770_000)!!
-        assertEquals("moins d'une minute", almost.remainingLabel())
+        assertEquals(res(R.string.book_under_a_minute), almost.remainingText())
         val start = BookProgress.live(chapters, currentSongId = 1, positionMs = 0)!!
-        assertEquals("encore 1 h", start.remainingLabel())
+        assertEquals(res(R.string.book_remaining, UiText.Duration(3_600_000L)), start.remainingText())
     }
 
     @Test
@@ -168,7 +175,7 @@ class BookProgressTest {
         assertEquals(900_000L, p.chapterDurationMs)
         assertEquals(0, p.fileIndex)
         assertEquals(2_000_000L, p.filePositionMs)
-        assertEquals("Chapitre 3 sur 4", p.chapterLabel())
+        assertEquals(res(R.string.book_chapter_of, 3, 4), p.chapterText())
     }
 
     @Test

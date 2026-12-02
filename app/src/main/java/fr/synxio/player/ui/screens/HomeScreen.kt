@@ -61,10 +61,11 @@ import fr.synxio.player.data.model.BookProgress
 import fr.synxio.player.data.model.DailyMixKind
 import fr.synxio.player.data.model.Insights
 import fr.synxio.player.data.model.Song
+import fr.synxio.player.data.model.UiText
 import fr.synxio.player.data.model.bookToResume
-import fr.synxio.player.data.model.chapterLabel
+import fr.synxio.player.data.model.chapterText
 import fr.synxio.player.data.model.inBookOrder
-import fr.synxio.player.data.model.remainingLabel
+import fr.synxio.player.data.model.remainingText
 import fr.synxio.player.data.repo.SmartPlaylist
 import fr.synxio.player.data.repo.SmartPlaylistId
 import fr.synxio.player.ui.components.AlbumCard
@@ -84,6 +85,7 @@ import fr.synxio.player.ui.components.SkeletonCard
 import fr.synxio.player.ui.components.enterCascade
 import fr.synxio.player.ui.components.pressBounce
 import fr.synxio.player.ui.components.shimmer
+import fr.synxio.player.ui.text.resolve
 import fr.synxio.player.ui.theme.EyebrowTextStyle
 import fr.synxio.player.ui.theme.LocalArtworkColors
 import fr.synxio.player.ui.theme.LocalReduceMotion
@@ -347,8 +349,8 @@ fun HomeScreen(
                     ) {
                         itemsIndexed(mixRow, key = { _, it -> it.key }) { i, mix ->
                             MosaicCard(
-                                title = mix.title,
-                                subtitle = mix.subtitle,
+                                title = mix.title.resolve(),
+                                subtitle = mix.subtitle.resolve(),
                                 artworkUris = mix.artworkUris,
                                 onClickLabel = "Lancer le mix",
                                 // Un mix est fait pour être écouté tel quel : le toucher
@@ -382,8 +384,8 @@ fun HomeScreen(
                         if (flowMix != null) {
                             item(key = flowMix.key) {
                                 MosaicCard(
-                                    title = flowMix.title,
-                                    subtitle = flowMix.subtitle,
+                                    title = flowMix.title.resolve(),
+                                    subtitle = flowMix.subtitle.resolve(),
                                     artworkUris = flowMix.artworkUris,
                                     onClickLabel = "Lancer le Flow du jour",
                                     onClick = { viewModel.play(flowMix.songs) },
@@ -439,14 +441,15 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(Space.md),
                     ) {
                         itemsIndexed(memories, key = { _, it -> it.key }) { i, memory ->
+                            val context = LocalContext.current
                             MosaicCard(
-                                title = memory.title,
-                                subtitle = memory.subtitle,
+                                title = memory.title.resolve(),
+                                subtitle = memory.subtitle.resolve(),
                                 artworkUris = memory.artworkUris,
                                 onClickLabel = "Écouter",
                                 onClick = { viewModel.play(memory.songs) },
                                 // Appui long : la carte devient une playlist, nommée comme elle.
-                                onLongClick = { viewModel.createPlaylist(memory.title, memory.songs) },
+                                onLongClick = { viewModel.createPlaylist(memory.title.resolve(context), memory.songs) },
                                 modifier = Modifier
                                     .animateItem()
                                     .enterCascade(i, "memory-${memory.key}"),
@@ -685,7 +688,7 @@ private fun ResumeBookCard(
             )
             Spacer(Modifier.height(Space.xxs))
             Text(
-                "${progress.chapterLabel()} · ${progress.remainingLabel()}",
+                UiText.Join(listOf(progress.chapterText(), progress.remainingText())).resolve(),
                 style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers),
                 color = scheme.onSurfaceVariant,
                 maxLines = 1,

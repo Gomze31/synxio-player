@@ -373,4 +373,53 @@
     <string name="enum_themepreset_or_desc">Understated gold, high contrast</string>
     <string name="enum_themepreset_iris">Iris</string>
     <string name="enum_themepreset_iris_desc">Electric violet on cool gray — the former Synxio</string>
+
+    <!-- Pure engines -->
+    <string name="flow_fact_unanalysed">song not analysed</string>
+    <string name="flow_fact_bpm">%1$d → %2$d BPM</string>
+    <string name="flow_fact_key_same">%1$s, same key</string>
+    <string name="flow_fact_key_relative">%1$s → %2$s, relative keys</string>
+    <string name="flow_fact_key_neighbor">%1$s → %2$s, neighbouring keys</string>
+    <string name="flow_fact_key_close">%1$s → %2$s, close keys</string>
+    <string name="flow_fact_key_far">%1$s → %2$s, distant keys</string>
+    <string name="flow_fact_energy_same">same energy</string>
+    <string name="flow_fact_energy_up">energy +%1$.1f</string>
+    <string name="flow_fact_energy_down">energy −%1$.1f</string>
+    <string name="book_chapter_of">Chapter %1$d of %2$d</string>
+    <string name="book_finished">Finished</string>
+    <string name="book_under_a_minute">under a minute</string>
+    <string name="book_remaining">%1$s left</string>
+    <plurals name="book_chapters_count">
+        <item quantity="one">%d chapter</item>
+        <item quantity="other">%d chapters</item>
+    </plurals>
+    <string name="mix_daily_title">Your daily mix</string>
+    <string name="mix_daily_subtitle">Your classics and a few songs to rediscover</string>
+    <string name="mix_flow_title">Daily Flow</string>
+    <string name="mix_flow_subtitle">%1$d songs that flow together, %2$d → %3$d → %4$d BPM</string>
+    <string name="mix_discovery_title">Daily discovery</string>
+    <string name="mix_discovery_subtitle">Songs from your library you almost never play</string>
+    <string name="mix_artist_subtitle">%1$s and songs in the same vein</string>
+    <string name="mix_similar_title">In the vein of %1$s</string>
+    <string name="mix_similar_subtitle">Songs that sound like this week\'s crush</string>
+    <plurals name="memory_thatday_title">
+        <item quantity="one">On this day, %d year ago</item>
+        <item quantity="other">On this day, %d years ago</item>
+    </plurals>
+    <plurals name="memory_thatday_subtitle">
+        <item quantity="one">%d song played on this day</item>
+        <item quantity="other">%d songs played on this day</item>
+    </plurals>
+    <string name="memory_capsule_title">Capsule: %1$s %2$d</string>
+    <plurals name="memory_capsule_subtitle">
+        <item quantity="one">%d most played song that month</item>
+        <item quantity="other">%d most played songs that month</item>
+    </plurals>
+    <string name="memory_firsttimes_title">Your first times this month</string>
+    <plurals name="memory_firsttimes_subtitle">
+        <item quantity="one">%d discovery you played again</item>
+        <item quantity="other">%d discoveries you played again</item>
+    </plurals>
+    <string name="memory_unfinished_title">Finish %1$s</string>
+    <string name="memory_unfinished_subtitle">%1$d of %2$d songs played</string>
 </resources>

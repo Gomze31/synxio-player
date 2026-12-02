@@ -1,7 +1,7 @@
 package fr.synxio.player.data.model
 
+import fr.synxio.player.R
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -144,22 +144,27 @@ class FlowEngineTest {
             track(1, bpm = 127f, camelot = "8A", energy = 0.5f),
             track(2, bpm = 129f, camelot = "9A", energy = 0.6f),
         )
-        assertEquals("127 → 129 BPM", e.bpm)
-        assertEquals("8A → 9A, voisines", e.key)
-        assertEquals("énergie +0,1", e.energy)
-        assertEquals("127 → 129 BPM · 8A → 9A, voisines · énergie +0,1", e.summary)
+        assertEquals(res(R.string.flow_fact_bpm, 127, 129), e.facts[0])
+        assertEquals(res(R.string.flow_fact_key_neighbor, "8A", "9A"), e.facts[1])
+        val energy = e.facts[2] as UiText.Res
+        assertEquals(R.string.flow_fact_energy_up, energy.id)
+        assertEquals(0.1f, energy.args[0] as Float, 1e-4f)
+        assertEquals(UiText.Join(e.facts), e.summary)
 
         val relative = FlowEngine.explain(track(1, camelot = "8A"), track(2, camelot = "8B", energy = 0.3f))
-        assertEquals("8A → 8B, relatives", relative.key)
-        assertEquals("énergie −0,2", relative.energy)
-        assertEquals("8A, même tonalité", FlowEngine.explain(track(1), track(2)).key)
-        assertEquals("même énergie", FlowEngine.explain(track(1), track(2)).energy)
+        assertEquals(res(R.string.flow_fact_key_relative, "8A", "8B"), relative.facts[1])
+        val down = relative.facts[2] as UiText.Res
+        assertEquals(R.string.flow_fact_energy_down, down.id)
+        assertEquals(0.2f, down.args[0] as Float, 1e-4f)
+        val same = FlowEngine.explain(track(1), track(2))
+        assertEquals(res(R.string.flow_fact_key_same, "8A"), same.facts[1])
+        assertEquals(res(R.string.flow_fact_energy_same), same.facts[2])
     }
 
     @Test
     fun `explain - titre non analyse`() {
         val e = FlowEngine.explain(track(1), unknown(2))
-        assertNull(e.bpm)
-        assertEquals("titre non analysé", e.summary)
+        assertTrue(e.facts.isEmpty())
+        assertEquals(res(R.string.flow_fact_unanalysed), e.summary)
     }
 }

@@ -1,5 +1,7 @@
 package fr.synxio.player.data.model
 
+import java.util.Locale
+
 /**
  * Empreinte sonore 2 d'un titre : ce que l'analyse de fond a compris de sa musique.
  *
@@ -27,12 +29,24 @@ data class TrackTraits(
     }
 }
 
-/** Noms de tonalités : français (« la mineur ») et roue de Camelot (« 8A »). Pur. */
+/**
+ * Noms de tonalités : français (« la mineur »), anglais (« A minor ») et roue de Camelot
+ * (« 8A »). Pur. Les noms français restent la grammaire d'entrée des règles et de
+ * « Décris ta playlist » ; [label] choisit la langue d'affichage.
+ */
 object KeyNames {
     private val pitch = listOf("do", "do♯", "ré", "ré♯", "mi", "fa", "fa♯", "sol", "sol♯", "la", "la♯", "si")
+    private val pitchEn = listOf("C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B")
 
     fun french(keyIndex: Int): String =
         if (keyIndex < 12) "${pitch[keyIndex]} majeur" else "${pitch[keyIndex - 12]} mineur"
+
+    fun english(keyIndex: Int): String =
+        if (keyIndex < 12) "${pitchEn[keyIndex]} major" else "${pitchEn[keyIndex - 12]} minor"
+
+    /** Nom affiché dans la langue de [locale] : anglais si `en`, français sinon. */
+    fun label(keyIndex: Int, locale: Locale): String =
+        if (locale.language == "en") english(keyIndex) else french(keyIndex)
 
     /** Majeur = B, mineur = A ; le relatif mineur partage le numéro (la mineur = 8A, do majeur = 8B). */
     fun camelot(keyIndex: Int): String {
@@ -42,7 +56,7 @@ object KeyNames {
         return "$number${if (major) "B" else "A"}"
     }
 
-    /** Résout « la mineur », « La mineur », « 8A », « 8a » ; null sinon. */
+    /** Résout « la mineur », « La mineur », « A minor », « C# major » (`#` ou `♯`), « 8A », « 8a » ; null sinon. */
     fun parse(text: String): Int? {
         val t = text.trim().lowercase()
         Regex("""^(\d{1,2})([ab])$""").matchEntire(t)?.let { m ->
@@ -51,7 +65,8 @@ object KeyNames {
             if (number !in 1..12) return null
             return (0 until 24).firstOrNull { camelot(it).lowercase() == "$number${if (major) "b" else "a"}" }
         }
-        return (0 until 24).firstOrNull { french(it) == t }
+        val sharp = t.replace('#', '♯')
+        return (0 until 24).firstOrNull { french(it) == t || english(it).lowercase() == sharp }
     }
 
     /** Distance Camelot : 0 même case, 1 voisin ou relatif, 2 à deux cases, 3 au-delà. */

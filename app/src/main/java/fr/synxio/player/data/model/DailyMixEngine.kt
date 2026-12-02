@@ -1,6 +1,7 @@
 package fr.synxio.player.data.model
 
 import androidx.compose.runtime.Immutable
+import fr.synxio.player.R
 import fr.synxio.player.data.db.PlayStatEntity
 import kotlin.math.roundToInt
 import kotlin.random.Random
@@ -18,10 +19,36 @@ data class DailyMix(
     /** Clé stable dans la journée : clé de liste Compose et de navigation. */
     val key: String,
     val kind: DailyMixKind,
-    val title: String,
-    val subtitle: String,
     val songs: List<Song>,
+    /** Mix d'un artiste ([DailyMixKind.ARTIST]) : son nom, qui est aussi le titre de la carte. */
+    val artist: String? = null,
+    /** Mix « Dans la lignée de… » ([DailyMixKind.SIMILAR]) : le titre de départ. */
+    val seedTitle: String? = null,
+    /** Flow du jour : tempo du premier titre, du plus rapide et du dernier, en BPM. */
+    val bpmStart: Int = 0,
+    val bpmPeak: Int = 0,
+    val bpmEnd: Int = 0,
+    val count: Int = songs.size,
 ) {
+    /** Titre de la carte, mis en phrase par l'UI dans la langue de l'app. */
+    val title: UiText
+        get() = when (kind) {
+            DailyMixKind.DAILY -> res(R.string.mix_daily_title)
+            DailyMixKind.FLOW -> res(R.string.mix_flow_title)
+            DailyMixKind.DISCOVERY -> res(R.string.mix_discovery_title)
+            DailyMixKind.ARTIST -> artist!!.raw()
+            DailyMixKind.SIMILAR -> res(R.string.mix_similar_title, seedTitle!!)
+        }
+
+    val subtitle: UiText
+        get() = when (kind) {
+            DailyMixKind.DAILY -> res(R.string.mix_daily_subtitle)
+            DailyMixKind.FLOW -> res(R.string.mix_flow_subtitle, count, bpmStart, bpmPeak, bpmEnd)
+            DailyMixKind.DISCOVERY -> res(R.string.mix_discovery_subtitle)
+            DailyMixKind.ARTIST -> res(R.string.mix_artist_subtitle, artist!!)
+            DailyMixKind.SIMILAR -> res(R.string.mix_similar_subtitle)
+        }
+
     val artworkUris get() = songs.asSequence().distinctBy { it.albumId }.take(4).map { it.artworkUri }.toList()
 }
 
@@ -87,8 +114,6 @@ object DailyMixEngine {
         return DailyMix(
             key = "daily",
             kind = DailyMixKind.DAILY,
-            title = "Ton mix du jour",
-            subtitle = "Tes classiques et quelques titres à redécouvrir",
             songs = picker.result.shuffled(random).spreadArtists(),
         )
     }
@@ -121,14 +146,13 @@ object DailyMixEngine {
         val tracks = picked.mapIndexed { index, song -> song.toFlowTrack(index.toLong(), traits[song.path]) }
         val ordered = FlowEngine.order(tracks, startId = 0L, arc = FlowArc.WAVE).map { picked[it.toInt()] }
         val bpms = ordered.map { traits.getValue(it.path).bpm.roundToInt() }
-        val subtitle = if (bpms.isEmpty()) "" else
-            "${ordered.size} titres qui s'enchaînent, ${bpms.first()} → ${bpms.max()} → ${bpms.last()} BPM"
         return DailyMix(
             key = "flow",
             kind = DailyMixKind.FLOW,
-            title = "Flow du jour",
-            subtitle = subtitle,
             songs = ordered,
+            bpmStart = bpms.firstOrNull() ?: 0,
+            bpmPeak = bpms.maxOrNull() ?: 0,
+            bpmEnd = bpms.lastOrNull() ?: 0,
         )
     }
 
@@ -138,8 +162,6 @@ object DailyMixEngine {
         return DailyMix(
             key = "discovery",
             kind = DailyMixKind.DISCOVERY,
-            title = "Découverte du jour",
-            subtitle = "Des titres de ta bibliothèque que tu n'écoutes presque jamais",
             songs = picker.result.spreadArtists(),
         )
     }
@@ -173,9 +195,8 @@ object DailyMixEngine {
             DailyMix(
                 key = "artist-$artist",
                 kind = DailyMixKind.ARTIST,
-                title = "Mix $artist",
-                subtitle = "$artist et des titres dans la même veine",
                 songs = picker.result.shuffled(random).spreadArtists(),
+                artist = artist,
             )
         }
     }
@@ -192,9 +213,8 @@ object DailyMixEngine {
         return DailyMix(
             key = "similar-${seed.id}-$day",
             kind = DailyMixKind.SIMILAR,
-            title = "Dans la lignée de ${seed.title}",
-            subtitle = "Des titres au son proche de ton coup de cœur de la semaine",
             songs = picker.result,
+            seedTitle = seed.title,
         )
     }
 

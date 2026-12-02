@@ -20,6 +20,7 @@ import fr.synxio.player.data.model.FlowEngine
 import fr.synxio.player.data.model.FlowTrack
 import fr.synxio.player.data.model.RepeatMode
 import fr.synxio.player.data.model.Song
+import fr.synxio.player.data.model.UiText
 import fr.synxio.player.data.model.toFlowTrack
 import fr.synxio.player.data.repo.MusicRepository
 import fr.synxio.player.data.repo.TrackTraitsRepository
@@ -84,8 +85,11 @@ data class PlayerUiState(
     /** La file après le titre courant a été ordonnée par le Flow ; voir [PlayerConnection.toggleFlow]. */
     val flowActive: Boolean = false,
     val flowArc: FlowArc = FlowArc.STEADY,
-    /** « 127 → 129 BPM · 8A → 9A, voisines · énergie +0,1 » : pourquoi le titre suivant, en Flow. */
-    val flowReason: String? = null,
+    /**
+     * « 127 → 129 BPM · 8A → 9A, voisines · énergie +0,1 » : pourquoi le titre suivant, en Flow.
+     * Porté comme [UiText] ([FlowExplanation.summary]) ; l'écran le met en phrase.
+     */
+    val flowReason: UiText? = null,
 ) {
     val loopState: AbLoopState
         get() = when {
@@ -726,7 +730,7 @@ class PlayerConnection @Inject constructor(
     private fun queueIds(c: MediaController): List<String> =
         (0 until c.mediaItemCount).map { c.getMediaItemAt(it).mediaId }
 
-    private fun flowReason(index: Int, queue: List<Song>): String? {
+    private fun flowReason(index: Int, queue: List<Song>): UiText? {
         val current = queue.getOrNull(index) ?: return null
         val next = queue.getOrNull(index + 1) ?: return null
         return FlowEngine.explain(

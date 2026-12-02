@@ -90,13 +90,16 @@ object RulePlaylistEngine {
         }
     }
 
-    /** « est 8A » / « est la mineur » comparent la tonalité ; « contient mineur » filtre le mode. */
+    /**
+     * « est 8A » / « est la mineur » / « est A minor » comparent l'index de tonalité ;
+     * « contient mineur » (ou « minor ») filtre le mode.
+     */
     private fun key(rule: SmartRule, traits: TrackTraits): Boolean {
         val wanted = KeyNames.parse(rule.value)
         return when (rule.operator) {
             RuleOperator.EQUALS -> wanted != null && wanted == traits.keyIndex
             RuleOperator.NOT_EQUALS -> wanted != null && wanted != traits.keyIndex
-            else -> text(rule, "${traits.keyName} ${traits.camelot}")
+            else -> text(rule, "${traits.keyName} ${KeyNames.english(traits.keyIndex)} ${traits.camelot}")
         }
     }
 

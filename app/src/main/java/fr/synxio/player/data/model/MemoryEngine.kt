@@ -1,11 +1,10 @@
 package fr.synxio.player.data.model
 
+import fr.synxio.player.R
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
-import java.time.format.TextStyle
 import java.time.temporal.IsoFields
-import java.util.Locale
 
 /**
  * Une carte « Souvenirs » de l'accueil : une liste de titres à lancer, avec un titre et
@@ -13,8 +12,9 @@ import java.util.Locale
  */
 sealed interface Memory {
     val key: String
-    val title: String
-    val subtitle: String
+    /** Titre et sous-titre de la carte, mis en phrase par l'UI dans la langue de l'app. */
+    val title: UiText
+    val subtitle: UiText
     val songs: List<Song>
 
     /** Mosaïque : quatre pochettes d'albums distincts, comme les mixs du jour. */
@@ -22,26 +22,27 @@ sealed interface Memory {
 
     data class ThatDay(val yearsAgo: Int, override val songs: List<Song>) : Memory {
         override val key = "thatday-$yearsAgo"
-        override val title = "Ce jour-là, il y a $yearsAgo an" + if (yearsAgo > 1) "s" else ""
-        override val subtitle = "${songs.size} titres écoutés ce jour-là"
+        override val title get() = plural(R.plurals.memory_thatday_title, yearsAgo)
+        override val subtitle get() = plural(R.plurals.memory_thatday_subtitle, songs.size)
     }
 
     data class TimeCapsule(val month: YearMonth, override val songs: List<Song>) : Memory {
         override val key = "capsule-%04d-%02d".format(month.year, month.monthValue)
-        override val title = "Capsule : ${month.month.getDisplayName(TextStyle.FULL, Locale.FRENCH)} ${month.year}"
-        override val subtitle = "${songs.size} titres les plus écoutés ce mois-là"
+        /** Le mois est passé comme [YearMonth] : son nom est écrit à la résolution, dans la langue de l'app. */
+        override val title get() = res(R.string.memory_capsule_title, month, month.year)
+        override val subtitle get() = plural(R.plurals.memory_capsule_subtitle, songs.size)
     }
 
     data class FirstTimes(override val songs: List<Song>) : Memory {
         override val key = "firsttimes"
-        override val title = "Tes premières fois du mois"
-        override val subtitle = "${songs.size} découvertes que tu as réécoutées"
+        override val title get() = res(R.string.memory_firsttimes_title)
+        override val subtitle get() = plural(R.plurals.memory_firsttimes_subtitle, songs.size)
     }
 
     data class UnfinishedAlbum(val album: Album, val playedCount: Int, override val songs: List<Song>) : Memory {
         override val key = "album-${album.id}"
-        override val title = "Finir ${album.title}"
-        override val subtitle = "$playedCount titres sur ${album.songCount} écoutés"
+        override val title get() = res(R.string.memory_unfinished_title, album.title)
+        override val subtitle get() = res(R.string.memory_unfinished_subtitle, playedCount, album.songCount)
     }
 }
 

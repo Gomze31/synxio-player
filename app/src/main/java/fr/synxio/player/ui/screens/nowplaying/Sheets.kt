@@ -5,6 +5,7 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import fr.synxio.player.data.model.UiText
 import fr.synxio.player.ui.components.BrandButton
 import fr.synxio.player.ui.components.EmptyState
 import fr.synxio.player.ui.components.GlassButton
@@ -13,6 +14,7 @@ import fr.synxio.player.ui.components.SheetHandle
 import fr.synxio.player.ui.components.pressBounce
 import fr.synxio.player.ui.components.shimmer
 import fr.synxio.player.ui.components.pulseAlpha
+import fr.synxio.player.ui.text.resolve
 import fr.synxio.player.ui.theme.EyebrowTextStyle
 import fr.synxio.player.ui.theme.SynxioTheme
 import fr.synxio.player.ui.theme.glass
@@ -388,7 +390,7 @@ fun QueueSheet(
     onDismiss: () -> Unit,
     flowActive: Boolean = false,
     flowArc: FlowArc = FlowArc.STEADY,
-    flowReason: String? = null,
+    flowReason: UiText? = null,
     onToggleFlow: () -> Unit = {},
     onFlowArc: (FlowArc) -> Unit = {},
 ) {
@@ -456,7 +458,7 @@ fun QueueSheet(
                         )
                         Text(
                             text = when {
-                                flowActive && flowReason != null -> "Pourquoi ce titre : $flowReason"
+                                flowActive && flowReason != null -> "Pourquoi ce titre : ${flowReason.resolve()}"
                                 flowActive -> "Enchaînement par tempo et tonalité"
                                 else -> "Enchaîne par tempo et tonalité. Appui long : l'arc."
                             },

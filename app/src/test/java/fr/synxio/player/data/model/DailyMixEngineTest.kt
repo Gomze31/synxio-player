@@ -1,5 +1,6 @@
 package fr.synxio.player.data.model
 
+import fr.synxio.player.R
 import fr.synxio.player.data.db.PlayStatEntity
 import fr.synxio.player.song
 import org.junit.Assert.assertEquals
@@ -65,8 +66,8 @@ class DailyMixEngineTest {
     @Test
     fun `aucun mix ne depasse 25 titres ni ne repete un titre`() {
         build().forEach { mix ->
-            assertTrue(mix.title, mix.songs.size <= DailyMixEngine.MIX_SIZE)
-            assertEquals(mix.title, mix.songs.size, mix.songs.distinctBy { it.id }.size)
+            assertTrue(mix.key, mix.songs.size <= DailyMixEngine.MIX_SIZE)
+            assertEquals(mix.key, mix.songs.size, mix.songs.distinctBy { it.id }.size)
         }
     }
 
@@ -105,9 +106,10 @@ class DailyMixEngineTest {
         val unknown = library.map { if (it.id <= 6) it.copy(artist = "") else it }
         val mixes = build(songs = unknown).filter { it.kind == DailyMixKind.ARTIST }
         assertTrue(mixes.size in 1..3)
-        assertTrue(mixes.none { it.title.contains(Song.UNKNOWN_ARTIST) })
+        assertTrue(mixes.none { it.artist == Song.UNKNOWN_ARTIST })
         mixes.forEach { mix ->
-            val artist = mix.title.removePrefix("Mix ")
+            val artist = mix.artist!!
+            assertEquals(artist.raw(), mix.title)
             assertTrue(mix.songs.any { it.displayArtist == artist })
         }
     }
@@ -117,8 +119,8 @@ class DailyMixEngineTest {
         val feats = library.map { if (it.id in 1L..4L) it.copy(artist = "Star ft. Invité ${it.id}") else it }
         val heavy = (1L..4L).associate { stat(it, plays = 50) } + stats
         val mixes = build(songs = feats, stats = heavy).filter { it.kind == DailyMixKind.ARTIST }
-        assertEquals("Mix Star", mixes.first().title)
-        assertTrue(mixes.none { it.title.contains(" ft. ") })
+        assertEquals("Star", mixes.first().artist)
+        assertTrue(mixes.none { it.artist!!.contains(" ft. ") })
     }
 
     @Test
@@ -128,7 +130,8 @@ class DailyMixEngineTest {
         val mix = build(similarSeed = seed, similar = library.drop(30).take(20))
             .first { it.kind == DailyMixKind.SIMILAR }
         assertEquals(seed, mix.songs.first())
-        assertTrue(mix.title.contains(seed.title))
+        assertEquals(seed.title, mix.seedTitle)
+        assertEquals(res(R.string.mix_similar_title, seed.title), mix.title)
     }
 
     @Test
@@ -152,7 +155,9 @@ class DailyMixEngineTest {
         val ids = mix.songs.map { it.id }.toSet()
         assertEquals((1L..8L).toSet() + setOf(25L, 26L), ids)
         assertTrue(mix.songs.all { it.path in traits })
-        assertTrue(mix.subtitle, Regex("10 titres qui s'enchaînent, \\d+ → \\d+ → \\d+ BPM").matches(mix.subtitle))
+        assertEquals(DailyMixKind.FLOW, mix.kind)
+        assertEquals(10, mix.count)
+        assertTrue(mix.bpmStart > 0 && mix.bpmPeak >= mix.bpmStart)
         // Même jour, même mix ; l'ordre est celui du Flow (vague), pas celui des identifiants.
         assertEquals(mix.songs, build(ratings = mapOf(25L to 5, 26L to 4), traits = traits).first { it.kind == DailyMixKind.FLOW }.songs)
         val tracks = mix.songs.mapIndexed { i, s -> s.toFlowTrack(i.toLong(), traits[s.path]) }

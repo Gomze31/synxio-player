@@ -378,4 +378,58 @@
     <string name="enum_themepreset_or_desc">Doré sobre, contraste élevé</string>
     <string name="enum_themepreset_iris">Iris</string>
     <string name="enum_themepreset_iris_desc">Violet électrique sur gris froid — l\'ancien Synxio</string>
+
+    <!-- Moteurs purs -->
+    <string name="flow_fact_unanalysed">titre non analysé</string>
+    <string name="flow_fact_bpm">%1$d → %2$d BPM</string>
+    <string name="flow_fact_key_same">%1$s, même tonalité</string>
+    <string name="flow_fact_key_relative">%1$s → %2$s, relatives</string>
+    <string name="flow_fact_key_neighbor">%1$s → %2$s, voisines</string>
+    <string name="flow_fact_key_close">%1$s → %2$s, proches</string>
+    <string name="flow_fact_key_far">%1$s → %2$s, éloignées</string>
+    <string name="flow_fact_energy_same">même énergie</string>
+    <string name="flow_fact_energy_up">énergie +%1$.1f</string>
+    <string name="flow_fact_energy_down">énergie −%1$.1f</string>
+    <string name="book_chapter_of">Chapitre %1$d sur %2$d</string>
+    <string name="book_finished">Terminé</string>
+    <string name="book_under_a_minute">moins d\'une minute</string>
+    <string name="book_remaining">encore %1$s</string>
+    <plurals name="book_chapters_count">
+        <item quantity="one">%d chapitre</item>
+        <item quantity="many">%d de chapitres</item>
+        <item quantity="other">%d chapitres</item>
+    </plurals>
+    <string name="mix_daily_title">Ton mix du jour</string>
+    <string name="mix_daily_subtitle">Tes classiques et quelques titres à redécouvrir</string>
+    <string name="mix_flow_title">Flow du jour</string>
+    <string name="mix_flow_subtitle">%1$d titres qui s\'enchaînent, %2$d → %3$d → %4$d BPM</string>
+    <string name="mix_discovery_title">Découverte du jour</string>
+    <string name="mix_discovery_subtitle">Des titres de ta bibliothèque que tu n\'écoutes presque jamais</string>
+    <string name="mix_artist_subtitle">%1$s et des titres dans la même veine</string>
+    <string name="mix_similar_title">Dans la lignée de %1$s</string>
+    <string name="mix_similar_subtitle">Des titres au son proche de ton coup de cœur de la semaine</string>
+    <plurals name="memory_thatday_title">
+        <item quantity="one">Ce jour-là, il y a %d an</item>
+        <item quantity="many">Ce jour-là, il y a %d d\'années</item>
+        <item quantity="other">Ce jour-là, il y a %d ans</item>
+    </plurals>
+    <plurals name="memory_thatday_subtitle">
+        <item quantity="one">%d titre écouté ce jour-là</item>
+        <item quantity="many">%d de titres écoutés ce jour-là</item>
+        <item quantity="other">%d titres écoutés ce jour-là</item>
+    </plurals>
+    <string name="memory_capsule_title">Capsule : %1$s %2$d</string>
+    <plurals name="memory_capsule_subtitle">
+        <item quantity="one">%d titre le plus écouté ce mois-là</item>
+        <item quantity="many">%d de titres les plus écoutés ce mois-là</item>
+        <item quantity="other">%d titres les plus écoutés ce mois-là</item>
+    </plurals>
+    <string name="memory_firsttimes_title">Tes premières fois du mois</string>
+    <plurals name="memory_firsttimes_subtitle">
+        <item quantity="one">%d découverte que tu as réécoutée</item>
+        <item quantity="many">%d de découvertes que tu as réécoutées</item>
+        <item quantity="other">%d découvertes que tu as réécoutées</item>
+    </plurals>
+    <string name="memory_unfinished_title">Finir %1$s</string>
+    <string name="memory_unfinished_subtitle">%1$d titres sur %2$d écoutés</string>
 </resources>

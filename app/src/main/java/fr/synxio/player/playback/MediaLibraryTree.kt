@@ -30,6 +30,7 @@ import fr.synxio.player.data.repo.RadioRepository
 import fr.synxio.player.data.repo.RatingRepository
 import fr.synxio.player.data.repo.TrackTraitsRepository
 import fr.synxio.player.data.repo.SearchResults
+import fr.synxio.player.ui.text.ContextUiTextResolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -111,7 +112,8 @@ class MediaLibraryTree @Inject constructor(
         override fun search(query: String, limitPerSection: Int): SearchResults = music.search(query, limitPerSection)
     }
 
-    val tree = BrowseTree(source)
+    // Résolveur recréé à chaque texte : la langue de l'app peut changer pendant la vie du service.
+    val tree = BrowseTree(source, texts = { ContextUiTextResolver(context).resolve(it) })
 
     val hasPermission: Boolean get() = hasAudioPermission()
 

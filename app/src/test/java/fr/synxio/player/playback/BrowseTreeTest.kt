@@ -1,5 +1,6 @@
 package fr.synxio.player.playback
 
+import fr.synxio.player.R
 import fr.synxio.player.data.db.PlayStatEntity
 import fr.synxio.player.data.db.PodcastProgressEntity
 import fr.synxio.player.data.model.DailyMix
@@ -12,6 +13,8 @@ import fr.synxio.player.data.model.Genre
 import fr.synxio.player.data.model.Playlist
 import fr.synxio.player.data.model.RadioStation
 import fr.synxio.player.data.model.Song
+import fr.synxio.player.data.model.UiText
+import fr.synxio.player.data.model.UiTextResolver
 import fr.synxio.player.data.repo.SearchResults
 import fr.synxio.player.song
 import org.junit.Assert.assertEquals
@@ -85,7 +88,19 @@ class BrowseTreeTest {
     )
 
     /** Mélange prévisible : l'ordre inverse. Jour fixe : « Surprends-moi » stable. */
-    private fun tree(source: BrowseSource = fullSource(), day: Long = 20_762L) = BrowseTree(source, { it.reversed() }, { day })
+    /** Faux résolveur : l'id et la quantité, sans ressources Android. */
+    private val fakeTexts = object : UiTextResolver {
+        override fun resolve(text: UiText): String = when (text) {
+            is UiText.Raw -> text.text
+            is UiText.Res -> "res:${text.id}"
+            is UiText.Plural -> "plural:${text.id}:${text.quantity}"
+            is UiText.Join -> text.parts.joinToString(text.separator) { resolve(it) }
+            is UiText.Duration -> "${text.ms}ms"
+        }
+    }
+
+    private fun tree(source: BrowseSource = fullSource(), day: Long = 20_762L, texts: UiTextResolver = fakeTexts) =
+        BrowseTree(source, { it.reversed() }, { day }, texts = texts)
 
     @Test
     fun `racine - quatre onglets dans l'ordre, chacun avec son style`() {
@@ -126,7 +141,7 @@ class BrowseTreeTest {
 
     @Test
     fun `accueil - groupes dans l'ordre reprendre, pour toi, raccourcis, recents`() {
-        val mix = DailyMix("daily", DailyMixKind.DAILY, "Ton mix du jour", "", listOf(s1, s5))
+        val mix = DailyMix("daily", DailyMixKind.DAILY, listOf(s1, s5))
         val memory = Memory.FirstTimes(listOf(s2, s4, s5))
         val source = fullSource().apply {
             dailyMixes = listOf(mix)
@@ -151,12 +166,12 @@ class BrowseTreeTest {
         assertEquals(NodeKind.ACTION, last.kind)
         assertEquals(ChildStyle.GRID, home[1].selfStyle)
         assertTrue(home[1].art is NodeArt.Mosaic)
-        assertEquals("Tes premières fois du mois", home[2].title)
+        assertEquals("res:${R.string.memory_firsttimes_title}", home[2].title)
     }
 
     @Test
     fun `mix - ses titres dans l'ordre, un titre choisi joue le mix`() {
-        val mix = DailyMix("daily", DailyMixKind.DAILY, "Ton mix du jour", "", listOf(s5, s1, s2))
+        val mix = DailyMix("daily", DailyMixKind.DAILY, listOf(s5, s1, s2))
         val t = tree(fullSource().apply { dailyMixes = listOf(mix) })
         val id = BrowseIds.MIX_PREFIX + "daily"
         val children = t.children(id)
@@ -165,7 +180,7 @@ class BrowseTreeTest {
         val queue = t.queueFor(BrowseIds.songInContext(id, 1))!!
         assertEquals(listOf(5L, 1L, 2L), queue.songs.map { it.id })
         assertEquals(1, queue.startIndex)
-        assertEquals("Ton mix du jour", t.item(id)?.title)
+        assertEquals("res:${R.string.mix_daily_title}", t.item(id)?.title)
     }
 
     @Test
@@ -174,7 +189,7 @@ class BrowseTreeTest {
         val memory = Memory.ThatDay(1, listOf(s1, s2, s4.copy(albumId = 11), s5.copy(albumId = 12)))
         val t = tree(fullSource().apply { memories = listOf(memory) })
         val node = t.children(BrowseIds.TAB_HOME).first { it.id == BrowseIds.MEMORY_PREFIX + "thatday-1" }
-        assertEquals("Ce jour-là, il y a 1 an", node.title)
+        assertEquals("plural:${R.plurals.memory_thatday_title}:1", node.title)
         assertEquals(listOf(1L, 4L, 5L), (node.art as NodeArt.Mosaic).songs.map { it.id })
         assertEquals(listOf(1L, 2L, 4L, 5L), t.children(node.id).filter { it.kind == NodeKind.SONG }.map { it.song!!.id })
     }
@@ -205,7 +220,7 @@ class BrowseTreeTest {
 
     @Test
     fun `tuiles jouables - albums, playlists, genres, mixs, souvenirs, mais pas les livres`() {
-        val mix = DailyMix("daily", DailyMixKind.DAILY, "Ton mix du jour", "", listOf(s5, s1))
+        val mix = DailyMix("daily", DailyMixKind.DAILY, listOf(s5, s1))
         val memory = Memory.FirstTimes(listOf(s2, s4, s5))
         val t = tree(listeningSource().apply { dailyMixes = listOf(mix); memories = listOf(memory) })
         assertTrue(t.children(BrowseIds.CAT_ALBUMS).all { it.kind == NodeKind.FOLDER_PLAYABLE })
@@ -220,7 +235,7 @@ class BrowseTreeTest {
 
     @Test
     fun `tuile jouable - l'album entier dans l'ordre, le genre melange, le mix tel quel`() {
-        val mix = DailyMix("daily", DailyMixKind.DAILY, "Ton mix du jour", "", listOf(s5, s1))
+        val mix = DailyMix("daily", DailyMixKind.DAILY, listOf(s5, s1))
         val t = tree(fullSource().apply { dailyMixes = listOf(mix); genres = listOf(Genre("Électro", listOf(s5, s1, s2))) })
         assertEquals(listOf(1L, 2L, 3L), t.queueFor(BrowseIds.ALBUM_PREFIX + cheese.id)!!.songs.map { it.id })
         assertEquals(listOf(5L, 1L), t.queueFor(BrowseIds.PLAYLIST_PREFIX + 7)!!.songs.map { it.id })
@@ -233,7 +248,7 @@ class BrowseTreeTest {
 
     @Test
     fun `actions - par type de noeud`() {
-        val mix = DailyMix("daily", DailyMixKind.DAILY, "Ton mix du jour", "", listOf(s5, s1))
+        val mix = DailyMix("daily", DailyMixKind.DAILY, listOf(s5, s1))
         val t = tree(fullSource().apply { dailyMixes = listOf(mix) })
         val album = BrowseIds.ALBUM_PREFIX + cheese.id
         val songs = t.children(album).filter { it.kind == NodeKind.SONG }
@@ -441,8 +456,12 @@ class BrowseTreeTest {
 
     @Test
     fun `recherche - mixs, livres et podcasts dans leurs groupes`() {
-        val mix = DailyMix("daily", DailyMixKind.DAILY, "Ton mix du jour", "", listOf(s1, s5))
-        val t = tree(listeningSource().apply { dailyMixes = listOf(mix) })
+        val mix = DailyMix("daily", DailyMixKind.DAILY, listOf(s1, s5))
+        // La recherche porte sur le titre mis en phrase : le résolveur rend ici le titre français.
+        val french = UiTextResolver { text ->
+            if (text == UiText.Res(R.string.mix_daily_title)) "Ton mix du jour" else fakeTexts.resolve(text)
+        }
+        val t = tree(listeningSource().apply { dailyMixes = listOf(mix) }, texts = french)
         val mixes = t.search("mix du jour").filter { it.groupTitle == "Mixs" }
         assertEquals(listOf(BrowseIds.MIX_PREFIX + "daily"), mixes.map { it.id })
         val books = t.search("dune").filter { it.groupTitle == "Livres et podcasts" }
@@ -598,8 +617,8 @@ class BrowseTreeTest {
 
     @Test
     fun `voix - mix du jour, mix par nom d'artiste, premier mix sinon`() {
-        val daily = DailyMix("daily", DailyMixKind.DAILY, "Ton mix du jour", "", listOf(s1, s5))
-        val stromae = DailyMix("artist-Stromae", DailyMixKind.ARTIST, "Mix Stromae", "", listOf(s2, s3))
+        val daily = DailyMix("daily", DailyMixKind.DAILY, listOf(s1, s5))
+        val stromae = DailyMix("artist-Stromae", DailyMixKind.ARTIST, listOf(s2, s3), artist = "Stromae")
         val t = tree(fullSource().apply { dailyMixes = listOf(daily, stromae) })
         assertEquals(listOf(1L, 5L), t.resolveVoice(VoiceRequest("mon mix du jour"))!!.songs.map { it.id })
         assertEquals(listOf(2L, 3L), t.resolveVoice(VoiceRequest("le mix stromae"))!!.songs.map { it.id })
@@ -685,7 +704,7 @@ class BrowseTreeTest {
         val book = t.children(BrowseIds.CAT_AUDIOBOOKS).single()
         assertEquals(BrowseIds.BOOK_PREFIX + "/livres/Dune", book.id)
         assertEquals("Dune", book.title)
-        assertEquals("Chapitre 2 sur 3 · encore 18 min", book.subtitle)
+        assertEquals("res:${R.string.book_chapter_of} · res:${R.string.book_remaining}", book.subtitle)
         val chapters = t.children(book.id)
         assertEquals(listOf(100L, 101L, 102L), chapters.map { it.song?.id })
         assertTrue(chapters.none { it.kind == NodeKind.ACTION })

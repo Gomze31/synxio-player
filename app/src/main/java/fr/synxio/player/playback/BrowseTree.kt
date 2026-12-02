@@ -19,11 +19,13 @@ import fr.synxio.player.data.model.Genre
 import fr.synxio.player.data.model.Playlist
 import fr.synxio.player.data.model.RadioStation
 import fr.synxio.player.data.model.Song
-import fr.synxio.player.data.model.chapterLabel
+import fr.synxio.player.data.model.UiText
+import fr.synxio.player.data.model.UiTextResolver
+import fr.synxio.player.data.model.chapterText
 import fr.synxio.player.data.model.episodeState
 import fr.synxio.player.data.model.inBookOrder
-import fr.synxio.player.data.model.remainingLabel
-import fr.synxio.player.data.model.statusLabel
+import fr.synxio.player.data.model.remainingText
+import fr.synxio.player.data.model.statusText
 import fr.synxio.player.data.repo.SearchResults
 import kotlin.random.Random
 
@@ -251,6 +253,8 @@ class BrowseTree(
     private val today: () -> Long = { java.time.LocalDate.now().toEpochDay() },
     /** Horloge en millisecondes pour les règles « pas écouté depuis N jours » d'une phrase dictée. */
     private val now: () -> Long = { System.currentTimeMillis() },
+    /** Met en phrase les textes des moteurs purs (mixs, souvenirs, livres) dans la langue de l'app. */
+    private val texts: UiTextResolver,
 ) {
 
     fun root(): List<BrowseNode> = listOf(
@@ -377,7 +381,7 @@ class BrowseTree(
         val playlists = matchingPlaylists(q).take(5).map { playlistNode(it).copy(groupTitle = "Playlists") to fuzzyScore(it.name, q) }
         val exact = (artists + playlists).filter { it.second >= EXACT_SCORE }.map { it.first }
         val albums = results.albums.take(8).map { albumNode(it).copy(groupTitle = "Albums") }
-        val mixes = source.dailyMixes.filter { it.songs.isNotEmpty() && fuzzyScore(it.title, q) >= MATCH_SCORE }.take(3)
+        val mixes = source.dailyMixes.filter { it.songs.isNotEmpty() && fuzzyScore(texts.resolve(it.title), q) >= MATCH_SCORE }.take(3)
             .map { mixNode(it).copy(groupTitle = "Mixs") }
         val listening = books().filter { fuzzyScore(it.title, q) >= MATCH_SCORE }.take(3).map { it.copy(groupTitle = "Livres et podcasts") } +
             source.podcasts.filter { fuzzyScore(it.title.cleanTitle(), q) >= MATCH_SCORE }.take(3)
@@ -473,12 +477,12 @@ class BrowseTree(
     private fun List<Song>.inYears(years: IntRange?): List<Song> =
         if (years == null) this else filter { it.year in years }.ifEmpty { this }
 
-    /** Mix du jour (`daily`, `discovery`), mix d'un artiste par son nom, sinon le premier. */
+    /** Mix du jour (`daily`, `discovery`), mix d'un artiste par son nom ([DailyMix.artist]), sinon le premier. */
     private fun bestMix(name: String?): DailyMix? {
         val mixes = source.dailyMixes.filter { it.songs.isNotEmpty() }
         if (name == null) return mixes.firstOrNull()
         mixes.firstOrNull { it.key == name }?.let { return it }
-        return best(mixes.filter { it.kind == DailyMixKind.ARTIST }, name) { it.title.removePrefix("Mix ") } ?: mixes.firstOrNull()
+        return best(mixes.filter { it.kind == DailyMixKind.ARTIST && it.artist != null }, name) { it.artist!! } ?: mixes.firstOrNull()
     }
 
     private fun currentYear(): Int = java.time.LocalDate.ofEpochDay(today()).year
@@ -672,7 +676,7 @@ class BrowseTree(
             val start = BookProgress.resumePosition(saved[file.id]?.positionMs ?: 0L, file.durationMs)
             val node = BrowseNode(
                 BrowseIds.songInContext(BrowseIds.CAT_CONTINUE, file.id), bookName(path),
-                "${progress.chapterLabel()} · ${progress.remainingLabel()}", NodeKind.SONG, NodeArt.OfSong(file),
+                texts.resolve(UiText.Join(listOf(progress.chapterText(), progress.remainingText()))), NodeKind.SONG, NodeArt.OfSong(file),
                 groupTitle = "Livres audio", progress = progress.toProgress(), song = file,
             )
             Resumable(node, file, BrowseQueue(files, progress.fileIndex, start), progress.lastPlayedSec)
@@ -693,7 +697,7 @@ class BrowseTree(
             val progress = BookProgress.of(files, source.savedPositions)
             BrowseNode(
                 BrowseIds.BOOK_PREFIX + path, bookName(path),
-                progress?.statusLabel() ?: "${plural(files.size, "chapitre")} · ${files.sumOf { it.durationMs }.asLongDuration()}",
+                progress?.statusText()?.let(texts::resolve) ?: "${plural(files.size, "chapitre")} · ${files.sumOf { it.durationMs }.asLongDuration()}",
                 NodeKind.ALBUM, files.firstOrNull()?.let(NodeArt::OfSong), playableStyle = ChildStyle.LIST,
                 progress = progress?.toProgress(),
             )
@@ -768,12 +772,12 @@ class BrowseTree(
     )
 
     private fun mixNode(mix: DailyMix) = BrowseNode(
-        BrowseIds.MIX_PREFIX + mix.key, mix.title, titles(mix.songs.size), NodeKind.FOLDER_PLAYABLE,
+        BrowseIds.MIX_PREFIX + mix.key, texts.resolve(mix.title), titles(mix.songs.size), NodeKind.FOLDER_PLAYABLE,
         mosaic(mix.songs), playableStyle = ChildStyle.LIST, selfStyle = ChildStyle.GRID, actions = CONTAINER_ACTIONS,
     )
 
     private fun memoryNode(memory: Memory) = BrowseNode(
-        BrowseIds.MEMORY_PREFIX + memory.key, memory.title, titles(memory.songs.size), NodeKind.FOLDER_PLAYABLE,
+        BrowseIds.MEMORY_PREFIX + memory.key, texts.resolve(memory.title), titles(memory.songs.size), NodeKind.FOLDER_PLAYABLE,
         mosaic(memory.songs), playableStyle = ChildStyle.LIST, selfStyle = ChildStyle.GRID, actions = CONTAINER_ACTIONS,
     )
 

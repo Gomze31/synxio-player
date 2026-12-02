@@ -110,7 +110,12 @@ class NoHardcodedTextTest {
     private companion object {
         val SRC = File("src/main/java")
         val BASELINE = File("src/test/resources/hardcoded-baseline.txt")
-        val WHITELIST = setOf("NaturalPlaylistParser.kt", "LibraryVocabulary.kt")
+        val WHITELIST = setOf(
+            "NaturalPlaylistParser.kt",
+            "LibraryVocabulary.kt",
+            // noms de notes : grammaire d'entrée des règles et de « Décris ta playlist »
+            "TrackTraits.kt",
+        )
         val IGNORED_LINE = listOf("Log.", "diagnostics.log(", "Diagnostics.Level", "Timber.")
         val LITERAL = Regex(""""((?:[^"\\]|\\.)*)"""")
         val FRENCH = Regex(

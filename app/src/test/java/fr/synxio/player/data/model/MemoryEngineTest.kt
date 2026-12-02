@@ -1,5 +1,6 @@
 package fr.synxio.player.data.model
 
+import fr.synxio.player.R
 import fr.synxio.player.song
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -84,7 +85,7 @@ class MemoryEngineTest {
         assertEquals(listOf(1L), cards.map { it.album.id })
         assertEquals(2, cards.single().playedCount)
         assertEquals((3L..10L).toList(), cards.single().songs.map { it.id })
-        assertTrue(cards.single().subtitle.contains("2 titres sur 10"))
+        assertEquals(res(R.string.memory_unfinished_subtitle, 2, 10), cards.single().subtitle)
     }
 
     @Test

@@ -1,6 +1,6 @@
 package fr.synxio.player.data.model
 
-import java.util.Locale
+import fr.synxio.player.R
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -29,10 +29,12 @@ enum class FlowArc {
     WAVE,
 }
 
-/** Les trois faits affichés sous « Pourquoi ce titre ». Un fait absent n'est pas connu. */
-data class FlowExplanation(val bpm: String?, val key: String?, val energy: String?) {
-    val facts: List<String> get() = listOfNotNull(bpm, key, energy)
-    val summary: String get() = facts.takeIf { it.isNotEmpty() }?.joinToString(" · ") ?: "titre non analysé"
+/**
+ * Les faits affichés sous « Pourquoi ce titre » (tempo, tonalité, énergie), portés comme
+ * [UiText] : l'UI les met en phrase dans la langue de l'app. Vide = titre non analysé.
+ */
+data class FlowExplanation(val facts: List<UiText>) {
+    val summary: UiText get() = if (facts.isEmpty()) res(R.string.flow_fact_unanalysed) else UiText.Join(facts)
 }
 
 /** Un titre et ses traits (null = non analysé) vus par le Flow ; [id] est choisi par l'appelant. */
@@ -116,22 +118,27 @@ object FlowEngine {
     }
 
     fun explain(from: FlowTrack, to: FlowTrack): FlowExplanation {
-        if (!from.hasData || !to.hasData) return FlowExplanation(null, null, null)
-        val bpm = "${from.bpm.roundToInt()} → ${to.bpm.roundToInt()} BPM"
+        if (!from.hasData || !to.hasData) return FlowExplanation(emptyList())
+        val bpm = res(R.string.flow_fact_bpm, from.bpm.roundToInt(), to.bpm.roundToInt())
         val fromKey = KeyNames.camelot(from.keyIndex)
         val toKey = KeyNames.camelot(to.keyIndex)
         val key = when (KeyNames.distance(from.keyIndex, to.keyIndex)) {
-            0 -> "$fromKey, même tonalité"
-            1 -> "$fromKey → $toKey, " + if (fromKey.dropLast(1) == toKey.dropLast(1)) "relatives" else "voisines"
-            2 -> "$fromKey → $toKey, proches"
-            else -> "$fromKey → $toKey, éloignées"
+            0 -> res(R.string.flow_fact_key_same, fromKey)
+            1 -> res(
+                if (fromKey.dropLast(1) == toKey.dropLast(1)) R.string.flow_fact_key_relative else R.string.flow_fact_key_neighbor,
+                fromKey, toKey,
+            )
+            2 -> res(R.string.flow_fact_key_close, fromKey, toKey)
+            else -> res(R.string.flow_fact_key_far, fromKey, toKey)
         }
+        // L'écart est formaté par la ressource (`%1$.1f`) dans la locale de l'app ; le signe est dans le texte.
         val delta = to.energy - from.energy
-        val energy = if (abs(delta) < SAME_ENERGY_EPS) "même énergie" else {
-            val sign = if (delta > 0) "+" else "−"
-            "énergie $sign" + String.format(Locale.FRANCE, "%.1f", abs(delta))
+        val energy = when {
+            abs(delta) < SAME_ENERGY_EPS -> res(R.string.flow_fact_energy_same)
+            delta > 0 -> res(R.string.flow_fact_energy_up, abs(delta))
+            else -> res(R.string.flow_fact_energy_down, abs(delta))
         }
-        return FlowExplanation(bpm, key, energy)
+        return FlowExplanation(listOf(bpm, key, energy))
     }
 
     // --- Interne ---------------------------------------------------------------------------
