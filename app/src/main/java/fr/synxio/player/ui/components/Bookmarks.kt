@@ -38,6 +38,8 @@ import fr.synxio.player.ui.theme.Space
 import fr.synxio.player.ui.theme.SynxioShape
 import fr.synxio.player.ui.theme.TabularNumbers
 import fr.synxio.player.ui.theme.glass
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 
 /** Longueur maximale d'une note de signet : une phrase, pas un résumé de chapitre. */
 private const val NOTE_MAX_LENGTH = 200
@@ -54,7 +56,7 @@ fun AddBookmarkDialog(place: String, onConfirm: (note: String) -> Unit, onDismis
         onDismissRequest = onDismiss,
         containerColor = scheme.surfaceContainerHigh,
         icon = { Icon(Icons.Rounded.BookmarkAdd, contentDescription = null, tint = scheme.primary) },
-        title = { Text("Ajouter un signet", style = MaterialTheme.typography.headlineSmall) },
+        title = { Text(stringResource(R.string.bookmarks_add_title), style = MaterialTheme.typography.headlineSmall) },
         text = {
             Column {
                 Text(
@@ -66,7 +68,7 @@ fun AddBookmarkDialog(place: String, onConfirm: (note: String) -> Unit, onDismis
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it.take(NOTE_MAX_LENGTH) },
-                    label = { Text("Note (facultative)") },
+                    label = { Text(stringResource(R.string.bookmarks_note_label)) },
                     singleLine = false,
                     maxLines = 3,
                     keyboardOptions = KeyboardOptions(
@@ -78,10 +80,10 @@ fun AddBookmarkDialog(place: String, onConfirm: (note: String) -> Unit, onDismis
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(note) }, shape = SynxioShape.pill) { Text("Ajouter") }
+            TextButton(onClick = { onConfirm(note) }, shape = SynxioShape.pill) { Text(stringResource(R.string.bookmarks_add_confirm)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, shape = SynxioShape.pill) { Text("Annuler") }
+            TextButton(onClick = onDismiss, shape = SynxioShape.pill) { Text(stringResource(R.string.common_action_cancel)) }
         },
     )
 }
@@ -102,7 +104,7 @@ fun BookmarkRow(
             .heightIn(min = Space.touchTarget)
             .clip(SynxioShape.cardSm)
             .glass(SynxioShape.cardSm, strength = 0.5f)
-            .clickable(onClickLabel = "Aller au signet", role = Role.Button, onClick = onOpen)
+            .clickable(onClickLabel = stringResource(R.string.bookmarks_open), role = Role.Button, onClick = onOpen)
             .padding(start = Space.md),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.sm),
@@ -126,7 +128,7 @@ fun BookmarkRow(
             }
         }
         IconButton(onClick = onDelete) {
-            Icon(Icons.Rounded.Close, contentDescription = "Supprimer le signet")
+            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.bookmarks_delete))
         }
     }
 }

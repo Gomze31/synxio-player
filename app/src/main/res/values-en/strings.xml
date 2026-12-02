@@ -127,4 +127,13 @@
     <string name="favorite_state_off">not in favorites</string>
     <string name="favorite_action_remove">Remove from favorites</string>
     <string name="favorite_action_add">Add to favorites</string>
+    <string name="bookmarks_add_title">Add a bookmark</string>
+    <string name="bookmarks_delete">Delete bookmark</string>
+    <string name="lists_open_genre">Open genre</string>
+    <string name="lists_open_playlist">Open playlist</string>
+    <string name="lists_open_folder">Open folder</string>
+    <string name="song_sheet_share_chooser">Share “%s”</string>
+    <string name="bookmarks_note_label">Note (optional)</string>
+    <string name="bookmarks_add_confirm">Add</string>
+    <string name="bookmarks_open">Go to bookmark</string>
 </resources>

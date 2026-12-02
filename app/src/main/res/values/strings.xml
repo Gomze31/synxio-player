@@ -132,4 +132,13 @@
     <string name="favorite_state_off">pas dans les favoris</string>
     <string name="favorite_action_remove">Retirer des favoris</string>
     <string name="favorite_action_add">Ajouter aux favoris</string>
+    <string name="bookmarks_add_title">Ajouter un signet</string>
+    <string name="bookmarks_delete">Supprimer le signet</string>
+    <string name="lists_open_genre">Ouvrir le genre</string>
+    <string name="lists_open_playlist">Ouvrir la playlist</string>
+    <string name="lists_open_folder">Ouvrir le dossier</string>
+    <string name="song_sheet_share_chooser">Partager « %s »</string>
+    <string name="bookmarks_note_label">Note (facultative)</string>
+    <string name="bookmarks_add_confirm">Ajouter</string>
+    <string name="bookmarks_open">Aller au signet</string>
 </resources>

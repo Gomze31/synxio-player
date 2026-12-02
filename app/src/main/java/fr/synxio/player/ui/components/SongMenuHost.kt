@@ -12,6 +12,8 @@ import fr.synxio.player.data.model.EpisodeState
 import fr.synxio.player.data.model.Song
 import fr.synxio.player.data.model.episodeState
 import fr.synxio.player.ui.viewmodel.AppViewModel
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 
 /**
  * Menu contextuel d'un titre, factorisé : chaque écran n'a qu'à mémoriser le morceau
@@ -30,6 +32,7 @@ fun SongMenuHost(
     if (song == null) return
 
     val context = LocalContext.current
+    val shareChooserTitle = stringResource(R.string.song_sheet_share_chooser, song.title)
     val favorites by viewModel.favoriteIds.collectAsStateWithLifecycle()
     val positions by viewModel.listeningPositions.collectAsStateWithLifecycle()
     val tracksProgress = song.isPodcast || song.isAudiobook
@@ -62,7 +65,7 @@ fun SongMenuHost(
                     putExtra(Intent.EXTRA_STREAM, song.uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                context.startActivity(Intent.createChooser(share, "Partager « ${song.title} »"))
+                context.startActivity(Intent.createChooser(share, shareChooserTitle))
             },
             onRemoveFromPlaylist = onRemoveFromPlaylist,
             onDelete = { viewModel.deleteSong(song) },

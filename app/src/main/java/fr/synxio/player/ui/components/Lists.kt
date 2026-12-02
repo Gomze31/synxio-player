@@ -52,6 +52,8 @@ import fr.synxio.player.data.model.Song
 import fr.synxio.player.ui.theme.Space
 import fr.synxio.player.ui.theme.SynxioShape
 import fr.synxio.player.ui.theme.SynxioTheme
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 
 /** Hauteur minimale d'une ligne de liste : vignette + deux lignes de texte, au doigt. */
 private val RowMinHeight = 64.dp
@@ -81,6 +83,8 @@ fun SongRow(
 ) {
     val scheme = MaterialTheme.colorScheme
     val brand = SynxioTheme.colors.brandBrush
+    val statePlaying = stringResource(R.string.common_state_playing)
+    val statePaused = stringResource(R.string.common_state_paused)
     Row(
         modifier = modifier
             .pressBounce(0.98f)
@@ -112,7 +116,7 @@ fun SongRow(
             )
             .then(
                 if (isCurrent) Modifier.semantics {
-                    stateDescription = if (isPlaying) "En cours de lecture" else "En pause"
+                    stateDescription = if (isPlaying) statePlaying else statePaused
                 } else Modifier
             )
             .padding(horizontal = Space.md, vertical = Space.sm),
@@ -285,7 +289,7 @@ fun GenreRow(genre: Genre, onClick: () -> Unit, modifier: Modifier = Modifier) {
         title = genre.name,
         subtitle = genre.songCount.pluralSongs(),
         onClick = onClick,
-        onClickLabel = "Ouvrir le genre",
+        onClickLabel = stringResource(R.string.lists_open_genre),
         modifier = modifier,
     ) {
         ArtworkMosaic(
@@ -307,7 +311,7 @@ fun PlaylistRow(
         title = playlist.name,
         subtitle = "${playlist.songCount.pluralSongs()} · ${playlist.durationMs.asDuration()}",
         onClick = onClick,
-        onClickLabel = "Ouvrir la playlist",
+        onClickLabel = stringResource(R.string.lists_open_playlist),
         modifier = modifier,
         onMenuClick = onMenuClick,
     ) {
@@ -327,7 +331,7 @@ fun FolderRow(folder: Folder, onClick: () -> Unit, modifier: Modifier = Modifier
         title = folder.name,
         subtitle = "${folder.songCount.pluralSongs()} · ${folder.path}",
         onClick = onClick,
-        onClickLabel = "Ouvrir le dossier",
+        onClickLabel = stringResource(R.string.lists_open_folder),
         modifier = modifier,
     ) {
         Box(
