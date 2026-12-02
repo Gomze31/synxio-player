@@ -18,7 +18,7 @@ class NoHardcodedTextTest {
     fun `aucun fichier ne depasse sa baseline`() {
         val counts = countAll()
         if (System.getenv("SYNXIO_BASELINE") == "write") {
-            BASELINE.parentFile.mkdirs()
+            BASELINE.parentFile?.mkdirs()
             BASELINE.writeText(counts.filterValues { it > 0 }.toSortedMap().entries.joinToString("\n") { "${it.key}=${it.value}" } + "\n")
             return
         }
@@ -44,8 +44,11 @@ class NoHardcodedTextTest {
             val b = "album/{albumId}"
             Log.d(TAG, "État reçu")
             val c = if (x) "Marquer comme lu" else "ok"
+            val m = "audio/*"
+            val d = "Titre inconnu"
+            val u = "https://example.com" ; val e = "Dernière écoute"
         """.trimIndent()
-        assertEquals(2, count(source))
+        assertEquals(4, count(source))
     }
 
     private fun countAll(): Map<String, Int> =
@@ -54,11 +57,54 @@ class NoHardcodedTextTest {
             .associate { file -> file.relativeTo(SRC).path.replace('\\', '/') to count(file.readText()) }
 
     internal fun count(source: String): Int {
-        val withoutBlocks = BLOCK_COMMENT.replace(source, "")
-        return withoutBlocks.lines()
-            .map { it.substringBefore("//") }
+        return stripComments(source).lines()
             .filterNot { line -> IGNORED_LINE.any { line.contains(it) } }
             .sumOf { line -> LITERAL.findAll(line).count { FRENCH.containsMatchIn(it.groupValues[1]) } }
+    }
+
+    /**
+     * Retire les commentaires de ligne et de bloc en parcourant le texte caractère par caractère :
+     * une regex ou un `substringBefore("//")` se trompent sur un littéral contenant une barre oblique suivie d'une étoile, ou une URL, car
+     * ils ignorent qu'on est à l'intérieur d'une chaîne. Les sauts de ligne sont conservés pour
+     * que le filtre par ligne (`IGNORED_LINE`) reste valable.
+     */
+    internal fun stripComments(source: String): String {
+        val out = StringBuilder(source.length)
+        var i = 0
+        val n = source.length
+        while (i < n) {
+            val c = source[i]
+            when {
+                source.startsWith("//", i) -> {
+                    while (i < n && source[i] != '\n') i++
+                }
+                source.startsWith("/*", i) -> {
+                    i += 2
+                    while (i < n && !source.startsWith("*/", i)) {
+                        if (source[i] == '\n') out.append('\n')
+                        i++
+                    }
+                    i = minOf(i + 2, n)
+                }
+                source.startsWith("\"\"\"", i) -> {
+                    val end = source.indexOf("\"\"\"", i + 3).let { if (it < 0) n else it + 3 }
+                    out.append(source, i, end)
+                    i = end
+                }
+                c == '"' -> {
+                    out.append(c)
+                    i++
+                    while (i < n && source[i] != '"') {
+                        if (source[i] == '\\' && i + 1 < n) { out.append(source[i]); i++ }
+                        out.append(source[i])
+                        i++
+                    }
+                    if (i < n) { out.append('"'); i++ }
+                }
+                else -> { out.append(c); i++ }
+            }
+        }
+        return out.toString()
     }
 
     private companion object {
@@ -66,7 +112,6 @@ class NoHardcodedTextTest {
         val BASELINE = File("src/test/resources/hardcoded-baseline.txt")
         val WHITELIST = setOf("NaturalPlaylistParser.kt", "LibraryVocabulary.kt")
         val IGNORED_LINE = listOf("Log.", "diagnostics.log(", "Diagnostics.Level", "Timber.")
-        val BLOCK_COMMENT = Regex("""/\*.*?\*/""", RegexOption.DOT_MATCHES_ALL)
         val LITERAL = Regex(""""((?:[^"\\]|\\.)*)"""")
         val FRENCH = Regex(
             """[éèêëàâçùûîïôœÉÈÊÀÂÇÙÛÎÔŒ]|\b(?:le|la|les|des|une?|du|au|aux|et|ou|pour|avec|sans|comme|titres?|lecture|aucune?|cette?|tous|toutes)\b""",
