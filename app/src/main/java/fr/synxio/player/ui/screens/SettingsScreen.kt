@@ -203,6 +203,9 @@ import fr.synxio.player.ui.viewmodel.AppViewModel
 import fr.synxio.player.ui.viewmodel.DiscordViewModel
 import fr.synxio.player.ui.viewmodel.SettingsViewModel
 import fr.synxio.player.ui.viewmodel.UpdateViewModel
+import fr.synxio.player.ui.text.label
+import fr.synxio.player.ui.text.hintRes
+import androidx.compose.ui.res.stringResource
 
 // Fonctions utilitaires pour convertir String en enum
 private fun String.toThemeColor(): ThemeColor = ThemeColor.entries.firstOrNull { it.value == this } ?: ThemeColor.DEFAULT
@@ -285,12 +288,13 @@ private val HubGroups: List<Pair<String, List<SettingsSubMenu>>> = listOf(
     "Données et système" to listOf(SettingsSubMenu.BACKUP_AND_RESTORE, SettingsSubMenu.SYSTEM_AND_ABOUT),
 )
 
+@Composable
 private fun SettingsSubMenu.getSummary(
     settings: fr.synxio.player.core.prefs.Settings,
     library: fr.synxio.player.data.repo.Library,
 ): String = when (this) {
     SettingsSubMenu.APPEARANCE ->
-        "${settings.themeMode.label} • ${ThemePreset.fromName(settings.themePreset).label} • ${settings.nowPlayingSkin.label}"
+        "${settings.themeMode.label()} • ${ThemePreset.fromName(settings.themePreset).label} • ${settings.nowPlayingSkin.label()}"
     SettingsSubMenu.PLAYBACK ->
         "${if (settings.crossfadeMs > 0) "Fondu ${settings.crossfadeMs / 1000}s (${settings.crossfadeCurve.label})" else "Gapless"} • ${if (settings.autoRewindSec > 0) "Rembobinage ${settings.autoRewindSec}s" else "Direct"}"
     SettingsSubMenu.CAR ->
@@ -298,7 +302,7 @@ private fun SettingsSubMenu.getSummary(
     SettingsSubMenu.VOLUME ->
         "Normalisation ${if (settings.normalizeVolume) "active (${settings.normalizeTargetDbfs.toInt()} dBFS)" else "désactivée"} • Limite ${if (settings.maxVolumeLimit) "${(settings.maxVolumeValue * 100).toInt()} %" else "aucune"}"
     SettingsSubMenu.LIBRARY ->
-        "Min. ${settings.minDurationSec}s • Onglet ${settings.defaultTab.label} • ${library.albums.size} albums"
+        "Min. ${settings.minDurationSec}s • Onglet ${settings.defaultTab.label()} • ${library.albums.size} albums"
     SettingsSubMenu.EQUALIZER ->
         "Égaliseur ${if (settings.equalizerEnabled) "Actif" else "Désactivé"} • Bass Boost ${settings.bassBoost / 10}%"
     SettingsSubMenu.LYRICS_AND_SOCIAL ->
@@ -436,8 +440,10 @@ fun SettingsScreen(
                                 title = "Mode de thème",
                                 icon = Icons.Rounded.Brightness6,
                                 // Libellé court dans le segment (« AMOLED »), complet pour TalkBack.
-                                options = ThemeMode.entries.map { it.label.substringBefore(" (") },
-                                descriptions = ThemeMode.entries.map { it.label },
+                                options = ThemeMode.entries.map { it.label() },
+                                descriptions = ThemeMode.entries.map { mode ->
+                                    mode.hintRes()?.let { "${mode.label()} (${stringResource(it)})" } ?: mode.label()
+                                },
                                 selectedIndex = ThemeMode.entries.indexOf(settings.themeMode),
                                 onSelect = { settingsViewModel.setThemeMode(ThemeMode.entries[it]) },
                             )
@@ -450,7 +456,7 @@ fun SettingsScreen(
                             GroupDivider()
                             ClickableSetting(
                                 title = "Couleurs de l'application",
-                                subtitle = settings.accentSource.label,
+                                subtitle = settings.accentSource.label(),
                                 icon = Icons.Rounded.ColorLens,
                                 onClick = { showColorSheet = true }
                             )
@@ -460,7 +466,7 @@ fun SettingsScreen(
                             SegmentedSetting(
                                 title = "Style du lecteur",
                                 icon = Icons.Rounded.PlayCircle,
-                                options = NowPlayingSkin.entries.map { it.label },
+                                options = NowPlayingSkin.entries.map { it.label() },
                                 selectedIndex = NowPlayingSkin.entries.indexOf(settings.nowPlayingSkin),
                                 onSelect = { settingsViewModel.setSkin(NowPlayingSkin.entries[it]) },
                             )
@@ -505,7 +511,7 @@ fun SettingsScreen(
                             ChipSetting(
                                 title = "Taille du texte",
                                 icon = Icons.Rounded.FormatSize,
-                                options = TextSize.entries.map { entry -> entry.label },
+                                options = TextSize.entries.map { entry -> entry.label() },
                                 selectedIndex = TextSize.entries.indexOf(settings.textSize.toTextSize()),
                                 onSelect = { settingsViewModel.setTextSize(TextSize.entries[it]) }
                             )
@@ -912,7 +918,7 @@ fun SettingsScreen(
                             ChipSetting(
                                 title = "Onglet par défaut",
                                 icon = Icons.Rounded.Tab,
-                                options = LibraryTab.entries.map { it.label },
+                                options = LibraryTab.entries.map { it.label() },
                                 selectedIndex = LibraryTab.entries.indexOf(settings.defaultTab),
                                 onSelect = { settingsViewModel.setDefaultTab(LibraryTab.entries[it]) }
                             )
@@ -2213,7 +2219,7 @@ private fun ColorSettingsSheet(
                         ) {
                             Column {
                                 Text(
-                                    text = source.label,
+                                    text = source.label(),
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -2340,6 +2346,7 @@ private fun ColorOption(
     onSelect: () -> Unit
 ) {
     val reduce = LocalReduceMotion.current
+    val colorLabel = color.label()
     val fill = remember(color) { color.toColor() }
     val brand = SynxioTheme.colors.brandBrush
     val ring by animateFloatAsState(
@@ -2353,7 +2360,7 @@ private fun ColorOption(
             .clip(CircleShape)
             .pressBounce(0.9f)
             .selectable(selected = isSelected, role = Role.RadioButton, onClick = onSelect)
-            .semantics { contentDescription = color.label }
+            .semantics { contentDescription = colorLabel }
             .drawBehind {
                 if (ring > 0f) {
                     val w = 2.5.dp.toPx()
@@ -2434,14 +2441,14 @@ private fun TextSizeSettingsSheet(
                             onClick = { onSizeChange(size) },
                         ) {
                             Text(
-                                text = size.label,
+                                text = size.label(),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(end = Space.sm)
                             )
                             // Aperçu de la taille
                             Text(
-                                text = "Aperçu ${size.label}",
+                                text = "Aperçu ${size.label()}",
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontSize = MaterialTheme.typography.bodyMedium.fontSize * size.scale
                                 ),

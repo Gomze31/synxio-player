@@ -11,30 +11,30 @@ import kotlinx.serialization.json.Json
  * constantes top-level passées aux entrées d'enum seraient encore nulles si `RuleField`
  * est chargée avant les propriétés du fichier.
  */
-enum class RuleField(val label: String) {
-    TITLE("Titre"),
-    ARTIST("Artiste"),
-    ALBUM("Album"),
-    ALBUM_ARTIST("Artiste de l'album"),
-    GENRE("Genre"),
-    FOLDER("Dossier"),
-    FORMAT("Format"),
-    YEAR("Année"),
-    DURATION("Durée (s)"),
-    PLAY_COUNT("Nombre de lectures"),
-    SKIP_COUNT("Nombre de passages"),
-    BITRATE("Débit (kbps)"),
-    LAST_PLAYED("Dernière écoute"),
-    DATE_ADDED("Date d'ajout"),
-    FAVORITE("Favori"),
+enum class RuleField {
+    TITLE,
+    ARTIST,
+    ALBUM,
+    ALBUM_ARTIST,
+    GENRE,
+    FOLDER,
+    FORMAT,
+    YEAR,
+    DURATION,
+    PLAY_COUNT,
+    SKIP_COUNT,
+    BITRATE,
+    LAST_PLAYED,
+    DATE_ADDED,
+    FAVORITE,
     /** Note de 0 (aucune) à 5 étoiles. */
-    RATING("Note (étoiles)"),
+    RATING,
     /** Tempo mesuré par l'analyse de fond (empreinte 2) ; titres non analysés exclus. */
-    BPM("Tempo (BPM)"),
+    BPM,
     /** Énergie 0–100 (empreinte 2). */
-    ENERGY("Énergie (0–100)"),
+    ENERGY,
     /** Tonalité : « la mineur », « 8A », ou « mineur » / « majeur » avec « contient ». */
-    KEY("Tonalité");
+    KEY;
 
     val operators: List<RuleOperator>
         get() = when (this) {
@@ -45,18 +45,18 @@ enum class RuleField(val label: String) {
         }
 }
 
-enum class RuleOperator(val label: String) {
-    CONTAINS("contient"),
-    NOT_CONTAINS("ne contient pas"),
-    EQUALS("est"),
-    NOT_EQUALS("n'est pas"),
-    STARTS_WITH("commence par"),
-    GREATER_THAN("est supérieur à"),
-    LESS_THAN("est inférieur à"),
-    IN_LAST_DAYS("dans les N derniers jours"),
-    NOT_IN_LAST_DAYS("pas depuis N jours"),
-    IS_TRUE("oui"),
-    IS_FALSE("non"),
+enum class RuleOperator {
+    CONTAINS,
+    NOT_CONTAINS,
+    EQUALS,
+    NOT_EQUALS,
+    STARTS_WITH,
+    GREATER_THAN,
+    LESS_THAN,
+    IN_LAST_DAYS,
+    NOT_IN_LAST_DAYS,
+    IS_TRUE,
+    IS_FALSE,
 }
 
 private val TEXT_OPS = listOf(
@@ -77,19 +77,19 @@ data class SmartRule(
     val value: String,
 )
 
-enum class SmartSort(val label: String) {
-    TITLE("Titre"),
-    ARTIST("Artiste"),
-    ALBUM("Album"),
-    YEAR("Année"),
-    DATE_ADDED("Date d'ajout"),
-    PLAY_COUNT("Nombre de lectures"),
-    LAST_PLAYED("Dernière écoute"),
-    RANDOM("Aléatoire"),
-    BPM("Tempo"),
-    ENERGY("Énergie"),
+enum class SmartSort {
+    TITLE,
+    ARTIST,
+    ALBUM,
+    YEAR,
+    DATE_ADDED,
+    PLAY_COUNT,
+    LAST_PLAYED,
+    RANDOM,
+    BPM,
+    ENERGY,
     /** Enchaînement Flow (tempo, tonalité, énergie) après filtrage ; `descending` ignoré. */
-    FLOW("Flow"),
+    FLOW,
 }
 
 /**

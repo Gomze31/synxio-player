@@ -158,6 +158,7 @@ import fr.synxio.player.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import fr.synxio.player.ui.text.label
 
 /** Pastille d'icône des ambiances. */
 private val MoodBadgeSize = 52.dp
@@ -244,7 +245,7 @@ fun LibraryScreen(
         }
 
         LibraryTabRow(
-            labels = remember(tabs) { tabs.map { it.label } },
+            labels = tabs.map { it.label() },
             pagerState = pagerState,
             onSelect = { index ->
                 scope.launch {
@@ -930,9 +931,9 @@ private fun SongsTab(
         item(key = "toolbar", contentType = "toolbar") {
             ListToolbar(
                 count = songs.size,
-                sortLabel = settings.songSort.label,
+                sortLabel = settings.songSort.label(),
                 descending = settings.songSortDescending,
-                sortOptions = SongSort.entries.map { it.label },
+                sortOptions = SongSort.entries.map { it.label() },
                 onSortSelected = { index ->
                     viewModel.setSongSort(SongSort.entries[index], settings.songSortDescending)
                 },
@@ -1171,9 +1172,9 @@ private fun AlbumsTab(viewModel: AppViewModel, onOpenAlbum: (Long) -> Unit) {
         item(key = "toolbar", span = { GridItemSpan(maxLineSpan) }, contentType = "toolbar") {
             ListToolbar(
                 count = albums.size,
-                sortLabel = settings.albumSort.label,
+                sortLabel = settings.albumSort.label(),
                 descending = settings.albumSortDescending,
-                sortOptions = AlbumSort.entries.map { it.label },
+                sortOptions = AlbumSort.entries.map { it.label() },
                 onSortSelected = { index ->
                     viewModel.setAlbumSort(AlbumSort.entries[index], settings.albumSortDescending)
                 },
@@ -1223,9 +1224,9 @@ private fun ArtistsTab(viewModel: AppViewModel, onOpenArtist: (String) -> Unit) 
         item(key = "toolbar", span = { GridItemSpan(maxLineSpan) }, contentType = "toolbar") {
             ListToolbar(
                 count = artists.size,
-                sortLabel = settings.artistSort.label,
+                sortLabel = settings.artistSort.label(),
                 descending = settings.artistSortDescending,
-                sortOptions = ArtistSort.entries.map { it.label },
+                sortOptions = ArtistSort.entries.map { it.label() },
                 onSortSelected = { index ->
                     viewModel.setArtistSort(ArtistSort.entries[index], settings.artistSortDescending)
                 },

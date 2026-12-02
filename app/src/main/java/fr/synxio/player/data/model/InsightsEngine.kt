@@ -28,8 +28,8 @@ data class MonthOverMonth(
 }
 
 /** Famille de tempo : lent sous 100 BPM, moyen de 100 à 130, rapide au-delà. */
-enum class TempoBand(val label: String) {
-    SLOW("lent"), MEDIUM("moyen"), FAST("rapide");
+enum class TempoBand {
+    SLOW, MEDIUM, FAST;
 
     companion object {
         fun of(bpm: Float): TempoBand = when {

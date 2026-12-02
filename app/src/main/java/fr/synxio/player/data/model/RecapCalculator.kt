@@ -5,9 +5,9 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
 
-enum class RecapPeriod(val label: String) {
-    MONTH("Ce mois-ci"),
-    YEAR("Cette année");
+enum class RecapPeriod {
+    MONTH,
+    YEAR;
 
     fun start(today: LocalDate): LocalDate = when (this) {
         MONTH -> today.withDayOfMonth(1)
@@ -15,11 +15,11 @@ enum class RecapPeriod(val label: String) {
     }
 }
 
-enum class DayPart(val label: String) {
-    MORNING("le matin"),
-    AFTERNOON("l'après-midi"),
-    EVENING("le soir"),
-    NIGHT("la nuit");
+enum class DayPart {
+    MORNING,
+    AFTERNOON,
+    EVENING,
+    NIGHT;
 
     companion object {
         fun of(hour: Int): DayPart = when (hour) {

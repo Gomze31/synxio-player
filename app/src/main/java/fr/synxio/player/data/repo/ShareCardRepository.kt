@@ -27,6 +27,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
+import fr.synxio.player.ui.text.label
 
 /**
  * Génère une carte « en écoute » partageable.
@@ -69,7 +70,7 @@ class ShareCardRepository @Inject constructor(
             Intent(Intent.ACTION_SEND).apply {
                 type = "image/png"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_TEXT, "Mon récap Synxio · ${recap.period.label.lowercase()}")
+                putExtra(Intent.EXTRA_TEXT, "Mon récap Synxio · ${recap.period.label(context).lowercase()}")
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
         } catch (error: Throwable) {
@@ -95,7 +96,7 @@ class ShareCardRepository @Inject constructor(
             letterSpacing = 0.18f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
-        canvas.drawText("MON RÉCAP · ${recap.period.label.uppercase()}", x, y, eyebrow)
+        canvas.drawText("MON RÉCAP · ${recap.period.label(context).uppercase()}", x, y, eyebrow)
 
         y += 150f
         val big = Paint(Paint.ANTI_ALIAS_FLAG).apply {

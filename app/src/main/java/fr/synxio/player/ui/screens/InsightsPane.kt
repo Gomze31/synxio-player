@@ -67,6 +67,7 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import fr.synxio.player.ui.text.label
 
 /**
  * Le volet « Insights » de l'écran Statistiques : une année en heatmap, la série de jours,
@@ -598,7 +599,7 @@ private fun TempoCard(tempo: Tempo?) {
     val energyPercent = (tempo.averageEnergy * 100).roundToInt()
     val shares = TempoBand.entries.map { it to ((tempo.distribution[it] ?: 0f) * 100).roundToInt() }
     val description = "$headline Énergie moyenne $energyPercent %. " +
-        shares.joinToString(", ") { (band, pct) -> "${band.label} $pct %" } + "."
+        shares.map { (band, pct) -> "${band.label()} $pct %" }.joinToString(", ") + "."
 
     GlassCard(
         modifier = Modifier
@@ -650,7 +651,7 @@ private fun TempoCard(tempo: Tempo?) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
                             Box(Modifier.size(8.dp).clip(SynxioShape.pill).background(bandColor(band)))
                             Text(
-                                text = "${band.label} $pct %",
+                                text = "${band.label()} $pct %",
                                 style = MaterialTheme.typography.labelMedium.merge(TabularNumbers),
                                 color = scheme.onSurfaceVariant,
                             )

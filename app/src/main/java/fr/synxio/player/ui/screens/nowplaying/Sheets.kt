@@ -126,6 +126,7 @@ import fr.synxio.player.ui.theme.Space
 import fr.synxio.player.ui.theme.SynxioShape
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import fr.synxio.player.ui.text.label
 
 /** Style commun des chiffres qui bougent (durées, vitesses) : chasse fixe, pas de tremblement. */
 private const val TabularNums = "tnum"
@@ -450,7 +451,7 @@ fun QueueSheet(
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            text = if (flowActive) "Flow · ${flowArc.label}" else "Flow",
+                            text = if (flowActive) "Flow · ${flowArc.label()}" else "Flow",
                             style = MaterialTheme.typography.titleSmall,
                         )
                         Text(
@@ -475,7 +476,7 @@ fun QueueSheet(
                         DropdownMenu(expanded = arcMenu, onDismissRequest = { arcMenu = false }) {
                             FlowArc.entries.forEach { arc ->
                                 DropdownMenuItem(
-                                    text = { Text(arc.label) },
+                                    text = { Text(arc.label()) },
                                     leadingIcon = if (flowActive && arc == flowArc) {
                                         { Icon(Icons.Rounded.Check, contentDescription = null) }
                                     } else null,

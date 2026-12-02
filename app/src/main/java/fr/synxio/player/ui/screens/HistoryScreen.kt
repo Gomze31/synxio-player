@@ -83,6 +83,7 @@ import fr.synxio.player.ui.theme.glass
 import fr.synxio.player.ui.theme.synxioTopBarColors
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import fr.synxio.player.ui.viewmodel.HistoryViewModel
+import fr.synxio.player.ui.text.label
 
 /** Durée du comptage des chiffres et de la pousse des barres à l'apparition. */
 private const val COUNT_UP_MS = 900
@@ -165,7 +166,7 @@ fun HistoryScreen(
                 ) {
                     items(StatsPeriod.entries, key = { it.name }) { period ->
                         LumenChip(
-                            label = period.label,
+                            label = period.label(),
                             selected = period == periodFilter,
                             onClick = { historyViewModel.setPeriodFilter(period) },
                         )
@@ -302,7 +303,7 @@ private fun HistorySummary(
     ) {
         Column {
             Text(
-                text = period.label.uppercase(),
+                text = period.label().uppercase(),
                 style = EyebrowTextStyle,
                 color = MaterialTheme.colorScheme.primary,
             )

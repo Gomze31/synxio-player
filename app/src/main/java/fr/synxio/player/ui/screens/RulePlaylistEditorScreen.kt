@@ -87,6 +87,8 @@ import fr.synxio.player.ui.theme.TabularNumbers
 import fr.synxio.player.ui.theme.glass
 import fr.synxio.player.ui.theme.synxioTopBarColors
 import fr.synxio.player.ui.viewmodel.RulePlaylistEditorViewModel
+import fr.synxio.player.ui.text.label
+import androidx.compose.ui.platform.LocalContext
 
 /** Champs dont la valeur est un nombre (ou un nombre de jours pour les dates). */
 private val RuleField.isNumeric: Boolean
@@ -129,6 +131,7 @@ fun RulePlaylistEditorScreen(
     draft: Pair<String, RulePlaylistRules>? = null,
 ) {
     val viewModel: RulePlaylistEditorViewModel = hiltViewModel()
+    val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showErrors by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
@@ -298,7 +301,7 @@ fun RulePlaylistEditorScreen(
                             label = "Trier par",
                             selected = state.sort,
                             options = SmartSort.entries,
-                            optionLabel = SmartSort::label,
+                            optionLabel = { it.label(context) },
                             onSelect = viewModel::setSort,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -465,6 +468,7 @@ private fun RuleCard(
     modifier: Modifier = Modifier,
 ) {
     val colors = SynxioTheme.colors
+    val context = LocalContext.current
     GlassCard(modifier.fillMaxWidth(), contentPadding = 0.dp) {
         Column(Modifier.padding(start = Space.lg, end = Space.xs, top = Space.xs, bottom = Space.lg)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -497,7 +501,7 @@ private fun RuleCard(
                     label = "Champ",
                     selected = rule.field,
                     options = RuleField.entries,
-                    optionLabel = RuleField::label,
+                    optionLabel = { it.label(context) },
                     onSelect = onFieldChange,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -508,7 +512,7 @@ private fun RuleCard(
                     // contient » ne doit jamais pouvoir être composé.
                     selected = rule.operator,
                     options = rule.field.operators,
-                    optionLabel = RuleOperator::label,
+                    optionLabel = { it.label(context) },
                     onSelect = onOperatorChange,
                     modifier = Modifier.fillMaxWidth(),
                 )

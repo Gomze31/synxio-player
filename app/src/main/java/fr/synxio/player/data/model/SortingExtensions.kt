@@ -9,34 +9,21 @@ import java.util.Locale
 // ============================================================================
 
 /** Période pour les statistiques */
-enum class StatsPeriod(val label: String) {
-    TODAY("Aujourd'hui"),
-    WEEK("Cette semaine"),
-    MONTH("Ce mois"),
-    YEAR("Cette année"),
-    ALL_TIME("Tout le temps")
-}
-
-/** Type de playlist intelligente */
-enum class SmartPlaylistType(val label: String, val description: String) {
-    MOST_PLAYED("Les plus écoutés", "Tes morceaux les plus écoutés"),
-    RECENTLY_PLAYED("Récemment écoutés", "Tes derniers morceaux écoutés"),
-    RECENTLY_ADDED("Ajoutés récemment", "Tes morceaux récemment ajoutés"),
-    NEVER_PLAYED("Jamais écoutés", "Tes morceaux jamais écoutés"),
-    LONG_TIME_NO_PLAY("Pas écoutés depuis longtemps", "Tes morceaux non écoutés depuis longtemps"),
-    SHORTEST("Les plus courts", "Tes morceaux les plus courts"),
-    LONGEST("Les plus longs", "Tes morceaux les plus longs"),
-    HIGHEST_BITRATE("Meilleure qualité", "Tes morceaux avec le meilleur débit"),
-    FAVORITES("Favoris", "Tes morceaux préférés")
+enum class StatsPeriod {
+    TODAY,
+    WEEK,
+    MONTH,
+    YEAR,
+    ALL_TIME
 }
 
 /** Type de tri pour les playlists */
-enum class PlaylistSort(val label: String) {
-    NAME("Nom"),
-    CREATION_DATE("Date de création"),
-    UPDATE_DATE("Date de modification"),
-    SONG_COUNT("Nombre de morceaux"),
-    TOTAL_DURATION("Durée totale")
+enum class PlaylistSort {
+    NAME,
+    CREATION_DATE,
+    UPDATE_DATE,
+    SONG_COUNT,
+    TOTAL_DURATION
 }
 
 // ============================================================================
@@ -181,41 +168,38 @@ data class BackupSettings(
 // COULEURS PRÉDÉFINIES
 // ============================================================================
 
-enum class ThemeColor(
-    val label: String,
-    val value: String
-) {
-    DEFAULT("Défaut", "#673AB7"),
-    RED("Rouge", "#F44336"),
-    PINK("Rose", "#E91E63"),
-    PURPLE("Violet", "#9C27B0"),
-    DEEP_PURPLE("Violet foncé", "#673AB7"),
-    INDIGO("Indigo", "#3F51B5"),
-    BLUE("Bleu", "#2196F3"),
-    LIGHT_BLUE("Bleu clair", "#03A9F4"),
-    CYAN("Cyan", "#00BCD4"),
-    TEAL("Vert eau", "#009688"),
-    GREEN("Vert", "#4CAF50"),
-    LIGHT_GREEN("Vert clair", "#8BC34A"),
-    LIME("Vert citron", "#CDDC39"),
-    YELLOW("Jaune", "#FFEB3B"),
-    AMBER("Ambre", "#FFC107"),
-    ORANGE("Orange", "#FF9800"),
-    DEEP_ORANGE("Orange foncé", "#FF5722"),
-    BROWN("Marron", "#795548"),
-    GREY("Gris", "#9E9E9E"),
-    BLUE_GREY("Gris bleu", "#607D8B"),
-    BLACK("Noir", "#000000");
+enum class ThemeColor(val value: String) {
+    DEFAULT("#673AB7"),
+    RED("#F44336"),
+    PINK("#E91E63"),
+    PURPLE("#9C27B0"),
+    DEEP_PURPLE("#673AB7"),
+    INDIGO("#3F51B5"),
+    BLUE("#2196F3"),
+    LIGHT_BLUE("#03A9F4"),
+    CYAN("#00BCD4"),
+    TEAL("#009688"),
+    GREEN("#4CAF50"),
+    LIGHT_GREEN("#8BC34A"),
+    LIME("#CDDC39"),
+    YELLOW("#FFEB3B"),
+    AMBER("#FFC107"),
+    ORANGE("#FF9800"),
+    DEEP_ORANGE("#FF5722"),
+    BROWN("#795548"),
+    GREY("#9E9E9E"),
+    BLUE_GREY("#607D8B"),
+    BLACK("#000000");
 
     fun toColor(): Color = Color(android.graphics.Color.parseColor(value))
 }
 
 /** Taille du texte */
-enum class TextSize(val label: String, val scale: Float) {
-    SMALL("Petit", 0.8f),
-    NORMAL("Normal", 1.0f),
-    LARGE("Grand", 1.2f),
-    XLARGE("Très grand", 1.5f)
+enum class TextSize(val scale: Float) {
+    SMALL(0.8f),
+    NORMAL(1.0f),
+    LARGE(1.2f),
+    XLARGE(1.5f)
 }
 
 // ============================================================================
@@ -260,13 +244,6 @@ fun Long.asDuration(): String {
         minutes > 0 -> String.format(Locale.getDefault(), "%dmin %02ds", minutes, seconds)
         else -> String.format(Locale.getDefault(), "%ds", seconds)
     }
-}
-
-/** Formate un nombre de chansons */
-fun Int.pluralSongs(): String = when {
-    this == 0 -> "Aucun titre"
-    this == 1 -> "1 titre"
-    else -> "$this titres"
 }
 
 /** Formate une date */

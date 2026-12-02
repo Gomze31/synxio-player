@@ -101,6 +101,8 @@ import fr.synxio.player.ui.theme.synxioTopBarColors
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import fr.synxio.player.ui.viewmodel.StatsViewModel
 import java.util.Locale
+import fr.synxio.player.ui.text.label
+import fr.synxio.player.core.util.AppLocale
 
 private val WEEKDAYS = listOf("Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche")
 
@@ -426,7 +428,7 @@ private fun PeriodSelector(selected: StatsPeriod, onSelect: (StatsPeriod) -> Uni
     ) {
         items(StatsPeriod.entries, key = { it.name }) { period ->
             LumenChip(
-                label = period.label,
+                label = period.label(),
                 selected = period == selected,
                 onClick = { onSelect(period) },
             )
@@ -451,6 +453,7 @@ private fun SummaryTiles(
     val shownPlays = countUp(plays)
     val shownSize = countUp(librarySize)
     val time = formatListening(listenedMs)
+    val periodLower = period.label().lowercase(AppLocale.current())
     Column(
         modifier
             .fillMaxWidth()
@@ -460,12 +463,12 @@ private fun SummaryTiles(
         GlassCard(
             modifier = Modifier
                 .fillMaxWidth()
-                .clearAndSetSemantics { contentDescription = "$time d'écoute, ${period.label.lowercase(Locale.FRENCH)}" },
+                .clearAndSetSemantics { contentDescription = "$time d'écoute, $periodLower" },
             contentPadding = Space.lg + Space.xs,
         ) {
             Column {
                 Text(
-                    "Temps d'écoute · ${period.label}".uppercase(),
+                    "Temps d'écoute · ${period.label()}".uppercase(),
                     style = EyebrowTextStyle,
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,

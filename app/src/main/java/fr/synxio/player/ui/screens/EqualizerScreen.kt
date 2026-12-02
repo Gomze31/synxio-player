@@ -105,6 +105,9 @@ import fr.synxio.player.ui.theme.synxioTopBarColors
 import fr.synxio.player.ui.viewmodel.EqualizerViewModel
 import java.util.Locale
 import kotlin.math.roundToInt
+import fr.synxio.player.ui.text.label
+import fr.synxio.player.ui.text.name
+import fr.synxio.player.ui.text.description
 
 /**
  * Égaliseur : profils d'écoute et préréglages en puces, bandes en pistes verticales
@@ -272,7 +275,7 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                             Spacer(Modifier.width(Space.md))
                             Text(
                                 text = memorised
-                                    ?.let { EqCurves.byId(it)?.name }
+                                    ?.let { EqCurves.byId(it)?.name() }
                                     ?.let { "Profil mémorisé : $it — appliqué automatiquement" }
                                     ?: "Aucun profil mémorisé pour ce casque",
                                 style = MaterialTheme.typography.bodyMedium,
@@ -322,7 +325,7 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         val curves = EqCurves.byCategory(category)
                         Column {
                             Text(
-                                category.label.uppercase(),
+                                category.label().uppercase(),
                                 style = EyebrowTextStyle,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(bottom = Space.sm),
@@ -333,7 +336,7 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                             ) {
                                 curves.forEach { curve ->
                                     LumenChip(
-                                        label = curve.name,
+                                        label = curve.name(),
                                         selected = activeCurveId == curve.id,
                                         onClick = { viewModel.applyCurve(curve) },
                                     )
@@ -349,7 +352,7 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                             ) { curve ->
                                 if (curve != null) {
                                     Text(
-                                        text = curve.description,
+                                        text = curve.description(),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(top = Space.sm),

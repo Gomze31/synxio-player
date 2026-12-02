@@ -1,5 +1,7 @@
 package fr.synxio.player.data.model
 
+import androidx.annotation.StringRes
+import fr.synxio.player.R
 import kotlin.math.ln
 import kotlin.math.roundToInt
 
@@ -12,8 +14,8 @@ import kotlin.math.roundToInt
  */
 data class EqCurve(
     val id: String,
-    val name: String,
-    val description: String,
+    @StringRes val nameRes: Int,
+    @StringRes val descriptionRes: Int,
     val category: EqCategory,
     /** Points triés par fréquence croissante. */
     val points: List<Point>,
@@ -54,10 +56,10 @@ data class EqCurve(
     }
 }
 
-enum class EqCategory(val label: String) {
-    SIGNATURE("Signature sonore"),
-    HEADPHONES("Casques et écouteurs"),
-    CONTENT("Type de contenu"),
+enum class EqCategory {
+    SIGNATURE,
+    HEADPHONES,
+    CONTENT,
 }
 
 private fun p(hz: Int, db: Float) = EqCurve.Point(hz, db)
@@ -75,8 +77,8 @@ object EqCurves {
     /** Sony WH-1000XM3 : grave très généreux, médiums hauts en retrait, aigu adouci. */
     val SONY_WH1000XM3 = EqCurve(
         id = "sony_wh1000xm3",
-        name = "Sony WH-1000XM3",
-        description = "Dompte le grave surdimensionné et rouvre les voix",
+        nameRes = R.string.eqcurve_sony_wh1000xm3_name,
+        descriptionRes = R.string.eqcurve_sony_wh1000xm3_desc,
         category = EqCategory.HEADPHONES,
         points = listOf(
             p(32, -4.5f), p(64, -3.5f), p(125, -2f), p(250, -0.5f),
@@ -88,8 +90,8 @@ object EqCurves {
     /** HONOR Earbuds 3 Pro : signature en V, grave appuyé et aigu brillant. */
     val HONOR_EARBUDS_3_PRO = EqCurve(
         id = "honor_earbuds_3_pro",
-        name = "HONOR Earbuds 3 Pro",
-        description = "Adoucit le V : moins de grave et de brillance, médiums remontés",
+        nameRes = R.string.eqcurve_honor_earbuds_3_pro_name,
+        descriptionRes = R.string.eqcurve_honor_earbuds_3_pro_desc,
         category = EqCategory.HEADPHONES,
         points = listOf(
             p(32, -3f), p(64, -2.5f), p(125, -1.5f), p(250, 0.5f),
@@ -101,8 +103,8 @@ object EqCurves {
     /** Galaxy Buds3 Pro : grave un peu appuyé, aigu haut légèrement vif. */
     val GALAXY_BUDS3_PRO = EqCurve(
         id = "galaxy_buds3_pro",
-        name = "Galaxy Buds3 Pro",
-        description = "Resserre le grave et adoucit le haut de l'aigu, voix inchangées",
+        nameRes = R.string.eqcurve_galaxy_buds3_pro_name,
+        descriptionRes = R.string.eqcurve_galaxy_buds3_pro_desc,
         category = EqCategory.HEADPHONES,
         points = listOf(
             p(32, -2.5f), p(64, -2f), p(125, -1f), p(250, 0f),
@@ -114,8 +116,8 @@ object EqCurves {
     /** Galaxy Buds FE : grave très généreux, aigu en retrait. */
     val GALAXY_BUDS_FE = EqCurve(
         id = "galaxy_buds_fe",
-        name = "Galaxy Buds FE",
-        description = "Calme le grave et rend de l'air aux voix et aux cymbales",
+        nameRes = R.string.eqcurve_galaxy_buds_fe_name,
+        descriptionRes = R.string.eqcurve_galaxy_buds_fe_desc,
         category = EqCategory.HEADPHONES,
         points = listOf(
             p(32, -4f), p(64, -3.5f), p(125, -2f), p(250, -0.5f),
@@ -127,8 +129,8 @@ object EqCurves {
     /** Écouteurs filaires génériques : creux dans le bas-médium à combler. */
     val EARBUDS_GENERIC = EqCurve(
         id = "earbuds_generic",
-        name = "Écouteurs filaires",
-        description = "Compense le manque de corps des petits transducteurs",
+        nameRes = R.string.eqcurve_earbuds_generic_name,
+        descriptionRes = R.string.eqcurve_earbuds_generic_desc,
         category = EqCategory.HEADPHONES,
         points = listOf(
             p(32, 3f), p(64, 2.5f), p(125, 1.5f), p(250, 0f),
@@ -140,8 +142,8 @@ object EqCurves {
     /** Haut-parleur du téléphone : inutile de pousser un grave qu'il ne peut pas rendre. */
     val PHONE_SPEAKER = EqCurve(
         id = "phone_speaker",
-        name = "Haut-parleur du téléphone",
-        description = "Concentre l'énergie là où le petit haut-parleur sait jouer",
+        nameRes = R.string.eqcurve_phone_speaker_name,
+        descriptionRes = R.string.eqcurve_phone_speaker_desc,
         category = EqCategory.HEADPHONES,
         points = listOf(
             p(32, -6f), p(64, -5f), p(125, -2f), p(250, 1f),
@@ -152,16 +154,16 @@ object EqCurves {
 
     val FLAT = EqCurve(
         id = "flat",
-        name = "Neutre",
-        description = "Aucune correction",
+        nameRes = R.string.eqcurve_flat_name,
+        descriptionRes = R.string.eqcurve_flat_desc,
         category = EqCategory.SIGNATURE,
         points = listOf(p(32, 0f), p(16000, 0f)),
     )
 
     val BASS_BOOST = EqCurve(
         id = "bass_boost",
-        name = "Grave renforcé",
-        description = "Du poids sans noyer les voix",
+        nameRes = R.string.eqcurve_bass_boost_name,
+        descriptionRes = R.string.eqcurve_bass_boost_desc,
         category = EqCategory.SIGNATURE,
         points = listOf(
             p(32, 6f), p(64, 5f), p(125, 3f), p(250, 1f),
@@ -172,8 +174,8 @@ object EqCurves {
 
     val VOCAL = EqCurve(
         id = "vocal",
-        name = "Voix en avant",
-        description = "Met le chant devant l'instrumentation",
+        nameRes = R.string.eqcurve_vocal_name,
+        descriptionRes = R.string.eqcurve_vocal_desc,
         category = EqCategory.SIGNATURE,
         points = listOf(
             p(32, -3f), p(64, -2f), p(125, -1f), p(250, 1f),
@@ -184,8 +186,8 @@ object EqCurves {
 
     val TREBLE = EqCurve(
         id = "treble",
-        name = "Aigu détaillé",
-        description = "Ouvre le haut du spectre",
+        nameRes = R.string.eqcurve_treble_name,
+        descriptionRes = R.string.eqcurve_treble_desc,
         category = EqCategory.SIGNATURE,
         points = listOf(
             p(32, 0f), p(64, 0f), p(125, 0f), p(250, 0f),
@@ -196,8 +198,8 @@ object EqCurves {
 
     val LOUDNESS = EqCurve(
         id = "loudness",
-        name = "Écoute à bas volume",
-        description = "Courbe Fletcher-Munson : rétablit grave et aigu quand on baisse le son",
+        nameRes = R.string.eqcurve_loudness_name,
+        descriptionRes = R.string.eqcurve_loudness_desc,
         category = EqCategory.CONTENT,
         points = listOf(
             p(32, 6f), p(64, 4.5f), p(125, 2.5f), p(250, 0.5f),
@@ -208,8 +210,8 @@ object EqCurves {
 
     val PODCAST = EqCurve(
         id = "podcast",
-        name = "Podcast et voix parlée",
-        description = "Coupe le grondement, clarifie l'articulation",
+        nameRes = R.string.eqcurve_podcast_name,
+        descriptionRes = R.string.eqcurve_podcast_desc,
         category = EqCategory.CONTENT,
         points = listOf(
             p(32, -8f), p(64, -6f), p(125, -3f), p(250, 0f),
@@ -220,8 +222,8 @@ object EqCurves {
 
     val LATE_NIGHT = EqCurve(
         id = "late_night",
-        name = "Écoute nocturne",
-        description = "Resserre la dynamique pour ne réveiller personne",
+        nameRes = R.string.eqcurve_late_night_name,
+        descriptionRes = R.string.eqcurve_late_night_desc,
         category = EqCategory.CONTENT,
         points = listOf(
             p(32, -5f), p(64, -3f), p(125, -1f), p(250, 0.5f),

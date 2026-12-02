@@ -70,6 +70,7 @@ import kotlinx.coroutines.launch
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.absoluteValue
+import fr.synxio.player.ui.text.label
 
 /**
  * Récap de la période, en cartes plein écran que l'on fait défiler comme des stories.
@@ -124,7 +125,7 @@ fun RecapScreen(
                 Spacer(Modifier.weight(1f))
                 RecapPeriod.entries.forEach { option ->
                     LumenChip(
-                        label = option.label,
+                        label = option.label(),
                         selected = option == period,
                         onClick = { viewModel.setPeriod(option) },
                         modifier = Modifier.padding(start = Space.sm),
@@ -268,7 +269,7 @@ private fun Caption(text: String) {
 
 @Composable
 private fun TimeCard(recap: Recap) {
-    Eyebrow("Ton récap · ${recap.period.label}")
+    Eyebrow("Ton récap · ${recap.period.label()}")
     Text("Tu as écouté", style = MaterialTheme.typography.headlineSmall)
     BigNumber(recap.totalListenedMs.asLongDuration())
     Spacer(Modifier.height(Space.md))
@@ -340,7 +341,7 @@ private fun TopArtistsCard(recap: Recap) {
 @Composable
 private fun MomentCard(recap: Recap) {
     val day = recap.favoriteDay?.getDisplayName(TextStyle.FULL, Locale.FRENCH).orEmpty()
-    val part = recap.favoriteDayPart?.label.orEmpty()
+    val part = recap.favoriteDayPart?.label().orEmpty()
     Eyebrow("Ton moment musique")
     Text("Tu écoutes surtout", style = MaterialTheme.typography.headlineSmall)
     BigNumber("le $day")
@@ -364,7 +365,7 @@ private fun DiscoveriesCard(recap: Recap) {
 @Composable
 private fun SummaryCard(recap: Recap, onPlay: () -> Unit, onShare: () -> Unit) {
     Eyebrow("En résumé")
-    Text("${recap.period.label}, c'était…", style = MaterialTheme.typography.headlineMedium)
+    Text("${recap.period.label()}, c'était…", style = MaterialTheme.typography.headlineMedium)
     Spacer(Modifier.height(Space.lg))
     SummaryLine("Temps d'écoute", recap.totalListenedMs.asLongDuration())
     recap.topSongs.firstOrNull()?.let { SummaryLine("Titre n°1", it.item.title) }

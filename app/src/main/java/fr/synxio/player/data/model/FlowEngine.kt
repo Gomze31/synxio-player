@@ -20,13 +20,13 @@ data class FlowTrack(
 }
 
 /** Forme d'énergie de l'enchaînement. */
-enum class FlowArc(val label: String) {
+enum class FlowArc {
     /** Aucune contrainte : seule la douceur des transitions compte. */
-    STEADY("Stable"),
+    STEADY,
     /** Énergie croissante : les baisses sont pénalisées. */
-    RISE("Montée"),
+    RISE,
     /** Monte puis descend, point de bascule aux deux tiers. */
-    WAVE("Vague"),
+    WAVE,
 }
 
 /** Les trois faits affichés sous « Pourquoi ce titre ». Un fait absent n'est pas connu. */
