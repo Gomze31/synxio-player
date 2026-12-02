@@ -85,6 +85,7 @@ class StringsParityTest {
         ARG.findAll(text).map { it.value }.sorted().toList()
 
     private companion object {
-        val ARG = Regex("""%(\d+\$)?[sdf]""")
+        /** `%s`, `%d`, `%1$s`, `%.1f`, `%02d`, `%1$.1f` ; `%%` n'est pas un argument. */
+        val ARG = Regex("""%(?!%)(\d+\$)?[-#+ 0,(]*\d*(?:\.\d+)?[sdfeExXob]""")
     }
 }
