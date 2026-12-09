@@ -87,6 +87,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import androidx.compose.material3.minimumInteractiveComponentSize
 
 /*
  * Composants signature de Synxio « Lumen ».
@@ -405,6 +406,8 @@ fun LumenChip(
     )
     Row(
         modifier
+            // Zone tactile de 48 dp autour d'une puce qui reste visuellement à 36 dp.
+            .minimumInteractiveComponentSize()
             .pressBounce(0.94f)
             .heightIn(min = 36.dp)
             .clip(SynxioShape.pill)
@@ -417,7 +420,7 @@ fun LumenChip(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (icon != null) Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(16.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge, color = content, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelLarge, color = content, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -451,7 +454,7 @@ fun BrandButton(
             Icon(icon, contentDescription = null, tint = colors.onBrand, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(Space.sm))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, color = colors.onBrand, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = colors.onBrand, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -483,7 +486,7 @@ fun GlassButton(
             Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(Space.sm))
         }
-        Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

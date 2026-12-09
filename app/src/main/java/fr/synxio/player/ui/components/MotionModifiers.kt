@@ -65,7 +65,10 @@ fun Modifier.pressBounce(pressedScale: Float = 0.95f): Modifier = composed {
  * Ne joue qu'une fois par élément ([key]) : revenir en arrière ou faire défiler une
  * liste ne refait pas l'animation, qui deviendrait vite fatigante.
  */
-fun Modifier.enterCascade(index: Int, key: Any = index): Modifier = composed {
+fun Modifier.enterCascade(index: Int, key: Any = index): Modifier =
+    // Au-delà de la cascade, rien : une ligne qui entre par défilement doit être visible tout de
+    // suite, et ne garde ni état sauvegardé ni calque (20 000 titres = 20 000 états sinon).
+    if (index >= Motion.MAX_STAGGERED) this else composed {
     val reduce = LocalReduceMotion.current
     var shown by rememberSaveable(key) { mutableStateOf(reduce) }
     val progress = remember(key) { Animatable(if (shown) 1f else 0f) }

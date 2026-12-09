@@ -158,6 +158,7 @@ fun RadiosScreen(viewModel: AppViewModel, modifier: Modifier = Modifier) {
 
         isLoading = true
         hasError = false
+        var failed = false
         val result = try {
             when {
                 trimmedQuery.isNotEmpty() -> viewModel.searchRadios(trimmedQuery)
@@ -169,13 +170,14 @@ fun RadiosScreen(viewModel: AppViewModel, modifier: Modifier = Modifier) {
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            failed = true
             emptyList()
         }
         remoteRadios = result
         // Le dépôt renvoie une liste vide quand aucun miroir ne répond. Pour une catégorie
         // (toujours peuplée côté annuaire), vide veut donc dire « réseau injoignable » ;
         // pour une recherche, c'est plus probablement « aucun nom ne correspond ».
-        hasError = result.isEmpty() && trimmedQuery.isEmpty()
+        hasError = failed || (result.isEmpty() && trimmedQuery.isEmpty())
         isLoading = false
     }
 

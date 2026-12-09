@@ -229,6 +229,8 @@ fun SongListScreen(
 
         // Pas de marge haute : l'en-tête et son fond flouté passent sous la barre
         // transparente, qui ne devient verre qu'une fois le contenu défilé dessous.
+        // Hors du contenu paresseux : sinon la liste des clés est reconstruite à chaque recomposition.
+        val keyedSongs = remember(songs) { songs.withOccurrenceKeys() }
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
@@ -256,7 +258,7 @@ fun SongListScreen(
             // Clé « id#occurrence » : un titre présent deux fois dans une playlist donnait
             // deux clés identiques, et Compose plantait à l'ouverture de la liste.
             itemsIndexed(
-                songs.withOccurrenceKeys(),
+                keyedSongs,
                 key = { _, it -> it.first },
                 contentType = { _, _ -> "song" },
             ) { index, (key, song) ->

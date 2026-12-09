@@ -27,6 +27,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val TAG = "SettingsViewModel"
 
@@ -293,9 +295,11 @@ class SettingsViewModel @Inject constructor(
     /** Nettoyer tous les caches (pochettes, temporaires) */
     fun clearAllCaches(onComplete: () -> Unit = {}) = viewModelScope.launch {
         artworkColorRepository.clearCache()
-        runCatching {
-            context.cacheDir.deleteRecursively()
-            context.cacheDir.mkdirs()
+        withContext(Dispatchers.IO) {
+            runCatching {
+                context.cacheDir.deleteRecursively()
+                context.cacheDir.mkdirs()
+            }
         }
         onComplete()
     }

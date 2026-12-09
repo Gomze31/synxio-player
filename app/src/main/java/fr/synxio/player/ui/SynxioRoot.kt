@@ -176,6 +176,8 @@ import fr.synxio.player.ui.screens.TagEditorScreen
 import fr.synxio.player.ui.screens.nowplaying.NowPlayingScreen
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import fr.synxio.player.ui.viewmodel.UpdateViewModel
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.Lifecycle
 
 /**
  * Destinations de la barre de navigation basse.
@@ -890,6 +892,7 @@ private fun NavItem(
             text = destination.label,
             maxLines = 1,
             softWrap = false,
+            overflow = TextOverflow.Ellipsis,
             color = labelTint,
             // Espacement nul : sur un écran de 360 dp, une colonne fait ~65 dp et
             // « Recherche » débordait avec l'espacement par défaut des libellés.
@@ -912,6 +915,18 @@ private fun NavGraphBuilder.screen(
     content: @Composable AnimatedContentScope.(NavBackStackEntry) -> Unit,
 ) = composable(route = route, arguments = arguments) { entry ->
     CompositionLocalProvider(LocalNavAnimatedScope provides this) { content(entry) }
+}
+
+/**
+ * Navigation gardée : n'agit que si l'écran courant est au premier plan. Un double appui rapide
+ * n'ouvre donc pas deux fois le même écran, et deux appuis sur « Retour » ne vident pas la pile.
+ */
+private fun NavHostController.go(route: String) {
+    if (currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED) navigate(route)
+}
+
+private fun NavHostController.back() {
+    if (currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED) popBackStack()
 }
 
 /** Un seul exemplaire de chaque onglet dans la pile, état conservé. */
@@ -975,64 +990,64 @@ private fun AppNavHost(
         screen(TopLevel.HOME.route) {
             HomeScreen(
                 viewModel = viewModel,
-                onOpenAlbum = { navController.navigate(Routes.album(it)) },
-                onOpenArtist = { navController.navigate(Routes.artist(it)) },
+                onOpenAlbum = { navController.go(Routes.album(it)) },
+                onOpenArtist = { navController.go(Routes.artist(it)) },
                 onOpenPlayer = onOpenPlayer,
                 // Comme un appui sur l'onglet : sans ces options, « Tout voir » empilait une
                 // seconde bibliothèque par-dessus celle de la barre de navigation.
                 onSeeAll = { navController.navigateToTopLevel(TopLevel.LIBRARY.route) },
-                onSeeRecents = { navController.navigate(Routes.RECENTS) },
-                onOpenSmartPlaylist = { navController.navigate(Routes.smart(it)) },
-                onOpenBook = { navController.navigate(Routes.folder(it)) },
-                onOpenInsights = { navController.navigate(Routes.stats(StatsTab.INSIGHTS)) },
-                onOpenRun = { navController.navigate(Routes.RUN_MODE) },
-                onDescribePlaylist = { navController.navigate(Routes.NATURAL) },
+                onSeeRecents = { navController.go(Routes.RECENTS) },
+                onOpenSmartPlaylist = { navController.go(Routes.smart(it)) },
+                onOpenBook = { navController.go(Routes.folder(it)) },
+                onOpenInsights = { navController.go(Routes.stats(StatsTab.INSIGHTS)) },
+                onOpenRun = { navController.go(Routes.RUN_MODE) },
+                onDescribePlaylist = { navController.go(Routes.NATURAL) },
             )
         }
 
         screen(TopLevel.LIBRARY.route) {
             LibraryScreen(
                 viewModel = viewModel,
-                onOpenAlbum = { navController.navigate(Routes.album(it)) },
-                onOpenArtist = { navController.navigate(Routes.artist(it)) },
-                onOpenGenre = { navController.navigate(Routes.genre(it)) },
-                onOpenFolder = { navController.navigate(Routes.folder(it)) },
-                onEditTags = { navController.navigate(Routes.tags(it)) },
-                onOpenPlaylist = { navController.navigate(Routes.playlist(it)) },
-                onOpenSmartPlaylist = { navController.navigate(Routes.smart(it)) },
-                onOpenRulePlaylist = { navController.navigate(Routes.rule(it)) },
-                onCreateRulePlaylist = { navController.navigate(Routes.ruleEditor()) },
-                onEditRulePlaylist = { navController.navigate(Routes.ruleEditor(it)) },
-                onOpenAudiobooks = { navController.navigate(Routes.AUDIOBOOKS) },
-                onOpenRun = { navController.navigate(Routes.RUN_MODE) },
-                onDescribePlaylist = { navController.navigate(Routes.NATURAL) },
+                onOpenAlbum = { navController.go(Routes.album(it)) },
+                onOpenArtist = { navController.go(Routes.artist(it)) },
+                onOpenGenre = { navController.go(Routes.genre(it)) },
+                onOpenFolder = { navController.go(Routes.folder(it)) },
+                onEditTags = { navController.go(Routes.tags(it)) },
+                onOpenPlaylist = { navController.go(Routes.playlist(it)) },
+                onOpenSmartPlaylist = { navController.go(Routes.smart(it)) },
+                onOpenRulePlaylist = { navController.go(Routes.rule(it)) },
+                onCreateRulePlaylist = { navController.go(Routes.ruleEditor()) },
+                onEditRulePlaylist = { navController.go(Routes.ruleEditor(it)) },
+                onOpenAudiobooks = { navController.go(Routes.AUDIOBOOKS) },
+                onOpenRun = { navController.go(Routes.RUN_MODE) },
+                onDescribePlaylist = { navController.go(Routes.NATURAL) },
             )
         }
 
         screen(Routes.NATURAL) {
             NaturalPlaylistScreen(
                 viewModel = viewModel,
-                onBack = { navController.popBackStack() },
-                onSave = { name, rules -> navController.navigate(Routes.ruleEditorDraft(name, rules)) },
+                onBack = { navController.back() },
+                onSave = { name, rules -> navController.go(Routes.ruleEditorDraft(name, rules)) },
             )
         }
 
         screen(Routes.AUDIOBOOKS) {
             AudiobooksScreen(
                 viewModel = viewModel,
-                onOpenFolder = { navController.navigate(Routes.folder(it)) },
-                onBack = { navController.popBackStack() },
+                onOpenFolder = { navController.go(Routes.folder(it)) },
+                onBack = { navController.back() },
             )
         }
 
         screen(TopLevel.SEARCH.route) {
             SearchScreen(
                 viewModel = viewModel,
-                onOpenAlbum = { navController.navigate(Routes.album(it)) },
-                onOpenArtist = { navController.navigate(Routes.artist(it)) },
-                onOpenGenre = { navController.navigate(Routes.genre(it)) },
-                onNavigateToDownload = { navController.navigate(Routes.DOWNLOAD) },
-                onDescribePlaylist = { navController.navigate(Routes.NATURAL) },
+                onOpenAlbum = { navController.go(Routes.album(it)) },
+                onOpenArtist = { navController.go(Routes.artist(it)) },
+                onOpenGenre = { navController.go(Routes.genre(it)) },
+                onNavigateToDownload = { navController.go(Routes.DOWNLOAD) },
+                onDescribePlaylist = { navController.go(Routes.NATURAL) },
             )
         }
 
@@ -1045,15 +1060,15 @@ private fun AppNavHost(
         screen(TopLevel.SETTINGS.route) {
             SettingsScreen(
                 viewModel = viewModel,
-                onOpenEqualizer = { navController.navigate(Routes.EQUALIZER) },
-                onOpenRepair = { navController.navigate(Routes.REPAIR) },
-                onOpenDuplicates = { navController.navigate(Routes.DUPLICATES) },
-                onNavigateToStats = { navController.navigate(Routes.stats()) },
-                onNavigateToHistory = { navController.navigate(Routes.HISTORY) },
-                onNavigateToBackup = { navController.navigate(Routes.BACKUP) },
-                onNavigateToAbout = { navController.navigate(Routes.ABOUT) },
-                onNavigateToAdvancedSearch = { navController.navigate(Routes.ADVANCED_SEARCH) },
-                onOpenAlarms = { navController.navigate(Routes.ALARMS) },
+                onOpenEqualizer = { navController.go(Routes.EQUALIZER) },
+                onOpenRepair = { navController.go(Routes.REPAIR) },
+                onOpenDuplicates = { navController.go(Routes.DUPLICATES) },
+                onNavigateToStats = { navController.go(Routes.stats()) },
+                onNavigateToHistory = { navController.go(Routes.HISTORY) },
+                onNavigateToBackup = { navController.go(Routes.BACKUP) },
+                onNavigateToAbout = { navController.go(Routes.ABOUT) },
+                onNavigateToAdvancedSearch = { navController.go(Routes.ADVANCED_SEARCH) },
+                onOpenAlarms = { navController.go(Routes.ALARMS) },
             )
         }
         
@@ -1063,9 +1078,9 @@ private fun AppNavHost(
             AlbumDetailScreen(
                 viewModel = viewModel,
                 albumId = id,
-                onBack = { navController.popBackStack() },
-                onOpenArtist = { navController.navigate(Routes.artist(it)) },
-                onEditTags = { navController.navigate(Routes.tags(it)) },
+                onBack = { navController.back() },
+                onOpenArtist = { navController.go(Routes.artist(it)) },
+                onEditTags = { navController.go(Routes.tags(it)) },
             )
         }
 
@@ -1074,14 +1089,17 @@ private fun AppNavHost(
             ArtistDetailScreen(
                 viewModel = viewModel,
                 artistName = name,
-                onBack = { navController.popBackStack() },
-                onOpenAlbum = { navController.navigate(Routes.album(it)) },
+                onBack = { navController.back() },
+                onOpenAlbum = { navController.go(Routes.album(it)) },
             )
         }
 
         screen(Routes.GENRE) { entry ->
             val name = entry.arguments?.getString("genreName")?.let(Routes::decode).orEmpty()
-            val genre = viewModel.genreByName(name)
+            // Bibliothèque observée : après une restauration de processus ou une édition de tags,
+            // l'écran se remplit ou se met à jour au lieu de rester sur un instantané vide.
+            val library by viewModel.library.collectAsStateWithLifecycle()
+            val genre = remember(library, name) { viewModel.genreByName(name) }
             SongListScreen(
                 viewModel = viewModel,
                 title = name,
@@ -1089,14 +1107,15 @@ private fun AppNavHost(
                 eyebrow = "Genre",
                 songs = genre?.songs.orEmpty(),
                 artworkModel = genre?.artworkUris?.firstOrNull(),
-                onBack = { navController.popBackStack() },
-                onEditTags = { navController.navigate(Routes.tags(it)) },
+                onBack = { navController.back() },
+                onEditTags = { navController.go(Routes.tags(it)) },
             )
         }
 
         screen(Routes.FOLDER) { entry ->
             val path = entry.arguments?.getString("folderPath")?.let(Routes::decode).orEmpty()
-            val folder = viewModel.folderByPath(path)
+            val library by viewModel.library.collectAsStateWithLifecycle()
+            val folder = remember(library, path) { viewModel.folderByPath(path) }
             val songs = folder?.songs.orEmpty()
             // Un dossier de livre audio est un livre : on y montre où en est l'écoute, et
             // le bouton principal reprend au chapitre en cours plutôt qu'au premier.
@@ -1111,8 +1130,8 @@ private fun AppNavHost(
                 eyebrow = if (isBook) "Livre audio" else "Dossier",
                 songs = songs,
                 artworkModel = songs.firstOrNull()?.artworkUri,
-                onBack = { navController.popBackStack() },
-                onEditTags = { navController.navigate(Routes.tags(it)) },
+                onBack = { navController.back() },
+                onEditTags = { navController.go(Routes.tags(it)) },
                 showTrackNumbers = isBook,
                 playLabel = if (resumable) "Reprendre" else "Lire",
                 onPlay = if (isBook) ({ viewModel.resumeBook(songs) }) else null,
@@ -1142,56 +1161,56 @@ private fun AppNavHost(
             PlaylistDetailScreen(
                 viewModel = viewModel,
                 playlistId = id,
-                onBack = { navController.popBackStack() },
-                onEditTags = { navController.navigate(Routes.tags(it)) },
+                onBack = { navController.back() },
+                onEditTags = { navController.go(Routes.tags(it)) },
             )
         }
 
         screen(Routes.EQUALIZER) {
-            EqualizerScreen(onBack = { navController.popBackStack() })
+            EqualizerScreen(onBack = { navController.back() })
         }
 
         screen(Routes.REPAIR) {
-            RepairScreen(onBack = { navController.popBackStack() })
+            RepairScreen(onBack = { navController.back() })
         }
 
         screen(Routes.DOWNLOAD) {
             fr.synxio.player.ui.screens.DownloadScreen(
                 viewModel = viewModel,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.back() }
             )
         }
 
         screen(Routes.DUPLICATES) {
-            DuplicatesScreen(onBack = { navController.popBackStack() })
+            DuplicatesScreen(onBack = { navController.back() })
         }
 
         screen(Routes.RECENTS) {
             RecentsScreen(
                 viewModel = viewModel,
-                onBack = { navController.popBackStack() },
-                onEditTags = { navController.navigate(Routes.tags(it)) },
+                onBack = { navController.back() },
+                onEditTags = { navController.go(Routes.tags(it)) },
             )
         }
 
         screen(Routes.DRIVE_MODE) {
             fr.synxio.player.ui.screens.DriveModeScreen(
                 viewModel = viewModel,
-                onExit = { navController.popBackStack() }
+                onExit = { navController.back() }
             )
         }
 
         screen(Routes.RUN_MODE) {
             fr.synxio.player.ui.screens.RunScreen(
                 viewModel = viewModel,
-                onExit = { navController.popBackStack() }
+                onExit = { navController.back() }
             )
         }
 
         screen(Routes.PARTY_MODE) {
             fr.synxio.player.ui.screens.PartyScreen(
                 viewModel = viewModel,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.back() }
             )
         }
 
@@ -1200,7 +1219,8 @@ private fun AppNavHost(
             // lien restauré) ne doit pas faire planter la navigation.
             val id = entry.arguments?.getString("smartId")
                 ?.let { name -> SmartPlaylistId.entries.firstOrNull { it.name == name } }
-            val smart = id?.let(viewModel::smartPlaylist)
+            val smartPlaylists by viewModel.smartPlaylists.collectAsStateWithLifecycle()
+            val smart = remember(smartPlaylists, id) { smartPlaylists.firstOrNull { it.id == id } }
             SongListScreen(
                 viewModel = viewModel,
                 title = smart?.title ?: "Sélection",
@@ -1208,10 +1228,10 @@ private fun AppNavHost(
                 eyebrow = "Pour toi",
                 songs = smart?.songs.orEmpty(),
                 artworkModel = smart?.artworkUris?.firstOrNull(),
-                onBack = { navController.popBackStack() },
-                onEditTags = { navController.navigate(Routes.tags(it)) },
-                onOpenAlbum = { navController.navigate(Routes.album(it)) },
-                onOpenArtist = { navController.navigate(Routes.artist(it)) },
+                onBack = { navController.back() },
+                onEditTags = { navController.go(Routes.tags(it)) },
+                onOpenAlbum = { navController.go(Routes.album(it)) },
+                onOpenArtist = { navController.go(Routes.artist(it)) },
             )
         }
 
@@ -1232,10 +1252,10 @@ private fun AppNavHost(
                 eyebrow = "Playlist à règles",
                 songs = rule?.songs.orEmpty(),
                 artworkModel = rule?.songs?.distinctBy { it.albumId }?.take(4)?.map { it.artworkUri },
-                onBack = { navController.popBackStack() },
-                onEditTags = { navController.navigate(Routes.tags(it)) },
-                onOpenAlbum = { navController.navigate(Routes.album(it)) },
-                onOpenArtist = { navController.navigate(Routes.artist(it)) },
+                onBack = { navController.back() },
+                onEditTags = { navController.go(Routes.tags(it)) },
+                onOpenAlbum = { navController.go(Routes.album(it)) },
+                onOpenArtist = { navController.go(Routes.artist(it)) },
                 topBarActions = {
                     Box {
                         IconButton(onClick = { menuExpanded = true }) {
@@ -1249,7 +1269,7 @@ private fun AppNavHost(
                                 text = { Text("Modifier") },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate(Routes.ruleEditor(id))
+                                    navController.go(Routes.ruleEditor(id))
                                 },
                             )
                             DropdownMenuItem(
@@ -1302,7 +1322,7 @@ private fun AppNavHost(
             val draft = remember(entry) { Routes.decodeRuleDraft(entry.arguments?.getString("draft")) }
             RulePlaylistEditorScreen(
                 ruleId = id,
-                onBack = { navController.popBackStack() },
+                onBack = { navController.back() },
                 draft = draft,
             )
         }
@@ -1311,7 +1331,7 @@ private fun AppNavHost(
             val songId = entry.arguments?.getString("songId")?.toLongOrNull() ?: -1L
             TagEditorScreen(
                 songId = songId,
-                onBack = { navController.popBackStack() },
+                onBack = { navController.back() },
                 onMessage = viewModel::showMessage,
             )
         }
@@ -1336,23 +1356,23 @@ private fun AppNavHost(
             StatsScreen(
                 viewModel = viewModel,
                 initialTab = initialTab,
-                onBack = { navController.popBackStack() },
-                onOpenArtist = { navController.navigate(Routes.artist(it)) },
-                onOpenAlbum = { navController.navigate(Routes.album(it)) },
+                onBack = { navController.back() },
+                onOpenArtist = { navController.go(Routes.artist(it)) },
+                onOpenAlbum = { navController.go(Routes.album(it)) },
                 // On reste sur l'écran : le mini-lecteur apparaît et l'on peut continuer à
                 // parcourir. Le renvoyer en arrière coupait l'utilisateur dans son élan.
                 onPlaySong = { songs, index -> viewModel.play(songs, index) },
-                onOpenRecap = { navController.navigate(Routes.RECAP) },
+                onOpenRecap = { navController.go(Routes.RECAP) },
             )
         }
 
         screen(Routes.ALARMS) {
-            AlarmsScreen(onBack = { navController.popBackStack() })
+            AlarmsScreen(onBack = { navController.back() })
         }
 
         screen(Routes.RECAP) {
             RecapScreen(
-                onBack = { navController.popBackStack() },
+                onBack = { navController.back() },
                 onPlay = { viewModel.play(it) },
             )
         }
@@ -1360,9 +1380,9 @@ private fun AppNavHost(
         screen(Routes.HISTORY) {
             HistoryScreen(
                 viewModel = viewModel,
-                onBack = { navController.popBackStack() },
-                onOpenArtist = { navController.navigate(Routes.artist(it)) },
-                onOpenAlbum = { navController.navigate(Routes.album(it)) },
+                onBack = { navController.back() },
+                onOpenArtist = { navController.go(Routes.artist(it)) },
+                onOpenAlbum = { navController.go(Routes.album(it)) },
                 // On reste sur l'écran : le mini-lecteur apparaît et l'on peut continuer à
                 // parcourir. Le renvoyer en arrière coupait l'utilisateur dans son élan.
                 onPlaySong = { songs, index -> viewModel.play(songs, index) }
@@ -1372,23 +1392,23 @@ private fun AppNavHost(
         screen(Routes.BACKUP) {
             BackupScreen(
                 viewModel = viewModel,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.back() }
             )
         }
 
         screen(Routes.ABOUT) {
             AboutScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { navController.back() }
             )
         }
 
         screen(Routes.ADVANCED_SEARCH) {
             AdvancedSearchScreen(
                 viewModel = viewModel,
-                onBack = { navController.popBackStack() },
+                onBack = { navController.back() },
                 onPlaySong = { songs, index -> viewModel.play(songs, index) },
-                onOpenArtist = { navController.navigate(Routes.artist(it)) },
-                onOpenAlbum = { navController.navigate(Routes.album(it)) }
+                onOpenArtist = { navController.go(Routes.artist(it)) },
+                onOpenAlbum = { navController.go(Routes.album(it)) }
             )
         }
 
@@ -1400,12 +1420,12 @@ private fun AppNavHost(
                 fr.synxio.player.ui.screens.TrimScreen(
                     song = song,
                     viewModel = viewModel,
-                    onBack = { navController.popBackStack() }
+                    onBack = { navController.back() }
                 )
             } else {
                 // Naviguer hors composition : un popBackStack direct ici serait rejoué
                 // à chaque recomposition.
-                androidx.compose.runtime.LaunchedEffect(Unit) { navController.popBackStack() }
+                androidx.compose.runtime.LaunchedEffect(Unit) { navController.back() }
             }
         }
     }

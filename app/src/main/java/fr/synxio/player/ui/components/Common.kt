@@ -60,6 +60,8 @@ import fr.synxio.player.ui.theme.Space
 import fr.synxio.player.ui.theme.SynxioShape
 import fr.synxio.player.ui.theme.isDarkSurface
 import fr.synxio.player.ui.theme.placeholderBrush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
 
 /**
  * Pochette d'album. MediaStore renvoie souvent `null` : dans ce cas on affiche un
@@ -343,7 +345,12 @@ fun PlayingIndicator(
                     Box(
                         Modifier
                             .width(barWidth)
-                            .height(barHeight * fraction)
+                            .height(barHeight)
+                            // Échelle lue à l'étape de dessin : aucune recomposition ni mesure par image.
+                            .graphicsLayer {
+                                scaleY = fraction
+                                transformOrigin = TransformOrigin(0.5f, 1f)
+                            }
                             .clip(BarShape)
                             .background(color)
                     )

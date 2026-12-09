@@ -75,6 +75,9 @@ import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.roundToInt
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.heightIn
 
 /**
  * Réveils en musique : la liste, et une feuille pour en régler un.
@@ -293,11 +296,13 @@ private fun AlarmEditorSheet(
             }
             if (source == AlarmSource.PLAYLIST) {
                 Spacer(Modifier.height(Space.sm))
+                Column(Modifier.selectableGroup()) {
                 playlists.forEach { playlist ->
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clickable(role = Role.RadioButton) { playlistId = playlist.id }
+                            .heightIn(min = Space.touchTarget)
+                            .selectable(selected = playlistId == playlist.id, role = Role.RadioButton) { playlistId = playlist.id }
                             .padding(vertical = Space.sm),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -305,6 +310,7 @@ private fun AlarmEditorSheet(
                         Spacer(Modifier.padding(start = Space.sm))
                         Text(playlist.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
+                }
                 }
             }
 

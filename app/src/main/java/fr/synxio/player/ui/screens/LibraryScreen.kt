@@ -160,6 +160,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import fr.synxio.player.ui.text.label
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /** Pastille d'icône des ambiances. */
 private val MoodBadgeSize = 52.dp
@@ -873,7 +874,7 @@ private fun SongsTab(
 
     // Sélection multiple : l'appui long bascule en mode sélection au lieu d'ouvrir
     // le menu, et les appuis suivants cochent/décochent.
-    var selected by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var selected by rememberSaveable { mutableStateOf<Set<Long>>(emptySet()) }
     var showPlaylistPicker by remember { mutableStateOf(false) }
     val selectionMode = selected.isNotEmpty()
     // Dans l'ordre où l'on a coché les titres (un Set Kotlin le conserve) : c'est cet ordre

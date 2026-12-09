@@ -129,6 +129,7 @@ import fr.synxio.player.ui.theme.SynxioShape
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import fr.synxio.player.ui.text.label
+import androidx.compose.foundation.selection.toggleable
 
 /** Style commun des chiffres qui bougent (durées, vitesses) : chasse fixe, pas de tremblement. */
 private const val TabularNums = "tnum"
@@ -731,7 +732,7 @@ fun SleepTimerSheet(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = Space.touchTarget)
-                    .clickable(role = Role.Switch) { finishTrack = !finishTrack },
+                    .toggleable(value = finishTrack, role = Role.Switch) { finishTrack = it },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -745,7 +746,7 @@ fun SleepTimerSheet(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = Space.touchTarget)
-                    .clickable(role = Role.Switch) { adaptive = !adaptive },
+                    .toggleable(value = adaptive, role = Role.Switch) { adaptive = it },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
@@ -833,9 +834,9 @@ fun SpeedSheet(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = Space.touchTarget)
-                    .clickable(role = Role.Switch) {
-                        linkPitch = !linkPitch
-                        if (linkPitch) currentPitch = currentSpeed
+                    .toggleable(value = linkPitch, role = Role.Switch) {
+                        linkPitch = it
+                        if (it) currentPitch = currentSpeed
                     },
                 verticalAlignment = Alignment.CenterVertically,
             ) {

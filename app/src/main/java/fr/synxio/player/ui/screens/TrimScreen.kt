@@ -94,6 +94,8 @@ import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private val TrimArtworkSize = 72.dp
 private val PreviewButtonSize = 68.dp
@@ -127,15 +129,22 @@ fun TrimScreen(
     // de l'onde : la suivre ne recompose pas l'écran à chaque image.
     val playhead = remember { mutableFloatStateOf(-1f) }
 
+    // Préparation hors du fil principal : `MediaPlayer.create` bloque le temps d'ouvrir le
+    // fichier, ce qui figeait l'écran sur un gros fichier ou un fichier abîmé.
+    LaunchedEffect(song.uri) {
+        mediaPlayer = withContext(Dispatchers.IO) {
+            val created = runCatching { MediaPlayer.create(context, song.uri) }.getOrNull()
+            if (isActive) created else null.also { created?.runCatching { release() } }
+        }
+    }
     DisposableEffect(song.uri) {
-        val player = runCatching { MediaPlayer.create(context, song.uri) }.getOrNull()
-        mediaPlayer = player
         onDispose {
             previewJob?.cancel()
-            player?.runCatching {
+            mediaPlayer?.runCatching {
                 if (isPlaying) stop()
                 release()
             }
+            mediaPlayer = null
         }
     }
 

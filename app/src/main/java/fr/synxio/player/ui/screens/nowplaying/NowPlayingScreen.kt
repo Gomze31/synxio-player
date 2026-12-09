@@ -158,6 +158,7 @@ import fr.synxio.player.ui.viewmodel.LyricsViewModel
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import androidx.compose.material3.minimumInteractiveComponentSize
 
 /**
  * Lecteur plein écran « Lumen ».
@@ -565,6 +566,7 @@ private fun GlassIconButton(
 ) {
     Box(
         Modifier
+            .minimumInteractiveComponentSize()
             .pressBounce(0.9f)
             .size(44.dp)
             .clip(CircleShape)
@@ -968,14 +970,19 @@ private fun ArtworkStage(
 
 @Composable
 private fun VinylArtwork(model: Any?, songId: Long, spinning: Boolean, modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "vinyl")
-    val angle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(14_000, easing = LinearEasing)),
-        label = "vinylAngle",
-    )
-    val rotation by animateFloatAsState(if (spinning) angle else 0f, label = "vinylRotation")
+    // Angle lu seulement au dessin (graphicsLayer) : le disque tourne sans recomposer le lecteur,
+    // et rien ne tourne en pause.
+    val rotation = remember { Animatable(0f) }
+    LaunchedEffect(spinning) {
+        if (spinning) {
+            while (true) {
+                rotation.snapTo(rotation.value % 360f)
+                rotation.animateTo(rotation.value + 360f, tween(14_000, easing = LinearEasing))
+            }
+        } else {
+            rotation.animateTo(0f)
+        }
+    }
     val brand = SynxioTheme.colors.brandBrush
 
     Box(modifier, Alignment.Center) {
@@ -1003,7 +1010,7 @@ private fun VinylArtwork(model: Any?, songId: Long, spinning: Boolean, modifier:
                     )
                 )
                 .border(1.dp, brand, CircleShape)
-                .rotate(if (spinning) angle else rotation)
+                .graphicsLayer { rotationZ = rotation.value }
         ) {
             for (i in 1..7) {
                 Box(
@@ -1019,7 +1026,7 @@ private fun VinylArtwork(model: Any?, songId: Long, spinning: Boolean, modifier:
             modifier = Modifier
                 .fillMaxSize(0.42f)
                 .sharedPlayerElement(SharedKeys.playerArt(songId), CircleShape)
-                .rotate(if (spinning) angle else rotation),
+                .graphicsLayer { rotationZ = rotation.value },
             shape = CircleShape,
         )
         Box(
@@ -1105,7 +1112,7 @@ private fun SeekBar(
                 }
             },
             modifier = Modifier
-                .height(30.dp)
+                .height(44.dp)
                 .semantics {
                     contentDescription = "Position dans le titre"
                     stateDescription = "${elapsed.asDuration()} sur ${durationMs.asDuration()}"
@@ -1120,10 +1127,10 @@ private fun SeekBar(
                 color = scheme.onSurface.copy(alpha = 0.7f),
                 modifier = Modifier
                     .clip(SynxioShape.pill)
-                    .clickable(onClickLabel = if (showRemaining) "Afficher la durée totale" else "Afficher le temps restant") {
+                    .clickable(role = Role.Button, onClickLabel = if (showRemaining) "Afficher la durée totale" else "Afficher le temps restant") {
                         showRemaining = !showRemaining
                     }
-                    .padding(horizontal = Space.xs),
+                    .padding(horizontal = Space.sm, vertical = Space.xs),
             )
         }
     }

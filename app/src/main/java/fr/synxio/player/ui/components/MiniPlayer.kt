@@ -68,6 +68,7 @@ import fr.synxio.player.ui.theme.glowShadow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import androidx.compose.material3.minimumInteractiveComponentSize
 
 /** Distance de balayage qui déclenche un changement de piste. */
 private val SwipeThreshold = 72.dp
@@ -294,6 +295,7 @@ fun MiniPlayer(
                 }
                 Box(
                     Modifier
+                        .minimumInteractiveComponentSize()
                         .size(44.dp)
                         .clip(CircleShape)
                         .background(colors.brandBrush)

@@ -183,7 +183,14 @@ private fun ColorScheme.brandColors(dark: Boolean): SynxioColors {
     val end = lerpColor(primary, defaults.favorite, if (dark) 0.7f else 0.6f)
     // Le contenu (icône lecture) doit rester lisible au milieu du dégradé.
     val onBrand = lerpColor(start, end, 0.5f).contrastingOn()
-    return defaults.copy(brandStart = start, brandEnd = end, onBrand = onBrand)
+    // Sur papier clair, le vert et l'ambre du thème sombre tombent à 1,6:1 : versions foncées (≥ 5:1).
+    return defaults.copy(
+        brandStart = start,
+        brandEnd = end,
+        onBrand = onBrand,
+        success = if (dark) defaults.success else Color(0xFF00713C),
+        warning = if (dark) defaults.warning else Color(0xFF8A5A00),
+    )
 }
 
 private tailrec fun android.content.Context.findActivity(): android.app.Activity? = when (this) {
