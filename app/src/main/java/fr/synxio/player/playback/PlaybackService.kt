@@ -579,7 +579,7 @@ class PlaybackService : MediaLibraryService() {
                 player.gains.volumeCap = if (s.maxVolumeLimit) s.maxVolumeValue else 1f
 
                 if (s.partyEnabled && partyServer == null) {
-                    partyServer = runCatching { PartyServer(8080).apply { start() } }.getOrNull()
+                    partyServer = PartyServer.startOnFreePort()
                     updatePartyServerState()
                 } else if (!s.partyEnabled && partyServer != null) {
                     partyServer?.stop()

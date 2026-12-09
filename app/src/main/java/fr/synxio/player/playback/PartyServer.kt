@@ -339,6 +339,28 @@ class PartyServer(
         /** URL (jeton compris) du serveur Party en cours, ou null s'il est arrêté / hors réseau local. */
         val activeUrl: StateFlow<String?> = _activeUrl.asStateFlow()
 
+        private val _startFailed = MutableStateFlow(false)
+
+        /** Vrai quand aucun port n'a pu être ouvert : l'écran le dit au lieu d'attendre sans fin. */
+        val startFailed: StateFlow<Boolean> = _startFailed.asStateFlow()
+
+        /** Démarre sur le premier port libre à partir de [DEFAULT_PORT] ; null si tous sont pris. */
+        fun startOnFreePort(): PartyServer? {
+            for (port in DEFAULT_PORT until DEFAULT_PORT + PORT_ATTEMPTS) {
+                val server = runCatching { PartyServer(port).apply { start() } }
+                    .onFailure { android.util.Log.w("PartyServer", "Port $port unavailable", it) }
+                    .getOrNull()
+                if (server != null) {
+                    _startFailed.value = false
+                    return server
+                }
+            }
+            _startFailed.value = true
+            return null
+        }
+
+        private const val PORT_ATTEMPTS = 5
+
         private val random = SecureRandom()
 
         /** Jeton aléatoire de 128 bits, encodé en Base64 URL-safe sans remplissage (22 caractères). */

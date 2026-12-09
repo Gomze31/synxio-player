@@ -98,6 +98,8 @@ import fr.synxio.player.ui.theme.glowShadow
 import fr.synxio.player.ui.theme.synxioTopBarColors
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.delay
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 
 private val QrSize = 232.dp
 
@@ -272,9 +274,10 @@ private fun ServerStatus(phase: PartyPhase) {
     val scheme = MaterialTheme.colorScheme
     val colors = SynxioTheme.colors
     val reduce = LocalReduceMotion.current
+    val startFailed by PartyServer.startFailed.collectAsStateWithLifecycle()
     val label = when (phase) {
         PartyPhase.Off -> "Serveur arrêté"
-        PartyPhase.Starting -> "Démarrage du serveur…"
+        PartyPhase.Starting -> if (startFailed) stringResource(R.string.party_start_failed) else "Démarrage du serveur…"
         PartyPhase.Live -> "En ligne sur le Wi-Fi"
     }
     val dot by animateColorAsState(

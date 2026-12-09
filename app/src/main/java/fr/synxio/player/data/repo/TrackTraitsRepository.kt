@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.Dispatchers
 
 /** Traits (tempo, tonalité, énergie, intro/outro) par chemin de fichier, lus dans `audio_features`. */
 @Singleton
@@ -19,8 +22,12 @@ class TrackTraitsRepository @Inject constructor(
     dao: AudioFeatureDao,
     @ApplicationScope scope: CoroutineScope,
 ) {
+    // Pendant l'analyse, chaque insertion republie toute la table : on ne garde que la dernière
+    // version et on la transforme hors du fil principal.
     val traits: StateFlow<Map<String, TrackTraits>> = dao.observeAll()
+        .conflate()
         .map { list -> list.filter { it.analysisVersion >= TrackTraits.VERSION }.associate { it.songPath to it.toTraits() } }
+        .flowOn(Dispatchers.Default)
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     fun traitsFor(song: Song): TrackTraits? = traits.value[song.path]
