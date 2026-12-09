@@ -189,7 +189,20 @@ data class Playlist(
 
 /** Une ligne de paroles ; [timeMs] vaut null pour des paroles non synchronisées. */
 @Immutable
-data class LyricLine(val timeMs: Long?, val text: String)
+data class LyricLine(val timeMs: Long?, val text: String, val words: List<LyricWord> = emptyList()) {
+    /**
+     * Nombre de caractères de [text] déjà chantés à [positionMs], pour des paroles mot à mot ;
+     * -1 quand la ligne n'a pas d'horodatage par mot.
+     */
+    fun sungChars(positionMs: Long): Int {
+        if (words.isEmpty()) return -1
+        return words.firstOrNull { it.timeMs > positionMs }?.start ?: text.length
+    }
+}
+
+/** Début d'un mot chanté (LRC enrichi) : son instant et sa position dans le texte de la ligne. */
+@Immutable
+data class LyricWord(val timeMs: Long, val start: Int)
 
 @Immutable
 data class Lyrics(

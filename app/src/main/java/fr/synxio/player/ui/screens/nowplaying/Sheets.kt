@@ -130,6 +130,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import fr.synxio.player.ui.text.label
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
+import androidx.compose.material.icons.rounded.Stop
 
 /** Style commun des chiffres qui bougent (durées, vitesses) : chasse fixe, pas de tremblement. */
 private const val TabularNums = "tnum"
@@ -225,6 +233,7 @@ fun LyricsPane(
                     line = line,
                     active = index == activeIndex,
                     synced = lyrics.synced,
+                    sungChars = if (index == activeIndex) line.sungChars(adjustedPosition) else -1,
                     // Symétrique du décalage : on retire ce qu'on a ajouté pour retomber
                     // sur l'instant réel du morceau.
                     onClick = { line.timeMs?.let { onSeek(it - offsetMs) } },
@@ -330,7 +339,7 @@ private fun LyricsOffsetBar(
 }
 
 @Composable
-private fun LyricRow(line: LyricLine, active: Boolean, synced: Boolean, onClick: () -> Unit) {
+private fun LyricRow(line: LyricLine, active: Boolean, synced: Boolean, sungChars: Int, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val reduceMotion = LocalReduceMotion.current
     val color by animateColorAsState(
@@ -352,12 +361,24 @@ private fun LyricRow(line: LyricLine, active: Boolean, synced: Boolean, onClick:
     )
     val brand = SynxioTheme.colors.brandBrushHorizontal
 
+    // Paroles mot à mot : la signature avance avec la voix, le reste de la ligne attend en retrait.
+    val wordByWord = active && synced && sungChars >= 0 && line.text.isNotBlank()
+    val waiting = scheme.onSurface.copy(alpha = 0.45f)
+    val text = remember(line.text, wordByWord, sungChars, brand, waiting) {
+        if (!wordByWord) AnnotatedString(line.text.ifBlank { "♪" })
+        else buildAnnotatedString {
+            val cut = sungChars.coerceIn(0, line.text.length)
+            withStyle(SpanStyle(brush = brand)) { append(line.text, 0, cut) }
+            withStyle(SpanStyle(color = waiting)) { append(line.text, cut, line.text.length) }
+        }
+    }
+
     Text(
-        text = line.text.ifBlank { "♪" },
+        text = text,
         // La ligne chantée prend la signature Lumen, comme éclairée par un projecteur.
-        style = if (active && synced) LyricsTextStyle.copy(brush = brand) else LyricsTextStyle,
-        color = color,
-        modifier = (if (active && synced) Modifier.pulseAlpha() else Modifier)
+        style = if (active && synced && !wordByWord) LyricsTextStyle.copy(brush = brand) else LyricsTextStyle,
+        color = if (wordByWord) Color.Unspecified else color,
+        modifier = (if (active && synced && !wordByWord) Modifier.pulseAlpha() else Modifier)
             .fillMaxWidth()
             .graphicsLayer {
                 scaleX = scale
@@ -759,6 +780,15 @@ fun SleepTimerSheet(
                 }
                 Switch(checked = adaptive, onCheckedChange = null)
             }
+
+            // Sans durée : la lecture s'arrête à la fin du titre en cours, sans fondu vers le suivant.
+            Spacer(Modifier.height(Space.md))
+            GlassButton(
+                text = stringResource(R.string.sleep_stop_after_track),
+                onClick = { onStart(0, true, false); onDismiss() },
+                icon = Icons.Rounded.Stop,
+                modifier = Modifier.fillMaxWidth(),
+            )
 
             if (onChapterEnd != null) {
                 Spacer(Modifier.height(Space.md))

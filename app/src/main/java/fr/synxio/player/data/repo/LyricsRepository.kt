@@ -232,42 +232,13 @@ class LyricsRepository @Inject constructor(
      * Gère le LRC standard, y compris les tags multiples sur une même ligne
      * (`[00:12.00][01:45.00]refrain`) et les centièmes ou millièmes de seconde.
      */
-    fun parse(raw: String, source: String): Lyrics {
-        val lines = mutableListOf<LyricLine>()
-        var anySynced = false
-
-        raw.lineSequence().forEach { rawLine ->
-            val matches = TIMESTAMP_REGEX.findAll(rawLine).toList()
-            val text = rawLine.replace(TIMESTAMP_REGEX, "").trim()
-            if (matches.isEmpty()) {
-                if (text.isNotBlank() && !METADATA_REGEX.matches(rawLine.trim())) {
-                    lines += LyricLine(null, text)
-                }
-            } else {
-                anySynced = true
-                matches.forEach { match ->
-                    val minutes = match.groupValues[1].toLong()
-                    val seconds = match.groupValues[2].toLong()
-                    val fraction = match.groupValues[3]
-                    val fractionMs = when (fraction.length) {
-                        0 -> 0L
-                        1 -> fraction.toLong() * 100
-                        2 -> fraction.toLong() * 10
-                        else -> fraction.take(3).toLong()
-                    }
-                    lines += LyricLine(minutes * 60_000 + seconds * 1_000 + fractionMs, text)
-                }
-            }
-        }
-
-        val ordered = if (anySynced) lines.sortedBy { it.timeMs ?: Long.MAX_VALUE } else lines
-        return Lyrics(ordered, synced = anySynced, source = source)
-    }
+    fun parse(raw: String, source: String): Lyrics = fr.synxio.player.data.model.LrcParser.parse(raw, source)
 
     private companion object {
         const val TAG = "LyricsRepository"
         const val SOURCE_LRCLIB = "LRCLIB"
         const val SOURCE_MANUAL = "Manuel"
+        val TIMESTAMP_REGEX = Regex("""\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?]""")
         const val USER_AGENT = "Synxio Player v1.0 (lecteur local Android)"
         val NOISE_REGEX = Regex(
             """\((?:official\s*)?(?:lyrics?|audio|video|music\s*video|visualizer|hd|hq|4k)[^)]*\)""" +
@@ -275,7 +246,5 @@ class LyricsRepository @Inject constructor(
                 """|\b(?:official\s+(?:music\s+)?video|lyrics?\s+video|audio\s+officiel)\b""",
             RegexOption.IGNORE_CASE,
         )
-        val TIMESTAMP_REGEX = Regex("""\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?]""")
-        val METADATA_REGEX = Regex("""\[[a-zA-Z]+:.*]""")
     }
 }
