@@ -140,7 +140,7 @@ fun BackupScreen(
     // est ouvert, et l'export ne faisait alors plus rien.
     var playlistToExportId by rememberSaveable { mutableStateOf<Long?>(null) }
     var importedM3uUri by remember { mutableStateOf<Uri?>(null) }
-    var importPlaylistName by remember { mutableStateOf("") }
+    var importPlaylistName by rememberSaveable { mutableStateOf("") }
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")

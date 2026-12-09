@@ -54,6 +54,7 @@ import fr.synxio.player.ui.theme.synxioTopBarColors
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import fr.synxio.player.ui.viewmodel.NaturalPlaylistViewModel
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.layout.imePadding
 
 private val EXAMPLES = listOf(
     "Une heure de rock calme des années 90",
@@ -134,7 +135,8 @@ fun NaturalPlaylistScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding),
+                .padding(padding)
+                .imePadding(),
             contentPadding = PaddingValues(start = Space.gutter, end = Space.gutter, top = Space.sm, bottom = Space.xl),
             verticalArrangement = Arrangement.spacedBy(Space.md),
         ) {

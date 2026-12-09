@@ -554,6 +554,10 @@ class AppViewModel @Inject constructor(
      * Le filtrage se fait ici et non dans [PlayerConnection] : c'est un choix de
      * bibliothèque, pas une mécanique de lecteur, et il dépend des réglages.
      */
+    /** Aléatoire par album : les albums dans le désordre, chacun joué en entier et dans l'ordre. */
+    fun shuffleAlbums(albums: List<fr.synxio.player.data.model.Album>) =
+        player.playInOrder(albums.shuffled().flatMap { it.songs })
+
     fun shufflePlay(songs: List<Song>) {
         val pool = if (settings.value.shuffleSkipsDisliked) {
             musicRepository.withoutDisliked(songs)

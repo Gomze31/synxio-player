@@ -93,6 +93,7 @@ import fr.synxio.player.ui.theme.glass
 import fr.synxio.player.ui.theme.glowShadow
 import fr.synxio.player.ui.theme.synxioTopBarColors
 import fr.synxio.player.ui.viewmodel.AppViewModel
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /** État du bouton flottant : on ne passe de l'un à l'autre que par un fondu enchaîné. */
 private enum class DownloadAction { Downloading, Ready, NoVideo }
@@ -118,7 +119,7 @@ fun DownloadScreen(
     val isUpdatingYtDlp by viewModel.isUpdatingYtDlp.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refreshYtDlpVersion() }
     var currentUrl by remember { mutableStateOf("https://m.youtube.com/") }
-    var inputUrl by remember { mutableStateOf("") }
+    var inputUrl by rememberSaveable { mutableStateOf("") }
     var webPageProgress by remember { mutableIntStateOf(100) }
     var webViewInstance by remember { mutableStateOf<WebView?>(null) }
     var canGoBackWeb by remember { mutableStateOf(false) }

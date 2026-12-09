@@ -77,6 +77,7 @@ import fr.synxio.player.data.model.Playlist
 import fr.synxio.player.data.model.Song
 import fr.synxio.player.ui.theme.Space
 import fr.synxio.player.ui.theme.SynxioShape
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /** Actions proposées sur un titre, appelées depuis les listes et le lecteur. */
 data class SongActions(
@@ -369,7 +370,7 @@ fun AddToPlaylistSheet(
     onDismiss: () -> Unit,
 ) {
     var creating by remember { mutableStateOf(false) }
-    var name by remember { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
     val defaultPlaylistName = stringResource(R.string.playlist_sheet_new_title)
 
     ModalBottomSheet(

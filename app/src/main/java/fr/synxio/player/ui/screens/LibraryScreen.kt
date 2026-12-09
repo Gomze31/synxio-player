@@ -1182,7 +1182,8 @@ private fun AlbumsTab(viewModel: AppViewModel, onOpenAlbum: (Long) -> Unit) {
                     viewModel.setAlbumSort(settings.albumSort, !settings.albumSortDescending)
                 },
                 onPlayAll = { viewModel.play(albums.flatMap { it.songs }) },
-                onShuffle = { viewModel.shufflePlay(albums.flatMap { it.songs }) },
+                // Onglet Albums : on mélange les albums, pas les titres.
+                onShuffle = { viewModel.shuffleAlbums(albums) },
                 inset = Space.sm,
             )
         }

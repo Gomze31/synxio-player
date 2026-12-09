@@ -440,4 +440,7 @@
     <string name="folders_shuffle">Aléatoire</string>
     <string name="folders_direct_songs">Titres de ce dossier</string>
     <string name="artist_featured_on">Apparaît aussi sur</string>
+    <string name="album_queue_menu">File d\'attente</string>
+    <string name="album_play_next">Lire l\'album ensuite</string>
+    <string name="album_add_to_queue">Ajouter l\'album à la file</string>
 </resources>

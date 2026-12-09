@@ -560,6 +560,18 @@ class PlayerConnection @Inject constructor(
     }
 
     /** Lance la sélection en aléatoire, en démarrant sur un titre au hasard. */
+    /** Lit [songs] dans l'ordre donné, aléatoire coupé (albums mélangés, titres dans l'ordre). */
+    fun playInOrder(songs: List<Song>) {
+        if (songs.isEmpty()) return
+        whenConnected {
+            val c = controller ?: return@whenConnected
+            c.shuffleModeEnabled = false
+            c.setMediaItems(songs.toMediaItems(), 0, 0L)
+            c.prepare()
+            c.play()
+        }
+    }
+
     fun shufflePlay(songs: List<Song>) {
         if (songs.isEmpty()) return
         whenConnected {

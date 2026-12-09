@@ -708,6 +708,22 @@ fun AlbumDetailScreen(
             ) {
                 Icon(Icons.Rounded.ImageSearch, contentDescription = "Récupérer les infos et les pochettes de l'album")
             }
+            Box {
+                var queueMenu by remember { mutableStateOf(false) }
+                IconButton(onClick = { queueMenu = true }) {
+                    Icon(Icons.AutoMirrored.Rounded.QueueMusic, contentDescription = stringResource(R.string.album_queue_menu))
+                }
+                DropdownMenu(expanded = queueMenu, onDismissRequest = { queueMenu = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.album_play_next)) },
+                        onClick = { queueMenu = false; viewModel.playNext(album.songs) },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.album_add_to_queue)) },
+                        onClick = { queueMenu = false; viewModel.addToQueue(album.songs) },
+                    )
+                }
+            }
         },
     )
 

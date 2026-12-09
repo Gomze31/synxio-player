@@ -102,6 +102,7 @@ import fr.synxio.player.ui.theme.glass
 import fr.synxio.player.ui.theme.glowShadow
 import fr.synxio.player.ui.theme.synxioTopBarColors
 import fr.synxio.player.ui.viewmodel.TagEditorViewModel
+import androidx.compose.foundation.layout.imePadding
 
 private val HeaderArtworkSize = 168.dp
 private val MatchArtworkSize = 56.dp
@@ -237,6 +238,8 @@ fun TagEditorScreen(
             Column(
                 Modifier
                     .fillMaxSize()
+                    // Bord à bord : sans cela le clavier recouvre les derniers champs.
+                    .imePadding()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = Space.gutter),
                 verticalArrangement = Arrangement.spacedBy(Space.md),
@@ -534,7 +537,7 @@ private fun MetadataMatchSheet(
     onDismiss: () -> Unit,
 ) {
     var withArtwork by remember { mutableStateOf(true) }
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     val scheme = MaterialTheme.colorScheme
 
     ModalBottomSheet(

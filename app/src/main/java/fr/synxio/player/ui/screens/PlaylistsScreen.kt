@@ -79,6 +79,7 @@ import fr.synxio.player.ui.theme.TabularNumbers
 import fr.synxio.player.ui.theme.glass
 import fr.synxio.player.ui.theme.glowShadow
 import fr.synxio.player.ui.viewmodel.AppViewModel
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /** Vignette des lignes de collection : même taille que [PlaylistRow]. */
 private val RowThumbSize = 52.dp
@@ -417,7 +418,7 @@ private fun PlaylistNameDialog(
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
-    var name by remember { mutableStateOf(initialName) }
+    var name by rememberSaveable { mutableStateOf(initialName) }
     var showError by remember { mutableStateOf(false) }
     val invalid = name.isBlank()
     val focus = remember { FocusRequester() }

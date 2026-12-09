@@ -89,6 +89,7 @@ import fr.synxio.player.ui.theme.synxioTopBarColors
 import fr.synxio.player.ui.viewmodel.RulePlaylistEditorViewModel
 import fr.synxio.player.ui.text.label
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.layout.imePadding
 
 /** Champs dont la valeur est un nombre (ou un nombre de jours pour les dates). */
 private val RuleField.isNumeric: Boolean
@@ -179,7 +180,8 @@ fun RulePlaylistEditorScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding),
+                .padding(padding)
+                .imePadding(),
             contentPadding = PaddingValues(start = Space.gutter, end = Space.gutter, top = Space.sm, bottom = Space.xl),
             verticalArrangement = Arrangement.spacedBy(Space.md),
         ) {
