@@ -435,4 +435,9 @@
     <string name="alarm_fallback_channel_name">Réveils (sonnerie de secours)</string>
     <string name="alarm_fallback_channel_description">Sonnerie du système quand aucun titre ne peut être lu</string>
     <string name="sleep_stop_after_track">Arrêter après ce titre</string>
+    <string name="folders_up">Dossier parent</string>
+    <string name="folders_play_all">Tout lire (%1$d)</string>
+    <string name="folders_shuffle">Aléatoire</string>
+    <string name="folders_direct_songs">Titres de ce dossier</string>
+    <string name="artist_featured_on">Apparaît aussi sur</string>
 </resources>

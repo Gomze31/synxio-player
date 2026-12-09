@@ -56,9 +56,7 @@ object LibraryBuilder {
 
         albums.forEach { album ->
             val names = album.songs
-                .flatMap { song ->
-                    splitArtistTag(song.albumArtist?.takeIf { it.isNotBlank() } ?: song.displayArtist)
-                }
+                .flatMap(::primaryArtists)
                 .ifEmpty { listOf(album.artist) }
 
             names.distinctBy { it.lowercase() }.forEach { name ->
@@ -69,11 +67,27 @@ object LibraryBuilder {
             }
         }
 
-        val artists = albumsByArtistKey.map { (key, artistAlbums) ->
+        // Invités (« feat. ») : le titre rejoint la fiche de l'invité, sans lui attribuer l'album.
+        val featuredByKey = HashMap<String, MutableList<Song>>()
+        albums.forEach { album ->
+            album.songs.forEach { song ->
+                featuredArtists(song).forEach { name ->
+                    val key = name.lowercase()
+                    if (albumsByArtistKey[key]?.contains(album) != true) {
+                        featuredByKey.getOrPut(key) { ArrayList() } += song
+                        displayNameByKey.putIfAbsent(key, name)
+                    }
+                }
+            }
+        }
+
+        val artists = (albumsByArtistKey.keys + featuredByKey.keys).map { key ->
             Artist(
-                id = artistIdByKey[key] ?: 0L,
+                // Invité sans album à lui : MediaStore ne lui connaît pas d'id, on en dérive un du nom.
+                id = artistIdByKey[key] ?: (key.hashCode().toLong() or Long.MIN_VALUE),
                 name = displayNameByKey[key] ?: key,
-                albums = artistAlbums.sortedByDescending { it.year },
+                albums = albumsByArtistKey[key].orEmpty().sortedByDescending { it.year },
+                featured = featuredByKey[key].orEmpty(),
             )
         }
 

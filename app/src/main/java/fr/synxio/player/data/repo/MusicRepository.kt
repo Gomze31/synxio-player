@@ -60,6 +60,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 import javax.inject.Singleton
+import fr.synxio.player.data.model.primaryArtists
 
 /** Bibliothèque complète en mémoire, dérivée d'un seul scan MediaStore. */
 data class Library(
@@ -476,9 +477,7 @@ class MusicRepository @Inject constructor(
 
         albums.forEach { album ->
             val names = album.songs
-                .flatMap { song ->
-                    splitArtistTag(song.albumArtist?.takeIf { it.isNotBlank() } ?: song.displayArtist)
-                }
+                .flatMap(::primaryArtists)
                 .ifEmpty { listOf(album.artist) }
 
             names.distinctBy { it.lowercase() }.forEach { name ->
@@ -582,8 +581,13 @@ class MusicRepository @Inject constructor(
 
     fun albumById(id: Long): Album? = _library.value.albums.firstOrNull { it.id == id }
 
-    fun artistByName(name: String): Artist? =
-        _library.value.artists.firstOrNull { it.name.equals(name, ignoreCase = true) }
+    fun artistByName(name: String): Artist? {
+        val artists = _library.value.artists
+        artists.firstOrNull { it.name.equals(name, ignoreCase = true) }?.let { return it }
+        // « A feat. B » ou « A/B/C » : la fiche est celle du premier artiste principal.
+        val main = splitArtistTag(fr.synxio.player.data.model.splitFeaturing(name).first).firstOrNull() ?: return null
+        return artists.firstOrNull { it.name.equals(main, ignoreCase = true) }
+    }
 
     fun genreByName(name: String): Genre? =
         _library.value.genres.firstOrNull { it.name.equals(name, ignoreCase = true) }

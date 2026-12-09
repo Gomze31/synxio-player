@@ -127,6 +127,8 @@ import fr.synxio.player.ui.theme.placeholderBrush
 import fr.synxio.player.ui.theme.rememberArtworkColors
 import fr.synxio.player.ui.theme.synxioTopBarColors
 import fr.synxio.player.ui.viewmodel.AppViewModel
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 
 /** Taille de la pochette héroïque des en-têtes de détail. */
 private val HeroArtworkSize = 232.dp
@@ -810,11 +812,11 @@ fun ArtistDetailScreen(
                 )
             }
 
-            item(key = "albums-title", contentType = "section") {
+            if (artist.albums.isNotEmpty()) item(key = "albums-title", contentType = "section") {
                 SectionHeader("Albums", Modifier.padding(top = Space.lg), eyebrow = "Discographie")
             }
             // Carrousel de cartes : chaque pochette voyage vers l'en-tête de l'album.
-            item(key = "albums", contentType = "carousel") {
+            if (artist.albums.isNotEmpty()) item(key = "albums", contentType = "carousel") {
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = Space.md),
                     modifier = Modifier.fillMaxWidth(),
@@ -841,6 +843,29 @@ fun ArtistDetailScreen(
                             }
                         }
                     }
+                }
+            }
+
+            // Titres d'autres artistes où celui-ci est invité.
+            if (artist.featured.isNotEmpty()) {
+                item(key = "featured-title", contentType = "section") {
+                    SectionHeader(stringResource(R.string.artist_featured_on), Modifier.padding(top = Space.lg))
+                }
+                itemsIndexed(artist.featured, key = { _, it -> "featured-${it.id}" }, contentType = { _, _ -> "song" }) { _, song ->
+                    val isCurrent = currentSongId == song.id
+                    SongRow(
+                        song = song,
+                        onClick = { viewModel.playSong(song, artist.featured) },
+                        isCurrent = isCurrent,
+                        isPlaying = isPlaying,
+                        isFavorite = song.id in favorites,
+                        modifier = Modifier
+                            .animateItem()
+                            .padding(horizontal = Space.sm)
+                            .currentSongSemantics(isCurrent, isPlaying),
+                        onLongClick = { menuSong = song },
+                        onMenuClick = { menuSong = song },
+                    )
                 }
             }
         }

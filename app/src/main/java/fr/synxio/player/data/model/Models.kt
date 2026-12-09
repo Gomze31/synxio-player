@@ -117,6 +117,34 @@ fun splitArtistTag(raw: String): List<String> {
         .ifEmpty { listOf(trimmed) }
 }
 
+private val FEATURING = Regex("""\s+[(\[]?(?:feat\.?|ft\.?|featuring)\s+""", RegexOption.IGNORE_CASE)
+private val FEATURED_SEPARATORS = Regex("""\s*(?:,|;|/|&|\bet\b|\band\b)\s*""", RegexOption.IGNORE_CASE)
+
+/**
+ * Sépare « Artiste feat. Invité A & Invité B » : le nom principal d'un côté, les invités de
+ * l'autre. Après « feat. », virgules et esperluettes séparent sans risque (ce n'est plus le nom
+ * d'un groupe) ; avant, les règles prudentes de [splitArtistTag] restent seules à s'appliquer.
+ */
+fun splitFeaturing(raw: String): Pair<String, List<String>> {
+    val match = FEATURING.find(raw) ?: return raw.trim() to emptyList()
+    val main = raw.substring(0, match.range.first).trim()
+    if (main.isEmpty()) return raw.trim() to emptyList()
+    val guests = raw.substring(match.range.last + 1)
+        .trim().trimEnd(')', ']')
+        .split(FEATURED_SEPARATORS)
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinctBy { it.lowercase() }
+    return main to guests
+}
+
+/** Les artistes principaux d'un titre : artiste d'album s'il existe, sinon l'artiste sans ses invités. */
+fun primaryArtists(song: Song): List<String> =
+    splitArtistTag(splitFeaturing(song.albumArtist?.takeIf { it.isNotBlank() } ?: song.displayArtist).first)
+
+/** Les invités d'un titre (« feat. »), absents de l'artiste d'album. */
+fun featuredArtists(song: Song): List<String> = splitFeaturing(song.displayArtist).second
+
 @Immutable
 data class Album(
     val id: Long,
@@ -145,14 +173,16 @@ data class Artist(
     val id: Long,
     val name: String,
     val albums: List<Album>,
+    /** Titres d'autres artistes où celui-ci est invité (« feat. »), hors de ses propres albums. */
+    val featured: List<Song> = emptyList(),
 ) {
     /** Aplati une seule fois : les statistiques le parcourent pour chaque artiste. */
-    val songs: List<Song> by lazy { albums.flatMap { it.songs } }
-    val songCount: Int get() = albums.sumOf { it.songCount }
+    val songs: List<Song> by lazy { albums.flatMap { it.songs } + featured }
+    val songCount: Int get() = albums.sumOf { it.songCount } + featured.size
     val albumCount: Int get() = albums.size
-    val durationMs: Long get() = albums.sumOf { it.durationMs }
+    val durationMs: Long get() = albums.sumOf { it.durationMs } + featured.sumOf { it.durationMs }
     /** Pochette de l'album le plus récent : meilleure « photo » d'artiste sans réseau. */
-    val artworkUri: Uri? get() = albums.maxByOrNull { it.year }?.artworkUri
+    val artworkUri: Uri? get() = albums.maxByOrNull { it.year }?.artworkUri ?: featured.firstOrNull()?.artworkUri
 }
 
 @Immutable

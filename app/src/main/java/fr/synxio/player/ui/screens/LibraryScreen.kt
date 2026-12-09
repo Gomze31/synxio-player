@@ -161,6 +161,10 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import fr.synxio.player.ui.text.label
 import androidx.compose.runtime.saveable.rememberSaveable
+import fr.synxio.player.data.model.FolderTree
+import fr.synxio.player.data.model.Folder
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import fr.synxio.player.R
 
 /** Pastille d'icône des ambiances. */
 private val MoodBadgeSize = 52.dp
@@ -1291,17 +1295,77 @@ private fun FoldersTab(viewModel: AppViewModel, onOpenFolder: (String) -> Unit) 
         return
     }
 
+    // Arbre : on descend de niveau en niveau, « Retour » remonte d'un cran.
+    val root = remember(library.folders) { FolderTree.build(library.folders) }
+    var currentPath by rememberSaveable { mutableStateOf<String?>(null) }
+    val node = remember(root, currentPath) { currentPath?.let { FolderTree.find(root, it) } ?: root }
+    val atRoot = node.path == root.path
+    fun goUp() {
+        currentPath = FolderTree.parentOf(root, node.path)?.path?.takeIf { it != root.path }
+    }
+    BackHandler(enabled = !atRoot) { goUp() }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Space.sm, end = Space.sm, top = Space.sm, bottom = Space.bottomInset),
     ) {
-        itemsIndexed(library.folders, key = { _, it -> it.path }) { index, folder ->
+        if (!atRoot) {
+            item(key = "up", contentType = "up") {
+                Row(
+                    Modifier.fillMaxWidth().animateItem(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = ::goUp) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.folders_up))
+                    }
+                    Text(
+                        node.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).semantics { heading() },
+                    )
+                }
+            }
+        }
+        item(key = "actions", contentType = "actions") {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = Space.sm, vertical = Space.sm),
+                horizontalArrangement = Arrangement.spacedBy(Space.md),
+            ) {
+                BrandButton(
+                    text = stringResource(R.string.folders_play_all, node.totalCount),
+                    onClick = { viewModel.play(node.allSongs) },
+                    icon = Icons.Rounded.PlayArrow,
+                    modifier = Modifier.weight(1f),
+                )
+                GlassButton(
+                    text = stringResource(R.string.folders_shuffle),
+                    onClick = { viewModel.shufflePlay(node.allSongs) },
+                    icon = Icons.Rounded.Shuffle,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        if (node.songs.isNotEmpty()) {
+            item(key = "direct", contentType = "folder") {
+                FolderRow(
+                    folder = Folder(node.path, node.songs),
+                    title = stringResource(R.string.folders_direct_songs),
+                    onClick = { onOpenFolder(node.path) },
+                    modifier = Modifier.animateItem(),
+                )
+            }
+        }
+        itemsIndexed(node.children, key = { _, it -> it.path }, contentType = { _, _ -> "folder" }) { index, child ->
             FolderRow(
-                folder = folder,
-                onClick = { onOpenFolder(folder.path) },
+                folder = Folder(child.path, child.allSongs),
+                title = child.name,
+                // Une feuille s'ouvre comme avant ; une branche se déplie sur place.
+                onClick = { if (child.children.isEmpty()) onOpenFolder(child.path) else currentPath = child.path },
                 modifier = Modifier
                     .animateItem()
-                    .enterCascade(index, "folder-${folder.path}"),
+                    .enterCascade(index, "folder-${child.path}"),
             )
         }
     }

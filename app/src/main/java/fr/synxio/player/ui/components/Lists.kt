@@ -326,9 +326,9 @@ fun PlaylistRow(
 }
 
 @Composable
-fun FolderRow(folder: Folder, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun FolderRow(folder: Folder, onClick: () -> Unit, modifier: Modifier = Modifier, title: String = folder.name) {
     SimpleRow(
-        title = folder.name,
+        title = title,
         subtitle = "${songsCount(folder.songCount)} · ${folder.path}",
         onClick = onClick,
         onClickLabel = stringResource(R.string.lists_open_folder),

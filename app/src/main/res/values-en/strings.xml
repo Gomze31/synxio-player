@@ -425,4 +425,9 @@
     <string name="alarm_fallback_channel_name">Alarms (fallback ringtone)</string>
     <string name="alarm_fallback_channel_description">System ringtone when no song can be played</string>
     <string name="sleep_stop_after_track">Stop after this track</string>
+    <string name="folders_up">Parent folder</string>
+    <string name="folders_play_all">Play all (%1$d)</string>
+    <string name="folders_shuffle">Shuffle</string>
+    <string name="folders_direct_songs">Songs in this folder</string>
+    <string name="artist_featured_on">Also appears on</string>
 </resources>
