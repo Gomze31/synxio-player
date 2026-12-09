@@ -112,7 +112,7 @@ class DiscordPresenceRepository @Inject constructor(
             client = null
             // Un refus explicite de Discord n'est pas une absence de client : le premier
             // se corrige dans le portail développeur, le second en installant Discord.
-            _status.value = if (fresh.lastError?.contains("refusé") == true) {
+            _status.value = if (fresh.wasRefused) {
                 PresenceStatus.REFUSED
             } else {
                 PresenceStatus.UNREACHABLE

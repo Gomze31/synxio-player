@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tools: shared -->
+    <string name="tools_action_back">Back</string>
+    <string name="tools_error_unknown">Unknown error</string>
+
+    <!-- Backup -->
+    <string name="tools_backup_title">Backup</string>
+    <string name="tools_backup_export_done">Data exported</string>
+    <string name="tools_backup_import_done">Data imported</string>
+    <string name="tools_backup_file_invalid">Invalid file</string>
+    <string name="tools_backup_file_not_synxio">This file isn\'t a valid Synxio backup</string>
+    <string name="tools_backup_clear_done">All data has been deleted</string>
+    <string name="tools_backup_playlist_export_done">Playlist exported</string>
+    <string name="tools_backup_m3u_imported">“%1$s” created: %2$s</string>
+    <plurals name="tools_backup_m3u_imported_missing">
+        <item quantity="one">“%1$s” created: %2$s (%3$d not found)</item>
+        <item quantity="other">“%1$s” created: %2$s (%3$d not found)</item>
+    </plurals>
+    <string name="tools_backup_export_failed">Export failed: %s</string>
+    <string name="tools_backup_import_failed">Import failed: %s</string>
+    <string name="tools_backup_clear_failed">Couldn\'t erase data: %s</string>
+    <string name="tools_backup_imported_playlist_default">Imported playlist</string>
+    <string name="tools_backup_group_playlists">Playlists</string>
+    <string name="tools_backup_group_danger">Danger zone</string>
+    <string name="tools_backup_group_about">Good to know</string>
+    <string name="tools_backup_action_restore">Restore</string>
+    <string name="tools_backup_action_import">Import</string>
+    <string name="tools_backup_action_export">Export</string>
+    <string name="tools_backup_playlist_export_title">Export a playlist (M3U8)</string>
+    <string name="tools_backup_playlist_export_empty">Create a playlist first</string>
+    <string name="tools_backup_playlist_export_description">Works with VLC, Poweramp, foobar2000…</string>
+    <string name="tools_backup_playlist_import_title">Import a playlist (M3U8)</string>
+    <string name="tools_backup_playlist_import_description">Finds the songs in your library and creates a playlist</string>
+    <string name="tools_backup_restore_title">Restore a backup</string>
+    <string name="tools_backup_restore_description">Replaces your data with the contents of a Synxio file</string>
+    <string name="tools_backup_clear_title">Erase all data</string>
+    <string name="tools_backup_clear_description">Deletes playlists, favorites, history, stats and settings. Your audio files aren\'t touched.</string>
+    <string name="tools_backup_clear_dialog_title">Erase all data?</string>
+    <string name="tools_backup_clear_dialog_body">Your playlists, favorites, history, stats and settings will be deleted. Your audio files stay on the device. This can\'t be undone: export a backup first if you want a way back.</string>
+    <string name="tools_backup_clear_confirm">Erase</string>
+    <string name="tools_backup_playlist_pick_title">Which playlist to export?</string>
+    <string name="tools_backup_m3u_dialog_title">Import playlist</string>
+    <string name="tools_backup_m3u_dialog_body">Songs are looked up in your library; missing ones are skipped.</string>
+    <string name="tools_backup_m3u_name_label">Playlist name</string>
+    <string name="tools_backup_busy">Operation in progress</string>
+    <string name="tools_backup_hero_eyebrow">FULL EXPORT</string>
+    <string name="tools_backup_hero_title">Your whole Synxio in one file</string>
+    <string name="tools_backup_hero_body">Playlists, favorites, history, stats and settings in a JSON file you can keep anywhere.</string>
+    <string name="tools_backup_export_all">Export all data</string>
+    <string name="tools_backup_about_content_title">Contents</string>
+    <string name="tools_backup_about_content_body">Playlists, favorites, history, stats and settings. Not the audio files.</string>
+    <string name="tools_backup_about_format_title">Format</string>
+    <string name="tools_backup_about_format_body">A Synxio JSON file, readable as plain text.</string>
+    <string name="tools_backup_about_location_title">Location</string>
+    <string name="tools_backup_about_location_body">Wherever you choose to save it: local storage, Drive, USB stick…</string>
+    <string name="tools_backup_restore_dialog_title">Restore this backup?</string>
+    <string name="tools_backup_restore_dialog_body">Your current data will be replaced with the contents of the file.</string>
+    <string name="tools_backup_info_exported_at">Exported on</string>
+    <string name="tools_backup_info_version">Version</string>
+    <string name="tools_backup_info_favorites">Favorites</string>
+    <string name="tools_backup_info_history">History entries</string>
+    <string name="tools_backup_error_too_large">Backup file is too large</string>
+    <string name="tools_backup_error_open_input">Couldn\'t open the input file</string>
+    <string name="tools_backup_error_open_output">Couldn\'t open the output file</string>
+    <string name="tools_backup_error_m3u_empty">This file doesn\'t contain any songs</string>
+    <string name="tools_backup_error_library_loading">The library is still loading, try again in a moment</string>
+    <string name="tools_backup_error_m3u_no_match">None of this playlist\'s songs were found in your library</string>
+    <string name="tools_percent">%d%%</string>
+    <string name="tools_error_write_stream">Write stream unavailable</string>
+
+    <!-- Downloader -->
+    <string name="tools_download_eyebrow">DOWNLOADER</string>
+    <string name="tools_download_title">YouTube to MP3</string>
+    <string name="tools_download_clipboard_link">YouTube link picked up from the clipboard</string>
+    <string name="tools_download_only_youtube">Only YouTube links are accepted</string>
+    <string name="tools_download_clipboard_empty">The clipboard is empty</string>
+    <string name="tools_download_open_video_hint">Open a YouTube video to download it</string>
+    <string name="tools_download_page_loading">Loading page</string>
+    <string name="tools_download_progress_label">Download %d%%</string>
+    <string name="tools_download_progress_ongoing">Downloading… %d%%</string>
+    <string name="tools_download_web_home">Home</string>
+    <string name="tools_download_web_refresh">Refresh</string>
+    <string name="tools_download_web_previous">Previous page</string>
+    <string name="tools_download_web_next">Next page</string>
+    <string name="tools_download_field_placeholder">Search or paste a link</string>
+    <string name="tools_download_field_clear">Clear field</string>
+    <string name="tools_download_field_paste">Paste</string>
+    <string name="tools_download_field_open">Open</string>
+    <string name="tools_download_engine_outdated">yt-dlp may be out of date</string>
+    <string name="tools_download_engine_title">yt-dlp engine</string>
+    <string name="tools_download_engine_version">Version %s · verified on every update</string>
+    <string name="tools_download_engine_version_unknown">Unknown version</string>
+    <string name="tools_download_engine_updating">Updating…</string>
+    <string name="tools_download_engine_update">Update</string>
+    <string name="tools_download_action_download">Download as MP3</string>
+    <string name="tools_download_action_open_video">Open a video</string>
+    <string name="tools_download_status_eyebrow">IN PROGRESS</string>
+    <string name="tools_download_status_title">Downloading and converting to MP3</string>
+    <string name="tools_download_done">“%s” added to your library</string>
+    <string name="tools_download_error_invalid_link">Invalid YouTube link</string>
+    <string name="tools_download_error_start">The downloader couldn\'t start (%s)</string>
+    <string name="tools_download_error_no_mp3">No MP3 file was produced</string>
+    <string name="tools_download_error_exit">yt-dlp stopped (code %s)</string>
+    <string name="tools_download_error_create_file">Couldn\'t create the file in Music</string>
+    <string name="tools_ytdlp_reason_start">yt-dlp couldn\'t start</string>
+    <string name="tools_ytdlp_reason_binary_missing">yt-dlp binary not found</string>
+    <string name="tools_ytdlp_reason_backup_failed">backup failed</string>
+    <string name="tools_ytdlp_reason_update_failed">update failed: %s</string>
+    <string name="tools_ytdlp_reason_version_unknown">installed version unknown</string>
+    <string name="tools_ytdlp_reason_sums_unreachable">checksums unreachable for %s</string>
+    <string name="tools_ytdlp_reason_sum_missing">no checksum published for %1$s (%2$s)</string>
+    <string name="tools_ytdlp_reason_sum_mismatch">checksum mismatch (%s)</string>
+    <string name="tools_ytdlp_reason_check_failed">verification failed: %s</string>
+    <string name="tools_ytdlp_reason_lost">restore failed: the bundled binary is reinstalled</string>
+
+    <string name="tools_action_rescan">Scan again</string>
+
+    <!-- Duplicates -->
+    <string name="tools_duplicates_title">Duplicates</string>
+    <string name="tools_duplicates_bulk_delete_unavailable">Bulk delete isn\'t available on this Android version</string>
+    <string name="tools_duplicates_delete_cancelled">Deletion cancelled</string>
+    <plurals name="tools_duplicates_trashed">
+        <item quantity="one">%d file moved to the trash</item>
+        <item quantity="other">%d files moved to the trash</item>
+    </plurals>
+    <plurals name="tools_duplicates_trash_action">
+        <item quantity="one">Move %d file to the trash</item>
+        <item quantity="other">Move %d files to the trash</item>
+    </plurals>
+    <string name="tools_duplicates_trash_hint">Check the copies to delete</string>
+    <string name="tools_duplicates_empty_title">No duplicates</string>
+    <string name="tools_duplicates_empty_subtitle">Every song in your library exists only once.</string>
+    <string name="tools_duplicates_groups_eyebrow">GROUPS</string>
+    <string name="tools_duplicates_reclaimable_eyebrow">RECLAIMABLE</string>
+    <string name="tools_duplicates_scanning_eyebrow">SCANNING</string>
+    <string name="tools_duplicates_scanning_title">Comparing your library…</string>
+    <string name="tools_duplicates_intro_eyebrow">LIBRARY</string>
+    <string name="tools_duplicates_intro_title">One song, one file</string>
+    <string name="tools_duplicates_intro_compare">Synxio compares your files pair by pair: first strictly identical copies (same size, same duration), then songs that share the same title and artist with a matching duration.</string>
+    <string name="tools_duplicates_intro_versions">A live take, a remix or a radio edit has a different duration: they\'re never grouped with the original.</string>
+    <string name="tools_duplicates_intro_trash">Deleted files go to the system trash: you have thirty days to change your mind.</string>
+    <string name="tools_duplicates_scan_action">Find duplicates</string>
+    <string name="tools_duplicates_keeper_checked">Checked, copy to keep</string>
+    <string name="tools_duplicates_keeper_unchecked">Not checked, copy to keep</string>
+    <string name="tools_duplicates_keeper_badge">KEEP</string>
+
+    <!-- Tag workshop -->
+    <string name="tools_repair_title">Tag workshop</string>
+    <string name="tools_repair_filter_all">All</string>
+    <string name="tools_repair_filter_sure">Sure</string>
+    <string name="tools_repair_filter_check">To check</string>
+    <string name="tools_repair_filter_artwork">Artwork</string>
+    <string name="tools_repair_consent_denied">Permission denied: no file was changed</string>
+    <plurals name="tools_repair_restored">
+        <item quantity="one">%d file restored</item>
+        <item quantity="other">%d files restored</item>
+    </plurals>
+    <string name="tools_repair_restore_partial">%1$d restored · %2$d failed: %3$s</string>
+    <string name="tools_repair_backup_deleted">Backup deleted</string>
+    <string name="tools_repair_backups_action">Backups of the originals</string>
+    <string name="tools_repair_comparing">Comparing with the files</string>
+    <string name="tools_repair_restoring">Restoring the originals</string>
+    <string name="tools_repair_writing">Writing to the files</string>
+    <string name="tools_repair_progress_songs">%1$d / %2$d songs</string>
+    <string name="tools_repair_progress_files">%1$d / %2$d files</string>
+    <string name="tools_repair_progress_description">%1$s %2$d of %3$d</string>
+    <string name="tools_repair_empty_title">Nothing to write</string>
+    <string name="tools_repair_empty_subtitle">Your files already have everything Synxio found.</string>
+    <string name="tools_repair_intro_eyebrow">IN YOUR FILES</string>
+    <string name="tools_repair_intro_title">What Synxio found, written for good</string>
+    <string name="tools_repair_intro_body">Synxio already shows the artists, albums and artwork it found. The workshop writes them into the files themselves, so they follow your music everywhere: car, computer, other players.</string>
+    <string name="tools_repair_step_fields_title">Suggestions field by field</string>
+    <string name="tools_repair_step_fields_body">Every value with its source: file name, MusicBrainz, folder image, repaired accents.</string>
+    <string name="tools_repair_step_doubts_title">Doubtful values come unchecked</string>
+    <string name="tools_repair_step_doubts_body">Uncertain artist/title order, match found by title only, compilation album: you decide.</string>
+    <string name="tools_repair_step_backup_title">Originals backed up</string>
+    <string name="tools_repair_step_backup_body">A copy of each file is kept for 30 days. Undo a session in one tap. The audio is never re-encoded.</string>
+    <string name="tools_repair_intro_waiting">The workshop will wait for the library scan to finish.</string>
+    <string name="tools_repair_start_action">Prepare the fixes</string>
+    <plurals name="tools_repair_backups_count">
+        <item quantity="one">%d backup</item>
+        <item quantity="other">%d backups</item>
+    </plurals>
+    <string name="tools_repair_intro_footnote">Nothing is changed at this point: you\'ll see every fix before writing.</string>
+    <string name="tools_repair_review_eyebrow">SUGGESTIONS</string>
+    <plurals name="tools_repair_corrections_count">
+        <item quantity="one">%d fix</item>
+        <item quantity="other">%d fixes</item>
+    </plurals>
+    <plurals name="tools_repair_files_count">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <string name="tools_repair_select_label">Check:</string>
+    <string name="tools_repair_select_sure">sure ones</string>
+    <string name="tools_repair_select_all">all</string>
+    <string name="tools_repair_select_none">none</string>
+    <string name="tools_repair_backup_toggle">Back up the originals</string>
+    <string name="tools_repair_backup_kept">%s · kept for 30 days</string>
+    <string name="tools_repair_backup_no_space">Not enough space (%s needed)</string>
+    <string name="tools_repair_write_hint">Check at least one fix</string>
+    <plurals name="tools_repair_write_action">
+        <item quantity="one">Write to %d file</item>
+        <item quantity="other">Write to %d files</item>
+    </plurals>
+    <string name="tools_repair_becomes">becomes</string>
+    <string name="tools_repair_artwork_embedded">Embedded in the file</string>
+    <string name="tools_repair_stop_action">Stop</string>
+    <string name="tools_repair_done_eyebrow">DONE</string>
+    <plurals name="tools_repair_done_title">
+        <item quantity="one">%d file fixed</item>
+        <item quantity="other">%d files fixed</item>
+    </plurals>
+    <string name="tools_repair_done_backed_up">The originals are backed up (%s). You can undo everything for 30 days.</string>
+    <string name="tools_repair_done_no_backup">No backup was made for this session.</string>
+    <string name="tools_repair_failures_eyebrow">FAILURES · %d</string>
+    <string name="tools_repair_undo_action">Undo these changes</string>
+    <string name="tools_repair_backups_eyebrow">BACKUPS</string>
+    <string name="tools_repair_backups_body">Originals kept before each write, deleted after 30 days.</string>
+    <string name="tools_repair_backups_empty">No backups.</string>
+    <string name="tools_repair_backup_restore">Restore these files</string>
+    <string name="tools_repair_backup_delete">Delete this backup</string>
+    <plurals name="tools_repair_restore_confirm_title">
+        <item quantity="one">Restore %d file?</item>
+        <item quantity="other">Restore %d files?</item>
+    </plurals>
+    <string name="tools_repair_restore_confirm_body">The tags and artwork written during this session will be replaced with the originals.</string>
+    <string name="tools_repair_doubt_ambiguous_order">The name doesn\'t say which one is the artist</string>
+    <string name="tools_repair_doubt_sentence">Looks more like a sentence than an artist</string>
+    <string name="tools_repair_doubt_no_detail">Online match without details</string>
+    <string name="tools_repair_doubt_title_only">Found by title only: could be a namesake</string>
+    <string name="tools_repair_doubt_medium_match">Average match (%d%%)</string>
+    <string name="tools_repair_doubt_compilation">Compilation album, not the original album</string>
+    <string name="tools_repair_doubt_recent_year">Very recent year: may be a reissue</string>
+    <string name="tools_repair_doubt_linked">From the same split as the artist, doubtful too</string>
+    <string name="tools_repair_fail_backup_label">Backup</string>
+    <string name="tools_repair_fail_backup">couldn\'t copy the originals, nothing was written</string>
+    <string name="tools_repair_fail_consent">write permission denied</string>
+    <string name="tools_repair_fail_missing">file missing from the library</string>
+
+    <!-- Tag editor -->
+    <string name="tools_tageditor_title">Edit tags</string>
+    <string name="tools_tageditor_saving">Saving…</string>
+    <string name="tools_tageditor_notice">Changes are written to the original file: other apps will see them and they stay with the file.</string>
+    <string name="tools_tageditor_downloading">Downloading…</string>
+    <string name="tools_tageditor_searching">Searching…</string>
+    <string name="tools_tageditor_search_action">Look up info and artwork</string>
+    <string name="tools_tageditor_group_song">Song</string>
+    <string name="tools_tageditor_group_notes">Notes</string>
+    <string name="tools_tageditor_field_rating">Rating</string>
+    <string name="tools_tageditor_field_track">Track</string>
+    <string name="tools_tageditor_field_disc">Disc</string>
+    <string name="tools_tageditor_field_comment">Comment</string>
+    <string name="tools_tageditor_field_lyrics">Lyrics</string>
+    <string name="tools_tageditor_error_number">Enter a number.</string>
+    <string name="tools_tageditor_error_number_slash">Enter a number (e.g. 3 or 3/12).</string>
+    <string name="tools_tageditor_error_form">Fix the fields in red before saving.</string>
+    <string name="tools_tageditor_artwork_description">File artwork</string>
+    <string name="tools_tageditor_loading">Loading</string>
+    <string name="tools_tageditor_matches_eyebrow">ONLINE</string>
+    <string name="tools_tageditor_matches_title">Matches found</string>
+    <string name="tools_tageditor_matches_with_artwork">Import the artwork too</string>
+    <string name="tools_tageditor_matches_refine">Refine the search</string>
+    <string name="tools_tageditor_matches_search">Search</string>
+    <string name="tools_tageditor_matches_apply">Apply this match</string>
+    <string name="tools_tageditor_matches_confidence">confidence %1$d %%</string>
+    <string name="tools_tageditor_song_not_found">Song not found</string>
+    <string name="tools_tageditor_no_match">No match found</string>
+    <string name="tools_tageditor_search_failed">Search failed: %1$s</string>
+    <string name="tools_tageditor_applied_no_artwork">Info applied, artwork unavailable</string>
+    <string name="tools_tageditor_applied_with_artwork">Info and artwork ready — check, then save</string>
+    <string name="tools_tageditor_applied">Info applied — check, then save</string>
+    <string name="tools_tageditor_saved">Tags saved</string>
+    <string name="tools_tageditor_consent_needed">Android needs your permission to edit this file</string>
+    <string name="tools_tageditor_denied">Edit denied</string>
+
+    <!-- Tag writing -->
+    <string name="tools_tags_error_file_missing">File not found</string>
+    <string name="tools_tags_error_write_denied">Write access denied</string>
+    <string name="tools_tags_error_interrupted">Write interrupted. A copy of the original is kept in the app cache.</string>
+    <string name="tools_tags_error_write_failed">Couldn\'t write the tags</string>
+    <string name="tools_tags_error_backup_missing">Backup not found</string>
+    <string name="tools_tags_error_restore_failed">Couldn\'t restore the file</string>
+    <string name="tools_tags_error_incomplete">Incomplete write (%1$d / %2$d bytes)</string>
+
+    <!-- Audio trimming -->
+    <string name="tools_trim_title">Trim audio</string>
+    <string name="tools_trim_total_duration">Total length: %1$s</string>
+    <string name="tools_trim_selection_eyebrow">SELECTED CLIP</string>
+    <string name="tools_trim_start_eyebrow">START</string>
+    <string name="tools_trim_end_eyebrow">END</string>
+    <string name="tools_trim_start_earlier">Start one second earlier</string>
+    <string name="tools_trim_start_later">Start one second later</string>
+    <string name="tools_trim_end_earlier">End one second earlier</string>
+    <string name="tools_trim_end_later">End one second later</string>
+    <string name="tools_trim_preview_title">Preview the clip</string>
+    <string name="tools_trim_preview_start">First 3 s</string>
+    <string name="tools_trim_preview_end">Last 3 s</string>
+    <string name="tools_trim_preview_play">Play the clip</string>
+    <string name="tools_trim_preview_stop">Stop the preview</string>
+    <string name="tools_trim_saving">Creating the audio file…</string>
+    <string name="tools_trim_save_action">Save the trimmed clip</string>
+    <string name="tools_trim_range_description">Clip bounds</string>
+
+    <!-- Recap share card -->
+    <string name="tools_sharecard_recap_share_text">My Synxio recap · %1$s</string>
+    <string name="tools_sharecard_recap_eyebrow">MY RECAP · %1$s</string>
+    <string name="tools_sharecard_recap_listening">of listening</string>
+    <plurals name="tools_sharecard_recap_plays">
+        <item quantity="one">%1$d play</item>
+        <item quantity="other">%1$d plays</item>
+    </plurals>
+    <plurals name="tools_sharecard_recap_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="tools_sharecard_top_song">TOP SONG</string>
+    <string name="tools_sharecard_top_artists">TOP ARTISTS</string>
+</resources>

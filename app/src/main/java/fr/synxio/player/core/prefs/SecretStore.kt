@@ -77,11 +77,11 @@ class SecretStore @Inject constructor(
                 cache.remove(key)
             } else {
                 val codec = codecOrNull()
-                    ?: throw IllegalStateException("Keystore indisponible : impossible d'enregistrer ${key.name}")
+                    ?: throw IllegalStateException("Keystore unavailable: cannot save ${key.name}")
                 val encrypted = try {
                     codec.encrypt(value)
                 } catch (e: Exception) {
-                    val message = "Chiffrement impossible : ${key.name} non enregistré"
+                    val message = "Encryption failed: ${key.name} not saved"
                     diagnostics.log(TAG, Diagnostics.Level.E, message, e)
                     throw IllegalStateException(message, e)
                 }
@@ -98,7 +98,7 @@ class SecretStore @Inject constructor(
      */
     private fun commitOrThrow(editor: android.content.SharedPreferences.Editor, key: Key) {
         if (!editor.commit()) {
-            val message = "Écriture refusée : ${key.name} non enregistré"
+            val message = "Write refused: ${key.name} not saved"
             diagnostics.log(TAG, Diagnostics.Level.E, message)
             throw IllegalStateException(message)
         }
@@ -110,7 +110,7 @@ class SecretStore @Inject constructor(
             val entry = keyStore.getEntry(ALIAS, null)
             // Jamais de régénération : cela orphelinerait les secrets déjà chiffrés.
             return (entry as? KeyStore.SecretKeyEntry)?.secretKey
-                ?: error("L'alias $ALIAS existe mais n'est pas une clé secrète")
+                ?: error("Alias $ALIAS exists but is not a secret key")
         }
         val spec = KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)

@@ -61,6 +61,9 @@ class DiscordRpcClient(
 
     val isReady: Boolean get() = ready && connection?.isBinderAlive == true
 
+    /** Vrai si le dernier échec est un refus explicite de Discord, et non une absence. */
+    val wasRefused: Boolean get() = lastError?.contains(REFUSED_MARKER) == true
+
     /**
      * Reçoit les trames de Discord : `READY` à l'établissement, `ERROR` en cas de refus.
      *
@@ -88,7 +91,7 @@ class DiscordRpcClient(
                     val message = data.readString().orEmpty()
                     ready = false
                     connection = null
-                    lastError = "Discord a fermé la connexion ($closeCode) $message".trim()
+                    lastError = "Discord closed the connection ($closeCode) $message".trim()
                     Log.w(TAG, lastError!!)
                     reply?.writeNoException()
                     return true
@@ -106,7 +109,7 @@ class DiscordRpcClient(
         service = binder
 
         val handshake = runCatching { handshake(binder) }.getOrElse {
-            lastError = "Poignée de main refusée : ${it.message}"
+            lastError = "Handshake $REFUSED_MARKER: ${it.message}"
             Log.w(TAG, lastError!!, it)
             null
         }
@@ -158,19 +161,19 @@ class DiscordRpcClient(
         val requested = runCatching {
             context.bindService(intent, conn, Context.BIND_AUTO_CREATE)
         }.getOrElse {
-            lastError = "bindService impossible : ${it.message}"
+            lastError = "bindService failed: ${it.message}"
             false
         }
 
         if (!requested) {
             runCatching { context.unbindService(conn) }
-            lastError = lastError ?: "Service RPC Discord introuvable"
+            lastError = lastError ?: "Discord RPC service not found"
             return null
         }
 
         serviceConnection = conn
         val binder = withTimeoutOrNull(BIND_TIMEOUT_MS) { ready.await() }
-        if (binder == null) lastError = "Liaison au service Discord sans réponse"
+        if (binder == null) lastError = "No answer from the Discord service binding"
         return binder
     }
 
@@ -187,7 +190,7 @@ class DiscordRpcClient(
             data.writeString(PROTOCOL_VERSION)
             data.writeStrongBinder(callback)
             if (!binder.transact(TX_FRAME, data, reply, 0)) {
-                error("Discord a rejeté la transaction de connexion")
+                error("Discord rejected the connection transaction")
             }
             reply.readException()
             reply.readStrongBinder()
@@ -206,14 +209,14 @@ class DiscordRpcClient(
             data.writeInterfaceToken(CONNECTION_DESCRIPTOR)
             data.writeString(frame)
             if (!target.transact(TX_FRAME, data, reply, 0)) {
-                error("Discord a rejeté la trame")
+                error("Discord rejected the frame")
             }
             reply.readException()
             true
         } catch (error: Throwable) {
             connection = null
             ready = false
-            lastError = "Envoi impossible : ${error.message}"
+            lastError = "Send failed: ${error.message}"
             Log.w(TAG, lastError!!, error)
             false
         } finally {
@@ -257,7 +260,7 @@ class DiscordRpcClient(
                     val code = details?.optString("code").orEmpty()
                     val message = details?.optString("message").orEmpty()
                     ready = false
-                    lastError = "Discord a refusé : $code $message".trim()
+                    lastError = "Discord $REFUSED_MARKER: $code $message".trim()
                     Log.w(TAG, lastError!!)
                 }
 
@@ -270,6 +273,8 @@ class DiscordRpcClient(
 
     private companion object {
         const val TAG = "DiscordRpc"
+        /** Mot présent dans [lastError] quand Discord refuse explicitement. */
+        const val REFUSED_MARKER = "refused"
         const val DISCORD_PACKAGE = "com.discord"
         const val SERVICE_ACTION = "com.discord.socialsdk.rpc.IDiscordRpcService"
         const val SERVICE_DESCRIPTOR = "com.discord.socialsdk.rpc.IDiscordRpcService"

@@ -64,9 +64,9 @@ class Diagnostics @Inject constructor(
         val runtime = Runtime.getRuntime()
         val header = linkedMapOf(
             "Version" to "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-            "Appareil" to "${Build.MANUFACTURER} ${Build.MODEL}",
+            "Device" to "${Build.MANUFACTURER} ${Build.MODEL}",
             "Android" to "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
-            "Mémoire libre" to "${(runtime.maxMemory() - runtime.totalMemory() + runtime.freeMemory()) / (1024 * 1024)} Mo",
+            "Free memory" to "${(runtime.maxMemory() - runtime.totalMemory() + runtime.freeMemory()) / (1024 * 1024)} MB",
             "Date" to timestamp.format(LocalDateTime.now()),
         )
         val report = CrashReportFormatter.format(header, thread.name, error, log.recent(100))
@@ -107,7 +107,7 @@ class Diagnostics @Inject constructor(
                 appendLine(report.readText())
                 appendLine()
             }
-            appendLine("##### Journal")
+            appendLine("##### Log")
             append(log.snapshot())
         })
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
@@ -117,7 +117,7 @@ class Diagnostics @Inject constructor(
             putExtra(Intent.EXTRA_SUBJECT, "Diagnostic Synxio Player")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-    }.onFailure { log("Diagnostics", Level.W, "Export du diagnostic impossible", it) }.getOrNull()
+    }.onFailure { log("Diagnostics", Level.W, "Diagnostic export failed", it) }.getOrNull()
 
     fun clear() {
         log.clear()

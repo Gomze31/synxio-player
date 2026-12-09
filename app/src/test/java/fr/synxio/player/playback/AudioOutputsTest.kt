@@ -22,7 +22,7 @@ class AudioOutputsTest {
     @Test
     fun `le routage annonce par le systeme l'emporte`() {
         val output = AudioOutputs.pick(routed = listOf(wired), connected = listOf(speaker, buds, wired))
-        assertEquals(AudioOutput(AudioOutputKind.WIRED, "Casque filaire"), output)
+        assertEquals(AudioOutput(AudioOutputKind.WIRED, ""), output)
     }
 
     @Test
@@ -40,13 +40,14 @@ class AudioOutputsTest {
 
     @Test
     fun `prise jack - le nom du telephone n'est pas affiche`() {
-        assertEquals("Casque filaire", AudioOutputs.describe(wired).name)
+        assertEquals("", AudioOutputs.describe(wired).name)
     }
 
     @Test
     fun `Bluetooth sans nom - libelle generique`() {
         val output = AudioOutputs.describe(OutputDevice(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, "  "))
-        assertEquals("Appareil Bluetooth", output.name)
+        assertEquals("", output.name)
+        assertEquals(fr.synxio.player.R.string.playback_output_bluetooth, output.kind.labelRes())
     }
 
     @Test

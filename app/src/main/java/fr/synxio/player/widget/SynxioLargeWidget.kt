@@ -134,7 +134,7 @@ class SynxioLargeWidget : GlanceAppWidget() {
     private fun FavoriteButton(s: WidgetSnapshot, palette: WidgetPalette) {
         WidgetIconButton(
             iconRes = if (s.favorite) R.drawable.ic_widget_favorite else R.drawable.ic_widget_favorite_border,
-            description = if (s.favorite) "Retirer des favoris" else "Ajouter aux favoris",
+            description = widgetString(if (s.favorite) R.string.widgets_action_favorite_remove else R.string.widgets_action_favorite_add),
             action = commandAction(PlayerCommandAction.FAVORITE),
             tint = if (s.favorite) palette.accent else palette.textVariant,
             size = 44.dp,
@@ -146,7 +146,7 @@ class SynxioLargeWidget : GlanceAppWidget() {
     private fun OpenButton(palette: WidgetPalette) {
         WidgetIconButton(
             iconRes = R.drawable.ic_widget_open,
-            description = "Ouvrir le lecteur",
+            description = widgetString(R.string.widgets_action_open_player),
             action = openPlayerAction(),
             tint = palette.textVariant,
             size = 44.dp,
@@ -165,7 +165,7 @@ class SynxioLargeWidget : GlanceAppWidget() {
             Slot {
                 WidgetIconButton(
                     R.drawable.ic_widget_shuffle,
-                    if (s.shuffle) "Lecture aléatoire activée" else "Lecture aléatoire désactivée",
+                    widgetString(if (s.shuffle) R.string.widgets_shuffle_on else R.string.widgets_shuffle_off),
                     commandAction(PlayerCommandAction.SHUFFLE),
                     if (s.shuffle) palette.accent else palette.textVariant,
                     size = buttonSize,
@@ -175,22 +175,24 @@ class SynxioLargeWidget : GlanceAppWidget() {
                 )
             }
             Slot {
-                WidgetIconButton(R.drawable.ic_widget_previous, "Titre précédent",
+                WidgetIconButton(R.drawable.ic_widget_previous, widgetString(R.string.widgets_action_previous),
                     mediaKeyAction(KeyEvent.KEYCODE_MEDIA_PREVIOUS), palette.text, size = buttonSize, iconSize = 28.dp)
             }
             Slot { PlayPauseButton(s.isPlaying, palette, playSize) }
             Slot {
-                WidgetIconButton(R.drawable.ic_widget_next, "Titre suivant",
+                WidgetIconButton(R.drawable.ic_widget_next, widgetString(R.string.widgets_action_next),
                     mediaKeyAction(KeyEvent.KEYCODE_MEDIA_NEXT), palette.text, size = buttonSize, iconSize = 28.dp)
             }
             Slot {
                 WidgetIconButton(
                     if (s.repeatMode == Player.REPEAT_MODE_ONE) R.drawable.ic_widget_repeat_one else R.drawable.ic_widget_repeat,
-                    when (s.repeatMode) {
-                        Player.REPEAT_MODE_ONE -> "Répétition du titre"
-                        Player.REPEAT_MODE_ALL -> "Répétition de la file"
-                        else -> "Répétition désactivée"
-                    },
+                    widgetString(
+                        when (s.repeatMode) {
+                            Player.REPEAT_MODE_ONE -> R.string.widgets_repeat_one
+                            Player.REPEAT_MODE_ALL -> R.string.widgets_repeat_all
+                            else -> R.string.widgets_repeat_off
+                        }
+                    ),
                     commandAction(PlayerCommandAction.REPEAT),
                     if (repeatOn) palette.accent else palette.textVariant,
                     size = buttonSize,

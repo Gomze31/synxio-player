@@ -1,8 +1,13 @@
 package fr.synxio.player.ui.viewmodel
 
+import android.content.Context
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.core.prefs.SettingsRepository
 import fr.synxio.player.data.discord.DiscordPresenceRepository
 import fr.synxio.player.data.discord.PresenceStatus
@@ -22,22 +27,27 @@ data class DiscordUiState(
     val presenceEnabled: Boolean = false,
     val presenceConfigured: Boolean = false,
     val presenceStatus: PresenceStatus = PresenceStatus.IDLE,
+    /** Résout un id de ressource dans la langue de l'app ; fourni par le ViewModel. */
+    private val strings: ((Int) -> String)? = null,
 ) {
-    /** Ce que l'ecran doit dire de la liaison au client Discord. */
-    val presenceSubtitle: String
+    /** Ce que l'ecran doit dire de la liaison au client Discord, comme ressource. */
+    @get:StringRes
+    val presenceSubtitleRes: Int
         get() = when {
-            !presenceConfigured -> "Aucun identifiant d'application compile"
-            !presenceEnabled -> "Affiche le morceau en cours sur ton profil Discord"
+            !presenceConfigured -> R.string.discord_presence_not_configured
+            !presenceEnabled -> R.string.discord_presence_hint
             else -> when (presenceStatus) {
-                PresenceStatus.PUBLISHING -> "Statut publie sur ton profil"
-                PresenceStatus.REFUSED ->
-                    "Discord a refuse - ajoute ton compte aux testeurs de l'application"
-                PresenceStatus.UNREACHABLE ->
-                    "Client Discord injoignable - verifie qu'il est installe et connecte"
-                PresenceStatus.NOT_CONFIGURED -> "Aucun identifiant d'application compile"
-                PresenceStatus.IDLE -> "En attente de la premiere lecture"
+                PresenceStatus.PUBLISHING -> R.string.discord_presence_publishing
+                PresenceStatus.REFUSED -> R.string.discord_presence_refused
+                PresenceStatus.UNREACHABLE -> R.string.discord_presence_unreachable
+                PresenceStatus.NOT_CONFIGURED -> R.string.discord_presence_not_configured
+                PresenceStatus.IDLE -> R.string.discord_presence_idle
             }
         }
+
+    /** [presenceSubtitleRes] résolu ; vide si l'état n'a pas été créé par le ViewModel. */
+    val presenceSubtitle: String
+        get() = strings?.invoke(presenceSubtitleRes).orEmpty()
 
     val urlLooksValid: Boolean
         get() = webhookUrl.startsWith("https://discord.com/api/webhooks/") ||
@@ -56,12 +66,16 @@ data class DiscordUiState(
 
 @HiltViewModel
 class DiscordViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val discord: DiscordRepository,
     private val presence: DiscordPresenceRepository,
     private val settings: SettingsRepository,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(DiscordUiState())
+    /** Lit la ressource dans la langue de l'app au moment de l'appel. */
+    private fun string(@StringRes id: Int): String = AppLocale.localized(context).getString(id)
+
+    private val _state = MutableStateFlow(DiscordUiState(strings = ::string))
     val state: StateFlow<DiscordUiState> = _state.asStateFlow()
 
     init {
@@ -99,7 +113,7 @@ class DiscordViewModel @Inject constructor(
         // en expliquant, plutôt que de laisser croire que la publication fonctionne.
         if (value && !_state.value.urlLooksValid) {
             _state.value = _state.value.copy(
-                message = "Colle d'abord une URL de webhook Discord valide"
+                message = string(R.string.discord_webhook_required)
             )
             return
         }
@@ -110,7 +124,7 @@ class DiscordViewModel @Inject constructor(
     fun sendTest() {
         val url = _state.value.webhookUrl
         if (!_state.value.urlLooksValid) {
-            _state.value = _state.value.copy(message = "URL de webhook invalide")
+            _state.value = _state.value.copy(message = string(R.string.discord_webhook_invalid))
             return
         }
         _state.value = _state.value.copy(testing = true)
@@ -118,8 +132,9 @@ class DiscordViewModel @Inject constructor(
             val result = discord.sendTest(url)
             _state.value = _state.value.copy(
                 testing = false,
-                message = if (result.isSuccess) "Message envoyé — regarde le salon"
-                else "Discord a refusé : vérifie l'URL et que le webhook existe toujours",
+                message = string(
+                    if (result.isSuccess) R.string.discord_test_sent else R.string.discord_test_refused,
+                ),
             )
         }
     }

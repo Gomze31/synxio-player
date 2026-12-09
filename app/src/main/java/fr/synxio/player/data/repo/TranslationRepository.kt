@@ -18,7 +18,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /** Les paroles sont déjà dans la langue demandée : rien à traduire. */
-class AlreadyInTargetLanguage : Exception("Paroles déjà dans la langue cible")
+class AlreadyInTargetLanguage : Exception("Lyrics already in the target language")
 
 @Singleton
 class TranslationRepository @Inject constructor() {
@@ -48,7 +48,7 @@ class TranslationRepository @Inject constructor() {
         var translator: Translator? = null
         try {
             val source = sourceLang ?: detectLanguage(lyrics)
-                ?: error("Langue des paroles non reconnue")
+                ?: error("Lyrics language not recognised")
             if (source == targetLang) throw AlreadyInTargetLanguage()
 
             translator = Translation.getClient(
@@ -66,7 +66,7 @@ class TranslationRepository @Inject constructor() {
             val translated = Lyrics(
                 lines = translatedLines,
                 synced = lyrics.synced,
-                source = "${lyrics.source} (traduit)",
+                source = "${lyrics.source} (translated)",
             )
             translationCache[key] = translated
             Result.success(translated)

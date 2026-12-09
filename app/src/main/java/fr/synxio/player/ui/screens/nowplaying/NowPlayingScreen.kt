@@ -1,5 +1,7 @@
 package fr.synxio.player.ui.screens.nowplaying
 
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import coil3.request.crossfade
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -290,7 +292,7 @@ fun NowPlayingScreen(
 
         if (song == null) {
             Box(Modifier.fillMaxSize(), Alignment.Center) {
-                Text("Aucune lecture en cours", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.player_nothing_playing), style = MaterialTheme.typography.titleMedium)
             }
             return@Box
         }
@@ -384,7 +386,7 @@ fun NowPlayingScreen(
                                 text = current.title,
                                 style = MaterialTheme.typography.headlineMedium,
                                 animate = state.isPlaying,
-                                modifier = Modifier.clickable(onClickLabel = "Ouvrir l'album") {
+                                modifier = Modifier.clickable(onClickLabel = stringResource(R.string.player_np_open_album)) {
                                     onCollapse(); onOpenAlbum(current.albumId)
                                 },
                             )
@@ -395,7 +397,7 @@ fun NowPlayingScreen(
                                 color = scheme.onSurface.copy(alpha = 0.72f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.clickable(onClickLabel = "Ouvrir l'artiste") {
+                                modifier = Modifier.clickable(onClickLabel = stringResource(R.string.player_np_open_artist)) {
                                     onCollapse(); onOpenArtist(current.displayArtist)
                                 },
                             )
@@ -468,7 +470,7 @@ fun NowPlayingScreen(
                 if (state.flowActive && state.flowReason != null) {
                     Spacer(Modifier.height(Space.xs))
                     Text(
-                        text = "Pourquoi ce titre : ${state.flowReason.resolveOrEmpty()}",
+                        text = stringResource(R.string.player_np_flow_reason, state.flowReason.resolveOrEmpty()),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -586,7 +588,7 @@ private fun TopRow(context: String, position: String?, onCollapse: () -> Unit, o
             .padding(top = Space.sm, start = Space.lg, end = Space.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlassIconButton(Icons.Rounded.ExpandMore, "Réduire le lecteur", onCollapse, iconSize = 30.dp)
+        GlassIconButton(Icons.Rounded.ExpandMore, stringResource(R.string.player_np_collapse), onCollapse, iconSize = 30.dp)
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -594,7 +596,8 @@ private fun TopRow(context: String, position: String?, onCollapse: () -> Unit, o
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = if (position != null) "EN LECTURE · $position" else "EN LECTURE",
+                text = if (position != null) stringResource(R.string.player_np_eyebrow_position, position)
+                else stringResource(R.string.player_np_eyebrow),
                 style = EyebrowTextStyle.merge(TabularNumbers),
                 // Neutre et non accent : posé sur la pochette floutée, l'accent tiré de la
                 // même pochette se fondait dans le fond (contraste mesuré bien sous 4,5:1).
@@ -611,7 +614,7 @@ private fun TopRow(context: String, position: String?, onCollapse: () -> Unit, o
                 )
             }
         }
-        GlassIconButton(Icons.Rounded.MoreVert, "Plus d'options", onMenu)
+        GlassIconButton(Icons.Rounded.MoreVert, stringResource(R.string.player_np_more_options), onMenu)
     }
 }
 
@@ -690,20 +693,21 @@ private fun ActionBar(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ActionChip(Icons.Rounded.Lyrics, "Paroles", active = lyricsShown, onClick = onLyrics)
+        ActionChip(Icons.Rounded.Lyrics, stringResource(R.string.player_np_chip_lyrics), active = lyricsShown, onClick = onLyrics)
         ActionChip(
             icon = Icons.AutoMirrored.Rounded.QueueMusic,
-            label = if (queueCount > 0) "File · $queueCount" else "File",
+            label = if (queueCount > 0) stringResource(R.string.player_np_chip_queue_count, queueCount)
+            else stringResource(R.string.player_np_chip_queue),
             active = false,
             onClick = onQueue,
         )
         ActionChip(
             icon = Icons.Rounded.Bedtime,
-            label = if (sleepTimerActive) sleepRemainingMs.asDuration() else "Minuteur",
+            label = if (sleepTimerActive) sleepRemainingMs.asDuration() else stringResource(R.string.player_np_chip_timer),
             active = sleepTimerActive,
             onClick = onSleepTimer,
         )
-        ActionChip(Icons.Rounded.GraphicEq, "Égaliseur", active = false, onClick = onEqualizer)
+        ActionChip(Icons.Rounded.GraphicEq, stringResource(R.string.player_eq_title), active = false, onClick = onEqualizer)
     }
 }
 
@@ -725,6 +729,13 @@ private fun AudioOutputPill(output: AudioOutput, buds: fr.synxio.player.buds.Bud
     val label = shownBuds?.let { b ->
         b.model.displayName + (b.batteryPercent?.let { " · $it %" } ?: "")
     } ?: shown.name
+    val outputDescription = stringResource(
+        R.string.player_output_playing_on,
+        shownBuds?.let { b ->
+            b.model.displayName +
+                (b.batteryPercent?.let { stringResource(R.string.player_output_battery_spoken, it) } ?: "")
+        } ?: shown.name,
+    )
 
     AnimatedVisibility(
         visible = output.isExternal,
@@ -740,13 +751,11 @@ private fun AudioOutputPill(output: AudioOutput, buds: fr.synxio.player.buds.Bud
                     .heightIn(min = 32.dp)
                     .clip(SynxioShape.pill)
                     .glass(SynxioShape.pill, strength = 0.45f)
-                    .clickable(role = Role.Button, onClickLabel = "Changer de sortie audio") {
+                    .clickable(role = Role.Button, onClickLabel = stringResource(R.string.player_output_switch)) {
                         openSystemOutputSwitcher(context)
                     }
                     .semantics(mergeDescendants = true) {
-                        contentDescription = "Lecture sur " + (shownBuds?.let { b ->
-                            b.model.displayName + (b.batteryPercent?.let { ", batterie $it %" } ?: "")
-                        } ?: shown.name)
+                        contentDescription = outputDescription
                     }
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1064,6 +1073,8 @@ private fun SeekBar(
     val scheme = MaterialTheme.colorScheme
     val colors = SynxioTheme.colors
     val elapsed = (durationMs * value).toLong()
+    val seekDescription = stringResource(R.string.player_seek_description)
+    val seekState = stringResource(R.string.player_seek_state, elapsed.asDuration(), durationMs.asDuration())
 
     val thumbSize by animateDpAsState(if (dragging) 20.dp else 13.dp, Motion.spatialOrSnap(reduce), label = "seekThumb")
     val trackHeight by animateDpAsState(if (dragging) 8.dp else 5.dp, Motion.spatialOrSnap(reduce), label = "seekTrack")
@@ -1114,8 +1125,8 @@ private fun SeekBar(
             modifier = Modifier
                 .height(44.dp)
                 .semantics {
-                    contentDescription = "Position dans le titre"
-                    stateDescription = "${elapsed.asDuration()} sur ${durationMs.asDuration()}"
+                    contentDescription = seekDescription
+                    stateDescription = seekState
                 },
         )
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
@@ -1127,7 +1138,9 @@ private fun SeekBar(
                 color = scheme.onSurface.copy(alpha = 0.7f),
                 modifier = Modifier
                     .clip(SynxioShape.pill)
-                    .clickable(role = Role.Button, onClickLabel = if (showRemaining) "Afficher la durée totale" else "Afficher le temps restant") {
+                    .clickable(role = Role.Button, onClickLabel = stringResource(
+                        if (showRemaining) R.string.player_seek_show_total else R.string.player_seek_show_remaining
+                    )) {
                         showRemaining = !showRemaining
                     }
                     .padding(horizontal = Space.sm, vertical = Space.xs),
@@ -1164,13 +1177,13 @@ private fun MainControls(
     ) {
         ToggleIconButton(
             icon = Icons.Rounded.Shuffle,
-            contentDescription = "Lecture aléatoire",
+            contentDescription = stringResource(R.string.player_shuffle_label),
             active = shuffle,
             onClick = onShuffle,
-            stateLabel = if (shuffle) "activée" else "désactivée",
+            stateLabel = stringResource(if (shuffle) R.string.player_state_on_f else R.string.player_state_off_f),
         )
 
-        SkipButton(Icons.Rounded.SkipPrevious, "Titre précédent", direction = -1, onClick = onPrevious)
+        SkipButton(Icons.Rounded.SkipPrevious, stringResource(R.string.mini_player_previous), direction = -1, onClick = onPrevious)
 
         BrandPlayButton(
             isPlaying = isPlaying,
@@ -1179,17 +1192,17 @@ private fun MainControls(
             isBuffering = isBuffering,
         )
 
-        SkipButton(Icons.Rounded.SkipNext, "Titre suivant", direction = 1, enabled = hasNext, onClick = onNext)
+        SkipButton(Icons.Rounded.SkipNext, stringResource(R.string.mini_player_next), direction = 1, enabled = hasNext, onClick = onNext)
 
         ToggleIconButton(
             icon = if (repeatMode == RepeatMode.ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-            contentDescription = "Répétition",
+            contentDescription = stringResource(R.string.player_repeat_label),
             active = repeatMode != RepeatMode.OFF,
             onClick = onRepeat,
             stateLabel = when (repeatMode) {
-                RepeatMode.OFF -> "désactivée"
-                RepeatMode.ALL -> "toute la file"
-                RepeatMode.ONE -> "titre en cours"
+                RepeatMode.OFF -> stringResource(R.string.player_state_off_f)
+                RepeatMode.ALL -> stringResource(R.string.player_repeat_state_all)
+                RepeatMode.ONE -> stringResource(R.string.player_repeat_state_one)
             },
         )
     }
@@ -1256,11 +1269,11 @@ private fun LyricsStage(
         onSeek = onSeek,
         modifier = modifier,
         offsetMs = lyricsState.offsetMs,
-        offsetLabel = lyricsState.offsetLabel,
-        emptyMessage = lyricsState.emptyMessage,
+        offsetLabel = lyricsState.offsetLabel ?: stringResource(R.string.player_lyrics_offset_synced),
+        emptyMessage = stringResource(lyricsState.emptyMessageRes),
         isTranslating = lyricsState.isTranslating,
         targetLanguage = lyricsState.targetLanguage,
-        translationNote = lyricsState.translationNote,
+        translationNote = lyricsState.translationNoteRes?.let { stringResource(it) },
         onTranslate = onTranslate,
         onRevertTranslation = onRevertTranslation,
         onNudgeOffset = onNudgeOffset,
@@ -1301,7 +1314,7 @@ private fun BookControls(
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = "Voir les chapitres") { showChapters = true }
+            .clickable(onClickLabel = stringResource(R.string.player_book_show_chapters)) { showChapters = true }
             .padding(vertical = Space.xxs),
     )
     Row(
@@ -1312,20 +1325,20 @@ private fun BookControls(
         IconButton(onClick = {
             chapterList.previousFrom(book)?.let { viewModel.jumpInBook(bookFiles, it.songId, it.startInFileMs) }
         }) {
-            Icon(Icons.Rounded.SkipPrevious, contentDescription = "Chapitre précédent", tint = muted)
+            Icon(Icons.Rounded.SkipPrevious, contentDescription = stringResource(R.string.player_book_previous_chapter), tint = muted)
         }
         IconButton(onClick = { showChapters = true }) {
-            Icon(Icons.AutoMirrored.Rounded.List, contentDescription = "Liste des chapitres", tint = muted)
+            Icon(Icons.AutoMirrored.Rounded.List, contentDescription = stringResource(R.string.player_book_chapter_list), tint = muted)
         }
         val next = chapterList.nextAfter(book)
         IconButton(
             onClick = { next?.let { viewModel.jumpInBook(bookFiles, it.songId, it.startInFileMs) } },
             enabled = next != null,
         ) {
-            Icon(Icons.Rounded.SkipNext, contentDescription = "Chapitre suivant", tint = muted)
+            Icon(Icons.Rounded.SkipNext, contentDescription = stringResource(R.string.player_book_next_chapter), tint = muted)
         }
         IconButton(onClick = { haptics.confirm(); bookmarkAt = viewModel.position.value.positionMs }) {
-            Icon(Icons.Rounded.BookmarkAdd, contentDescription = "Ajouter un signet", tint = muted)
+            Icon(Icons.Rounded.BookmarkAdd, contentDescription = stringResource(R.string.player_book_add_bookmark), tint = muted)
         }
     }
     bookmarkAt?.let { at ->
@@ -1380,7 +1393,7 @@ private fun BookSleepTimerSheet(
         chapterEndLabel = liveBook?.let { b ->
             // Chapitre = fichier entier : arrêt exact sur la fin de piste, pas de compte.
             if (embeddedChapters[b.chapterSongId].isNullOrEmpty()) null
-            else "dans ${b.msToChapterEnd(speed).asDuration()}"
+            else stringResource(R.string.player_sleep_chapter_in, b.msToChapterEnd(speed).asDuration())
         },
         onChapterEnd = liveBook?.let { b ->
             {

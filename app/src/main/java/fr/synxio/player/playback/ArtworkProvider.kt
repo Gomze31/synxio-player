@@ -63,7 +63,7 @@ class ArtworkProvider : ContentProvider() {
     }
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
-        if (mode != "r") throw SecurityException("Lecture seule")
+        if (mode != "r") throw SecurityException("Read-only")
         val size = ArtworkUris.sizeOf(uri.getQueryParameter(ArtworkUris.PARAM_SIZE))
         val segments = uri.pathSegments
         // Pochette MediaStore sans taille : on la relaie telle quelle.

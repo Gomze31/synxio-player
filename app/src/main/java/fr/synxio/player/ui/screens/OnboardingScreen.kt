@@ -53,7 +53,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.annotation.StringRes
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -124,7 +126,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     exit = fadeOut(Motion.exit()),
                 ) {
                     TextButton(onClick = onFinish, modifier = Modifier.heightIn(min = Space.touchTarget)) {
-                        Text("Passer", style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.onboarding_skip), style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -152,7 +154,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             )
 
             BrandButton(
-                text = if (isLast) "Commencer" else "Suivant",
+                text = stringResource(if (isLast) R.string.onboarding_start else R.string.onboarding_next),
                 icon = if (isLast) null else Icons.AutoMirrored.Rounded.ArrowForward,
                 onClick = {
                     if (isLast) {
@@ -176,37 +178,36 @@ fun OnboardingScreen(onFinish: () -> Unit) {
 }
 
 private data class OnboardingPage(
-    val eyebrow: String,
-    val title: String,
-    val body: String,
+    @StringRes val eyebrow: Int,
+    @StringRes val title: Int,
+    @StringRes val body: Int,
     /** `null` : logo de l'app sur la signature (premier plan). */
     val icon: ImageVector?,
 )
 
 private fun onboardingPages() = listOf(
     OnboardingPage(
-        eyebrow = "Bienvenue",
-        title = "Ta musique,\nrien qu'à toi.",
-        body = "Synxio lit les fichiers audio de ton téléphone. Aucun compte, aucune publicité. " +
-            "Les services en ligne (paroles, Last.fm, Discord) sont optionnels.",
+        eyebrow = R.string.onboarding_welcome_eyebrow,
+        title = R.string.onboarding_welcome_title,
+        body = R.string.onboarding_welcome_body,
         icon = null,
     ),
     OnboardingPage(
-        eyebrow = "Le son",
-        title = "Un son\nà ton goût.",
-        body = "Égaliseur, normalisation du volume, fondu enchaîné et mode karaoké.",
+        eyebrow = R.string.onboarding_sound_eyebrow,
+        title = R.string.onboarding_sound_title,
+        body = R.string.onboarding_sound_body,
         icon = Icons.Rounded.GraphicEq,
     ),
     OnboardingPage(
-        eyebrow = "La lumière",
-        title = "L'app prend\nla couleur\nde ta musique.",
-        body = "L'interface se teinte selon la pochette du titre en cours, comme éclairée par elle.",
+        eyebrow = R.string.onboarding_light_eyebrow,
+        title = R.string.onboarding_light_title,
+        body = R.string.onboarding_light_body,
         icon = Icons.Rounded.AutoAwesome,
     ),
     OnboardingPage(
-        eyebrow = "Tes données",
-        title = "Tout reste\nici.",
-        body = "Favoris, playlists et statistiques sont stockés sur l'appareil. Rien ne part sans toi.",
+        eyebrow = R.string.onboarding_data_eyebrow,
+        title = R.string.onboarding_data_title,
+        body = R.string.onboarding_data_body,
         icon = Icons.Rounded.LockOpen,
     ),
 )
@@ -262,20 +263,20 @@ private fun OnboardingPageContent(
             }
         ) {
             Text(
-                "${(index + 1).toString().padStart(2, '0')} / ${count.toString().padStart(2, '0')} · ${page.eyebrow.uppercase()}",
+                "${(index + 1).toString().padStart(2, '0')} / ${count.toString().padStart(2, '0')} · ${stringResource(page.eyebrow).uppercase()}",
                 style = EyebrowTextStyle,
                 color = MaterialTheme.colorScheme.primary,
             )
             Spacer(Modifier.height(Space.sm))
             Text(
-                page.title,
+                stringResource(page.title),
                 style = MaterialTheme.typography.displayMedium,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.semantics { heading() },
             )
             Spacer(Modifier.height(Space.lg))
             Text(
-                page.body,
+                stringResource(page.body),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -344,11 +345,12 @@ private fun PagerIndicator(pager: PagerState, count: Int, modifier: Modifier = M
     val dot = 8.dp
     val active = 28.dp
     val gap = 8.dp
+    val position = stringResource(R.string.onboarding_page_position, pager.currentPage + 1, count)
     Box(
         modifier
             .width(active + (dot + gap) * (count - 1))
             .height(dot)
-            .semantics { stateDescription = "Page ${pager.currentPage + 1} sur $count" }
+            .semantics { stateDescription = position }
             .drawBehind {
                 val position = (pager.currentPage + pager.currentPageOffsetFraction).coerceIn(0f, (count - 1).toFloat())
                 val d = dot.toPx()

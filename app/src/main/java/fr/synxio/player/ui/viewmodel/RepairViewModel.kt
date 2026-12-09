@@ -10,6 +10,11 @@ import fr.synxio.player.data.meta.FixField
 import fr.synxio.player.data.meta.TagWorkshopRepository
 import fr.synxio.player.data.meta.TrackFix
 import fr.synxio.player.data.meta.WorkshopReport
+import androidx.annotation.StringRes
+import fr.synxio.player.R
+import fr.synxio.player.data.model.UiText
+import fr.synxio.player.data.model.plural
+import fr.synxio.player.data.model.res
 import fr.synxio.player.data.repo.MusicRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,11 +27,11 @@ import javax.inject.Inject
 enum class WorkshopPhase { INTRO, ANALYSING, REVIEW, EMPTY, WRITING, DONE }
 
 /** Filtres de la revue. */
-enum class WorkshopFilter(val label: String) {
-    ALL("Tout"),
-    SURE("Sûrs"),
-    CHECK("À vérifier"),
-    ARTWORK("Pochettes"),
+enum class WorkshopFilter(@StringRes val labelRes: Int) {
+    ALL(R.string.tools_repair_filter_all),
+    SURE(R.string.tools_repair_filter_sure),
+    CHECK(R.string.tools_repair_filter_check),
+    ARTWORK(R.string.tools_repair_filter_artwork),
 }
 
 data class WorkshopUiState(
@@ -45,7 +50,7 @@ data class WorkshopUiState(
     val restoring: Boolean = false,
     val backups: List<BackupSession> = emptyList(),
     val consentRequest: IntentSender? = null,
-    val message: String? = null,
+    val message: UiText? = null,
 ) {
     val fraction: Float get() = if (total > 0) done.toFloat() / total else 0f
     val selectedFields: Int get() = selection.values.sumOf { it.size }
@@ -167,7 +172,7 @@ class RepairViewModel @Inject constructor(
         update { copy(consentRequest = null) }
         if (granted) runPending() else {
             pending = null
-            update { copy(message = "Autorisation refusée : aucun fichier n'a été modifié") }
+            update { copy(message = res(R.string.tools_repair_consent_denied)) }
         }
     }
 
@@ -200,8 +205,8 @@ class RepairViewModel @Inject constructor(
                     restoring = false,
                     report = null,
                     backups = workshop.backups(),
-                    message = if (report.failed.isEmpty()) "${report.ok} fichier${if (report.ok > 1) "s" else ""} remis comme avant"
-                    else "${report.ok} remis · ${report.failed.size} échec(s) : ${report.failed.first().second}",
+                    message = if (report.failed.isEmpty()) plural(R.plurals.tools_repair_restored, report.ok)
+                    else res(R.string.tools_repair_restore_partial, report.ok, report.failed.size, report.failed.first().second),
                 )
             }
         }
@@ -209,7 +214,7 @@ class RepairViewModel @Inject constructor(
 
     fun deleteBackup(session: BackupSession) {
         workshop.delete(session)
-        update { copy(backups = workshop.backups(), message = "Sauvegarde supprimée") }
+        update { copy(backups = workshop.backups(), message = res(R.string.tools_repair_backup_deleted)) }
     }
 
     fun backToIntro() = update { copy(phase = WorkshopPhase.INTRO, report = null) }

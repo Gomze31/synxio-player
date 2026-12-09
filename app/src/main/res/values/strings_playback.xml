@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
+    <!-- Actions partagées -->
+    <string name="playback_action_stop">Arrêter</string>
+    <string name="playback_action_start_playback">Lancer la lecture</string>
+
+    <!-- Réveils -->
+    <string name="playback_alarm_channel_name">Réveils</string>
+    <string name="playback_alarm_channel_description">Affichée quand un réveil en musique sonne</string>
+    <string name="playback_alarm_notification_title">Réveil · %1$s</string>
+    <string name="playback_alarm_action_snooze">Répéter dans %d min</string>
+    <string name="playback_alarm_days_once">Une fois</string>
+    <string name="playback_alarm_days_every_day">Tous les jours</string>
+    <string name="playback_alarm_days_weekdays">En semaine</string>
+    <string name="playback_alarm_days_weekend">Le week-end</string>
+
+    <!-- Sortie audio -->
+    <string name="playback_output_speaker">Haut-parleur du téléphone</string>
+    <string name="playback_output_bluetooth">Appareil Bluetooth</string>
+    <string name="playback_output_hearing_aid">Appareil auditif</string>
+    <string name="playback_output_wired">Casque filaire</string>
+    <string name="playback_output_usb">Sortie USB</string>
+    <string name="playback_output_external">Sortie externe</string>
+
+    <!-- Android Auto : arborescence -->
+    <string name="playback_auto_for_you">Pour toi</string>
+    <string name="playback_auto_library">Bibliothèque</string>
+    <string name="playback_auto_artists">Artistes</string>
+    <string name="playback_auto_songs">Titres</string>
+    <string name="playback_auto_all_songs">Tous les titres</string>
+    <string name="playback_auto_mixes">Mixs</string>
+    <string name="playback_auto_audiobooks">Livres audio</string>
+    <string name="playback_auto_books_and_podcasts">Livres et podcasts</string>
+    <string name="playback_auto_group_resume">Reprendre</string>
+    <string name="playback_auto_group_shortcuts">Raccourcis</string>
+    <string name="playback_auto_group_recent">Récents</string>
+    <string name="playback_auto_play_all">Tout lire</string>
+    <string name="playback_auto_continue_listening">Continuer l\'écoute</string>
+    <string name="playback_auto_last_queue">Dernière file</string>
+    <string name="playback_auto_shuffle">Lecture aléatoire</string>
+    <string name="playback_auto_favorites">Favoris</string>
+    <string name="playback_auto_surprise">Surprends-moi</string>
+    <string name="playback_auto_recently_played">Écoutés récemment</string>
+    <string name="playback_auto_recently_added">Ajoutés récemment</string>
+    <string name="playback_auto_most_played">Les plus écoutés</string>
+    <string name="playback_auto_episode_played">Lu</string>
+    <plurals name="playback_auto_books_count">
+        <item quantity="one">%d livre</item>
+        <item quantity="other">%d livres</item>
+        <item quantity="many">%d de livres</item>
+    </plurals>
+    <plurals name="playback_auto_episodes_count">
+        <item quantity="one">%d épisode</item>
+        <item quantity="other">%d épisodes</item>
+        <item quantity="many">%d d\'épisodes</item>
+    </plurals>
+    <plurals name="playback_auto_artists_count">
+        <item quantity="one">%d artiste</item>
+        <item quantity="other">%d artistes</item>
+        <item quantity="many">%d d\'artistes</item>
+    </plurals>
+    <plurals name="playback_auto_genres_count">
+        <item quantity="one">%d genre</item>
+        <item quantity="other">%d genres</item>
+        <item quantity="many">%d de genres</item>
+    </plurals>
+    <string name="playback_auto_radios_empty_title">Aucune radio favorite</string>
+    <string name="playback_auto_radios_empty_subtitle">Ajoute des radios en favori dans Synxio</string>
+    <string name="playback_auto_permission_title">Autorise l\'accès à ta musique</string>
+    <string name="playback_auto_permission_subtitle">Ouvre Synxio sur ton téléphone pour donner l\'accès</string>
+    <string name="playback_auto_loading_title">Bibliothèque en cours de chargement</string>
+    <string name="playback_auto_loading_subtitle">Encore un instant…</string>
+    <string name="playback_auto_playlists_empty_title">Aucune playlist</string>
+    <string name="playback_auto_playlists_empty_subtitle">Crée une playlist dans Synxio pour la retrouver ici</string>
+    <string name="playback_auto_favorites_empty_title">Aucun favori</string>
+    <string name="playback_auto_favorites_empty_subtitle">Touche le cœur d\'un titre pour l\'ajouter</string>
+    <string name="playback_auto_library_empty_title">Aucun titre trouvé</string>
+    <string name="playback_auto_library_empty_subtitle">Ajoute de la musique sur ton téléphone</string>
+    <string name="playback_auto_nothing_title">Rien à afficher ici</string>
+    <string name="playback_auto_open_on_phone">Ouvrir Synxio sur le téléphone</string>
+
+    <!-- Android Auto : menu contextuel -->
+    <string name="playback_auto_action_favorite">Favori</string>
+    <string name="playback_auto_action_unfavorite">Retirer des favoris</string>
+    <string name="playback_auto_action_play_next">Lire ensuite</string>
+    <string name="playback_auto_action_add_to_queue">Ajouter à la file</string>
+    <string name="playback_auto_action_shuffle">Aléatoire</string>
+    <string name="playback_auto_message_favorite_added">Ajouté aux favoris</string>
+    <string name="playback_auto_message_favorite_removed">Retiré des favoris</string>
+    <string name="playback_auto_message_play_next">Sera lu ensuite</string>
+    <string name="playback_auto_message_added_to_queue">Ajouté à la file</string>
+
+    <!-- Notification de lecture -->
+    <string name="playback_notification_action_shuffle_enable">Lecture aléatoire</string>
+    <string name="playback_notification_action_shuffle_disable">Désactiver la lecture aléatoire</string>
+    <string name="playback_notification_action_repeat_all">Tout répéter</string>
+    <string name="playback_notification_action_repeat_one">Répéter le titre</string>
+    <string name="playback_notification_action_repeat_disable">Désactiver la répétition</string>
+    <string name="playback_notification_action_favorite_add">Ajouter aux favoris</string>
+    <string name="playback_notification_action_favorite_remove">Retirer des favoris</string>
+
+    <!-- Voiture et écouteurs -->
+    <string name="playback_car_channel_name">Voiture</string>
+    <string name="playback_car_channel_description">Voiture détectée en Bluetooth</string>
+    <string name="playback_car_notification_title">Voiture détectée</string>
+    <string name="playback_car_action_drive_mode">Mode voiture</string>
+    <string name="playback_buds_channel_name">Écouteurs</string>
+    <string name="playback_buds_channel_description">Batterie faible des Galaxy Buds</string>
+    <string name="playback_buds_battery_title">%1$s : batterie à %2$d %%</string>
+    <string name="playback_buds_battery_critical">Remets-les dans leur boîtier, la lecture va bientôt s\'arrêter</string>
+    <string name="playback_buds_battery_low">Pense à les recharger</string>
+
+    <!-- Tuile des réglages rapides -->
+    <string name="playback_tile_state_playing">Lecture</string>
+    <string name="playback_tile_description_with_title">%1$s : %2$s</string>
+
+    <!-- Lecteur -->
+    <string name="playback_unknown_title">Titre inconnu</string>
+    <string name="playback_audio_file_title">Fichier audio</string>
+    <string name="playback_error_this_song">ce titre</string>
+    <string name="playback_error_cannot_play">Impossible de lire « %1$s » (%2$s)</string>
+    <string name="playback_flow_not_enough_analysed">Flow : pas assez de titres analysés dans la file. L\'analyse du son continue en arrière-plan.</string>
+
+    <!-- Page web du mode soirée -->
+    <string name="playback_party_idle_title">Aucune lecture</string>
+    <string name="playback_party_idle_artist">En attente</string>
+    <string name="playback_party_waiting_title">En attente de lecture…</string>
+    <string name="playback_party_live">SYNXIOPARTY • EN DIRECT</string>
+    <string name="playback_party_paused">EN PAUSE</string>
+    <string name="playback_party_footer">Partagé depuis Synxio Player</string>
+
+    <!-- Analyse de la bibliothèque -->
+    <string name="playback_analysis_channel_name">Analyses</string>
+    <string name="playback_analysis_channel_description">Niveau sonore et empreintes de la bibliothèque</string>
+    <string name="playback_analysis_notification_title">Analyse de la bibliothèque</string>
+    <plurals name="playback_analysis_progress">
+        <item quantity="one">%1$d / %2$d titre</item>
+        <item quantity="other">%1$d / %2$d titres</item>
+        <item quantity="many">%1$d / %2$d titres</item>
+    </plurals>
+    <string name="playback_analysis_preparing">Préparation…</string>
+
+    <!-- Sonnerie -->
+    <string name="playback_ringtone_permission_required">Autorisation « Modifier les paramètres système » requise</string>
+    <string name="playback_ringtone_file_not_found">Fichier introuvable</string>
+    <string name="playback_ringtone_success">Sonnerie modifiée avec succès !</string>
+    <string name="playback_ringtone_permission_denied">Autorisation refusée : impossible de modifier la sonnerie</string>
+    <string name="playback_ringtone_error">Erreur lors de la modification de la sonnerie</string>
+</resources>

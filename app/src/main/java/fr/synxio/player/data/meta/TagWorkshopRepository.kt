@@ -6,7 +6,10 @@ import android.os.Build
 import android.os.StatFs
 import android.provider.MediaStore
 import android.util.Log
+import androidx.annotation.StringRes
 import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.data.meta.MetadataEnricher.Companion.sourceMap
 import fr.synxio.player.data.model.Song
 import fr.synxio.player.data.repo.MusicRepository
@@ -60,6 +63,9 @@ class TagWorkshopRepository @Inject constructor(
 ) {
     private val backupRoot: File
         get() = File(context.getExternalFilesDir(null) ?: context.filesDir, BACKUP_DIR).apply { mkdirs() }
+
+    /** Texte dans la langue de l'app : les motifs d'échec s'affichent dans le bilan. */
+    private fun str(@StringRes id: Int): String = AppLocale.localized(context).getString(id)
 
     /** Prépare les propositions pour toute la bibliothèque. */
     suspend fun analyse(onProgress: (Int, Int) -> Unit): List<TrackFix> = withContext(Dispatchers.IO) {
@@ -134,7 +140,7 @@ class TagWorkshopRepository @Inject constructor(
         }
         val session = if (backup) backupSession(work.map { it.third }) else null
         if (backup && session == null) {
-            return@withContext WorkshopReport(0, listOf("Sauvegarde" to "copie des originaux impossible, rien n'a été écrit"), null)
+            return@withContext WorkshopReport(0, listOf(str(R.string.tools_repair_fail_backup_label) to str(R.string.tools_repair_fail_backup)), null)
         }
 
         var ok = 0
@@ -144,7 +150,7 @@ class TagWorkshopRepository @Inject constructor(
             when (val result = tagEditor.write(song, editFor(fix, fields))) {
                 is TagWriteResult.Success -> ok++
                 is TagWriteResult.Failure -> failed += fix.fileName to result.message
-                is TagWriteResult.NeedsUserConsent -> failed += fix.fileName to "autorisation d'écriture refusée"
+                is TagWriteResult.NeedsUserConsent -> failed += fix.fileName to str(R.string.tools_repair_fail_consent)
             }
         }
         onProgress(work.size, work.size)
@@ -179,7 +185,7 @@ class TagWorkshopRepository @Inject constructor(
         val files = songs.map { song ->
             val copy = File(dir, "${song.id}.${song.extension.lowercase().ifBlank { "bin" }}")
             File(song.path).inputStream().use { input -> copy.outputStream().use { input.copyTo(it) } }
-            check(copy.length() == File(song.path).length()) { "copie incomplète de ${song.fileName}" }
+            check(copy.length() == File(song.path).length()) { "incomplete copy of ${song.fileName}" }
             BackupFile(song.id, song.path, copy.path, copy.length())
         }
         val session = BackupSession(id, now, files, files.sumOf { it.size })
@@ -203,13 +209,13 @@ class TagWorkshopRepository @Inject constructor(
             onProgress(index, session.files.size)
             val song = byPath[file.path]
             if (song == null) {
-                failed += file.path.substringAfterLast('/') to "fichier absent de la bibliothèque"
+                failed += file.path.substringAfterLast('/') to str(R.string.tools_repair_fail_missing)
                 return@forEachIndexed
             }
             when (val result = tagEditor.restore(song, File(file.copy))) {
                 is TagWriteResult.Success -> ok++
                 is TagWriteResult.Failure -> failed += song.fileName to result.message
-                is TagWriteResult.NeedsUserConsent -> failed += song.fileName to "autorisation d'écriture refusée"
+                is TagWriteResult.NeedsUserConsent -> failed += song.fileName to str(R.string.tools_repair_fail_consent)
             }
         }
         onProgress(session.files.size, session.files.size)

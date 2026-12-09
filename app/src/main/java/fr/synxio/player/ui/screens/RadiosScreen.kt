@@ -84,6 +84,10 @@ import fr.synxio.player.ui.theme.glass
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 
 /** Délai sans frappe avant d'interroger l'annuaire radio. */
 private const val SEARCH_DEBOUNCE_MS = 350L
@@ -91,16 +95,16 @@ private const val SEARCH_DEBOUNCE_MS = 350L
 /** Logo de station : même gabarit que les vignettes de titres. */
 private val StationLogoSize = 56.dp
 
-private enum class RadioCategory(val label: String, val tag: String?) {
-    FRANCE("France", null),
-    FAVORITES("Favoris", null),
-    WORLD("Top monde", null),
-    POP("Pop & hits", "pop"),
-    ROCK("Rock", "rock"),
-    ELECTRO("Électro", "electro"),
-    JAZZ("Jazz", "jazz"),
-    CLASSICAL("Classique", "classical"),
-    NEWS("Infos & talk", "news"),
+private enum class RadioCategory(@StringRes val labelRes: Int, val tag: String?) {
+    FRANCE(R.string.stats_radios_category_france, null),
+    FAVORITES(R.string.stats_radios_category_favorites, null),
+    WORLD(R.string.stats_radios_category_world, null),
+    POP(R.string.stats_radios_category_pop, "pop"),
+    ROCK(R.string.stats_radios_category_rock, "rock"),
+    ELECTRO(R.string.stats_radios_category_electro, "electro"),
+    JAZZ(R.string.stats_radios_category_jazz, "jazz"),
+    CLASSICAL(R.string.stats_radios_category_classical, "classical"),
+    NEWS(R.string.stats_radios_category_news, "news"),
 }
 
 @Composable
@@ -194,24 +198,27 @@ fun RadiosScreen(viewModel: AppViewModel, modifier: Modifier = Modifier) {
         focusManager.clearFocus()
     }
 
+    val categoryLabel = stringResource(selectedCategory.labelRes)
     val subtitle = when {
-        trimmedQuery.isNotEmpty() -> "Recherche dans tout l'annuaire"
-        isLoading && displayed.isEmpty() -> "Réglage des fréquences…"
-        displayed.isEmpty() -> selectedCategory.label
-        else -> "${selectedCategory.label} · ${displayed.size} station${if (displayed.size > 1) "s" else ""}"
+        trimmedQuery.isNotEmpty() -> stringResource(R.string.stats_radios_subtitle_search)
+        isLoading && displayed.isEmpty() -> stringResource(R.string.stats_radios_subtitle_loading)
+        displayed.isEmpty() -> categoryLabel
+        else -> pluralStringResource(R.plurals.stats_radios_subtitle_count, displayed.size, categoryLabel, displayed.size)
     }
+    val loadingDescription = stringResource(R.string.stats_radios_loading)
+    val refreshingDescription = stringResource(R.string.stats_radios_refreshing)
 
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(
-            title = "Webradios",
-            eyebrow = "En direct",
+            title = stringResource(R.string.stats_radios_title),
+            eyebrow = stringResource(R.string.stats_radios_eyebrow),
             subtitle = subtitle,
             actions = {
                 IconButton(
                     onClick = { reloadKey++ },
                     enabled = !showFavorites && !isLoading,
                 ) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = "Actualiser les stations")
+                    Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.stats_radios_refresh))
                 }
             },
         )
@@ -234,7 +241,7 @@ fun RadiosScreen(viewModel: AppViewModel, modifier: Modifier = Modifier) {
                 // Pendant une recherche, aucune catégorie n'est active : la recherche
                 // porte sur tout l'annuaire.
                 LumenChip(
-                    label = category.label,
+                    label = stringResource(category.labelRes),
                     selected = selectedCategory == category && trimmedQuery.isEmpty(),
                     onClick = { selectCategory(category) },
                     icon = if (category == RadioCategory.FAVORITES) Icons.Rounded.Star else null,
@@ -250,29 +257,29 @@ fun RadiosScreen(viewModel: AppViewModel, modifier: Modifier = Modifier) {
                     Modifier
                         .fillMaxSize()
                         .padding(horizontal = Space.sm, vertical = Space.xs)
-                        .semantics { contentDescription = "Chargement des stations" },
+                        .semantics { contentDescription = loadingDescription },
                 ) { repeat(8) { SkeletonSongRow() } }
 
                 hasError && displayed.isEmpty() -> EmptyState(
-                    title = "Impossible de joindre les serveurs radio",
-                    subtitle = "Vérifie ta connexion internet, puis réessaie.",
+                    title = stringResource(R.string.stats_radios_error_title),
+                    subtitle = stringResource(R.string.stats_radios_error_subtitle),
                     icon = Icons.Rounded.CloudOff,
-                    actionLabel = "Réessayer",
+                    actionLabel = stringResource(R.string.common_action_retry),
                     onAction = { reloadKey++ },
                 )
 
                 displayed.isEmpty() && showFavorites -> EmptyState(
-                    title = "Aucune radio favorite",
-                    subtitle = "Touche l'étoile d'une station pour la retrouver ici en un geste.",
+                    title = stringResource(R.string.stats_radios_favorites_empty_title),
+                    subtitle = stringResource(R.string.stats_radios_favorites_empty_subtitle),
                     icon = Icons.Rounded.StarBorder,
                 )
 
                 displayed.isEmpty() -> EmptyState(
-                    title = "Aucune station trouvée",
+                    title = stringResource(R.string.stats_radios_empty_title),
                     subtitle = if (trimmedQuery.isNotEmpty()) {
-                        "Rien ne correspond à « $trimmedQuery ». Essaie un autre nom ou une ville."
+                        stringResource(R.string.stats_radios_empty_search, trimmedQuery)
                     } else {
-                        "Cette catégorie est vide pour le moment."
+                        stringResource(R.string.stats_radios_empty_category)
                     },
                     icon = Icons.Rounded.SearchOff,
                 )
@@ -317,7 +324,7 @@ fun RadiosScreen(viewModel: AppViewModel, modifier: Modifier = Modifier) {
                                 .padding(horizontal = Space.gutter)
                                 .clip(SynxioShape.pill)
                                 .align(Alignment.TopCenter)
-                                .semantics { contentDescription = "Actualisation des stations" },
+                                .semantics { contentDescription = refreshingDescription },
                         )
                     }
                 }
@@ -345,12 +352,12 @@ private fun RadioSearchField(
             .padding(horizontal = Space.gutter, vertical = Space.xs)
             .clip(SynxioShape.pill)
             .glass(SynxioShape.pill, strength = 0.6f, border = false),
-        placeholder = { Text("Rechercher une station (NRJ, BBC, Jazz…)", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        placeholder = { Text(stringResource(R.string.stats_radios_search_placeholder), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
         trailingIcon = {
             if (query.isNotEmpty()) {
                 IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Effacer la recherche")
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.stats_radios_search_clear))
                 }
             }
         },
@@ -379,6 +386,9 @@ private fun StationRow(
 ) {
     val scheme = MaterialTheme.colorScheme
     val brand = SynxioTheme.colors.brandBrush
+    val playLabel = stringResource(R.string.stats_radios_play_station)
+    val playingState = stringResource(R.string.common_state_playing)
+    val liveStreamLabel = stringResource(R.string.stats_radios_live_stream)
     Row(
         modifier = modifier
             .pressBounce(0.98f)
@@ -400,8 +410,8 @@ private fun StationRow(
                     }
                 else Modifier
             )
-            .clickable(onClickLabel = "Écouter la station", role = Role.Button, onClick = onPlay)
-            .semantics { if (isCurrent) stateDescription = "En cours de lecture" }
+            .clickable(onClickLabel = playLabel, role = Role.Button, onClick = onPlay)
+            .semantics { if (isCurrent) stateDescription = playingState }
             .padding(start = Space.md, top = Space.sm, bottom = Space.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -457,7 +467,7 @@ private fun StationRow(
                     if (isNotEmpty()) append(" · ")
                     append(station.country)
                 }
-            }.ifBlank { "Flux audio direct" }
+            }.ifBlank { liveStreamLabel }
 
             Text(
                 text = subtitle,
@@ -471,10 +481,10 @@ private fun StationRow(
         // Bascule à rebond : l'étoile s'allume et un point d'état apparaît dessous.
         ToggleIconButton(
             icon = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-            contentDescription = if (isFavorite) "Retirer des favoris" else "Ajouter aux favoris",
+            contentDescription = stringResource(if (isFavorite) R.string.favorite_action_remove else R.string.favorite_action_add),
             active = isFavorite,
             onClick = onToggleFavorite,
-            stateLabel = if (isFavorite) "dans les favoris" else "pas dans les favoris",
+            stateLabel = stringResource(if (isFavorite) R.string.favorite_state_on else R.string.favorite_state_off),
         )
     }
 }

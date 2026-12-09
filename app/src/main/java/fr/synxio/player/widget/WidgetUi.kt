@@ -52,6 +52,7 @@ import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import fr.synxio.player.MainActivity
 import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.playback.PlaybackService
 import fr.synxio.player.playback.PlayerConnection
 import kotlinx.coroutines.Dispatchers
@@ -195,6 +196,10 @@ internal fun WidgetSurface(
     }
 }
 
+/** Texte des ressources dans la langue de l'app : le contexte d'un widget garde celle du système. */
+@Composable
+internal fun widgetString(id: Int): String = AppLocale.localized(LocalContext.current).getString(id)
+
 /**
  * Pochette du morceau (coins déjà arrondis dans l'image, voir WidgetArtRenderer), ou
  * pastille translucide avec une note. Un toucher ouvre le lecteur complet.
@@ -206,7 +211,7 @@ internal fun WidgetArtwork(snapshot: WidgetSnapshot, palette: WidgetPalette, siz
     if (art != null) {
         Image(
             provider = ImageProvider(art),
-            contentDescription = "Pochette — ouvrir le lecteur",
+            contentDescription = widgetString(R.string.widgets_artwork_open_player),
             contentScale = ContentScale.Fit,
             modifier = GlanceModifier.size(size).clickable(open),
         )
@@ -218,7 +223,7 @@ internal fun WidgetArtwork(snapshot: WidgetSnapshot, palette: WidgetPalette, siz
         ) {
             Image(
                 provider = ImageProvider(R.drawable.ic_widget_note),
-                contentDescription = "Ouvrir le lecteur",
+                contentDescription = widgetString(R.string.widgets_action_open_player),
                 colorFilter = ColorFilter.tint(palette.accent),
                 modifier = GlanceModifier.size(size * 0.42f),
             )
@@ -297,7 +302,7 @@ internal fun WidgetProgressSlot(snapshot: WidgetSnapshot, palette: WidgetPalette
  */
 @Composable
 internal fun PlayPauseButton(isPlaying: Boolean, palette: WidgetPalette, size: Dp) {
-    val label = if (isPlaying) "Pause" else "Lecture"
+    val label = widgetString(if (isPlaying) R.string.widgets_action_pause else R.string.widgets_action_play)
     Box(
         modifier = GlanceModifier
             .size(size)

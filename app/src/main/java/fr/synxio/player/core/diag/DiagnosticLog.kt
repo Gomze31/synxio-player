@@ -15,7 +15,7 @@ class DiagnosticLog(
     private val maxFileBytes: Long = 256L * 1024,
 ) {
     init {
-        require(maxLines > 0) { "maxLines doit être strictement positif (reçu : $maxLines)" }
+        require(maxLines > 0) { "maxLines must be strictly positive (got $maxLines)" }
     }
 
     private val lock = Any()

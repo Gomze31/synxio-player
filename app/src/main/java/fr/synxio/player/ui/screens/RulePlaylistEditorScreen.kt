@@ -65,7 +65,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fr.synxio.player.core.util.pluralSongs
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import fr.synxio.player.data.model.RuleField
 import fr.synxio.player.data.model.RuleOperator
 import fr.synxio.player.data.model.RulePlaylistRules
@@ -95,17 +98,19 @@ import androidx.compose.foundation.layout.imePadding
 private val RuleField.isNumeric: Boolean
     get() = this != RuleField.FAVORITE && RuleOperator.CONTAINS !in operators
 
-/** Erreur d'un critère, ou null s'il est valide. */
-private fun SmartRule.error(): String? = when {
+/** Erreur d'un critère (ressource du message), ou null s'il est valide. */
+@StringRes
+private fun SmartRule.error(): Int? = when {
     field == RuleField.FAVORITE -> null
-    value.isBlank() -> "Indique une valeur."
-    field.isNumeric && value.trim().toLongOrNull() == null -> "Saisis un nombre entier."
+    value.isBlank() -> R.string.library_rule_error_value
+    field.isNumeric && value.trim().toLongOrNull() == null -> R.string.library_rule_error_number
     else -> null
 }
 
 /** Aide sous le champ valeur : l'unité attendue n'est pas évidente pour les dates. */
-private fun SmartRule.valueHint(): String? = when {
-    operator == RuleOperator.IN_LAST_DAYS || operator == RuleOperator.NOT_IN_LAST_DAYS -> "Nombre de jours"
+@StringRes
+private fun SmartRule.valueHint(): Int? = when {
+    operator == RuleOperator.IN_LAST_DAYS || operator == RuleOperator.NOT_IN_LAST_DAYS -> R.string.library_rule_hint_days
     else -> null
 }
 
@@ -140,8 +145,10 @@ fun RulePlaylistEditorScreen(
     LaunchedEffect(ruleId) { viewModel.load(ruleId, draft) }
     LaunchedEffect(state.saved) { if (state.saved) onBack() }
 
-    val nameError = if (showErrors && state.name.isBlank()) "Donne un nom à ta playlist." else null
-    val rulesError = if (showErrors && state.rules.isEmpty() && state.anyOf.isEmpty()) "Ajoute au moins un critère." else null
+    val nameError = if (showErrors && state.name.isBlank()) stringResource(R.string.library_playlist_name_required) else null
+    val rulesError = if (showErrors && state.rules.isEmpty() && state.anyOf.isEmpty()) {
+        stringResource(R.string.library_rule_error_no_criteria)
+    } else null
     val formValid = state.canSave && (state.rules + state.anyOf).all { it.error() == null }
 
     Scaffold(
@@ -152,13 +159,13 @@ fun RulePlaylistEditorScreen(
                 colors = synxioTopBarColors(),
                 title = {
                     Text(
-                        if (ruleId > 0) "Modifier la règle" else "Nouvelle règle",
+                        stringResource(if (ruleId > 0) R.string.library_rule_editor_edit_title else R.string.library_rules_new_rule),
                         style = MaterialTheme.typography.headlineSmall,
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.library_action_back))
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -188,11 +195,15 @@ fun RulePlaylistEditorScreen(
             item(key = "name") {
                 GlassCard(Modifier.fillMaxWidth().enterCascade(0, "rule-name")) {
                     Column {
-                        FormSectionTitle("Nom", eyebrow = "Ta playlist", topPadding = 0.dp)
+                        FormSectionTitle(
+                            stringResource(R.string.playlist_sheet_name),
+                            eyebrow = stringResource(R.string.library_rule_name_eyebrow),
+                            topPadding = 0.dp,
+                        )
                         OutlinedTextField(
                             value = state.name,
                             onValueChange = viewModel::setName,
-                            label = { Text("Nom de la playlist") },
+                            label = { Text(stringResource(R.string.library_rule_name_label)) },
                             singleLine = true,
                             isError = nameError != null,
                             supportingText = nameError?.let { { Text(it) } },
@@ -206,9 +217,16 @@ fun RulePlaylistEditorScreen(
             item(key = "match") {
                 GlassCard(Modifier.fillMaxWidth().enterCascade(1, "rule-match")) {
                     Column {
-                        FormSectionTitle("Correspondance", eyebrow = "Logique", topPadding = 0.dp)
+                        FormSectionTitle(
+                            stringResource(R.string.library_rule_match_title),
+                            eyebrow = stringResource(R.string.library_rule_match_eyebrow),
+                            topPadding = 0.dp,
+                        )
                         ChoiceRow(
-                            options = listOf(true to "Toutes les règles", false to "Au moins une"),
+                            options = listOf(
+                                true to stringResource(R.string.library_rule_match_all),
+                                false to stringResource(R.string.library_rule_match_any),
+                            ),
                             selected = state.matchAll,
                             onSelect = viewModel::setMatchAll,
                         )
@@ -218,10 +236,13 @@ fun RulePlaylistEditorScreen(
 
             item(key = "rules-title") {
                 Column(Modifier.enterCascade(2, "rule-criteria")) {
-                    FormSectionTitle("Critères", eyebrow = "Ce qui entre")
+                    FormSectionTitle(
+                        stringResource(R.string.library_rule_criteria_title),
+                        eyebrow = stringResource(R.string.library_rule_criteria_eyebrow),
+                    )
                     if (state.rules.isEmpty()) {
                         Text(
-                            text = rulesError ?: "Aucun critère : ajoute-en un pour composer ta règle.",
+                            text = rulesError ?: stringResource(R.string.library_rule_criteria_empty),
                             style = MaterialTheme.typography.bodyMedium,
                             color = if (rulesError != null) {
                                 MaterialTheme.colorScheme.error
@@ -236,9 +257,9 @@ fun RulePlaylistEditorScreen(
             itemsIndexed(state.rules, key = { index, _ -> "rule-$index" }) { index, rule ->
                 RuleCard(
                     badge = "${index + 1}",
-                    title = "Critère ${index + 1}",
+                    title = stringResource(R.string.library_rule_criterion_n, index + 1),
                     rule = rule,
-                    error = if (showErrors) rule.error() else null,
+                    error = if (showErrors) rule.error()?.let { stringResource(it) } else null,
                     onFieldChange = { viewModel.updateField(index, it) },
                     onOperatorChange = { viewModel.updateOperator(index, it) },
                     onValueChange = { viewModel.updateValue(index, it) },
@@ -249,7 +270,7 @@ fun RulePlaylistEditorScreen(
 
             item(key = "add-rule") {
                 GlassButton(
-                    text = "Ajouter un critère",
+                    text = stringResource(R.string.library_rule_add_criterion),
                     onClick = viewModel::addRule,
                     icon = Icons.Rounded.Add,
                     modifier = Modifier
@@ -260,9 +281,12 @@ fun RulePlaylistEditorScreen(
 
             item(key = "anyof-title") {
                 Column(Modifier.animateItem()) {
-                    FormSectionTitle("L'un de", eyebrow = "Au moins une alternative")
+                    FormSectionTitle(
+                        stringResource(R.string.library_rule_anyof_title),
+                        eyebrow = stringResource(R.string.library_rule_anyof_eyebrow),
+                    )
                     Text(
-                        text = "Un titre passe s'il remplit l'une de ces alternatives, en plus des critères. Pratique pour « rock ou métal ».",
+                        text = stringResource(R.string.library_rule_anyof_help),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -273,9 +297,9 @@ fun RulePlaylistEditorScreen(
                 val letter = ('A' + index).toString()
                 RuleCard(
                     badge = letter,
-                    title = "Alternative $letter",
+                    title = stringResource(R.string.library_rule_alternative_n, letter),
                     rule = rule,
-                    error = if (showErrors) rule.error() else null,
+                    error = if (showErrors) rule.error()?.let { stringResource(it) } else null,
                     onFieldChange = { viewModel.updateField(index, it, group = true) },
                     onOperatorChange = { viewModel.updateOperator(index, it, group = true) },
                     onValueChange = { viewModel.updateValue(index, it, group = true) },
@@ -286,7 +310,7 @@ fun RulePlaylistEditorScreen(
 
             item(key = "add-anyof") {
                 GlassButton(
-                    text = "Ajouter une alternative",
+                    text = stringResource(R.string.library_rule_add_alternative),
                     onClick = viewModel::addAnyOf,
                     icon = Icons.Rounded.Add,
                     modifier = Modifier
@@ -298,9 +322,13 @@ fun RulePlaylistEditorScreen(
             item(key = "sort") {
                 GlassCard(Modifier.fillMaxWidth().animateItem()) {
                     Column {
-                        FormSectionTitle("Tri", eyebrow = "Ordre", topPadding = 0.dp)
+                        FormSectionTitle(
+                            stringResource(R.string.library_rule_sort_title),
+                            eyebrow = stringResource(R.string.library_rule_sort_eyebrow),
+                            topPadding = 0.dp,
+                        )
                         DropdownSelector(
-                            label = "Trier par",
+                            label = stringResource(R.string.library_rule_sort_by),
                             selected = state.sort,
                             options = SmartSort.entries,
                             optionLabel = { it.label(context) },
@@ -309,7 +337,10 @@ fun RulePlaylistEditorScreen(
                         )
                         Spacer(Modifier.height(Space.md))
                         ChoiceRow(
-                            options = listOf(false to "Croissant", true to "Décroissant"),
+                            options = listOf(
+                                false to stringResource(R.string.library_rule_sort_ascending),
+                                true to stringResource(R.string.library_rule_sort_descending),
+                            ),
                             selected = state.descending,
                             onSelect = viewModel::setDescending,
                         )
@@ -320,13 +351,17 @@ fun RulePlaylistEditorScreen(
             item(key = "limit") {
                 GlassCard(Modifier.fillMaxWidth().animateItem()) {
                     Column {
-                        FormSectionTitle("Limite", eyebrow = "Taille", topPadding = 0.dp)
+                        FormSectionTitle(
+                            stringResource(R.string.library_rule_limit_title),
+                            eyebrow = stringResource(R.string.library_rule_limit_eyebrow),
+                            topPadding = 0.dp,
+                        )
                         OutlinedTextField(
                             value = state.limitText,
                             onValueChange = viewModel::setLimitText,
-                            label = { Text("Nombre maximal de titres") },
-                            placeholder = { Text("Pas de limite") },
-                            supportingText = { Text("Laisse vide pour garder tous les titres.") },
+                            label = { Text(stringResource(R.string.library_rule_limit_label)) },
+                            placeholder = { Text(stringResource(R.string.library_rule_limit_placeholder)) },
+                            supportingText = { Text(stringResource(R.string.library_rule_limit_help)) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             shape = SynxioShape.cardSm,
@@ -370,14 +405,14 @@ private fun SaveBar(matchCount: Int, enabled: Boolean, onSave: () -> Unit) {
             label = "matchCount",
         ) { count ->
             Text(
-                text = "${count.pluralSongs()} correspond${if (count > 1) "ent" else ""}",
+                text = pluralStringResource(R.plurals.library_rule_matches, count, count),
                 style = MaterialTheme.typography.titleSmall.merge(TabularNumbers),
                 color = scheme.onSurfaceVariant,
             )
         }
         Spacer(Modifier.height(Space.sm))
         BrandButton(
-            text = "Enregistrer",
+            text = stringResource(R.string.common_action_save),
             onClick = onSave,
             icon = Icons.Rounded.Check,
             enabled = enabled,
@@ -389,11 +424,12 @@ private fun SaveBar(matchCount: Int, enabled: Boolean, onSave: () -> Unit) {
 /** Squelette du formulaire pendant le chargement d'une règle existante. */
 @Composable
 private fun EditorSkeleton(modifier: Modifier = Modifier) {
+    val loadingDescription = stringResource(R.string.library_loading_short)
     Column(
         modifier
             .fillMaxSize()
             .padding(horizontal = Space.gutter, vertical = Space.sm)
-            .semantics { contentDescription = "Chargement" },
+            .semantics { contentDescription = loadingDescription },
         verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         repeat(3) { i ->
@@ -494,13 +530,13 @@ private fun RuleCard(
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onRemove) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Retirer : $title")
+                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.library_rule_remove, title))
                 }
             }
             Spacer(Modifier.height(Space.xs))
             Column(Modifier.padding(end = Space.md)) {
                 DropdownSelector(
-                    label = "Champ",
+                    label = stringResource(R.string.library_rule_field),
                     selected = rule.field,
                     options = RuleField.entries,
                     optionLabel = { it.label(context) },
@@ -509,7 +545,7 @@ private fun RuleCard(
                 )
                 Spacer(Modifier.height(Space.md))
                 DropdownSelector(
-                    label = "Condition",
+                    label = stringResource(R.string.library_rule_condition),
                     // L'opérateur proposé vient toujours de field.operators : « favori
                     // contient » ne doit jamais pouvoir être composé.
                     selected = rule.operator,
@@ -521,11 +557,11 @@ private fun RuleCard(
                 // FAVORITE se suffit de « oui »/« non » : la valeur libre n'a pas de sens ici.
                 if (rule.field != RuleField.FAVORITE) {
                     Spacer(Modifier.height(Space.md))
-                    val hint = rule.valueHint()
+                    val hint = rule.valueHint()?.let { stringResource(it) }
                     OutlinedTextField(
                         value = rule.value,
                         onValueChange = onValueChange,
-                        label = { Text("Valeur") },
+                        label = { Text(stringResource(R.string.library_rule_value)) },
                         singleLine = true,
                         isError = error != null,
                         supportingText = (error ?: hint)?.let { { Text(it) } },

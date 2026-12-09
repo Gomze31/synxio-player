@@ -80,7 +80,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.annotation.StringRes
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import fr.synxio.player.data.repo.MetadataMatch
+import fr.synxio.player.ui.text.resolve
 import fr.synxio.player.ui.components.Artwork
 import fr.synxio.player.ui.components.BrandButton
 import fr.synxio.player.ui.components.BrandProgressBar
@@ -110,15 +115,16 @@ private val ButtonProgressSize = 18.dp
 private val ButtonProgressStroke = 2.dp
 private val MatchListMaxHeight = 420.dp
 
-/** Validation locale des champs numériques : erreur à afficher, ou null. */
-private fun numberError(value: String?, allowSlash: Boolean): String? {
+/** Validation locale des champs numériques : ressource de l'erreur à afficher, ou null. */
+@StringRes
+private fun numberError(value: String?, allowSlash: Boolean): Int? {
     val v = value?.trim().orEmpty()
     if (v.isEmpty()) return null
     val ok = if (allowSlash) v.matches(Regex("""\d+(/\d+)?""")) else v.all(Char::isDigit)
     return when {
         ok -> null
-        allowSlash -> "Nombre attendu (ex. 3 ou 3/12)."
-        else -> "Nombre attendu."
+        allowSlash -> R.string.tools_tageditor_error_number_slash
+        else -> R.string.tools_tageditor_error_number
     }
 }
 
@@ -144,6 +150,7 @@ fun TagEditorScreen(
     val snackbarHost = remember { SnackbarHostState() }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val reduceMotion = LocalReduceMotion.current
+    val context = LocalContext.current
 
     LaunchedEffect(songId) { viewModel.load(songId) }
 
@@ -162,7 +169,8 @@ fun TagEditorScreen(
     LaunchedEffect(state.message) {
         state.message?.let {
             viewModel.consumeMessage()
-            if (onMessage != null) onMessage(it) else snackbarHost.showSnackbar(it)
+            val text = it.resolve(context)
+            if (onMessage != null) onMessage(text) else snackbarHost.showSnackbar(text)
         }
     }
 
@@ -170,9 +178,9 @@ fun TagEditorScreen(
 
     // Un champ numérique invalide est signalé sous le champ dès la saisie ; le rappel
     // global n'apparaît qu'après une tentative d'enregistrement refusée.
-    val yearError = numberError(state.edit.year, allowSlash = false)
-    val trackError = numberError(state.edit.track, allowSlash = true)
-    val discError = numberError(state.edit.disc, allowSlash = true)
+    val yearError = numberError(state.edit.year, allowSlash = false)?.let { stringResource(it) }
+    val trackError = numberError(state.edit.track, allowSlash = true)?.let { stringResource(it) }
+    val discError = numberError(state.edit.disc, allowSlash = true)?.let { stringResource(it) }
     var triedInvalid by rememberSaveable { mutableStateOf(false) }
     val formValid = yearError == null && trackError == null && discError == null
 
@@ -183,10 +191,10 @@ fun TagEditorScreen(
         topBar = {
             TopAppBar(
                 colors = synxioTopBarColors(),
-                title = { Text("Modifier les tags", style = MaterialTheme.typography.headlineSmall) },
+                title = { Text(stringResource(R.string.tools_tageditor_title), style = MaterialTheme.typography.headlineSmall) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.tools_action_back))
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -201,7 +209,8 @@ fun TagEditorScreen(
                 // Pendant l'écriture, le bouton reste en place mais s'éteint : un second
                 // toucher ne relance rien, et le libellé dit ce qui se passe.
                 BrandButton(
-                    text = if (state.saving) "Enregistrement…" else "Enregistrer",
+                    text = if (state.saving) stringResource(R.string.tools_tageditor_saving)
+                    else stringResource(R.string.common_action_save),
                     icon = Icons.Rounded.Save,
                     enabled = !state.saving,
                     modifier = Modifier
@@ -269,8 +278,7 @@ fun TagEditorScreen(
                     )
                     Spacer(Modifier.width(Space.md))
                     Text(
-                        "Les modifications sont écrites dans le fichier d'origine : " +
-                            "elles seront visibles dans les autres applis et suivront le fichier.",
+                        stringResource(R.string.tools_tageditor_notice),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -305,13 +313,14 @@ fun TagEditorScreen(
                             )
                             Spacer(Modifier.width(Space.sm))
                             Text(
-                                if (state.fetchingArtwork) "Téléchargement…" else "Recherche…",
+                                if (state.fetchingArtwork) stringResource(R.string.tools_tageditor_downloading)
+                                else stringResource(R.string.tools_tageditor_searching),
                                 style = MaterialTheme.typography.labelLarge,
                             )
                         }
                     } else {
                         GlassButton(
-                            text = "Rechercher les infos et la pochette",
+                            text = stringResource(R.string.tools_tageditor_search_action),
                             onClick = { viewModel.searchOnline() },
                             icon = Icons.Rounded.CloudDownload,
                             modifier = Modifier.fillMaxWidth(),
@@ -319,12 +328,12 @@ fun TagEditorScreen(
                     }
                 }
 
-                FieldGroup("Morceau", index = 0) {
-                    TagField("Titre", state.edit.title) { v -> viewModel.update { it.copy(title = v) } }
-                    TagField("Artiste", state.edit.artist) { v -> viewModel.update { it.copy(artist = v) } }
-                    TagField("Genre", state.edit.genre) { v -> viewModel.update { it.copy(genre = v) } }
+                FieldGroup(stringResource(R.string.tools_tageditor_group_song), index = 0) {
+                    TagField(stringResource(R.string.enum_fixfield_title), state.edit.title) { v -> viewModel.update { it.copy(title = v) } }
+                    TagField(stringResource(R.string.enum_fixfield_artist), state.edit.artist) { v -> viewModel.update { it.copy(artist = v) } }
+                    TagField(stringResource(R.string.enum_fixfield_genre), state.edit.genre) { v -> viewModel.update { it.copy(genre = v) } }
                     Text(
-                        "Note",
+                        stringResource(R.string.tools_tageditor_field_rating),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = Space.sm),
@@ -336,27 +345,27 @@ fun TagEditorScreen(
                     )
                 }
 
-                FieldGroup("Album", index = 1) {
-                    TagField("Album", state.edit.album) { v -> viewModel.update { it.copy(album = v) } }
-                    TagField("Artiste de l'album", state.edit.albumArtist) { v ->
+                FieldGroup(stringResource(R.string.enum_fixfield_album), index = 1) {
+                    TagField(stringResource(R.string.enum_fixfield_album), state.edit.album) { v -> viewModel.update { it.copy(album = v) } }
+                    TagField(stringResource(R.string.enum_fixfield_album_artist), state.edit.albumArtist) { v ->
                         viewModel.update { it.copy(albumArtist = v) }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                         Box(Modifier.weight(1f)) {
                             TagField(
-                                "Année", state.edit.year, KeyboardType.Number,
+                                stringResource(R.string.enum_fixfield_year), state.edit.year, KeyboardType.Number,
                                 error = yearError,
                             ) { v -> viewModel.update { it.copy(year = v) } }
                         }
                         Box(Modifier.weight(1f)) {
                             TagField(
-                                "Piste", state.edit.track, KeyboardType.Number,
+                                stringResource(R.string.tools_tageditor_field_track), state.edit.track, KeyboardType.Number,
                                 error = trackError,
                             ) { v -> viewModel.update { it.copy(track = v) } }
                         }
                         Box(Modifier.weight(1f)) {
                             TagField(
-                                "Disque", state.edit.disc, KeyboardType.Number,
+                                stringResource(R.string.tools_tageditor_field_disc), state.edit.disc, KeyboardType.Number,
                                 error = discError,
                             ) { v -> viewModel.update { it.copy(disc = v) } }
                         }
@@ -380,7 +389,7 @@ fun TagEditorScreen(
                             )
                             Spacer(Modifier.width(Space.sm))
                             Text(
-                                "Corrige les champs en rouge avant d'enregistrer.",
+                                stringResource(R.string.tools_tageditor_error_form),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.error,
                             )
@@ -388,11 +397,11 @@ fun TagEditorScreen(
                     }
                 }
 
-                FieldGroup("Notes", index = 2) {
-                    TagField("Commentaire", state.edit.comment) { v ->
+                FieldGroup(stringResource(R.string.tools_tageditor_group_notes), index = 2) {
+                    TagField(stringResource(R.string.tools_tageditor_field_comment), state.edit.comment) { v ->
                         viewModel.update { it.copy(comment = v) }
                     }
-                    TagField("Paroles", state.edit.lyrics, singleLine = false) { v ->
+                    TagField(stringResource(R.string.tools_tageditor_field_lyrics), state.edit.lyrics, singleLine = false) { v ->
                         viewModel.update { it.copy(lyrics = v) }
                     }
                 }
@@ -446,7 +455,7 @@ private fun ArtworkHeader(artwork: Any?, fileName: String, folder: String) {
                     .size(HeaderArtworkSize)
                     .glowShadow(SynxioShape.artworkLg, glowColor, elevation = 28.dp),
                 shape = SynxioShape.artworkLg,
-                contentDescription = "Pochette du fichier",
+                contentDescription = stringResource(R.string.tools_tageditor_artwork_description),
             )
         }
         Spacer(Modifier.height(Space.md))
@@ -496,11 +505,12 @@ private fun FieldGroup(title: String, index: Int, content: @Composable () -> Uni
 /** Chargement : la silhouette de l'écran (pochette, champs) qui scintille doucement. */
 @Composable
 private fun LoadingSkeleton() {
+    val loadingLabel = stringResource(R.string.tools_tageditor_loading)
     Column(
         Modifier
             .fillMaxSize()
             .padding(horizontal = Space.gutter, vertical = Space.md)
-            .semantics { contentDescription = "Chargement" },
+            .semantics { contentDescription = loadingLabel },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(HeaderArtworkSize).clip(SynxioShape.artworkLg).shimmer())
@@ -547,9 +557,9 @@ private fun MetadataMatchSheet(
     ) {
         Column(Modifier.padding(bottom = Space.xl)) {
             Column(Modifier.padding(horizontal = Space.xl, vertical = Space.sm)) {
-                Text("EN LIGNE", style = EyebrowTextStyle, color = scheme.primary)
+                Text(stringResource(R.string.tools_tageditor_matches_eyebrow), style = EyebrowTextStyle, color = scheme.primary)
                 Text(
-                    text = "Correspondances trouvées",
+                    text = stringResource(R.string.tools_tageditor_matches_title),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.semantics { heading() },
                 )
@@ -563,7 +573,7 @@ private fun MetadataMatchSheet(
                     .padding(horizontal = Space.xl),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Importer aussi la pochette", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.tools_tageditor_matches_with_artwork), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                 Switch(
                     checked = withArtwork,
                     onCheckedChange = null,
@@ -574,13 +584,13 @@ private fun MetadataMatchSheet(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                label = { Text("Affiner la recherche") },
+                label = { Text(stringResource(R.string.tools_tageditor_matches_refine)) },
                 singleLine = true,
                 shape = SynxioShape.cardSm,
                 colors = glassFieldColors(),
                 trailingIcon = {
                     IconButton(onClick = { if (query.isNotBlank()) onSearch(query) }) {
-                        Icon(Icons.Rounded.Search, contentDescription = "Chercher")
+                        Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.tools_tageditor_matches_search))
                     }
                 },
                 modifier = Modifier
@@ -594,13 +604,14 @@ private fun MetadataMatchSheet(
                 verticalArrangement = Arrangement.spacedBy(Space.xs),
             ) {
                 itemsIndexed(matches) { index, match ->
+                    val applyLabel = stringResource(R.string.tools_tageditor_matches_apply)
                     Row(
                         Modifier
                             .fillMaxWidth()
                             .enterCascade(index, key = "match-$index-${match.title}")
                             .pressBounce(0.98f)
                             .clip(SynxioShape.cardSm)
-                            .clickable(onClickLabel = "Appliquer cette fiche", role = Role.Button) {
+                            .clickable(onClickLabel = applyLabel, role = Role.Button) {
                                 onSelect(match, withArtwork)
                             }
                             .padding(horizontal = Space.md, vertical = Space.sm),
@@ -638,7 +649,7 @@ private fun MetadataMatchSheet(
                                 Spacer(Modifier.width(Space.sm))
                                 Text(
                                     text = "${match.durationSec / 60}:${"%02d".format(match.durationSec % 60)}" +
-                                        " · fiabilité ${match.confidence} %",
+                                        " · " + stringResource(R.string.tools_tageditor_matches_confidence, match.confidence),
                                     style = MaterialTheme.typography.labelSmall.merge(TabularNumbers),
                                     color = if (match.confidence >= 80) scheme.primary else scheme.onSurfaceVariant,
                                 )

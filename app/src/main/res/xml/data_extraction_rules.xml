@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
+    <!-- Seuls les chemins inclus sont sauvegardés : les secrets (sharedpref synxio_secrets.xml) ne le sont donc jamais. -->
     <cloud-backup>
         <include domain="database" path="synxio.db" />
         <include domain="file" path="datastore" />
-        <exclude domain="sharedpref" path="synxio_secrets.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="synxio.db" />
         <include domain="file" path="datastore" />
-        <exclude domain="sharedpref" path="synxio_secrets.xml" />
     </device-transfer>
 </data-extraction-rules>

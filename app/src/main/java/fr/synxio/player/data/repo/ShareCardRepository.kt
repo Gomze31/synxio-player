@@ -18,8 +18,10 @@ import androidx.core.content.FileProvider
 import androidx.core.graphics.ColorUtils
 import androidx.palette.graphics.Palette
 import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.core.util.asDuration
-import fr.synxio.player.core.util.asLongDuration
+import fr.synxio.player.ui.text.longDuration
 import fr.synxio.player.data.model.Recap
 import fr.synxio.player.data.model.Song
 import kotlinx.coroutines.Dispatchers
@@ -70,7 +72,13 @@ class ShareCardRepository @Inject constructor(
             Intent(Intent.ACTION_SEND).apply {
                 type = "image/png"
                 putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_TEXT, "Mon récap Synxio · ${recap.period.label(context).lowercase()}")
+                putExtra(
+                    Intent.EXTRA_TEXT,
+                    AppLocale.localized(context).getString(
+                        R.string.tools_sharecard_recap_share_text,
+                        recap.period.label(context).lowercase(),
+                    ),
+                )
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
         } catch (error: Throwable) {
@@ -80,6 +88,7 @@ class ShareCardRepository @Inject constructor(
     }
 
     private fun renderRecap(recap: Recap): Bitmap {
+        val localized = AppLocale.localized(context)
         val topSong = recap.topSongs.firstOrNull()?.item
         val artwork = topSong?.let(::loadArtwork)
         val accent = artwork?.let { dominantColor(it) } ?: FALLBACK_ACCENT
@@ -96,7 +105,10 @@ class ShareCardRepository @Inject constructor(
             letterSpacing = 0.18f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
-        canvas.drawText("MON RÉCAP · ${recap.period.label(context).uppercase()}", x, y, eyebrow)
+        canvas.drawText(
+            localized.getString(R.string.tools_sharecard_recap_eyebrow, recap.period.label(context).uppercase()),
+            x, y, eyebrow,
+        )
 
         y += 150f
         val big = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -104,13 +116,18 @@ class ShareCardRepository @Inject constructor(
             textSize = 120f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
-        canvas.drawText(ellipsize(recap.totalListenedMs.asLongDuration(), big), x, y, big)
+        canvas.drawText(ellipsize(longDuration(localized, recap.totalListenedMs), big), x, y, big)
         y += 60f
         val body = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.argb(210, 255, 255, 255)
             textSize = 42f
         }
-        canvas.drawText(ellipsize("d'écoute · ${recap.plays} lectures · ${recap.activeDays} jours", body), x, y, body)
+        val summary = listOf(
+            localized.getString(R.string.tools_sharecard_recap_listening),
+            localized.resources.getQuantityString(R.plurals.tools_sharecard_recap_plays, recap.plays, recap.plays),
+            localized.resources.getQuantityString(R.plurals.tools_sharecard_recap_days, recap.activeDays, recap.activeDays),
+        ).joinToString(" · ")
+        canvas.drawText(ellipsize(summary, body), x, y, body)
 
         val section = Paint(eyebrow).apply { textSize = 30f }
         val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -120,7 +137,7 @@ class ShareCardRepository @Inject constructor(
         }
         if (topSong != null) {
             y += 130f
-            canvas.drawText("TITRE N°1", x, y, section)
+            canvas.drawText(localized.getString(R.string.tools_sharecard_top_song), x, y, section)
             y += 70f
             canvas.drawText(ellipsize(topSong.title, line), x, y, line)
             y += 54f
@@ -128,7 +145,7 @@ class ShareCardRepository @Inject constructor(
         }
         if (recap.topArtists.isNotEmpty()) {
             y += 120f
-            canvas.drawText("TOP ARTISTES", x, y, section)
+            canvas.drawText(localized.getString(R.string.tools_sharecard_top_artists), x, y, section)
             recap.topArtists.forEachIndexed { index, rank ->
                 y += 66f
                 canvas.drawText(ellipsize("${index + 1}. ${rank.item}", line), x, y, line)

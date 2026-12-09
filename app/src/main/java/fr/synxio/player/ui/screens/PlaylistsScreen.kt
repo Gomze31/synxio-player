@@ -60,7 +60,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.synxio.player.core.util.asDuration
-import fr.synxio.player.core.util.pluralSongs
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
+import fr.synxio.player.ui.text.resolve
+import fr.synxio.player.ui.text.songsCount
 import fr.synxio.player.data.model.Playlist
 import fr.synxio.player.data.repo.RulePlaylist
 import fr.synxio.player.data.repo.SmartPlaylist
@@ -123,6 +127,8 @@ fun PlaylistsTab(
     var ruleMenuFor by remember { mutableStateOf<RulePlaylist?>(null) }
     var deletingRule by remember { mutableStateOf<RulePlaylist?>(null) }
     val scheme = MaterialTheme.colorScheme
+    val noFavoritesMessage = stringResource(R.string.library_favorites_empty_message)
+    val renamedMessage = stringResource(R.string.library_playlist_renamed)
 
     // Import M3U : le sélecteur système évite d'avoir à demander l'accès complet au stockage.
     val importLauncher = rememberLauncherForActivityResult(
@@ -157,13 +163,13 @@ fun PlaylistsTab(
             ) {
                 // Libellé court : « Nouvelle playlist » était tronqué sur un écran de 6,7".
                 BrandButton(
-                    text = "Créer",
+                    text = stringResource(R.string.common_action_create),
                     onClick = { creating = true },
                     icon = Icons.Rounded.Add,
                     modifier = Modifier.weight(1f),
                 )
                 GlassButton(
-                    text = "Importer",
+                    text = stringResource(R.string.library_playlists_import),
                     onClick = { importLauncher.launch(arrayOf("*/*")) },
                     icon = Icons.Rounded.FileUpload,
                     modifier = Modifier.weight(1f),
@@ -173,18 +179,22 @@ fun PlaylistsTab(
 
         // --- Mes playlists -------------------------------------------------------------
         item(key = "mine-title", contentType = "section") {
-            SectionHeader("Mes playlists", Modifier.padding(top = Space.xs), eyebrow = "Ta sélection")
+            SectionHeader(
+                stringResource(R.string.library_playlists_mine_title),
+                Modifier.padding(top = Space.xs),
+                eyebrow = stringResource(R.string.library_playlists_mine_eyebrow),
+            )
         }
         item(key = "favorites", contentType = "favorites") {
             FavoritesCard(
                 artwork = favoritesArtwork,
                 subtitle = if (favorites.isEmpty()) {
-                    "Touche le cœur d'un titre pour l'ajouter ici"
+                    stringResource(R.string.library_favorites_empty_hint)
                 } else {
-                    "${favorites.size.pluralSongs()} · ${favorites.sumOf { it.durationMs }.asDuration()}"
+                    "${songsCount(favorites.size)} · ${favorites.sumOf { it.durationMs }.asDuration()}"
                 },
                 onClick = {
-                    if (favorites.isEmpty()) viewModel.showMessage("Aucun favori pour l'instant")
+                    if (favorites.isEmpty()) viewModel.showMessage(noFavoritesMessage)
                     else viewModel.play(favorites)
                 },
                 modifier = Modifier
@@ -197,9 +207,9 @@ fun PlaylistsTab(
             item(key = "mine-empty", contentType = "empty") {
                 InlineEmptyState(
                     icon = Icons.AutoMirrored.Rounded.PlaylistPlay,
-                    title = "Aucune playlist",
-                    text = "Crée ta première playlist ou importe un fichier M3U existant.",
-                    actionLabel = "Nouvelle playlist",
+                    title = stringResource(R.string.library_playlists_empty_title),
+                    text = stringResource(R.string.library_playlists_empty_text),
+                    actionLabel = stringResource(R.string.playlist_sheet_new_title),
                     onAction = { creating = true },
                     modifier = Modifier.animateItem(),
                 )
@@ -224,24 +234,24 @@ fun PlaylistsTab(
                     containerColor = scheme.surfaceContainerHigh,
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Lire") },
+                        text = { Text(stringResource(R.string.common_action_play)) },
                         leadingIcon = { Icon(Icons.Rounded.PlayArrow, null) },
                         enabled = playlist.songs.isNotEmpty(),
                         onClick = { viewModel.play(playlist.songs); menuFor = null },
                     )
                     DropdownMenuItem(
-                        text = { Text("Ajouter à la file") },
+                        text = { Text(stringResource(R.string.song_sheet_add_to_queue)) },
                         leadingIcon = { Icon(Icons.AutoMirrored.Rounded.QueueMusic, null) },
                         enabled = playlist.songs.isNotEmpty(),
                         onClick = { viewModel.addToQueue(playlist.songs); menuFor = null },
                     )
                     DropdownMenuItem(
-                        text = { Text("Renommer") },
+                        text = { Text(stringResource(R.string.library_playlist_rename)) },
                         leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                         onClick = { renaming = playlist; menuFor = null },
                     )
                     DropdownMenuItem(
-                        text = { Text("Exporter en M3U") },
+                        text = { Text(stringResource(R.string.library_playlists_export_m3u)) },
                         leadingIcon = { Icon(Icons.Rounded.FileDownload, null) },
                         onClick = {
                             exportTarget = playlist
@@ -250,7 +260,7 @@ fun PlaylistsTab(
                         },
                     )
                     DropdownMenuItem(
-                        text = { Text("Supprimer", color = scheme.error) },
+                        text = { Text(stringResource(R.string.common_action_delete), color = scheme.error) },
                         leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = scheme.error) },
                         onClick = { deletingPlaylist = playlist; menuFor = null },
                     )
@@ -264,11 +274,11 @@ fun PlaylistsTab(
             var newRuleMenu by remember { mutableStateOf(false) }
             Box(Modifier.fillMaxWidth()) {
                 SectionHeader(
-                    title = "Playlists à règles",
+                    title = stringResource(R.string.library_rules_title),
                     modifier = Modifier.padding(top = Space.sm),
-                    actionLabel = "Nouvelle…",
+                    actionLabel = stringResource(R.string.library_rules_new),
                     onAction = { newRuleMenu = true },
-                    eyebrow = "Toujours à jour",
+                    eyebrow = stringResource(R.string.library_rules_eyebrow),
                 )
                 Box(Modifier.align(Alignment.TopEnd).padding(end = Space.md)) {
                     DropdownMenu(
@@ -278,12 +288,12 @@ fun PlaylistsTab(
                         containerColor = scheme.surfaceContainerHigh,
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Nouvelle règle") },
+                            text = { Text(stringResource(R.string.library_rules_new_rule)) },
                             leadingIcon = { Icon(Icons.Rounded.FilterAlt, null) },
                             onClick = { newRuleMenu = false; onCreateRulePlaylist() },
                         )
                         DropdownMenuItem(
-                            text = { Text("Nouvelle à partir d'une phrase") },
+                            text = { Text(stringResource(R.string.library_rules_new_from_sentence)) },
                             leadingIcon = { Icon(Icons.Rounded.AutoAwesome, null) },
                             onClick = { newRuleMenu = false; onDescribePlaylist() },
                         )
@@ -295,9 +305,9 @@ fun PlaylistsTab(
             item(key = "rules-empty", contentType = "empty") {
                 InlineEmptyState(
                     icon = Icons.Rounded.FilterAlt,
-                    title = "Aucune playlist à règles",
-                    text = "Compose une playlist qui se met à jour seule à partir de critères : genre, favoris, date d'ajout…",
-                    actionLabel = "Créer une règle",
+                    title = stringResource(R.string.library_rules_empty_title),
+                    text = stringResource(R.string.library_rules_empty_text),
+                    actionLabel = stringResource(R.string.library_rules_create),
                     onAction = onCreateRulePlaylist,
                     modifier = Modifier.animateItem(),
                 )
@@ -321,12 +331,12 @@ fun PlaylistsTab(
                     containerColor = scheme.surfaceContainerHigh,
                 ) {
                     DropdownMenuItem(
-                        text = { Text("Modifier") },
+                        text = { Text(stringResource(R.string.library_action_edit)) },
                         leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                         onClick = { onEditRulePlaylist(rule.id); ruleMenuFor = null },
                     )
                     DropdownMenuItem(
-                        text = { Text("Supprimer", color = scheme.error) },
+                        text = { Text(stringResource(R.string.common_action_delete), color = scheme.error) },
                         leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = scheme.error) },
                         onClick = { deletingRule = rule; ruleMenuFor = null },
                     )
@@ -337,7 +347,11 @@ fun PlaylistsTab(
         // --- Sélections automatiques ---------------------------------------------------
         if (smartPlaylists.isNotEmpty()) {
             item(key = "smart-title", contentType = "section") {
-                SectionHeader("Sélections automatiques", Modifier.padding(top = Space.sm), eyebrow = "Par Synxio")
+                SectionHeader(
+                    stringResource(R.string.library_smart_section_title),
+                    Modifier.padding(top = Space.sm),
+                    eyebrow = stringResource(R.string.library_smart_section_eyebrow),
+                )
             }
             itemsIndexed(smartPlaylists, key = { _, it -> "smart-${it.id.name}" }, contentType = { _, _ -> "row" }) { index, smart ->
                 SmartPlaylistRow(
@@ -355,8 +369,8 @@ fun PlaylistsTab(
 
     if (creating) {
         PlaylistNameDialog(
-            title = "Nouvelle playlist",
-            confirmLabel = "Créer",
+            title = stringResource(R.string.playlist_sheet_new_title),
+            confirmLabel = stringResource(R.string.common_action_create),
             initialName = "",
             onDismiss = { creating = false },
             onConfirm = { name ->
@@ -369,13 +383,13 @@ fun PlaylistsTab(
 
     renaming?.let { playlist ->
         PlaylistNameDialog(
-            title = "Renommer la playlist",
-            confirmLabel = "Renommer",
+            title = stringResource(R.string.library_playlist_rename_title),
+            confirmLabel = stringResource(R.string.library_playlist_rename),
             initialName = playlist.name,
             onDismiss = { renaming = null },
             onConfirm = { name ->
                 viewModel.renamePlaylist(playlist.id, name)
-                viewModel.showMessage("Playlist renommée")
+                viewModel.showMessage(renamedMessage)
                 renaming = null
             },
         )
@@ -383,8 +397,8 @@ fun PlaylistsTab(
 
     deletingPlaylist?.let { playlist ->
         ConfirmDeleteDialog(
-            title = "Supprimer « ${playlist.name} » ?",
-            text = "La playlist sera supprimée. Les titres restent dans ta bibliothèque.",
+            title = stringResource(R.string.library_playlist_delete_title, playlist.name),
+            text = stringResource(R.string.library_playlist_delete_message),
             onDismiss = { deletingPlaylist = null },
             onConfirm = {
                 viewModel.deletePlaylist(playlist)
@@ -395,8 +409,8 @@ fun PlaylistsTab(
 
     deletingRule?.let { rule ->
         ConfirmDeleteDialog(
-            title = "Supprimer « ${rule.name} » ?",
-            text = "La règle sera supprimée. Les titres restent dans ta bibliothèque.",
+            title = stringResource(R.string.library_playlist_delete_title, rule.name),
+            text = stringResource(R.string.library_rule_delete_message),
             onDismiss = { deletingRule = null },
             onConfirm = {
                 viewModel.deleteRulePlaylist(rule)
@@ -449,10 +463,10 @@ private fun PlaylistNameDialog(
                 value = name,
                 onValueChange = { name = it; showError = false },
                 singleLine = true,
-                label = { Text("Nom") },
+                label = { Text(stringResource(R.string.playlist_sheet_name)) },
                 isError = showError && invalid,
                 supportingText = if (showError && invalid) {
-                    { Text("Donne un nom à ta playlist.") }
+                    { Text(stringResource(R.string.library_playlist_name_required)) }
                 } else null,
                 shape = SynxioShape.cardSm,
                 modifier = Modifier
@@ -466,7 +480,7 @@ private fun PlaylistNameDialog(
                 onClick = { if (invalid) showError = true else onConfirm(name.trim()) },
             )
         },
-        dismissButton = { TextButton(onClick = onDismiss, shape = SynxioShape.pill) { Text("Annuler") } },
+        dismissButton = { TextButton(onClick = onDismiss, shape = SynxioShape.pill) { Text(stringResource(R.string.common_action_cancel)) } },
     )
 }
 
@@ -486,10 +500,10 @@ private fun ConfirmDeleteDialog(
         text = { Text(text) },
         confirmButton = {
             TextButton(onClick = onConfirm, shape = SynxioShape.pill) {
-                Text("Supprimer", color = scheme.error)
+                Text(stringResource(R.string.common_action_delete), color = scheme.error)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss, shape = SynxioShape.pill) { Text("Annuler") } },
+        dismissButton = { TextButton(onClick = onDismiss, shape = SynxioShape.pill) { Text(stringResource(R.string.common_action_cancel)) } },
     )
 }
 
@@ -513,7 +527,7 @@ private fun FavoritesCard(
             .fillMaxWidth()
             .clip(SynxioShape.card)
             .glass(SynxioShape.card, strength = 0.8f, tint = colors.favorite)
-            .clickable(onClickLabel = "Lire les favoris", role = Role.Button, onClick = onClick)
+            .clickable(onClickLabel = stringResource(R.string.library_favorites_play), role = Role.Button, onClick = onClick)
             .padding(Space.md),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.lg),
@@ -535,7 +549,7 @@ private fun FavoritesCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Favorite, contentDescription = null, tint = colors.favorite, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.size(Space.xs))
-                Text("Favoris", style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                Text(stringResource(R.string.library_favorites_title), style = MaterialTheme.typography.titleLarge, maxLines = 1)
             }
             Spacer(Modifier.height(Space.xxs))
             Text(
@@ -684,11 +698,11 @@ private fun CollectionRow(
 @Composable
 private fun SmartPlaylistRow(playlist: SmartPlaylist, onClick: () -> Unit, modifier: Modifier = Modifier) {
     CollectionRow(
-        title = playlist.title,
-        subtitle = "${playlist.songCount.pluralSongs()} · ${playlist.description}",
+        title = playlist.title.resolve(),
+        subtitle = "${songsCount(playlist.songCount)} · ${playlist.description.resolve()}",
         subtitleMaxLines = 2,
         onClick = onClick,
-        onClickLabel = "Ouvrir la sélection",
+        onClickLabel = stringResource(R.string.library_smart_open),
         modifier = modifier,
         leading = {
             ArtworkMosaic(playlist.artworkUris, Modifier.size(RowThumbSize), SynxioShape.artworkSm)
@@ -714,16 +728,16 @@ private fun RulePlaylistRow(
     val criteria = playlist.rules.rules.size
     CollectionRow(
         title = playlist.name,
-        subtitle = "${playlist.songCount.pluralSongs()} · $criteria critère${if (criteria > 1) "s" else ""}",
+        subtitle = "${songsCount(playlist.songCount)} · ${pluralStringResource(R.plurals.library_rule_criteria_count, criteria, criteria)}",
         onClick = onClick,
-        onClickLabel = "Ouvrir la playlist à règles",
+        onClickLabel = stringResource(R.string.library_rule_open),
         leading = {
             if (artwork.isEmpty()) IconThumb(Icons.Rounded.FilterAlt)
             else ArtworkMosaic(artwork, Modifier.size(RowThumbSize), SynxioShape.artworkSm)
         },
         trailing = {
             IconButton(onClick = onMenuClick, modifier = Modifier.size(Space.touchTarget)) {
-                Icon(Icons.Rounded.MoreVert, contentDescription = "Options de ${playlist.name}")
+                Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.lists_options_for, playlist.name))
             }
         },
     )

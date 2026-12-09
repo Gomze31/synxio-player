@@ -4,7 +4,11 @@ import android.content.IntentSender
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.synxio.player.R
 import fr.synxio.player.data.model.Song
+import fr.synxio.player.data.model.UiText
+import fr.synxio.player.data.model.plural
+import fr.synxio.player.data.model.res
 import fr.synxio.player.data.repo.DuplicateGroup
 import fr.synxio.player.data.repo.DuplicateRepository
 import fr.synxio.player.data.repo.MusicRepository
@@ -20,7 +24,7 @@ data class DuplicatesUiState(
     val scanned: Boolean = false,
     val groups: List<DuplicateGroup> = emptyList(),
     val deleteRequest: IntentSender? = null,
-    val message: String? = null,
+    val message: UiText? = null,
 ) {
     val selectedSongs: List<Song>
         get() = groups.flatMap { group -> group.all.filter { it.id in group.selectedIds } }
@@ -78,7 +82,7 @@ class DuplicatesViewModel @Inject constructor(
             _state.value = _state.value.copy(deleteRequest = sender)
         } else {
             _state.value = _state.value.copy(
-                message = "Suppression groupée indisponible sur cette version d'Android"
+                message = res(R.string.tools_duplicates_bulk_delete_unavailable)
             )
         }
     }
@@ -86,14 +90,14 @@ class DuplicatesViewModel @Inject constructor(
     fun onDeleteResult(granted: Boolean) {
         _state.value = _state.value.copy(deleteRequest = null)
         if (!granted) {
-            _state.value = _state.value.copy(message = "Suppression annulée")
+            _state.value = _state.value.copy(message = res(R.string.tools_duplicates_delete_cancelled))
             return
         }
         val count = _state.value.selectedCount
         viewModelScope.launch {
             music.refresh()
             _state.value = DuplicatesUiState(
-                message = "$count fichier${if (count > 1) "s" else ""} mis à la corbeille",
+                message = plural(R.plurals.tools_duplicates_trashed, count),
             )
         }
     }

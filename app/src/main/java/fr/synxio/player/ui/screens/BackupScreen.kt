@@ -77,6 +77,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -85,14 +86,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fr.synxio.player.core.util.pluralSongs
+import fr.synxio.player.R
 import fr.synxio.player.data.model.Playlist
+import fr.synxio.player.data.model.UiText
+import fr.synxio.player.data.model.res
 import fr.synxio.player.data.repo.BackupRepository
 import fr.synxio.player.ui.components.BrandButton
 import fr.synxio.player.ui.components.BrandProgressBar
 import fr.synxio.player.ui.components.GlassCard
 import fr.synxio.player.ui.components.enterCascade
 import fr.synxio.player.ui.components.pressBounce
+import fr.synxio.player.ui.text.resolve
+import fr.synxio.player.ui.text.songsCount
 import fr.synxio.player.ui.theme.EyebrowTextStyle
 import fr.synxio.player.ui.theme.LocalReduceMotion
 import fr.synxio.player.ui.theme.Motion
@@ -158,6 +163,7 @@ fun BackupScreen(
         playlistToExportId = null
     }
 
+    val importedPlaylistDefaultName = stringResource(R.string.tools_backup_imported_playlist_default)
     val importM3uLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -167,25 +173,25 @@ fun BackupScreen(
                 context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                     ?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
             }.getOrNull() ?: uri.lastPathSegment.orEmpty().substringAfterLast('/')
-            importPlaylistName = displayName.substringBeforeLast('.').ifBlank { "Playlist importée" }
+            importPlaylistName = displayName.substringBeforeLast('.').ifBlank { importedPlaylistDefaultName }
             importedM3uUri = uri
         }
     }
 
     // Chaque issue d'opération devient un message de la snackbar racine, puis l'état revient au repos.
     LaunchedEffect(backupState) {
-        val message = when (val state = backupState) {
+        val message: UiText? = when (val state = backupState) {
             is BackupState.ExportSuccess -> state.message
-            is BackupState.ExportFailed -> "Échec de l'export : ${state.message}"
+            is BackupState.ExportFailed -> res(R.string.tools_backup_export_failed, state.message)
             is BackupState.ImportSuccess -> state.message
-            is BackupState.ImportFailed -> "Échec de l'import : ${state.message}"
+            is BackupState.ImportFailed -> res(R.string.tools_backup_import_failed, state.message)
             is BackupState.InvalidFile -> state.message
             is BackupState.ClearSuccess -> state.message
-            is BackupState.ClearFailed -> "Échec de l'effacement : ${state.message}"
+            is BackupState.ClearFailed -> res(R.string.tools_backup_clear_failed, state.message)
             else -> null
         }
         if (message != null) {
-            viewModel.showMessage(message)
+            viewModel.showMessage(message.resolve(context))
             backupViewModel.resetState()
         }
     }
@@ -198,10 +204,10 @@ fun BackupScreen(
             Column {
                 TopAppBar(
                     colors = synxioTopBarColors(),
-                    title = { Text("Sauvegarde", style = MaterialTheme.typography.headlineSmall) },
+                    title = { Text(stringResource(R.string.tools_backup_title), style = MaterialTheme.typography.headlineSmall) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.tools_action_back))
                         }
                     },
                     scrollBehavior = scrollBehavior,
@@ -228,7 +234,7 @@ fun BackupScreen(
                 )
             }
 
-            item(key = "export-title") { BackupGroupTitle("Playlists") }
+            item(key = "export-title") { BackupGroupTitle(stringResource(R.string.tools_backup_group_playlists)) }
             item(key = "playlists") {
                 GlassCard(
                     modifier = Modifier
@@ -238,17 +244,17 @@ fun BackupScreen(
                 ) {
                     Column {
                         BackupAction(
-                            title = "Exporter une playlist (M3U8)",
-                            description = if (playlists.isEmpty()) "Crée d'abord une playlist"
-                            else "Lisible par VLC, Poweramp, foobar2000…",
+                            title = stringResource(R.string.tools_backup_playlist_export_title),
+                            description = if (playlists.isEmpty()) stringResource(R.string.tools_backup_playlist_export_empty)
+                            else stringResource(R.string.tools_backup_playlist_export_description),
                             icon = Icons.AutoMirrored.Rounded.PlaylistPlay,
                             enabled = !busy && playlists.isNotEmpty(),
                             onClick = { showExportPlaylistDialog = true },
                         )
                         BackupDivider()
                         BackupAction(
-                            title = "Importer une playlist (M3U8)",
-                            description = "Retrouve les titres dans ta bibliothèque et crée une playlist",
+                            title = stringResource(R.string.tools_backup_playlist_import_title),
+                            description = stringResource(R.string.tools_backup_playlist_import_description),
                             icon = Icons.AutoMirrored.Rounded.InsertDriveFile,
                             enabled = !busy,
                             onClick = {
@@ -259,7 +265,7 @@ fun BackupScreen(
                 }
             }
 
-            item(key = "import-title") { BackupGroupTitle("Restaurer") }
+            item(key = "import-title") { BackupGroupTitle(stringResource(R.string.tools_backup_action_restore)) }
             item(key = "import") {
                 GlassCard(
                     modifier = Modifier
@@ -268,8 +274,8 @@ fun BackupScreen(
                     contentPadding = Space.xs,
                 ) {
                     BackupAction(
-                        title = "Restaurer une sauvegarde",
-                        description = "Remplace tes données par celles d'un fichier Synxio",
+                        title = stringResource(R.string.tools_backup_restore_title),
+                        description = stringResource(R.string.tools_backup_restore_description),
                         icon = Icons.Rounded.Restore,
                         enabled = !busy,
                         onClick = { importLauncher.launch(arrayOf("application/json")) },
@@ -277,7 +283,7 @@ fun BackupScreen(
                 }
             }
 
-            item(key = "danger-title") { BackupGroupTitle("Zone sensible", danger = true) }
+            item(key = "danger-title") { BackupGroupTitle(stringResource(R.string.tools_backup_group_danger), danger = true) }
             item(key = "clear") {
                 GlassCard(
                     modifier = Modifier
@@ -286,8 +292,8 @@ fun BackupScreen(
                     contentPadding = Space.xs,
                 ) {
                     BackupAction(
-                        title = "Effacer toutes les données",
-                        description = "Supprime playlists, favoris, historique, statistiques et réglages. Tes fichiers audio ne sont pas touchés.",
+                        title = stringResource(R.string.tools_backup_clear_title),
+                        description = stringResource(R.string.tools_backup_clear_description),
                         icon = Icons.Rounded.DeleteForever,
                         enabled = !busy,
                         destructive = true,
@@ -296,7 +302,7 @@ fun BackupScreen(
                 }
             }
 
-            item(key = "about-title") { BackupGroupTitle("Bon à savoir") }
+            item(key = "about-title") { BackupGroupTitle(stringResource(R.string.tools_backup_group_about)) }
             item(key = "about") {
                 GlassCard(
                     modifier = Modifier
@@ -312,14 +318,8 @@ fun BackupScreen(
             onDismissRequest = { showClearDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             icon = { Icon(Icons.Rounded.DeleteForever, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
-            title = { Text("Effacer toutes les données ?", style = MaterialTheme.typography.headlineSmall) },
-            text = {
-                Text(
-                    "Tes playlists, favoris, historique, statistiques et réglages seront supprimés. " +
-                        "Tes fichiers audio restent sur l'appareil. Cette action est irréversible : " +
-                        "exporte une sauvegarde avant si tu veux pouvoir revenir en arrière."
-                )
-            },
+            title = { Text(stringResource(R.string.tools_backup_clear_dialog_title), style = MaterialTheme.typography.headlineSmall) },
+            text = { Text(stringResource(R.string.tools_backup_clear_dialog_body)) },
             confirmButton = {
                 // Bouton plein couleur d'erreur : le geste irréversible ne se confond pas
                 // avec « Annuler ».
@@ -333,10 +333,10 @@ fun BackupScreen(
                         containerColor = MaterialTheme.colorScheme.error,
                         contentColor = MaterialTheme.colorScheme.onError,
                     ),
-                ) { Text("Effacer") }
+                ) { Text(stringResource(R.string.tools_backup_clear_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = { showClearDialog = false }) { Text("Annuler") }
+                TextButton(onClick = { showClearDialog = false }) { Text(stringResource(R.string.common_action_cancel)) }
             },
         )
     }
@@ -354,7 +354,7 @@ fun BackupScreen(
         AlertDialog(
             onDismissRequest = { showExportPlaylistDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            title = { Text("Quelle playlist exporter ?", style = MaterialTheme.typography.headlineSmall) },
+            title = { Text(stringResource(R.string.tools_backup_playlist_pick_title), style = MaterialTheme.typography.headlineSmall) },
             text = {
                 LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
                     items(playlists, key = { it.id }) { playlist ->
@@ -371,7 +371,7 @@ fun BackupScreen(
             },
             confirmButton = {},
             dismissButton = {
-                TextButton(onClick = { showExportPlaylistDialog = false }) { Text("Annuler") }
+                TextButton(onClick = { showExportPlaylistDialog = false }) { Text(stringResource(R.string.common_action_cancel)) }
             },
         )
     }
@@ -380,17 +380,17 @@ fun BackupScreen(
         AlertDialog(
             onDismissRequest = { importedM3uUri = null },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            title = { Text("Importer la playlist", style = MaterialTheme.typography.headlineSmall) },
+            title = { Text(stringResource(R.string.tools_backup_m3u_dialog_title), style = MaterialTheme.typography.headlineSmall) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
                     Text(
-                        "Les titres seront cherchés dans ta bibliothèque ; ceux qui manquent seront ignorés.",
+                        stringResource(R.string.tools_backup_m3u_dialog_body),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     OutlinedTextField(
                         value = importPlaylistName,
                         onValueChange = { importPlaylistName = it },
-                        label = { Text("Nom de la playlist") },
+                        label = { Text(stringResource(R.string.tools_backup_m3u_name_label)) },
                         singleLine = true,
                         shape = SynxioShape.cardSm,
                         colors = OutlinedTextFieldDefaults.colors(
@@ -408,10 +408,10 @@ fun BackupScreen(
                         importedM3uUri = null
                     },
                     enabled = importPlaylistName.isNotBlank(),
-                ) { Text("Importer") }
+                ) { Text(stringResource(R.string.tools_backup_action_import)) }
             },
             dismissButton = {
-                TextButton(onClick = { importedM3uUri = null }) { Text("Annuler") }
+                TextButton(onClick = { importedM3uUri = null }) { Text(stringResource(R.string.common_action_cancel)) }
             },
         )
     }
@@ -434,10 +434,11 @@ private fun BusyBar(busy: Boolean) {
         enter = expandVertically(Motion.spatial()) + fadeIn(Motion.enter(Motion.SHORT)),
         exit = shrinkVertically(Motion.spatial()) + fadeOut(Motion.exit()),
     ) {
+        val busyLabel = stringResource(R.string.tools_backup_busy)
         val barModifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Space.gutter, vertical = Space.xs)
-            .semantics { contentDescription = "Opération en cours" }
+            .semantics { contentDescription = busyLabel }
         if (reduce) {
             BrandProgressBar(progress = 1f, height = 4.dp, modifier = barModifier)
         } else {
@@ -484,22 +485,22 @@ private fun ExportHero(enabled: Boolean, onExport: () -> Unit, modifier: Modifie
                 Icon(Icons.Rounded.Backup, contentDescription = null, tint = colors.onBrand, modifier = Modifier.size(28.dp))
             }
             Spacer(Modifier.height(Space.lg))
-            Text("EXPORT COMPLET", style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.tools_backup_hero_eyebrow), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(Space.xxs))
             Text(
-                "Tout ton Synxio dans un fichier",
+                stringResource(R.string.tools_backup_hero_title),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() },
             )
             Spacer(Modifier.height(Space.sm))
             Text(
-                "Playlists, favoris, historique, statistiques et réglages dans un fichier JSON, à garder où tu veux.",
+                stringResource(R.string.tools_backup_hero_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(Space.xl))
             BrandButton(
-                text = "Exporter toutes les données",
+                text = stringResource(R.string.tools_backup_export_all),
                 icon = Icons.Rounded.Save,
                 enabled = enabled,
                 onClick = onExport,
@@ -597,7 +598,7 @@ private fun PlaylistChoice(playlist: Playlist, onClick: () -> Unit) {
             .heightIn(min = Space.touchTarget)
             .clip(SynxioShape.cardSm)
             .pressBounce(0.98f)
-            .clickable(onClickLabel = "Exporter", role = Role.Button, onClick = onClick)
+            .clickable(onClickLabel = stringResource(R.string.tools_backup_action_export), role = Role.Button, onClick = onClick)
             .padding(horizontal = Space.sm, vertical = Space.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -619,7 +620,7 @@ private fun PlaylistChoice(playlist: Playlist, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                playlist.songCount.pluralSongs(),
+                songsCount(playlist.songCount),
                 style = MaterialTheme.typography.bodySmall.merge(TabularNumbers),
                 color = scheme.onSurfaceVariant,
             )
@@ -634,9 +635,9 @@ private fun BackupInfoSection() {
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(Space.lg),
     ) {
-        InfoItem(Icons.Rounded.MusicNote, "Contenu", "Playlists, favoris, historique, statistiques et réglages. Pas les fichiers audio.")
-        InfoItem(Icons.Rounded.Save, "Format", "Fichier JSON propre à Synxio, lisible en texte.")
-        InfoItem(Icons.Rounded.Folder, "Emplacement", "Là où tu choisis de l'enregistrer : stockage local, Drive, clé USB…")
+        InfoItem(Icons.Rounded.MusicNote, stringResource(R.string.tools_backup_about_content_title), stringResource(R.string.tools_backup_about_content_body))
+        InfoItem(Icons.Rounded.Save, stringResource(R.string.tools_backup_about_format_title), stringResource(R.string.tools_backup_about_format_body))
+        InfoItem(Icons.Rounded.Folder, stringResource(R.string.tools_backup_about_location_title), stringResource(R.string.tools_backup_about_location_body))
     }
 }
 
@@ -666,31 +667,31 @@ private fun BackupInfoDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         icon = { Icon(Icons.Rounded.Restore, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-        title = { Text("Restaurer cette sauvegarde ?", style = MaterialTheme.typography.headlineSmall) },
+        title = { Text(stringResource(R.string.tools_backup_restore_dialog_title), style = MaterialTheme.typography.headlineSmall) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
-                InfoRow("Exportée le", date)
+                InfoRow(stringResource(R.string.tools_backup_info_exported_at), date)
                 InfoDivider()
-                InfoRow("Version", "${info.version}")
+                InfoRow(stringResource(R.string.tools_backup_info_version), "${info.version}")
                 InfoDivider()
-                InfoRow("Playlists", "${info.playlistCount}")
+                InfoRow(stringResource(R.string.tools_backup_group_playlists), "${info.playlistCount}")
                 InfoDivider()
-                InfoRow("Favoris", "${info.favoriteCount}")
+                InfoRow(stringResource(R.string.tools_backup_info_favorites), "${info.favoriteCount}")
                 InfoDivider()
-                InfoRow("Entrées d'historique", "${info.historyCount}")
+                InfoRow(stringResource(R.string.tools_backup_info_history), "${info.historyCount}")
                 Spacer(Modifier.height(Space.xs))
                 Text(
-                    "Tes données actuelles seront remplacées par celles du fichier.",
+                    stringResource(R.string.tools_backup_restore_dialog_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirmImport(info.uri) }) { Text("Restaurer") }
+            TextButton(onClick = { onConfirmImport(info.uri) }) { Text(stringResource(R.string.tools_backup_action_restore)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Annuler") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_action_cancel)) }
         },
     )
 }

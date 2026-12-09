@@ -1,5 +1,7 @@
 package fr.synxio.player.ui.screens
 
+import fr.synxio.player.core.util.AppLocale
+import fr.synxio.player.R
 import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.app.Activity
@@ -150,13 +152,13 @@ private fun RunContent(viewModel: AppViewModel, onExit: () -> Unit) {
                 colors = synxioTopBarColors(),
                 title = {
                     Column {
-                        Text("COURSE AU TEMPO", style = EyebrowTextStyle, color = scheme.primary)
-                        Text("Au rythme de tes pas", style = MaterialTheme.typography.headlineSmall, color = scheme.onSurface)
+                        Text(stringResource(R.string.player_run_eyebrow), style = EyebrowTextStyle, color = scheme.primary)
+                        Text(stringResource(R.string.player_run_title), style = MaterialTheme.typography.headlineSmall, color = scheme.onSurface)
                     }
                 },
                 navigationIcon = {
                     IconButton(onClick = onExit, modifier = Modifier.size(Space.touchTarget)) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour, la course continue", tint = scheme.onSurface)
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.player_run_back), tint = scheme.onSurface)
                     }
                 },
             )
@@ -182,7 +184,7 @@ private fun RunContent(viewModel: AppViewModel, onExit: () -> Unit) {
                 Spacer(Modifier.height(Space.lg))
             } else if (state.sensorMissing) {
                 Text(
-                    "Pas de podomètre sur cet appareil : choisis ta cadence ci-dessous.",
+                    stringResource(R.string.player_run_no_sensor_long),
                     style = MaterialTheme.typography.bodyLarge,
                     color = scheme.onSurface.copy(alpha = 0.78f),
                     textAlign = TextAlign.Center,
@@ -205,7 +207,7 @@ private fun RunContent(viewModel: AppViewModel, onExit: () -> Unit) {
             Spacer(Modifier.height(Space.xxl))
 
             BrandButton(
-                text = "Arrêter",
+                text = stringResource(R.string.player_run_stop),
                 icon = Icons.Rounded.Stop,
                 onClick = {
                     haptics.confirm()
@@ -224,22 +226,25 @@ private fun RunContent(viewModel: AppViewModel, onExit: () -> Unit) {
 private fun CadenceDisplay(state: RunState, granted: Boolean) {
     val scheme = MaterialTheme.colorScheme
     val cadence = state.cadence.roundToInt()
+    val cadenceDescription =
+        if (cadence > 0) stringResource(R.string.player_run_cadence_spoken, cadence)
+        else stringResource(R.string.player_run_cadence_unknown)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("CADENCE", style = EyebrowTextStyle, color = scheme.primary)
+        Text(stringResource(R.string.player_run_cadence_eyebrow), style = EyebrowTextStyle, color = scheme.primary)
         Text(
             text = if (cadence > 0) "$cadence" else "—",
             style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.ExtraBold).merge(TabularNumbers),
             color = scheme.onSurface,
-            modifier = Modifier.semantics { contentDescription = if (cadence > 0) "$cadence pas par minute" else "Cadence inconnue" },
+            modifier = Modifier.semantics { contentDescription = cadenceDescription },
         )
-        Text("pas / min", style = MaterialTheme.typography.titleMedium, color = scheme.onSurface.copy(alpha = 0.78f))
+        Text(stringResource(R.string.player_run_cadence_unit), style = MaterialTheme.typography.titleMedium, color = scheme.onSurface.copy(alpha = 0.78f))
         Spacer(Modifier.height(Space.xs))
         val hint = when {
-            !granted -> "Podomètre non autorisé"
-            state.sensorMissing -> "Pas de podomètre"
-            cadence == 0 -> "Marche ou cours quelques secondes…"
-            state.stable -> "Cadence stable"
-            else -> "Ça se cale…"
+            !granted -> stringResource(R.string.player_run_hint_denied)
+            state.sensorMissing -> stringResource(R.string.player_run_hint_no_sensor)
+            cadence == 0 -> stringResource(R.string.player_run_hint_start)
+            state.stable -> stringResource(R.string.player_run_hint_stable)
+            else -> stringResource(R.string.player_run_hint_settling)
         }
         Text(hint, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurface.copy(alpha = 0.78f), textAlign = TextAlign.Center)
     }
@@ -253,24 +258,23 @@ private fun PermissionCard(permanentlyDenied: Boolean, onAsk: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.DirectionsRun, contentDescription = null, tint = scheme.primary)
                 Spacer(Modifier.size(Space.sm))
-                Text("Compter tes pas", style = MaterialTheme.typography.titleLarge, color = scheme.onSurface)
+                Text(stringResource(R.string.player_run_permission_title), style = MaterialTheme.typography.titleLarge, color = scheme.onSurface)
             }
             Spacer(Modifier.height(Space.sm))
             Text(
-                "Synxio lit le podomètre du téléphone pour suivre ta cadence : sans localisation, " +
-                    "rien n'est enregistré. Sans cette autorisation, choisis ta cadence à la main.",
+                stringResource(R.string.player_run_permission_body),
                 style = MaterialTheme.typography.bodyLarge,
                 color = scheme.onSurface.copy(alpha = 0.86f),
             )
             Spacer(Modifier.height(Space.md))
             if (permanentlyDenied) {
                 Text(
-                    "Autorisation refusée : active « Activité physique » dans les réglages de l'app.",
+                    stringResource(R.string.player_run_permission_denied),
                     style = MaterialTheme.typography.bodyMedium,
                     color = scheme.onSurface.copy(alpha = 0.78f),
                 )
             } else {
-                GlassButton(text = "Autoriser", onClick = onAsk, icon = Icons.Rounded.DirectionsRun)
+                GlassButton(text = stringResource(R.string.player_run_permission_allow), onClick = onAsk, icon = Icons.Rounded.DirectionsRun)
             }
         }
     }
@@ -289,19 +293,20 @@ private fun TargetCard(
     val target = state.target
     GlassCard(modifier = Modifier.fillMaxWidth()) {
         Column {
-            Text("CIBLE", style = EyebrowTextStyle, color = scheme.primary)
+            Text(stringResource(R.string.player_run_target_eyebrow), style = EyebrowTextStyle, color = scheme.primary)
             Spacer(Modifier.height(Space.xxs))
             Text(
-                text = if (target.hasTarget) "${target.bpm.roundToInt()} BPM" else "en attente",
+                text = if (target.hasTarget) stringResource(R.string.player_run_bpm, target.bpm.roundToInt())
+                else stringResource(R.string.player_run_target_waiting),
                 style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold).merge(TabularNumbers),
                 color = scheme.onSurface,
             )
             Text(
                 text = when {
-                    target.locked -> "Verrouillée : la musique garde ce tempo"
-                    !followAvailable -> "Choisis une cadence ci-dessous"
-                    target.hasTarget -> "Suit ta cadence quand elle est stable"
-                    else -> "Se fixera sur ta cadence dès qu'elle sera stable"
+                    target.locked -> stringResource(R.string.player_run_target_locked)
+                    !followAvailable -> stringResource(R.string.player_run_target_choose)
+                    target.hasTarget -> stringResource(R.string.player_run_target_following)
+                    else -> stringResource(R.string.player_run_target_pending)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = scheme.onSurface.copy(alpha = 0.78f),
@@ -314,7 +319,7 @@ private fun TargetCard(
                 }
                 Spacer(Modifier.height(Space.sm))
             }
-            Text("VERROUILLER À", style = EyebrowTextStyle, color = scheme.onSurface.copy(alpha = 0.7f))
+            Text(stringResource(R.string.player_run_lock_eyebrow), style = EyebrowTextStyle, color = scheme.onSurface.copy(alpha = 0.7f))
             Spacer(Modifier.height(Space.xs))
             Row(horizontalArrangement = Arrangement.spacedBy(Space.sm), modifier = Modifier.fillMaxWidth()) {
                 for (preset in RunPresets) {
@@ -328,7 +333,7 @@ private fun TargetCard(
             if (state.cadence > 0f) {
                 Spacer(Modifier.height(Space.sm))
                 LumenChip(
-                    label = "Ma cadence (${state.cadence.roundToInt()})",
+                    label = stringResource(R.string.player_run_my_cadence, state.cadence.roundToInt()),
                     selected = target.locked && target.bpm == state.cadence.roundToInt().toFloat(),
                     onClick = onLockToCadence,
                     icon = Icons.Rounded.DirectionsRun,
@@ -343,11 +348,11 @@ private fun TargetCard(
 private fun NowAndNext(state: RunState, currentTitle: String?, currentArtist: String?) {
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth()) {
-        Text("EN COURS", style = EyebrowTextStyle, color = scheme.primary)
+        Text(stringResource(R.string.player_run_now_eyebrow), style = EyebrowTextStyle, color = scheme.primary)
         Spacer(Modifier.height(Space.xs))
         if (currentTitle == null) {
             Text(
-                "Aucune lecture : la course lancera un titre dès qu'une cible sera connue.",
+                stringResource(R.string.player_run_now_empty),
                 style = MaterialTheme.typography.bodyLarge,
                 color = scheme.onSurface.copy(alpha = 0.78f),
             )
@@ -355,23 +360,23 @@ private fun NowAndNext(state: RunState, currentTitle: String?, currentArtist: St
             TrackLine(currentTitle, currentArtist, state.currentBpm, state.currentSpeed)
         }
         Spacer(Modifier.height(Space.lg))
-        Text("ENSUITE", style = EyebrowTextStyle, color = scheme.primary)
+        Text(stringResource(R.string.player_up_next_eyebrow), style = EyebrowTextStyle, color = scheme.primary)
         Spacer(Modifier.height(Space.xs))
         val nextTitle = state.nextTitle
         when {
             nextTitle != null -> TrackLine(nextTitle, state.nextArtist, state.nextBpm, state.nextSpeed)
             !state.target.hasTarget -> Text(
-                "Dès que la cible sera connue.",
+                stringResource(R.string.player_run_next_pending),
                 style = MaterialTheme.typography.bodyLarge,
                 color = scheme.onSurface.copy(alpha = 0.78f),
             )
             state.noMatch -> Text(
-                "Aucun titre à ce tempo dans ta bibliothèque analysée : la file continue normalement.",
+                stringResource(R.string.player_run_next_no_match),
                 style = MaterialTheme.typography.bodyLarge,
                 color = scheme.onSurface.copy(alpha = 0.78f),
             )
             else -> Text(
-                "Recherche d'un titre…",
+                stringResource(R.string.player_run_next_searching),
                 style = MaterialTheme.typography.bodyLarge,
                 color = scheme.onSurface.copy(alpha = 0.78f),
             )
@@ -392,13 +397,14 @@ private fun TrackLine(title: String, artist: String?, bpm: Float?, speed: Float)
         Spacer(Modifier.size(Space.sm))
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = bpm?.let { "${it.roundToInt()} BPM" } ?: "BPM inconnu",
+                text = if (bpm != null) stringResource(R.string.player_run_bpm, bpm.roundToInt())
+                else stringResource(R.string.player_run_bpm_unknown),
                 style = MaterialTheme.typography.titleMedium.merge(TabularNumbers),
                 color = scheme.onSurface,
             )
             if (speed != 1f) {
                 Text(
-                    text = String.format(Locale.FRANCE, "×%.2f", speed),
+                    text = String.format(AppLocale.current(), "×%.2f", speed),
                     style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers),
                     color = scheme.primary,
                 )

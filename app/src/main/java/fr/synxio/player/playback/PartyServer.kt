@@ -12,6 +12,20 @@ import java.security.SecureRandom
 import java.util.Base64
 
 /**
+ * Textes de la page web, résolus par l'appelant dans la langue de l'app : le serveur n'a pas
+ * de `Context`. [languageTag] renseigne l'attribut `lang` de la page.
+ */
+data class PartyTexts(
+    val languageTag: String,
+    val idleTitle: String,
+    val idleArtist: String,
+    val waitingTitle: String,
+    val live: String,
+    val paused: String,
+    val footer: String,
+)
+
+/**
  * Page web « Synxio Party » servie aux invités du même réseau local.
  *
  * Sécurité :
@@ -24,6 +38,7 @@ import java.util.Base64
  * L'URL complète (avec jeton) est publiée dans [activeUrl] pour l'écran Party (QR code).
  */
 class PartyServer(
+    private val texts: PartyTexts,
     port: Int = DEFAULT_PORT,
     private val bindAddress: String = NetworkUtils.findLanIpv4Address() ?: LOOPBACK,
 ) : NanoHTTPD(bindAddress, port) {
@@ -78,8 +93,8 @@ class PartyServer(
 
     private fun statusResponse(): Response {
         val json = JSONObject()
-        json.put("title", currentSong?.title ?: "Aucune lecture")
-        json.put("artist", currentSong?.displayArtist ?: "En attente")
+        json.put("title", currentSong?.title ?: texts.idleTitle)
+        json.put("artist", currentSong?.displayArtist ?: texts.idleArtist)
         json.put("album", currentSong?.displayAlbum ?: "")
         val estimatedPosition = if (isPlaying) currentPosition + (System.currentTimeMillis() - lastUpdate) else currentPosition
         json.put("position", estimatedPosition.coerceAtLeast(0L))
@@ -92,9 +107,12 @@ class PartyServer(
 
     private fun pageHtml(): String {
         // Interface web moderne et immersive pour les invités
+        val idleTitleJs = JSONObject.quote(texts.idleTitle)
+        val liveJs = JSONObject.quote(texts.live)
+        val pausedJs = JSONObject.quote(texts.paused)
         return """
             <!DOCTYPE html>
-            <html lang="fr">
+            <html lang="${escapeHtml(texts.languageTag)}">
             <head>
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -249,7 +267,7 @@ class PartyServer(
                 <div class="party-container">
                     <div class="live-badge">
                         <span class="dot" id="live-dot"></span>
-                        <span id="live-text">SYNXIOPARTY • EN DIRECT</span>
+                        <span id="live-text">${escapeHtml(texts.live)}</span>
                     </div>
 
                     <div class="artwork-disc spinning" id="disc">
@@ -258,7 +276,7 @@ class PartyServer(
                         </div>
                     </div>
 
-                    <h1 id="title">En attente de lecture…</h1>
+                    <h1 id="title">${escapeHtml(texts.waitingTitle)}</h1>
                     <h2 id="artist">Synxio Media Player</h2>
                     <p class="album" id="album"></p>
 
@@ -270,7 +288,7 @@ class PartyServer(
                         <span id="total-time">0:00</span>
                     </div>
 
-                    <p class="footer">Partagé depuis Synxio Player</p>
+                    <p class="footer">${escapeHtml(texts.footer)}</p>
                 </div>
 
                 <script>
@@ -287,7 +305,7 @@ class PartyServer(
                             const res = await fetch('/$token/api/status', { cache: 'no-store' });
                             const data = await res.json();
 
-                            document.getElementById('title').innerText = data.title || "Aucune lecture";
+                            document.getElementById('title').innerText = data.title || $idleTitleJs;
                             document.getElementById('artist').innerText = data.artist || "";
                             document.getElementById('album').innerText = data.album || "";
 
@@ -298,11 +316,11 @@ class PartyServer(
                             if (data.playing) {
                                 disc.classList.add('spinning');
                                 dot.classList.remove('paused');
-                                liveText.innerText = "SYNXIOPARTY • EN DIRECT";
+                                liveText.innerText = $liveJs;
                             } else {
                                 disc.classList.remove('spinning');
                                 dot.classList.add('paused');
-                                liveText.innerText = "EN PAUSE";
+                                liveText.innerText = $pausedJs;
                             }
 
                             if (data.duration > 0) {
@@ -345,9 +363,9 @@ class PartyServer(
         val startFailed: StateFlow<Boolean> = _startFailed.asStateFlow()
 
         /** Démarre sur le premier port libre à partir de [DEFAULT_PORT] ; null si tous sont pris. */
-        fun startOnFreePort(): PartyServer? {
+        fun startOnFreePort(texts: PartyTexts): PartyServer? {
             for (port in DEFAULT_PORT until DEFAULT_PORT + PORT_ATTEMPTS) {
-                val server = runCatching { PartyServer(port).apply { start() } }
+                val server = runCatching { PartyServer(texts, port).apply { start() } }
                     .onFailure { android.util.Log.w("PartyServer", "Port $port unavailable", it) }
                     .getOrNull()
                 if (server != null) {
@@ -360,6 +378,17 @@ class PartyServer(
         }
 
         private const val PORT_ATTEMPTS = 5
+
+        /** Texte inséré dans le HTML de la page : les caractères actifs sont neutralisés. */
+        internal fun escapeHtml(text: String): String = buildString(text.length) {
+            for (c in text) when (c) {
+                '&' -> append("&amp;")
+                '<' -> append("&lt;")
+                '>' -> append("&gt;")
+                // Guillemet droit, par son code : un littéral de caractère tromperait le compteur de textes.
+                else -> if (c.code == 34) append("&quot;") else append(c)
+            }
+        }
 
         private val random = SecureRandom()
 

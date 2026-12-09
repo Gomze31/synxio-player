@@ -1,7 +1,7 @@
 package fr.synxio.player.playback
 
+import fr.synxio.player.R
 import fr.synxio.player.core.util.fuzzyScore
-import fr.synxio.player.core.util.asLongDuration
 import fr.synxio.player.core.util.normalizeForSearch
 import fr.synxio.player.data.db.PlayStatEntity
 import fr.synxio.player.data.db.PodcastProgressEntity
@@ -221,22 +221,24 @@ data class BrowseQueue(
 
 /** Ce qu'une action du menu contextuel demande au service, avec le message à afficher. */
 sealed interface AutoAction {
-    val message: String
+    /** Ressource du message de confirmation ; le service la résout dans la langue de l'app. */
+    val messageRes: Int
 
     data class SetFavorite(val song: Song, val favorite: Boolean) : AutoAction {
-        override val message: String get() = if (favorite) "Ajouté aux favoris" else "Retiré des favoris"
+        override val messageRes: Int
+            get() = if (favorite) R.string.playback_auto_message_favorite_added else R.string.playback_auto_message_favorite_removed
     }
 
     data class PlayNext(val songs: List<Song>) : AutoAction {
-        override val message: String get() = "Sera lu ensuite"
+        override val messageRes: Int get() = R.string.playback_auto_message_play_next
     }
 
     data class AddToQueue(val songs: List<Song>) : AutoAction {
-        override val message: String get() = "Ajouté à la file"
+        override val messageRes: Int get() = R.string.playback_auto_message_added_to_queue
     }
 
     data class Shuffle(val songs: List<Song>) : AutoAction {
-        override val message: String get() = "Lecture aléatoire"
+        override val messageRes: Int get() = R.string.playback_auto_shuffle
     }
 }
 
@@ -257,10 +259,16 @@ class BrowseTree(
     private val texts: UiTextResolver,
 ) {
 
+    private fun text(id: Int, vararg args: Any): String = texts.resolve(UiText.Res(id, args.toList()))
+
+    private fun counted(id: Int, quantity: Int): String = texts.resolve(UiText.Plural(id, quantity))
+
+    private fun titles(count: Int): String = counted(R.plurals.common_songs_count, count)
+
     fun root(): List<BrowseNode> = listOf(
-        BrowseNode(BrowseIds.TAB_HOME, "Pour toi", kind = NodeKind.FOLDER, art = NodeArt.Icon(BrowseIcon.HOME),
+        BrowseNode(BrowseIds.TAB_HOME, text(R.string.playback_auto_for_you), kind = NodeKind.FOLDER, art = NodeArt.Icon(BrowseIcon.HOME),
             browsableStyle = ChildStyle.CATEGORY_LIST, playableStyle = ChildStyle.LIST),
-        BrowseNode(BrowseIds.TAB_LIBRARY, "Bibliothèque", kind = NodeKind.FOLDER, art = NodeArt.Icon(BrowseIcon.LIBRARY),
+        BrowseNode(BrowseIds.TAB_LIBRARY, text(R.string.playback_auto_library), kind = NodeKind.FOLDER, art = NodeArt.Icon(BrowseIcon.LIBRARY),
             browsableStyle = ChildStyle.CATEGORY_LIST, playableStyle = ChildStyle.LIST),
         BrowseNode(BrowseIds.TAB_PLAYLISTS, "Playlists", kind = NodeKind.FOLDER, art = NodeArt.Icon(BrowseIcon.PLAYLISTS),
             browsableStyle = ChildStyle.GRID, playableStyle = ChildStyle.LIST),
@@ -377,23 +385,23 @@ class BrowseTree(
         val results = source.search(q, SEARCH_LIMIT)
         val parent = BrowseIds.SEARCH_PREFIX + q
 
-        val artists = results.artists.take(5).map { artistNode(it).copy(groupTitle = "Artistes") to fuzzyScore(it.name, q) }
+        val artists = results.artists.take(5).map { artistNode(it).copy(groupTitle = text(R.string.playback_auto_artists)) to fuzzyScore(it.name, q) }
         val playlists = matchingPlaylists(q).take(5).map { playlistNode(it).copy(groupTitle = "Playlists") to fuzzyScore(it.name, q) }
         val exact = (artists + playlists).filter { it.second >= EXACT_SCORE }.map { it.first }
         val albums = results.albums.take(8).map { albumNode(it).copy(groupTitle = "Albums") }
         val mixes = source.dailyMixes.filter { it.songs.isNotEmpty() && fuzzyScore(texts.resolve(it.title), q) >= MATCH_SCORE }.take(3)
-            .map { mixNode(it).copy(groupTitle = "Mixs") }
-        val listening = books().filter { fuzzyScore(it.title, q) >= MATCH_SCORE }.take(3).map { it.copy(groupTitle = "Livres et podcasts") } +
+            .map { mixNode(it).copy(groupTitle = text(R.string.playback_auto_mixes)) }
+        val listening = books().filter { fuzzyScore(it.title, q) >= MATCH_SCORE }.take(3).map { it.copy(groupTitle = text(R.string.playback_auto_books_and_podcasts)) } +
             source.podcasts.filter { fuzzyScore(it.title.cleanTitle(), q) >= MATCH_SCORE }.take(3)
-                .map { episodeNode(BrowseIds.CAT_PODCASTS, it).copy(groupTitle = "Livres et podcasts") }
+                .map { episodeNode(BrowseIds.CAT_PODCASTS, it).copy(groupTitle = text(R.string.playback_auto_books_and_podcasts)) }
         val radios = source.radios.filter { fuzzyScore(it.name, q) >= MATCH_SCORE }.take(5)
             .map { radioNode(it).copy(groupTitle = "Radios") }
-        val songs = results.songs.take(SEARCH_LIMIT).map { songNode(parent, it).copy(groupTitle = "Titres") }
+        val songs = results.songs.take(SEARCH_LIMIT).map { songNode(parent, it).copy(groupTitle = text(R.string.playback_auto_songs)) }
 
         val intent = VoiceInterpreter.interpret(q.normalizeForSearch(), VoiceRequest(q), currentYear(), vocabulary())
         val playAll = if (intent.years != null || intent.rules != null || bestGenre(q) != null) {
             songsOf(BrowseIds.SEARCH_ALL_PREFIX + q)?.let { all ->
-                listOf(BrowseNode(BrowseIds.SEARCH_ALL_PREFIX + q, "Tout lire", titles(all.size), NodeKind.FOLDER_PLAYABLE,
+                listOf(BrowseNode(BrowseIds.SEARCH_ALL_PREFIX + q, text(R.string.playback_auto_play_all), titles(all.size), NodeKind.FOLDER_PLAYABLE,
                     NodeArt.Icon(BrowseIcon.SHUFFLE), playableStyle = ChildStyle.LIST, actions = CONTAINER_ACTIONS))
             }.orEmpty()
         } else emptyList()
@@ -499,39 +507,39 @@ class BrowseTree(
         // Reprendre : un livre ou un podcast entamé, puis la file laissée au dernier arrêt.
         val resumable = continueListening()
         if (resumable.isNotEmpty()) {
-            add(BrowseNode(BrowseIds.CAT_CONTINUE, "Continuer l'écoute", resumable.first().node.title,
-                NodeKind.FOLDER, NodeArt.Icon(BrowseIcon.RESUME), playableStyle = ChildStyle.LIST, groupTitle = GROUP_RESUME))
+            add(BrowseNode(BrowseIds.CAT_CONTINUE, text(R.string.playback_auto_continue_listening), resumable.first().node.title,
+                NodeKind.FOLDER, NodeArt.Icon(BrowseIcon.RESUME), playableStyle = ChildStyle.LIST, groupTitle = text(GROUP_RESUME)))
         }
         source.lastQueue?.takeIf { it.songs.isNotEmpty() }?.let { queue ->
             val current = queue.songs[queue.startIndex.coerceIn(0, queue.songs.lastIndex)]
-            add(BrowseNode(BrowseIds.LAST_QUEUE, "Dernière file", "${current.title.cleanTitle()} · ${titles(queue.songs.size)}",
-                NodeKind.ACTION, NodeArt.OfSong(current), groupTitle = GROUP_RESUME))
+            add(BrowseNode(BrowseIds.LAST_QUEUE, text(R.string.playback_auto_last_queue), "${current.title.cleanTitle()} · ${titles(queue.songs.size)}",
+                NodeKind.ACTION, NodeArt.OfSong(current), groupTitle = text(GROUP_RESUME)))
         }
 
         // Pour toi : mixs du jour et souvenirs, en tuiles.
-        addAll(source.dailyMixes.filter { it.songs.isNotEmpty() }.map { mixNode(it).copy(groupTitle = GROUP_FOR_YOU) })
-        addAll(source.memories.filter { it.songs.isNotEmpty() }.map { memoryNode(it).copy(groupTitle = GROUP_FOR_YOU) })
+        addAll(source.dailyMixes.filter { it.songs.isNotEmpty() }.map { mixNode(it).copy(groupTitle = text(GROUP_FOR_YOU)) })
+        addAll(source.memories.filter { it.songs.isNotEmpty() }.map { memoryNode(it).copy(groupTitle = text(GROUP_FOR_YOU)) })
 
         // Raccourcis.
         if (source.songs.isNotEmpty()) {
-            add(BrowseNode(BrowseIds.SHUFFLE_ALL, "Lecture aléatoire", titles(source.songs.size),
-                NodeKind.ACTION, NodeArt.Icon(BrowseIcon.SHUFFLE), groupTitle = GROUP_SHORTCUTS))
+            add(BrowseNode(BrowseIds.SHUFFLE_ALL, text(R.string.playback_auto_shuffle), titles(source.songs.size),
+                NodeKind.ACTION, NodeArt.Icon(BrowseIcon.SHUFFLE), groupTitle = text(GROUP_SHORTCUTS)))
         }
-        category(BrowseIds.CAT_FAVORITES, "Favoris", source.favorites, BrowseIcon.FAVORITES, GROUP_SHORTCUTS)
+        category(BrowseIds.CAT_FAVORITES, text(R.string.playback_auto_favorites), source.favorites, BrowseIcon.FAVORITES, GROUP_SHORTCUTS)
         surprise()?.let { songs ->
-            add(BrowseNode(BrowseIds.SURPRISE, "Surprends-moi", titles(songs.size),
-                NodeKind.ACTION, NodeArt.Icon(BrowseIcon.SHUFFLE), groupTitle = GROUP_SHORTCUTS))
+            add(BrowseNode(BrowseIds.SURPRISE, text(R.string.playback_auto_surprise), titles(songs.size),
+                NodeKind.ACTION, NodeArt.Icon(BrowseIcon.SHUFFLE), groupTitle = text(GROUP_SHORTCUTS)))
         }
 
         // Récents.
-        category(BrowseIds.CAT_RECENTLY_PLAYED, "Écoutés récemment", source.recentlyPlayed, BrowseIcon.HISTORY, GROUP_RECENT)
-        category(BrowseIds.CAT_RECENT, "Ajoutés récemment", source.recentlyAdded, BrowseIcon.NEW, GROUP_RECENT)
-        category(BrowseIds.CAT_MOST_PLAYED, "Les plus écoutés", source.mostPlayed, BrowseIcon.MOST_PLAYED, GROUP_RECENT)
+        category(BrowseIds.CAT_RECENTLY_PLAYED, text(R.string.playback_auto_recently_played), source.recentlyPlayed, BrowseIcon.HISTORY, GROUP_RECENT)
+        category(BrowseIds.CAT_RECENT, text(R.string.playback_auto_recently_added), source.recentlyAdded, BrowseIcon.NEW, GROUP_RECENT)
+        category(BrowseIds.CAT_MOST_PLAYED, text(R.string.playback_auto_most_played), source.mostPlayed, BrowseIcon.MOST_PLAYED, GROUP_RECENT)
     }
 
-    private fun MutableList<BrowseNode>.category(id: String, title: String, songs: List<Song>, icon: BrowseIcon, group: String) {
+    private fun MutableList<BrowseNode>.category(id: String, title: String, songs: List<Song>, icon: BrowseIcon, group: Int) {
         if (songs.isEmpty()) return
-        add(BrowseNode(id, title, titles(songs.size), NodeKind.FOLDER, NodeArt.Icon(icon), playableStyle = ChildStyle.LIST, groupTitle = group))
+        add(BrowseNode(id, title, titles(songs.size), NodeKind.FOLDER, NodeArt.Icon(icon), playableStyle = ChildStyle.LIST, groupTitle = text(group)))
     }
 
     /**
@@ -563,24 +571,24 @@ class BrowseTree(
         if (source.songs.isNotEmpty()) addAll(musicCategories())
         val books = source.audiobooks.groupBy { it.folderPath }
         if (books.isNotEmpty()) {
-            add(BrowseNode(BrowseIds.CAT_AUDIOBOOKS, "Livres audio", plural(books.size, "livre"), NodeKind.FOLDER,
+            add(BrowseNode(BrowseIds.CAT_AUDIOBOOKS, text(R.string.playback_auto_audiobooks), counted(R.plurals.playback_auto_books_count, books.size), NodeKind.FOLDER,
                 NodeArt.Icon(BrowseIcon.BOOKS), browsableStyle = ChildStyle.LIST))
         }
         if (source.podcasts.isNotEmpty()) {
-            add(BrowseNode(BrowseIds.CAT_PODCASTS, "Podcasts", plural(source.podcasts.size, "épisode"), NodeKind.FOLDER,
+            add(BrowseNode(BrowseIds.CAT_PODCASTS, "Podcasts", counted(R.plurals.playback_auto_episodes_count, source.podcasts.size), NodeKind.FOLDER,
                 NodeArt.Icon(BrowseIcon.PODCASTS), playableStyle = ChildStyle.LIST))
         }
     }
 
     private fun musicCategories(): List<BrowseNode> {
         return listOf(
-            BrowseNode(BrowseIds.CAT_ALBUMS, "Albums", plural(source.albums.size, "album"), NodeKind.FOLDER,
+            BrowseNode(BrowseIds.CAT_ALBUMS, "Albums", counted(R.plurals.common_albums_count, source.albums.size), NodeKind.FOLDER,
                 NodeArt.Icon(BrowseIcon.ALBUMS), browsableStyle = ChildStyle.GRID),
-            BrowseNode(BrowseIds.CAT_ARTISTS, "Artistes", plural(source.artists.size, "artiste"), NodeKind.FOLDER,
+            BrowseNode(BrowseIds.CAT_ARTISTS, text(R.string.playback_auto_artists), counted(R.plurals.playback_auto_artists_count, source.artists.size), NodeKind.FOLDER,
                 NodeArt.Icon(BrowseIcon.ARTISTS), browsableStyle = ChildStyle.GRID),
-            BrowseNode(BrowseIds.CAT_GENRES, "Genres", plural(source.genres.size, "genre"), NodeKind.FOLDER,
+            BrowseNode(BrowseIds.CAT_GENRES, "Genres", counted(R.plurals.playback_auto_genres_count, source.genres.size), NodeKind.FOLDER,
                 NodeArt.Icon(BrowseIcon.GENRES), browsableStyle = ChildStyle.LIST),
-            BrowseNode(BrowseIds.CAT_SONGS, "Tous les titres", titles(source.songs.size), NodeKind.FOLDER,
+            BrowseNode(BrowseIds.CAT_SONGS, text(R.string.playback_auto_all_songs), titles(source.songs.size), NodeKind.FOLDER,
                 NodeArt.Icon(BrowseIcon.SONGS), playableStyle = ChildStyle.LIST),
         )
     }
@@ -589,7 +597,7 @@ class BrowseTree(
         source.playlists.filter { it.songs.isNotEmpty() }.map(::playlistNode)
 
     private fun radios(): List<BrowseNode> = source.radios.map(::radioNode)
-        .ifEmpty { listOf(info("radios", "Aucune radio favorite", "Ajoute des radios en favori dans Synxio")) }
+        .ifEmpty { listOf(info("radios", R.string.playback_auto_radios_empty_title, R.string.playback_auto_radios_empty_subtitle)) }
 
     // --- Catégories -----------------------------------------------------------------
 
@@ -612,7 +620,7 @@ class BrowseTree(
             if (artist.albums.size > 1) {
                 addAll(artist.albums.sortedByDescending { it.year }.map { albumNode(it).copy(groupTitle = "Albums") })
             }
-            addAll(songNodes(parentId, songs).map { it.copy(groupTitle = "Titres") })
+            addAll(songNodes(parentId, songs).map { it.copy(groupTitle = text(R.string.playback_auto_songs)) })
         }
     }
 
@@ -652,7 +660,7 @@ class BrowseTree(
 
     private fun withShuffle(parentId: String, songs: List<Song>): List<BrowseNode> =
         if (songs.size < 3) emptyList()
-        else listOf(BrowseNode(BrowseIds.SHUFFLE_PREFIX + parentId, "Lecture aléatoire", titles(songs.size),
+        else listOf(BrowseNode(BrowseIds.SHUFFLE_PREFIX + parentId, text(R.string.playback_auto_shuffle), titles(songs.size),
             NodeKind.ACTION, NodeArt.Icon(BrowseIcon.SHUFFLE)))
 
     private fun songNodes(parentId: String, songs: List<Song>): List<BrowseNode> = songs.map { songNode(parentId, it) }
@@ -677,7 +685,7 @@ class BrowseTree(
             val node = BrowseNode(
                 BrowseIds.songInContext(BrowseIds.CAT_CONTINUE, file.id), bookName(path),
                 texts.resolve(UiText.Join(listOf(progress.chapterText(), progress.remainingText()))), NodeKind.SONG, NodeArt.OfSong(file),
-                groupTitle = "Livres audio", progress = progress.toProgress(), song = file,
+                groupTitle = text(R.string.playback_auto_audiobooks), progress = progress.toProgress(), song = file,
             )
             Resumable(node, file, BrowseQueue(files, progress.fileIndex, start), progress.lastPlayedSec)
         }
@@ -697,7 +705,9 @@ class BrowseTree(
             val progress = BookProgress.of(files, source.savedPositions)
             BrowseNode(
                 BrowseIds.BOOK_PREFIX + path, bookName(path),
-                progress?.statusText()?.let(texts::resolve) ?: "${plural(files.size, "chapitre")} · ${files.sumOf { it.durationMs }.asLongDuration()}",
+                progress?.statusText()?.let(texts::resolve) ?: texts.resolve(
+                    UiText.Join(listOf(UiText.Plural(R.plurals.book_chapters_count, files.size), UiText.Duration(files.sumOf { it.durationMs })))
+                ),
                 NodeKind.ALBUM, files.firstOrNull()?.let(NodeArt::OfSong), playableStyle = ChildStyle.LIST,
                 progress = progress?.toProgress(),
             )
@@ -727,9 +737,11 @@ class BrowseTree(
     private fun episodeNode(parentId: String, episode: Song): BrowseNode {
         val entry = source.savedPositions[episode.id]
         val state = when (episodeState(entry, episode.durationMs)) {
-            EpisodeState.PLAYED -> "Lu"
-            EpisodeState.IN_PROGRESS -> "encore " +
-                (episode.durationMs - (entry?.positionMs ?: 0L)).coerceAtLeast(0L).asLongDuration()
+            EpisodeState.PLAYED -> text(R.string.playback_auto_episode_played)
+            EpisodeState.IN_PROGRESS -> text(
+                R.string.book_remaining,
+                UiText.Duration((episode.durationMs - (entry?.positionMs ?: 0L)).coerceAtLeast(0L)),
+            )
             EpisodeState.NEW -> null
         }
         val show = episode.album.ifBlank { episode.displayArtist }.cleanTitle()
@@ -762,7 +774,7 @@ class BrowseTree(
 
     private fun artistNode(artist: Artist) = BrowseNode(
         BrowseIds.ARTIST_PREFIX + artist.name, artist.name,
-        if (artist.albumCount > 1) "${plural(artist.albumCount, "album")} · ${titles(artist.songCount)}" else titles(artist.songCount),
+        if (artist.albumCount > 1) "${counted(R.plurals.common_albums_count, artist.albumCount)} · ${titles(artist.songCount)}" else titles(artist.songCount),
         NodeKind.ARTIST, NodeArt.OfArtist(artist), browsableStyle = ChildStyle.GRID, playableStyle = ChildStyle.LIST,
     )
 
@@ -792,19 +804,19 @@ class BrowseTree(
     )
 
     private fun permissionNeeded() = info(
-        "permission", "Autorise l'accès à ta musique", "Ouvre Synxio sur ton téléphone pour donner l'accès",
+        "permission", R.string.playback_auto_permission_title, R.string.playback_auto_permission_subtitle,
     )
 
     private fun emptyFor(parentId: String): BrowseNode = when {
-        !source.hasScanned -> info("loading", "Bibliothèque en cours de chargement", "Encore un instant…")
-        parentId == BrowseIds.TAB_PLAYLISTS -> info("playlists", "Aucune playlist", "Crée une playlist dans Synxio pour la retrouver ici")
-        parentId == BrowseIds.CAT_FAVORITES -> info("favorites", "Aucun favori", "Touche le cœur d'un titre pour l'ajouter")
-        source.songs.isEmpty() -> info("empty", "Aucun titre trouvé", "Ajoute de la musique sur ton téléphone")
-        else -> info("nothing", "Rien à afficher ici", null)
+        !source.hasScanned -> info("loading", R.string.playback_auto_loading_title, R.string.playback_auto_loading_subtitle)
+        parentId == BrowseIds.TAB_PLAYLISTS -> info("playlists", R.string.playback_auto_playlists_empty_title, R.string.playback_auto_playlists_empty_subtitle)
+        parentId == BrowseIds.CAT_FAVORITES -> info("favorites", R.string.playback_auto_favorites_empty_title, R.string.playback_auto_favorites_empty_subtitle)
+        source.songs.isEmpty() -> info("empty", R.string.playback_auto_library_empty_title, R.string.playback_auto_library_empty_subtitle)
+        else -> info("nothing", R.string.playback_auto_nothing_title, null)
     }
 
-    private fun info(key: String, title: String, subtitle: String?) =
-        BrowseNode(BrowseIds.INFO_PREFIX + key, title, subtitle, NodeKind.INFO, NodeArt.Icon(BrowseIcon.INFO))
+    private fun info(key: String, title: Int, subtitle: Int?) =
+        BrowseNode(BrowseIds.INFO_PREFIX + key, text(title), subtitle?.let { text(it) }, NodeKind.INFO, NodeArt.Icon(BrowseIcon.INFO))
 
     // --- Recherche ------------------------------------------------------------------
 
@@ -858,10 +870,11 @@ class BrowseTree(
         private const val SEARCH_LIMIT = 30
         private const val HISTORY_LIMIT = 50
 
-        const val GROUP_RESUME = "Reprendre"
-        const val GROUP_FOR_YOU = "Pour toi"
-        const val GROUP_SHORTCUTS = "Raccourcis"
-        const val GROUP_RECENT = "Récents"
+        /** En-têtes de section de l'accueil : identifiants de ressources, résolus par l'arbre. */
+        val GROUP_RESUME = R.string.playback_auto_group_resume
+        val GROUP_FOR_YOU = R.string.playback_auto_for_you
+        val GROUP_SHORTCUTS = R.string.playback_auto_group_shortcuts
+        val GROUP_RECENT = R.string.playback_auto_group_recent
 
         private const val SURPRISE_SIZE = 50
         private const val SURPRISE_FAVORITES = 30
@@ -872,14 +885,10 @@ class BrowseTree(
         private val CONTAINER_ACTIONS = listOf(AutoKeys.ACTION_PLAY_NEXT, AutoKeys.ACTION_ADD_TO_QUEUE, AutoKeys.ACTION_SHUFFLE)
 
         /**
-         * Libellé du bouton de résolution montré par la voiture quand la bibliothèque est
+         * Ressource du libellé du bouton de résolution montré par la voiture quand la bibliothèque est
          * inaccessible. Un scan en cours n'est pas une erreur : seule la permission compte.
          */
-        fun phoneActionLabel(hasPermission: Boolean): String? =
-            if (hasPermission) null else "Ouvrir Synxio sur le téléphone"
-
-        fun titles(count: Int): String = plural(count, "titre")
-
-        fun plural(count: Int, word: String): String = if (count <= 1) "$count $word" else "$count ${word}s"
+        fun phoneActionLabel(hasPermission: Boolean): Int? =
+            if (hasPermission) null else R.string.playback_auto_open_on_phone
     }
 }

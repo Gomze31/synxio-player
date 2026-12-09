@@ -178,6 +178,10 @@ import fr.synxio.player.ui.viewmodel.AppViewModel
 import fr.synxio.player.ui.viewmodel.UpdateViewModel
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.Lifecycle
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
+import fr.synxio.player.ui.text.resolve
 
 /**
  * Destinations de la barre de navigation basse.
@@ -186,12 +190,12 @@ import androidx.lifecycle.Lifecycle
  * accessibles depuis l'en-tête de la bibliothèque. Libellés courts volontairement :
  * "Bibliothèque" passerait à la ligne sur un écran étroit.
  */
-enum class TopLevel(val route: String, val label: String, val icon: ImageVector) {
-    HOME("home", "Accueil", Icons.Rounded.Home),
-    LIBRARY("library", "Musique", Icons.Rounded.LibraryMusic),
-    SEARCH("search", "Recherche", Icons.Rounded.Search),
-    RADIOS("radios", "Radios", Icons.Rounded.Radio),
-    SETTINGS("settings", "Réglages", Icons.Rounded.Settings),
+enum class TopLevel(val route: String, @StringRes val labelRes: Int, val icon: ImageVector) {
+    HOME("home", R.string.home_nav_home, Icons.Rounded.Home),
+    LIBRARY("library", R.string.home_nav_library, Icons.Rounded.LibraryMusic),
+    SEARCH("search", R.string.home_nav_search, Icons.Rounded.Search),
+    RADIOS("radios", R.string.home_nav_radios, Icons.Rounded.Radio),
+    SETTINGS("settings", R.string.home_nav_settings, Icons.Rounded.Settings),
 }
 
 object Routes {
@@ -421,10 +425,11 @@ private fun MainScaffold(viewModel: AppViewModel, openPlayerRequest: Long, openD
     // Le partage est collecté ici et non dans l'écran du lecteur : la carte doit pouvoir
     // être générée depuis n'importe où, y compris quand le lecteur est replié.
     val context = LocalContext.current
+    val shareChooserTitle = stringResource(R.string.home_share_chooser)
     LaunchedEffect(Unit) {
         viewModel.shareIntents.collect { intent ->
             runCatching {
-                context.startActivity(Intent.createChooser(intent, "Partager"))
+                context.startActivity(Intent.createChooser(intent, shareChooserTitle))
             }.onFailure { android.util.Log.w("ShareCard", "startActivity a échoué", it) }
         }
     }
@@ -472,17 +477,25 @@ private fun MainScaffold(viewModel: AppViewModel, openPlayerRequest: Long, openD
         AlertDialog(
             onDismissRequest = { dismissUpdate = true },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            title = { Text("Mise à jour disponible", style = MaterialTheme.typography.headlineSmall) },
-            text = { Text("La version ${updateState.available?.versionName} est disponible !\n\n${updateState.available?.notes}") },
+            title = { Text(stringResource(R.string.home_update_title), style = MaterialTheme.typography.headlineSmall) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.home_update_message,
+                        updateState.available?.versionName.orEmpty(),
+                        updateState.available?.notes.orEmpty(),
+                    )
+                )
+            },
             confirmButton = {
                 fr.synxio.player.ui.components.BrandButton(
-                    text = "Mettre à jour",
+                    text = stringResource(R.string.home_update_confirm),
                     onClick = { updateViewModel.downloadAndInstall() },
                 )
             },
             dismissButton = {
                 TextButton(onClick = { dismissUpdate = true }) {
-                    Text("Plus tard")
+                    Text(stringResource(R.string.home_update_later))
                 }
             }
         )
@@ -492,10 +505,10 @@ private fun MainScaffold(viewModel: AppViewModel, openPlayerRequest: Long, openD
         AlertDialog(
             onDismissRequest = { },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            title = { Text("Téléchargement…", style = MaterialTheme.typography.headlineSmall) },
+            title = { Text(stringResource(R.string.home_update_downloading_title), style = MaterialTheme.typography.headlineSmall) },
             text = { 
                 Column {
-                    Text("Téléchargement de la mise à jour en cours.")
+                    Text(stringResource(R.string.home_update_downloading_message))
                     Spacer(Modifier.padding(8.dp))
                     fr.synxio.player.ui.components.BrandProgressBar(
                         progress = updateState.progress,
@@ -506,7 +519,7 @@ private fun MainScaffold(viewModel: AppViewModel, openPlayerRequest: Long, openD
             confirmButton = { },
             dismissButton = {
                 TextButton(onClick = { updateViewModel.cancel() }) {
-                    Text("Annuler")
+                    Text(stringResource(R.string.common_action_cancel))
                 }
             }
         )
@@ -889,7 +902,7 @@ private fun NavItem(
         }
         Spacer(Modifier.height(3.dp))
         Text(
-            text = destination.label,
+            text = stringResource(destination.labelRes),
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
@@ -1103,8 +1116,8 @@ private fun AppNavHost(
             SongListScreen(
                 viewModel = viewModel,
                 title = name,
-                subtitle = "Genre",
-                eyebrow = "Genre",
+                subtitle = stringResource(R.string.home_detail_genre),
+                eyebrow = stringResource(R.string.home_detail_genre),
                 songs = genre?.songs.orEmpty(),
                 artworkModel = genre?.artworkUris?.firstOrNull(),
                 onBack = { navController.back() },
@@ -1123,29 +1136,32 @@ private fun AppNavHost(
             val bookProgress by viewModel.bookProgress.collectAsStateWithLifecycle()
             val progress = if (isBook) bookProgress[path] else null
             val resumable = progress != null && progress.started && !progress.finished
+            val bookFallbackLabel = stringResource(R.string.home_detail_book_fallback)
             SongListScreen(
                 viewModel = viewModel,
-                title = folder?.name ?: "Dossier",
+                title = folder?.name ?: stringResource(R.string.home_detail_folder),
                 subtitle = path,
-                eyebrow = if (isBook) "Livre audio" else "Dossier",
+                eyebrow = stringResource(if (isBook) R.string.home_label_audiobook else R.string.home_detail_folder),
                 songs = songs,
                 artworkModel = songs.firstOrNull()?.artworkUri,
                 onBack = { navController.back() },
                 onEditTags = { navController.go(Routes.tags(it)) },
                 showTrackNumbers = isBook,
-                playLabel = if (resumable) "Reprendre" else "Lire",
+                playLabel = stringResource(if (resumable) R.string.home_action_resume else R.string.common_action_play),
                 onPlay = if (isBook) ({ viewModel.resumeBook(songs) }) else null,
                 topBarActions = {
                     if (isBook) {
                         val finished = progress?.finished == true
                         IconButton(
                             onClick = {
-                                viewModel.setPlayed(songs, played = !finished, label = folder?.name ?: "Livre")
+                                viewModel.setPlayed(songs, played = !finished, label = folder?.name ?: bookFallbackLabel)
                             },
                         ) {
                             Icon(
                                 if (finished) Icons.Rounded.RemoveDone else Icons.Rounded.DoneAll,
-                                contentDescription = if (finished) "Marquer le livre comme non lu" else "Marquer le livre comme lu",
+                                contentDescription = stringResource(
+                                    if (finished) R.string.home_book_mark_unplayed else R.string.home_book_mark_played
+                                ),
                             )
                         }
                     }
@@ -1223,9 +1239,9 @@ private fun AppNavHost(
             val smart = remember(smartPlaylists, id) { smartPlaylists.firstOrNull { it.id == id } }
             SongListScreen(
                 viewModel = viewModel,
-                title = smart?.title ?: "Sélection",
-                subtitle = smart?.description ?: "Sélection automatique",
-                eyebrow = "Pour toi",
+                title = smart?.title?.resolve() ?: stringResource(R.string.home_smart_fallback_title),
+                subtitle = smart?.description?.resolve() ?: stringResource(R.string.home_smart_fallback_subtitle),
+                eyebrow = stringResource(R.string.home_section_for_you),
                 songs = smart?.songs.orEmpty(),
                 artworkModel = smart?.artworkUris?.firstOrNull(),
                 onBack = { navController.back() },
@@ -1247,9 +1263,9 @@ private fun AppNavHost(
 
             SongListScreen(
                 viewModel = viewModel,
-                title = rule?.name ?: "Règle",
-                subtitle = "Playlist à règles",
-                eyebrow = "Playlist à règles",
+                title = rule?.name ?: stringResource(R.string.home_rule_fallback_title),
+                subtitle = stringResource(R.string.home_rule_playlist),
+                eyebrow = stringResource(R.string.home_rule_playlist),
                 songs = rule?.songs.orEmpty(),
                 artworkModel = rule?.songs?.distinctBy { it.albumId }?.take(4)?.map { it.artworkUri },
                 onBack = { navController.back() },
@@ -1259,21 +1275,21 @@ private fun AppNavHost(
                 topBarActions = {
                     Box {
                         IconButton(onClick = { menuExpanded = true }) {
-                            Icon(Icons.Rounded.MoreVert, contentDescription = "Options de la règle")
+                            Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.home_rule_options))
                         }
                         DropdownMenu(
                             expanded = menuExpanded,
                             onDismissRequest = { menuExpanded = false },
                         ) {
                             DropdownMenuItem(
-                                text = { Text("Modifier") },
+                                text = { Text(stringResource(R.string.home_action_edit)) },
                                 onClick = {
                                     menuExpanded = false
                                     navController.go(Routes.ruleEditor(id))
                                 },
                             )
                             DropdownMenuItem(
-                                text = { Text("Supprimer") },
+                                text = { Text(stringResource(R.string.common_action_delete)) },
                                 onClick = {
                                     menuExpanded = false
                                     deleting = true
@@ -1288,17 +1304,17 @@ private fun AppNavHost(
                 AlertDialog(
                     onDismissRequest = { deleting = false },
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    title = { Text("Supprimer la règle", style = MaterialTheme.typography.headlineSmall) },
-                    text = { Text("Supprimer « ${rule.name} » ? Cette action ne peut pas être annulée.") },
+                    title = { Text(stringResource(R.string.home_rule_delete_title), style = MaterialTheme.typography.headlineSmall) },
+                    text = { Text(stringResource(R.string.home_rule_delete_message, rule.name)) },
                     confirmButton = {
                         TextButton(onClick = {
                             viewModel.deleteRulePlaylist(rule)
                             deleting = false
                             navController.popBackStack()
-                        }) { Text("Supprimer", color = MaterialTheme.colorScheme.error) }
+                        }) { Text(stringResource(R.string.common_action_delete), color = MaterialTheme.colorScheme.error) }
                     },
                     dismissButton = {
-                        TextButton(onClick = { deleting = false }) { Text("Annuler") }
+                        TextButton(onClick = { deleting = false }) { Text(stringResource(R.string.common_action_cancel)) }
                     },
                 )
             }

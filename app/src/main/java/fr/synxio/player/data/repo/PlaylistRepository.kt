@@ -2,7 +2,10 @@ package fr.synxio.player.data.repo
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
 import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.data.db.PlaylistDao
 import fr.synxio.player.data.db.PlaylistEntity
 import fr.synxio.player.data.db.PlaylistSongEntity
@@ -153,7 +156,11 @@ class PlaylistRepository @Inject constructor(
     suspend fun delete(playlistId: Long) = dao.deletePlaylist(playlistId)
 
     suspend fun duplicate(playlist: Playlist) =
-        create("${playlist.name} (copie)", playlist.songs)
+        create(text(R.string.library_playlist_copy_name, playlist.name), playlist.songs)
+
+    /** Texte dans la langue de l'app : les messages d'échec remontent tels quels à l'écran. */
+    private fun text(@StringRes id: Int, vararg args: Any): String =
+        AppLocale.localized(context).getString(id, *args)
 
     // --- M3U ---------------------------------------------------------------------------
 
@@ -170,7 +177,7 @@ class PlaylistRepository @Inject constructor(
                     out.appendLine("#EXTINF:${song.durationMs / 1000},${song.displayArtist} - ${song.title}")
                     out.appendLine(song.path)
                 }
-            } ?: error("Flux de sortie indisponible")
+            } ?: error(text(R.string.library_m3u_error_output))
             playlist.songs.size
         }
     }
@@ -187,15 +194,15 @@ class PlaylistRepository @Inject constructor(
             // file:// gérés, correspondance stricte sans doublon.
             val bytes = context.contentResolver.openInputStream(source)
                 ?.use { BackupRepository.readCapped(it, M3u8Format.MAX_BYTES) }
-                ?: error("Fichier illisible")
+                ?: error(text(R.string.library_m3u_error_unreadable))
             val parsed = M3u8Format.parse(bytes.toString(Charsets.UTF_8))
-            if (parsed.entries.isEmpty()) error("Ce fichier ne contient aucun titre")
+            if (parsed.entries.isEmpty()) error(text(R.string.library_m3u_error_empty))
 
             val library = musicRepository.library.value
-            if (!library.hasScanned) error("La bibliothèque est encore en cours de chargement, réessaie dans un instant")
+            if (!library.hasScanned) error(text(R.string.library_m3u_error_library_loading))
             val songs = M3u8Format.match(parsed.entries, library.songs)
 
-            if (songs.isEmpty()) error("Aucun titre de cette playlist n'a été trouvé dans ta bibliothèque")
+            if (songs.isEmpty()) error(text(R.string.library_m3u_error_no_match))
             create(uniqueName(parsed.name?.takeIf { it.isNotBlank() } ?: fallbackName), songs)
         }
     }

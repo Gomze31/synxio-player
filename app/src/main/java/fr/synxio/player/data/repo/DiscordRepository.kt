@@ -1,6 +1,10 @@
 package fr.synxio.player.data.repo
 
+import android.content.Context
 import android.util.Log
+import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.core.prefs.SettingsRepository
 import fr.synxio.player.data.model.Song
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +38,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class DiscordRepository @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val http: OkHttpClient,
     private val settings: SettingsRepository,
 ) {
@@ -70,14 +75,14 @@ class DiscordRepository @Inject constructor(
     /** Message de vérification, envoyé depuis les réglages. */
     suspend fun sendTest(url: String): Result<Unit> = withContext(Dispatchers.IO) {
         if (!looksLikeWebhook(url)) {
-            return@withContext Result.failure(IllegalArgumentException("URL de webhook Discord invalide"))
+            return@withContext Result.failure(IllegalArgumentException("Invalid Discord webhook URL"))
         }
         val payload = JSONObject().apply {
-            put("content", "Synxio est bien connecté à ce salon.")
+            put("content", AppLocale.localized(context).getString(R.string.discord_test_message))
             put("username", USERNAME)
         }
         if (post(url, payload)) Result.success(Unit)
-        else Result.failure(IllegalStateException("Discord a refusé le message"))
+        else Result.failure(IllegalStateException("Discord refused the message"))
     }
 
     /**
@@ -87,9 +92,10 @@ class DiscordRepository @Inject constructor(
     fun looksLikeWebhook(url: String): Boolean = DiscordWebhookUrl.isValid(url)
 
     private fun nowPlayingPayload(song: Song): JSONObject {
+        val localized = AppLocale.localized(context)
         val fields = JSONArray().apply {
-            put(field("Artiste", song.displayArtist))
-            put(field("Album", song.displayAlbum))
+            put(field(localized.getString(R.string.discord_embed_artist), song.displayArtist))
+            put(field(localized.getString(R.string.discord_embed_album), song.displayAlbum))
         }
 
         val embed = JSONObject().apply {

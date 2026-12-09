@@ -128,6 +128,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
     private fun notify(context: Context, alarm: AlarmEntity, audible: Boolean = false) {
         val manager = context.getSystemService(NotificationManager::class.java)
+        val localized = AppLocale.localized(context)
         if (audible && manager.getNotificationChannel(FALLBACK_CHANNEL_ID) == null) {
             manager.createNotificationChannel(
                 NotificationChannel(
@@ -149,8 +150,12 @@ class AlarmReceiver : BroadcastReceiver() {
         }
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Réveils", NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "Affichée quand un réveil en musique sonne"
+                NotificationChannel(
+                    CHANNEL_ID,
+                    localized.getString(R.string.playback_alarm_channel_name),
+                    NotificationManager.IMPORTANCE_HIGH,
+                ).apply {
+                    description = localized.getString(R.string.playback_alarm_channel_description)
                     setSound(null, null)
                 }
             )
@@ -162,11 +167,17 @@ class AlarmReceiver : BroadcastReceiver() {
         )
         val notification = NotificationCompat.Builder(context, if (audible) FALLBACK_CHANNEL_ID else CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notif_alarm)
-            .setContentTitle("Réveil · %02d:%02d".format(alarm.hour, alarm.minute))
+            .setContentTitle(
+                localized.getString(R.string.playback_alarm_notification_title, "%02d:%02d".format(alarm.hour, alarm.minute))
+            )
             .setContentText(AppLocale.localized(context).getString(alarm.sourceKind.labelRes))
             .setContentIntent(open)
-            .addAction(0, "Arrêter", action(context, ACTION_STOP, alarm.id))
-            .addAction(0, "Répéter dans $SNOOZE_MINUTES min", action(context, ACTION_SNOOZE, alarm.id))
+            .addAction(0, localized.getString(R.string.playback_action_stop), action(context, ACTION_STOP, alarm.id))
+            .addAction(
+                0,
+                localized.getString(R.string.playback_alarm_action_snooze, SNOOZE_MINUTES),
+                action(context, ACTION_SNOOZE, alarm.id),
+            )
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

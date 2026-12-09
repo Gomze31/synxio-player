@@ -12,13 +12,13 @@ object CrashReportFormatter {
         error: Throwable,
         recentLines: List<String>,
     ): String = buildString {
-        appendLine("=== Synxio Player — rapport de crash ===")
+        appendLine("=== Synxio Player - crash report ===")
         header.forEach { (key, value) -> appendLine("$key: $value") }
         appendLine("Thread: $threadName")
         appendLine()
         appendLine("--- Trace ---")
         appendLine(stackTraceOf(error))
-        appendLine("--- Dernières lignes du journal ---")
+        appendLine("--- Last log lines ---")
         recentLines.forEach { appendLine(it) }
     }
 

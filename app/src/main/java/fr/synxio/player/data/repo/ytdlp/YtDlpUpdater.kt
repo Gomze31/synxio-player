@@ -1,5 +1,9 @@
 package fr.synxio.player.data.repo.ytdlp
 
+import androidx.annotation.StringRes
+import fr.synxio.player.R
+import fr.synxio.player.data.model.UiTextResolver
+import fr.synxio.player.data.model.res
 import java.io.File
 import java.security.MessageDigest
 
@@ -24,6 +28,8 @@ class YtDlpUpdater(
     private val runLibraryUpdate: () -> LibraryOutcome,
     private val installedVersion: () -> String?,
     private val fetchSums: (version: String) -> String?,
+    /** Rédige les motifs de refus dans la langue de l'app ; les tests JVM gardent le faux par défaut. */
+    private val texts: UiTextResolver = UiTextResolver { it.toString() },
 ) {
     enum class LibraryOutcome { UPDATED, ALREADY_UP_TO_DATE }
 
@@ -42,19 +48,19 @@ class YtDlpUpdater(
     fun update(): Result {
         // Reprise après interruption : une sauvegarde restante contient l'ancien binaire sain.
         if (backup.exists() && !restore(binary, backup)) return lostResult()
-        if (!binary.isFile) return Result.Rejected("binaire yt-dlp introuvable")
+        if (!binary.isFile) return Result.Rejected(text(R.string.tools_ytdlp_reason_binary_missing))
         try {
             backup.parentFile?.mkdirs()
             binary.copyTo(backup, overwrite = true)
         } catch (e: Exception) {
             backup.delete()
-            return Result.Rejected("sauvegarde impossible")
+            return Result.Rejected(text(R.string.tools_ytdlp_reason_backup_failed))
         }
 
         val outcome = try {
             runLibraryUpdate()
         } catch (e: Exception) {
-            return reject("mise à jour échouée : ${e.message ?: e.javaClass.simpleName}")
+            return reject(text(R.string.tools_ytdlp_reason_update_failed, e.message ?: e.javaClass.simpleName))
         }
         if (outcome == LibraryOutcome.ALREADY_UP_TO_DATE) {
             backup.delete()
@@ -63,30 +69,30 @@ class YtDlpUpdater(
 
         return try {
             val version = installedVersion()?.takeIf { it.isNotBlank() }
-                ?: return reject("version installée inconnue")
+                ?: return reject(text(R.string.tools_ytdlp_reason_version_unknown))
             val sums = fetchSums(version)
-                ?: return reject("sommes de contrôle inaccessibles pour $version")
+                ?: return reject(text(R.string.tools_ytdlp_reason_sums_unreachable, version))
             val expected = ShaSums.digestFor(sums, binary.name)
-                ?: return reject("aucune somme publiée pour ${binary.name} ($version)")
+                ?: return reject(text(R.string.tools_ytdlp_reason_sum_missing, binary.name, version))
             if (sha256(binary) == expected) {
                 backup.delete()
                 Result.Updated(version)
             } else {
-                reject("somme de contrôle différente ($version)")
+                reject(text(R.string.tools_ytdlp_reason_sum_mismatch, version))
             }
         } catch (e: Exception) {
-            reject("vérification impossible : ${e.message ?: e.javaClass.simpleName}")
+            reject(text(R.string.tools_ytdlp_reason_check_failed, e.message ?: e.javaClass.simpleName))
         }
     }
+
+    private fun text(@StringRes id: Int, vararg args: Any): String = texts.resolve(res(id, *args))
 
     private fun reject(reason: String): Result =
         if (restore(binary, backup)) Result.Rejected(reason) else lostResult()
 
-    private fun lostResult(): Result = Result.Rejected(LOST, lost = true)
+    private fun lostResult(): Result = Result.Rejected(text(R.string.tools_ytdlp_reason_lost), lost = true)
 
     companion object {
-        const val LOST = "restauration impossible : le binaire embarqué est réinstallé"
-
         /**
          * Reprise d'une mise à jour interrompue : si [backup] existe, il contient le dernier
          * binaire sain et repasse par-dessus [binary]. Rend `true` si une reprise a eu lieu

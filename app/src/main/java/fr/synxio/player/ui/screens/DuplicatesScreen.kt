@@ -70,9 +70,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import fr.synxio.player.R
 import fr.synxio.player.core.util.asDuration
-import fr.synxio.player.core.util.asFileSize
 import fr.synxio.player.data.model.Song
+import fr.synxio.player.ui.text.fileSize
+import fr.synxio.player.ui.text.resolve
 import fr.synxio.player.data.repo.DuplicateGroup
 import fr.synxio.player.ui.components.Artwork
 import fr.synxio.player.ui.components.BrandButton
@@ -113,6 +117,7 @@ fun DuplicatesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val reduceMotion = LocalReduceMotion.current
+    val context = LocalContext.current
 
     val deleteLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
@@ -128,7 +133,7 @@ fun DuplicatesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 
     LaunchedEffect(state.message) {
         state.message?.let {
-            snackbar.showSnackbar(it)
+            snackbar.showSnackbar(it.resolve(context))
             viewModel.consumeMessage()
         }
     }
@@ -148,10 +153,10 @@ fun DuplicatesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         topBar = {
             TopAppBar(
                 colors = synxioTopBarColors(),
-                title = { Text("Doublons", style = MaterialTheme.typography.headlineSmall) },
+                title = { Text(stringResource(R.string.tools_duplicates_title), style = MaterialTheme.typography.headlineSmall) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.tools_action_back))
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -179,17 +184,17 @@ fun DuplicatesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 DuplicatesPhase.Intro -> IntroPane(onScan = viewModel::scan)
 
                 DuplicatesPhase.Empty -> EmptyState(
-                    title = "Aucun doublon",
-                    subtitle = "Chaque morceau de ta bibliothèque n'existe qu'en un seul exemplaire.",
+                    title = stringResource(R.string.tools_duplicates_empty_title),
+                    subtitle = stringResource(R.string.tools_duplicates_empty_subtitle),
                     icon = Icons.Rounded.ContentCopy,
-                    actionLabel = "Relancer l'analyse",
+                    actionLabel = stringResource(R.string.tools_action_rescan),
                     onAction = viewModel::scan,
                 )
 
                 DuplicatesPhase.Results -> Column(Modifier.fillMaxSize()) {
                     SummaryHeader(
                         groupCount = state.groups.size,
-                        reclaimable = state.reclaimedBytes.asFileSize(),
+                        reclaimable = fileSize(state.reclaimedBytes),
                     )
 
                     LazyColumn(
@@ -235,7 +240,7 @@ private fun SummaryHeader(groupCount: Int, reclaimable: String) {
         verticalAlignment = Alignment.Bottom,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("GROUPES", style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.tools_duplicates_groups_eyebrow), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
             Text(
                 "$groupCount",
                 style = MaterialTheme.typography.displaySmall.merge(TabularNumbers),
@@ -243,7 +248,7 @@ private fun SummaryHeader(groupCount: Int, reclaimable: String) {
             )
         }
         Column(horizontalAlignment = Alignment.End) {
-            Text("RÉCUPÉRABLE", style = EyebrowTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.tools_duplicates_reclaimable_eyebrow), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
             // Le volume récupérable change à chaque case cochée : chiffres à chasse fixe.
             AnimatedContent(
                 targetState = reclaimable,
@@ -265,9 +270,9 @@ private fun ScanningPane() {
             .padding(horizontal = Space.gutter, vertical = Space.md),
         verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
-        Text("ANALYSE", style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.tools_duplicates_scanning_eyebrow), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
         Text(
-            "Comparaison de la bibliothèque…",
+            stringResource(R.string.tools_duplicates_scanning_title),
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.semantics { heading() },
         )
@@ -315,9 +320,9 @@ private fun IntroPane(onScan: () -> Unit) {
             .padding(horizontal = Space.gutter, vertical = Space.md),
         verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
-        Text("BIBLIOTHÈQUE", style = EyebrowTextStyle, color = scheme.primary)
+        Text(stringResource(R.string.tools_duplicates_intro_eyebrow), style = EyebrowTextStyle, color = scheme.primary)
         Text(
-            "Un morceau, un fichier",
+            stringResource(R.string.tools_duplicates_intro_title),
             style = MaterialTheme.typography.displaySmall,
             modifier = Modifier.semantics { heading() },
         )
@@ -325,25 +330,21 @@ private fun IntroPane(onScan: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
                 IntroLine(
                     icon = Icons.Rounded.Search,
-                    text = "Synxio compare tes fichiers deux à deux : d'abord les copies strictement " +
-                        "identiques (même taille, même durée), puis les morceaux qui portent le même " +
-                        "titre et le même artiste avec une durée concordante.",
+                    text = stringResource(R.string.tools_duplicates_intro_compare),
                 )
                 IntroLine(
                     icon = Icons.Rounded.Verified,
-                    text = "Un live, un remix ou une version radio ont des durées différentes : ils ne " +
-                        "sont jamais regroupés avec l'original.",
+                    text = stringResource(R.string.tools_duplicates_intro_versions),
                 )
                 IntroLine(
                     icon = Icons.Rounded.RestoreFromTrash,
-                    text = "Les fichiers supprimés partent à la corbeille du système : tu as trente " +
-                        "jours pour revenir en arrière.",
+                    text = stringResource(R.string.tools_duplicates_intro_trash),
                 )
             }
         }
         Spacer(Modifier.height(Space.sm))
         BrandButton(
-            text = "Chercher les doublons",
+            text = stringResource(R.string.tools_duplicates_scan_action),
             onClick = onScan,
             icon = Icons.Rounded.Search,
             modifier = Modifier.fillMaxWidth(),
@@ -405,9 +406,9 @@ private fun TrashButton(count: Int, onClick: () -> Unit, modifier: Modifier = Mo
         Spacer(Modifier.width(Space.sm))
         Text(
             text = if (enabled) {
-                "Mettre $count fichier${if (count > 1) "s" else ""} à la corbeille"
+                pluralStringResource(R.plurals.tools_duplicates_trash_action, count, count)
             } else {
-                "Coche les copies à supprimer"
+                stringResource(R.string.tools_duplicates_trash_hint)
             },
             style = MaterialTheme.typography.labelLarge.merge(TabularNumbers),
             color = scheme.onErrorContainer,
@@ -490,6 +491,8 @@ private fun CopyRow(song: Song, isKeeper: Boolean, selected: Boolean, onToggle: 
         Motion.standardOrSnap(reduce, Motion.SHORT),
         label = "copyTint",
     )
+    val keeperState = if (selected) stringResource(R.string.tools_duplicates_keeper_checked)
+    else stringResource(R.string.tools_duplicates_keeper_unchecked)
     Row(
         Modifier
             .fillMaxWidth()
@@ -500,7 +503,7 @@ private fun CopyRow(song: Song, isKeeper: Boolean, selected: Boolean, onToggle: 
             .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onToggle() })
             .then(
                 if (isKeeper) Modifier.semantics {
-                    stateDescription = if (selected) "Cochée, copie à garder" else "Non cochée, copie à garder"
+                    stateDescription = keeperState
                 } else Modifier
             )
             .padding(vertical = Space.xxs),
@@ -529,7 +532,7 @@ private fun CopyRow(song: Song, isKeeper: Boolean, selected: Boolean, onToggle: 
                     Row {
                         Spacer(Modifier.width(Space.sm))
                         Text(
-                            text = "À GARDER",
+                            text = stringResource(R.string.tools_duplicates_keeper_badge),
                             style = EyebrowTextStyle,
                             color = SynxioTheme.colors.onBrand,
                             modifier = Modifier
@@ -542,7 +545,7 @@ private fun CopyRow(song: Song, isKeeper: Boolean, selected: Boolean, onToggle: 
             }
             Text(
                 text = "${song.extension} · ~${song.approxBitrateKbps} kb/s · " +
-                    "${song.sizeBytes.asFileSize()} · ${song.durationMs.asDuration()}",
+                    "${fileSize(song.sizeBytes)} · ${song.durationMs.asDuration()}",
                 style = MaterialTheme.typography.bodySmall.merge(TabularNumbers),
                 color = scheme.onSurfaceVariant,
                 maxLines = 1,

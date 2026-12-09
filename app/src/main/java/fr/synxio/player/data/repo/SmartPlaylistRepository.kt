@@ -1,7 +1,10 @@
 package fr.synxio.player.data.repo
 
+import fr.synxio.player.R
 import fr.synxio.player.data.db.PlayStatEntity
 import fr.synxio.player.data.model.Song
+import fr.synxio.player.data.model.UiText
+import fr.synxio.player.data.model.res
 import fr.synxio.player.di.ApplicationScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,8 +38,8 @@ enum class SmartPlaylistId {
  */
 data class SmartPlaylist(
     val id: SmartPlaylistId,
-    val title: String,
-    val description: String,
+    val title: UiText,
+    val description: UiText,
     val songs: List<Song>,
 ) {
     val songCount: Int get() = songs.size
@@ -84,8 +87,8 @@ class SmartPlaylistRepository @Inject constructor(
     /** Jamais lancés une seule fois. Les plus récents d'abord : ce sont les plus tentants. */
     private fun neverPlayed(songs: List<Song>, stats: Map<Long, PlayStatEntity>) = SmartPlaylist(
         id = SmartPlaylistId.NEVER_PLAYED,
-        title = "Jamais écoutés",
-        description = "Des titres de ta bibliothèque que tu n'as encore jamais lancés",
+        title = res(R.string.library_smart_never_played_title),
+        description = res(R.string.library_smart_never_played_desc),
         songs = songs
             .filter { (stats[it.id]?.playCount ?: 0) == 0 }
             .sortedByDescending { it.dateAddedSec }
@@ -97,8 +100,8 @@ class SmartPlaylistRepository @Inject constructor(
         val cutoff = (System.currentTimeMillis() / 1000) - THIRTY_DAYS_SEC
         return SmartPlaylist(
             id = SmartPlaylistId.FRESH,
-            title = "Arrivés ce mois-ci",
-            description = "Ajoutés à ta bibliothèque depuis moins de 30 jours",
+            title = res(R.string.library_smart_fresh_title),
+            description = res(R.string.library_smart_fresh_desc),
             songs = songs
                 .filter { it.dateAddedSec >= cutoff }
                 .sortedByDescending { it.dateAddedSec }
@@ -111,8 +114,8 @@ class SmartPlaylistRepository @Inject constructor(
         val cutoff = System.currentTimeMillis() - THIRTY_DAYS_MS
         return SmartPlaylist(
             id = SmartPlaylistId.ON_REPEAT,
-            title = "En boucle",
-            description = "Tes obsessions des trente derniers jours",
+            title = res(R.string.library_smart_on_repeat_title),
+            description = res(R.string.library_smart_on_repeat_desc),
             songs = songs
                 .mapNotNull { song -> stats[song.id]?.let { song to it } }
                 .filter { (_, stat) -> stat.lastPlayedAt >= cutoff && stat.playCount >= 3 }
@@ -131,8 +134,8 @@ class SmartPlaylistRepository @Inject constructor(
      */
     private fun hiddenGems(songs: List<Song>, stats: Map<Long, PlayStatEntity>) = SmartPlaylist(
         id = SmartPlaylistId.HIDDEN_GEMS,
-        title = "Pépites oubliées",
-        description = "Rarement lancés, mais jamais coupés avant la fin",
+        title = res(R.string.library_smart_hidden_gems_title),
+        description = res(R.string.library_smart_hidden_gems_desc),
         songs = songs
             .mapNotNull { song -> stats[song.id]?.let { song to it } }
             .filter { (song, stat) ->
@@ -154,8 +157,8 @@ class SmartPlaylistRepository @Inject constructor(
         val cutoff = System.currentTimeMillis() - SIXTY_DAYS_MS
         return SmartPlaylist(
             id = SmartPlaylistId.FORGOTTEN_FAVORITES,
-            title = "Favoris délaissés",
-            description = "Tu les as aimés, tu ne les as pas lancés depuis deux mois",
+            title = res(R.string.library_smart_forgotten_favorites_title),
+            description = res(R.string.library_smart_forgotten_favorites_desc),
             songs = songs
                 .filter { it.id in favoriteIds }
                 .filter { (stats[it.id]?.lastPlayedAt ?: 0L) < cutoff }
@@ -172,8 +175,8 @@ class SmartPlaylistRepository @Inject constructor(
      */
     private fun mostSkipped(songs: List<Song>, stats: Map<Long, PlayStatEntity>) = SmartPlaylist(
         id = SmartPlaylistId.MOST_SKIPPED,
-        title = "Souvent zappés",
-        description = "Coupés plus souvent qu'écoutés jusqu'au bout",
+        title = res(R.string.library_smart_most_skipped_title),
+        description = res(R.string.library_smart_most_skipped_desc),
         songs = songs
             .mapNotNull { song -> stats[song.id]?.let { song to it } }
             .filter { (_, stat) -> stat.skipCount >= 2 && stat.skipCount > stat.playCount }

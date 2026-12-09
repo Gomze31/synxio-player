@@ -1,9 +1,13 @@
 package fr.synxio.player.alarm
 
+import fr.synxio.player.R
+import fr.synxio.player.data.model.raw
+import fr.synxio.player.data.model.res
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.DayOfWeek
 import java.time.LocalDateTime
+import java.util.Locale
 
 class AlarmScheduleTest {
 
@@ -46,11 +50,15 @@ class AlarmScheduleTest {
     }
 
     @Test
-    fun `libelle des jours`() {
-        assertEquals("Une fois", AlarmSchedule.daysLabel(0))
-        assertEquals("Tous les jours", AlarmSchedule.daysLabel(AlarmSchedule.EVERY_DAY))
-        assertEquals("En semaine", AlarmSchedule.daysLabel(AlarmSchedule.WEEKDAYS))
-        assertEquals("Le week-end", AlarmSchedule.daysLabel(AlarmSchedule.mask(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)))
-        assertEquals("lun., mer.", AlarmSchedule.daysLabel(AlarmSchedule.mask(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY)))
+    fun `libelle des jours - ressources et noms de jours de la langue`() {
+        assertEquals(res(R.string.playback_alarm_days_once), AlarmSchedule.daysText(0, Locale.FRENCH))
+        assertEquals(res(R.string.playback_alarm_days_every_day), AlarmSchedule.daysText(AlarmSchedule.EVERY_DAY, Locale.FRENCH))
+        assertEquals(res(R.string.playback_alarm_days_weekdays), AlarmSchedule.daysText(AlarmSchedule.WEEKDAYS, Locale.FRENCH))
+        assertEquals(
+            res(R.string.playback_alarm_days_weekend),
+            AlarmSchedule.daysText(AlarmSchedule.mask(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY), Locale.FRENCH),
+        )
+        val days = AlarmSchedule.mask(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY)
+        assertEquals("lun., mer.".raw(), AlarmSchedule.daysText(days, Locale.FRENCH))
     }
 }

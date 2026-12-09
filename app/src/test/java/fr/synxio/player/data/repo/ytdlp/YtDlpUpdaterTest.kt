@@ -114,7 +114,8 @@ class YtDlpUpdaterTest {
             fetchSums = { "${sha256("nouveau".toByteArray())}  yt-dlp" },
         )
         val result = updater.update()
-        assertEquals(YtDlpUpdater.Result.Rejected(YtDlpUpdater.LOST, lost = true), result)
+        assertTrue(result is YtDlpUpdater.Result.Rejected)
+        assertTrue((result as YtDlpUpdater.Result.Rejected).lost)
         assertTrue(!binary.exists() || binary.length() == 0L)
         assertFalse(backup.exists())
     }

@@ -48,8 +48,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fr.synxio.player.core.util.asLongDuration
-import fr.synxio.player.core.util.pluralSongs
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
+import fr.synxio.player.ui.text.longDuration
+import fr.synxio.player.ui.text.songsCount
 import fr.synxio.player.data.model.Recap
 import fr.synxio.player.data.model.RecapPeriod
 import fr.synxio.player.data.model.Song
@@ -68,7 +72,6 @@ import fr.synxio.player.ui.theme.glowShadow
 import fr.synxio.player.ui.viewmodel.RecapViewModel
 import kotlinx.coroutines.launch
 import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.math.absoluteValue
 import fr.synxio.player.ui.text.label
 
@@ -120,7 +123,7 @@ fun RecapScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.stats_action_back))
                 }
                 Spacer(Modifier.weight(1f))
                 RecapPeriod.entries.forEach { option ->
@@ -141,9 +144,8 @@ fun RecapScreen(
                 }
 
                 current.isTooEarly -> EmptyState(
-                    title = "Ton récap se prépare",
-                    subtitle = "Il faut au moins 5 écoutes sur la période pour en tirer un bilan " +
-                        "(tu en as ${current.plays}). Chaque titre écouté jusqu'à la moitié compte.",
+                    title = stringResource(R.string.stats_recap_too_early_title),
+                    subtitle = stringResource(R.string.stats_recap_too_early_subtitle, current.plays),
                     icon = Icons.Rounded.AutoAwesome,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -171,6 +173,7 @@ private fun RecapPager(
     val pagerState = rememberPagerState { pages.size }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val shareTitle = stringResource(R.string.stats_recap_share_chooser)
 
     Column(Modifier.fillMaxSize()) {
         HorizontalPager(
@@ -194,7 +197,7 @@ private fun RecapPager(
                             scope.launch {
                                 onShare(recap)?.let {
                                     context.startActivity(
-                                        android.content.Intent.createChooser(it, "Partager mon récap")
+                                        android.content.Intent.createChooser(it, shareTitle)
                                     )
                                 }
                             }
@@ -245,7 +248,7 @@ private fun RecapCardFrame(pagerState: PagerState, page: Int, content: @Composab
 
 @Composable
 private fun Eyebrow(text: String) {
-    Text(text.uppercase(), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
+    Text(text.uppercase(AppLocale.current()), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
     Spacer(Modifier.height(Space.md))
 }
 
@@ -269,25 +272,32 @@ private fun Caption(text: String) {
 
 @Composable
 private fun TimeCard(recap: Recap) {
-    Eyebrow("Ton récap · ${recap.period.label()}")
-    Text("Tu as écouté", style = MaterialTheme.typography.headlineSmall)
-    BigNumber(recap.totalListenedMs.asLongDuration())
+    Eyebrow(stringResource(R.string.stats_recap_time_eyebrow, recap.period.label()))
+    Text(stringResource(R.string.stats_recap_time_lead), style = MaterialTheme.typography.headlineSmall)
+    BigNumber(longDuration(recap.totalListenedMs))
     Spacer(Modifier.height(Space.md))
-    Caption("${recap.plays} lectures, ${recap.distinctSongs.pluralSongs()} différents, sur ${recap.activeDays} jours.")
+    Caption(
+        stringResource(
+            R.string.stats_recap_time_caption,
+            pluralStringResource(R.plurals.song_sheet_detail_play_count, recap.plays, recap.plays),
+            pluralStringResource(R.plurals.stats_recap_distinct_songs, recap.distinctSongs, recap.distinctSongs),
+            pluralStringResource(R.plurals.stats_recap_active_days, recap.activeDays, recap.activeDays),
+        )
+    )
 }
 
 @Composable
 private fun TopSongCard(recap: Recap) {
     val top = recap.topSongs.first()
     val tint = SynxioTheme.colors.brandEnd
-    Eyebrow("Ton titre n°1")
+    Eyebrow(stringResource(R.string.stats_recap_top_song_eyebrow))
     Artwork(
         model = top.item.artworkUri,
         modifier = Modifier
             .size(220.dp)
             .glowShadow(SynxioShape.artworkLg, tint, elevation = 28.dp),
         shape = SynxioShape.artworkLg,
-        contentDescription = "Pochette de ${top.item.title}",
+        contentDescription = stringResource(R.string.stats_recap_artwork_description, top.item.title),
     )
     Spacer(Modifier.height(Space.xl))
     Text(
@@ -299,7 +309,7 @@ private fun TopSongCard(recap: Recap) {
     Caption(top.item.displayArtist)
     Spacer(Modifier.height(Space.sm))
     Text(
-        "Écouté ${top.plays} fois",
+        pluralStringResource(R.plurals.stats_recap_played_times, top.plays, top.plays),
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary,
     )
@@ -307,7 +317,7 @@ private fun TopSongCard(recap: Recap) {
 
 @Composable
 private fun TopArtistsCard(recap: Recap) {
-    Eyebrow("Tes artistes")
+    Eyebrow(stringResource(R.string.stats_recap_artists_eyebrow))
     recap.topArtists.forEachIndexed { index, rank ->
         Row(
             Modifier
@@ -329,7 +339,8 @@ private fun TopArtistsCard(recap: Recap) {
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    "${rank.plays} lectures · ${rank.listenedMs.asLongDuration()}",
+                    pluralStringResource(R.plurals.song_sheet_detail_play_count, rank.plays, rank.plays) +
+                        " · " + longDuration(rank.listenedMs),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -340,11 +351,11 @@ private fun TopArtistsCard(recap: Recap) {
 
 @Composable
 private fun MomentCard(recap: Recap) {
-    val day = recap.favoriteDay?.getDisplayName(TextStyle.FULL, Locale.FRENCH).orEmpty()
+    val day = recap.favoriteDay?.getDisplayName(TextStyle.FULL, AppLocale.current()).orEmpty()
     val part = recap.favoriteDayPart?.label().orEmpty()
-    Eyebrow("Ton moment musique")
-    Text("Tu écoutes surtout", style = MaterialTheme.typography.headlineSmall)
-    BigNumber("le $day")
+    Eyebrow(stringResource(R.string.stats_recap_moment_eyebrow))
+    Text(stringResource(R.string.stats_recap_moment_lead), style = MaterialTheme.typography.headlineSmall)
+    BigNumber(stringResource(R.string.stats_recap_moment_day, day))
     if (part.isNotEmpty()) {
         Text(part, style = MaterialTheme.typography.displaySmall)
     }
@@ -352,30 +363,32 @@ private fun MomentCard(recap: Recap) {
 
 @Composable
 private fun DiscoveriesCard(recap: Recap) {
-    Eyebrow("Tes découvertes")
+    Eyebrow(stringResource(R.string.stats_recap_discoveries_eyebrow))
     BigNumber("${recap.discoveries}")
     Text(
-        if (recap.discoveries <= 1) "titre écouté pour la première fois" else "titres écoutés pour la première fois",
+        pluralStringResource(R.plurals.stats_recap_discoveries_label, recap.discoveries),
         style = MaterialTheme.typography.headlineSmall,
     )
     Spacer(Modifier.height(Space.md))
-    Caption("Les mixs du jour de l'accueil t'en proposent de nouveaux chaque matin.")
+    Caption(stringResource(R.string.stats_recap_discoveries_caption))
 }
 
 @Composable
 private fun SummaryCard(recap: Recap, onPlay: () -> Unit, onShare: () -> Unit) {
-    Eyebrow("En résumé")
-    Text("${recap.period.label()}, c'était…", style = MaterialTheme.typography.headlineMedium)
+    Eyebrow(stringResource(R.string.stats_recap_summary_eyebrow))
+    Text(stringResource(R.string.stats_recap_summary_title, recap.period.label()), style = MaterialTheme.typography.headlineMedium)
     Spacer(Modifier.height(Space.lg))
-    SummaryLine("Temps d'écoute", recap.totalListenedMs.asLongDuration())
-    recap.topSongs.firstOrNull()?.let { SummaryLine("Titre n°1", it.item.title) }
-    recap.topArtists.firstOrNull()?.let { SummaryLine("Artiste n°1", it.item) }
-    SummaryLine("Découvertes", recap.discoveries.pluralSongs())
+    SummaryLine(stringResource(R.string.stats_recap_summary_time), longDuration(recap.totalListenedMs))
+    val topSong = recap.topSongs.firstOrNull()
+    if (topSong != null) SummaryLine(stringResource(R.string.stats_recap_summary_top_song), topSong.item.title)
+    val topArtist = recap.topArtists.firstOrNull()
+    if (topArtist != null) SummaryLine(stringResource(R.string.stats_recap_summary_top_artist), topArtist.item)
+    SummaryLine(stringResource(R.string.stats_recap_summary_discoveries), songsCount(recap.discoveries))
     Spacer(Modifier.height(Space.xl))
     Row(horizontalArrangement = Arrangement.spacedBy(Space.md)) {
-        BrandButton(text = "Partager", onClick = onShare, icon = Icons.Rounded.Share)
+        BrandButton(text = stringResource(R.string.stats_recap_share), onClick = onShare, icon = Icons.Rounded.Share)
         if (recap.topSongs.isNotEmpty()) {
-            GlassButton(text = "Écouter le top", onClick = onPlay, icon = Icons.Rounded.PlayArrow)
+            GlassButton(text = stringResource(R.string.stats_recap_play_top), onClick = onPlay, icon = Icons.Rounded.PlayArrow)
         }
     }
 }
@@ -402,11 +415,12 @@ private fun SummaryLine(label: String, value: String) {
 
 @Composable
 private fun PageDots(count: Int, current: Int) {
+    val position = stringResource(R.string.stats_recap_page_position, current + 1, count)
     Row(
         Modifier
             .fillMaxWidth()
             .padding(vertical = Space.lg)
-            .semantics { contentDescription = "Carte ${current + 1} sur $count" },
+            .semantics { contentDescription = position },
         horizontalArrangement = Arrangement.Center,
     ) {
         repeat(count) { index ->

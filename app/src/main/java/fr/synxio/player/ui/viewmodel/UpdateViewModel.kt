@@ -1,10 +1,15 @@
 package fr.synxio.player.ui.viewmodel
 
+import android.content.Context
 import android.content.Intent
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.BuildConfig
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.core.prefs.SettingsRepository
 import fr.synxio.player.data.repo.Release
 import fr.synxio.player.data.repo.UpdateCheck
@@ -33,6 +38,7 @@ data class UpdateUiState(
 
 @HiltViewModel
 class UpdateViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val updates: UpdateRepository,
     private val settings: SettingsRepository,
 ) : ViewModel() {
@@ -43,6 +49,10 @@ class UpdateViewModel @Inject constructor(
     val isConfigured: Boolean get() = updates.isConfigured
 
     private var job: Job? = null
+
+    /** Lit la ressource dans la langue de l'app au moment de l'appel. */
+    private fun string(@StringRes id: Int, vararg args: Any): String =
+        AppLocale.localized(context).getString(id, *args)
 
     init {
         checkAutomatically()
@@ -83,7 +93,7 @@ class UpdateViewModel @Inject constructor(
                 UpdateCheck.UpToDate -> _state.value.copy(
                     checking = false,
                     available = null,
-                    message = "Synxio est à jour (version ${BuildConfig.VERSION_NAME})",
+                    message = string(R.string.update_up_to_date, BuildConfig.VERSION_NAME),
                 )
 
                 is UpdateCheck.Failed ->
@@ -101,7 +111,7 @@ class UpdateViewModel @Inject constructor(
             _state.value = _state.value.copy(
                 needsPermission = true,
                 pendingIntent = updates.installPermissionIntent(),
-                message = "Autorise Synxio à installer des applications, puis relance la mise à jour",
+                message = string(R.string.update_permission_needed),
             )
             return
         }
@@ -115,7 +125,7 @@ class UpdateViewModel @Inject constructor(
                     apk.delete()
                     _state.value = _state.value.copy(
                         downloading = false,
-                        message = "Signature différente de l'app installée : mise à jour refusée",
+                        message = string(R.string.update_signature_mismatch),
                     )
                     return@onSuccess
                 }
@@ -127,7 +137,7 @@ class UpdateViewModel @Inject constructor(
             }.onFailure {
                 _state.value = _state.value.copy(
                     downloading = false,
-                    message = "Téléchargement interrompu : ${it.message}",
+                    message = string(R.string.update_download_interrupted, it.message ?: it.javaClass.simpleName),
                 )
             }
         }

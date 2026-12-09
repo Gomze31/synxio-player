@@ -84,6 +84,9 @@ import fr.synxio.player.ui.theme.synxioTopBarColors
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import fr.synxio.player.ui.viewmodel.HistoryViewModel
 import fr.synxio.player.ui.text.label
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 
 /** Durée du comptage des chiffres et de la pousse des barres à l'apparition. */
 private const val COUNT_UP_MS = 900
@@ -124,16 +127,16 @@ fun HistoryScreen(
         topBar = {
             LargeTopAppBar(
                 colors = synxioTopBarColors(),
-                title = { Text("Historique", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(stringResource(R.string.stats_history_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.stats_action_back))
                     }
                 },
                 actions = {
                     if (totalCount > 0) {
                         IconButton(onClick = { showClearDialog = true }) {
-                            Icon(Icons.Rounded.DeleteSweep, contentDescription = "Effacer l'historique")
+                            Icon(Icons.Rounded.DeleteSweep, contentDescription = stringResource(R.string.stats_history_clear_action))
                         }
                     }
                 },
@@ -143,8 +146,8 @@ fun HistoryScreen(
     ) { padding ->
         if (totalCount == 0) {
             EmptyState(
-                title = "Aucune écoute enregistrée",
-                subtitle = "Les titres que tu écoutes apparaîtront ici, jour par jour.",
+                title = stringResource(R.string.stats_history_empty_title),
+                subtitle = stringResource(R.string.stats_history_empty_subtitle),
                 icon = Icons.Rounded.History,
                 modifier = Modifier.padding(padding),
             )
@@ -186,7 +189,7 @@ fun HistoryScreen(
             if (days.isEmpty()) {
                 item(key = "period-empty", contentType = "note") {
                     Text(
-                        text = "Aucune écoute sur cette période.",
+                        text = stringResource(R.string.stats_history_period_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
@@ -234,18 +237,18 @@ fun HistoryScreen(
             onDismissRequest = { showClearDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             icon = { Icon(Icons.Rounded.DeleteSweep, contentDescription = null) },
-            title = { Text("Effacer l'historique ?", style = MaterialTheme.typography.headlineSmall) },
+            title = { Text(stringResource(R.string.stats_history_clear_title), style = MaterialTheme.typography.headlineSmall) },
             text = {
-                Text("Toutes les écoutes enregistrées seront supprimées. Tes statistiques de lecture ne sont pas touchées. Cette action est irréversible.")
+                Text(stringResource(R.string.stats_history_clear_message))
             },
             confirmButton = {
                 TextButton(onClick = {
                     showClearDialog = false
                     historyViewModel.clear()
-                }) { Text("Effacer", color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.stats_history_clear_confirm), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { showClearDialog = false }) { Text("Annuler") }
+                TextButton(onClick = { showClearDialog = false }) { Text(stringResource(R.string.common_action_cancel)) }
             },
         )
     }
@@ -295,6 +298,7 @@ private fun HistorySummary(
     modifier: Modifier = Modifier,
 ) {
     val shown = countUp(count)
+    val countDescription = pluralStringResource(R.plurals.stats_insights_listens_count, count, count)
     GlassCard(
         modifier = modifier
             .fillMaxWidth()
@@ -310,9 +314,7 @@ private fun HistorySummary(
             Spacer(Modifier.height(Space.xs))
             Row(
                 verticalAlignment = Alignment.Bottom,
-                modifier = Modifier.clearAndSetSemantics {
-                    contentDescription = if (count > 1) "$count écoutes" else "$count écoute"
-                },
+                modifier = Modifier.clearAndSetSemantics { contentDescription = countDescription },
             ) {
                 Text(
                     text = "$shown",
@@ -321,7 +323,7 @@ private fun HistorySummary(
                 )
                 Spacer(Modifier.size(Space.sm))
                 Text(
-                    text = if (count > 1) "écoutes" else "écoute",
+                    text = pluralStringResource(R.plurals.stats_history_listens_label, count),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = Space.xs),
@@ -338,9 +340,8 @@ private fun HistorySummary(
 @Composable
 private fun SevenDayChart(days: List<HistoryViewModel.DayCount>) {
     val max = days.maxOf { it.count }.coerceAtLeast(1)
-    val summary = remember(days) {
-        "Écoutes des sept derniers jours : " + days.joinToString { "${it.fullLabel} ${it.count}" }
-    }
+    val perDay = remember(days) { days.joinToString { "${it.fullLabel} ${it.count}" } }
+    val summary = stringResource(R.string.stats_history_week_summary, perDay)
     val scheme = MaterialTheme.colorScheme
     val busiest = days.maxOf { it.count }
     Row(
@@ -466,7 +467,7 @@ private fun HistoryRow(
             )
             Box {
                 IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(Space.touchTarget)) {
-                    Icon(Icons.Rounded.MoreVert, contentDescription = "Options de ${song.title}")
+                    Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.lists_options_for, song.title))
                 }
                 DropdownMenu(
                     expanded = menuOpen,
@@ -474,11 +475,11 @@ private fun HistoryRow(
                     shape = SynxioShape.cardSm,
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
-                    MenuEntry("Lire", Icons.Rounded.PlayArrow) { menuOpen = false; onPlay() }
-                    MenuEntry("Lire ensuite", Icons.AutoMirrored.Rounded.QueueMusic) { menuOpen = false; onPlayNext() }
-                    MenuEntry("Ajouter à la file", Icons.AutoMirrored.Rounded.PlaylistAdd) { menuOpen = false; onAddToQueue() }
-                    MenuEntry("Ouvrir l'album", Icons.Rounded.Album) { menuOpen = false; onOpenAlbum() }
-                    MenuEntry("Ouvrir l'artiste", Icons.Rounded.Person) { menuOpen = false; onOpenArtist() }
+                    MenuEntry(stringResource(R.string.common_action_play), Icons.Rounded.PlayArrow) { menuOpen = false; onPlay() }
+                    MenuEntry(stringResource(R.string.stats_history_play_next), Icons.AutoMirrored.Rounded.QueueMusic) { menuOpen = false; onPlayNext() }
+                    MenuEntry(stringResource(R.string.song_sheet_add_to_queue), Icons.AutoMirrored.Rounded.PlaylistAdd) { menuOpen = false; onAddToQueue() }
+                    MenuEntry(stringResource(R.string.lists_open_album), Icons.Rounded.Album) { menuOpen = false; onOpenAlbum() }
+                    MenuEntry(stringResource(R.string.lists_open_artist), Icons.Rounded.Person) { menuOpen = false; onOpenArtist() }
                 }
             }
         },

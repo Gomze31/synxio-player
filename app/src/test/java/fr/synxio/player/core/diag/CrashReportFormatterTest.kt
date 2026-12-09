@@ -18,7 +18,7 @@ class CrashReportFormatterTest {
         assertTrue(report.contains("Thread: main"))
         assertTrue(report.contains("java.lang.IllegalStateException: boum"))
         assertTrue(report.contains("CrashReportFormatterTest"))
-        assertTrue(report.contains("--- Dernières lignes du journal ---"))
+        assertTrue(report.contains("--- Last log lines ---"))
         assertTrue(report.contains("12:00:00.000 I/Test: avant"))
     }
 

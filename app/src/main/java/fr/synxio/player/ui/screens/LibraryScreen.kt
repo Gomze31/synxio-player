@@ -116,9 +116,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fr.synxio.player.core.util.asLongDuration
-import fr.synxio.player.core.util.pluralAlbums
-import fr.synxio.player.core.util.pluralSongs
+import androidx.compose.ui.res.pluralStringResource
+import fr.synxio.player.ui.text.albumsCount
+import fr.synxio.player.ui.text.longDuration
+import fr.synxio.player.ui.text.songsCount
 import fr.synxio.player.data.model.AlbumSort
 import fr.synxio.player.data.model.ArtistSort
 import fr.synxio.player.data.model.EpisodeState
@@ -208,30 +209,29 @@ fun LibraryScreen(
 
     // Le sous-titre dit d'un coup d'œil ce que contient la collection ; pendant le premier
     // scan, il dit que ça arrive plutôt que d'afficher « 0 titre ».
-    val subtitle = remember(library.songs.size, library.albums.size, library.artists.size, library.hasScanned) {
-        if (!library.hasScanned && library.songs.isEmpty()) {
-            "Analyse de ta musique…"
-        } else {
-            val artists = library.artists.size
-            listOf(
-                library.songs.size.pluralSongs(),
-                library.albums.size.pluralAlbums(),
-                if (artists <= 1) "$artists artiste" else "$artists artistes",
-            ).joinToString(" · ")
-        }
+    val subtitle = if (!library.hasScanned && library.songs.isEmpty()) {
+        stringResource(R.string.library_header_scanning)
+    } else {
+        val artists = library.artists.size
+        listOf(
+            songsCount(library.songs.size),
+            albumsCount(library.albums.size),
+            pluralStringResource(R.plurals.library_artists_count, artists, artists),
+        ).joinToString(" · ")
     }
+    val syncDescription = stringResource(R.string.library_sync_description)
 
     Column(modifier.fillMaxSize()) {
         // En-tête éditorial : on sait où l'on est après une navigation. Les livres audio y
         // ont leur entrée depuis qu'ils ont quitté la barre de navigation (cinq
         // destinations au plus, règle Material).
         ScreenHeader(
-            title = "Bibliothèque",
-            eyebrow = "Ta collection",
+            title = stringResource(R.string.library_header_title),
+            eyebrow = stringResource(R.string.library_header_eyebrow),
             subtitle = subtitle,
             actions = {
                 IconButton(onClick = onOpenAudiobooks, modifier = Modifier.size(Space.touchTarget)) {
-                    Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = "Livres audio")
+                    Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = stringResource(R.string.library_audiobooks))
                 }
             },
         )
@@ -244,7 +244,7 @@ fun LibraryScreen(
                     .fillMaxWidth()
                     .padding(horizontal = Space.md)
                     .height(2.dp)
-                    .semantics { contentDescription = "Synchronisation de la bibliothèque" },
+                    .semantics { contentDescription = syncDescription },
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = Color.Transparent,
             )
@@ -439,11 +439,12 @@ private fun EmptyOrLoading(
 
 @Composable
 private fun LibrarySkeleton(kind: SkeletonKind, columns: Int) {
+    val loadingDescription = stringResource(R.string.library_loading)
     Column(
         Modifier
             .fillMaxSize()
             .padding(horizontal = Space.md, vertical = Space.sm)
-            .semantics { contentDescription = "Chargement de la bibliothèque" },
+            .semantics { contentDescription = loadingDescription },
     ) {
         when (kind) {
             SkeletonKind.Rows -> repeat(9) { SkeletonSongRow() }
@@ -484,9 +485,12 @@ private fun SkeletonTile(shape: Shape, centered: Boolean, modifier: Modifier = M
 }
 
 /** Annonce le titre en cours aux lecteurs d'écran : la couleur seule ne suffit pas. */
-private fun Modifier.nowPlayingSemantics(isCurrent: Boolean, isPlaying: Boolean): Modifier =
-    if (!isCurrent) this
-    else semantics { stateDescription = if (isPlaying) "En cours de lecture" else "En pause" }
+@Composable
+private fun Modifier.nowPlayingSemantics(isCurrent: Boolean, isPlaying: Boolean): Modifier {
+    if (!isCurrent) return this
+    val state = stringResource(if (isPlaying) R.string.common_state_playing else R.string.common_state_paused)
+    return semantics { stateDescription = state }
+}
 
 // --- Ambiances ------------------------------------------------------------------------
 
@@ -510,8 +514,8 @@ private fun RadiosTab(viewModel: AppViewModel, onOpenRun: () -> Unit) {
     when {
         totalSongs == 0 -> EmptyOrLoading(
             viewModel = viewModel,
-            title = "Aucun titre",
-            subtitle = "Ajoute de la musique sur l'appareil pour générer des ambiances.",
+            title = stringResource(R.string.library_songs_empty_title),
+            subtitle = stringResource(R.string.library_moods_empty_subtitle),
             icon = Icons.Rounded.AutoAwesome,
             skeleton = SkeletonKind.Grid,
         )
@@ -582,6 +586,7 @@ private fun AnalysisRequired(
 ) {
     val scheme = MaterialTheme.colorScheme
     val numbers = MaterialTheme.typography.labelLarge.merge(TabularNumbers)
+    val runningDescription = stringResource(R.string.library_moods_analysis_running)
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -594,15 +599,14 @@ private fun AnalysisRequired(
         StateBadge(Icons.Rounded.AutoAwesome)
         Spacer(Modifier.height(Space.lg))
         Text(
-            "Analyse requise",
+            stringResource(R.string.library_moods_analysis_title),
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )
         Spacer(Modifier.height(Space.sm))
         Text(
-            "Pour composer des ambiances, Synxio analyse l'empreinte sonore de tes titres " +
-                "(basses, tempo, brillance). Tout se passe sur l'appareil.",
+            stringResource(R.string.library_moods_analysis_body),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             color = scheme.onSurfaceVariant,
@@ -613,14 +617,26 @@ private fun AnalysisRequired(
             BrandProgressBar(
                 progress = fraction,
                 height = 6.dp,
-                modifier = Modifier.semantics { contentDescription = "Analyse en cours" },
+                modifier = Modifier.semantics { contentDescription = runningDescription },
             )
             Spacer(Modifier.height(Space.sm))
-            Text("$done / $total titres analysés", style = numbers, color = scheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.library_moods_analysis_progress, done, total),
+                style = numbers,
+                color = scheme.onSurfaceVariant,
+            )
         } else {
-            Text("$analysedCount / $totalSongs titres déjà analysés", style = numbers, color = scheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.library_moods_analysis_already, analysedCount, totalSongs),
+                style = numbers,
+                color = scheme.onSurfaceVariant,
+            )
             Spacer(Modifier.height(Space.lg))
-            BrandButton(text = "Lancer l'analyse", onClick = onAnalyse, icon = Icons.Rounded.AutoAwesome)
+            BrandButton(
+                text = stringResource(R.string.library_moods_analysis_start),
+                onClick = onAnalyse,
+                icon = Icons.Rounded.AutoAwesome,
+            )
         }
     }
 }
@@ -654,19 +670,19 @@ private fun MoodGrid(
         item(key = "title", span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
             Column(Modifier.padding(bottom = Space.xs)) {
                 Text(
-                    "AMBIANCES",
+                    stringResource(R.string.library_moods_eyebrow),
                     style = EyebrowTextStyle,
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(Modifier.height(Space.xxs))
                 Text(
-                    "Choisis ton ambiance",
+                    stringResource(R.string.library_moods_title),
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.semantics { heading() },
                 )
                 Spacer(Modifier.height(Space.xxs))
                 Text(
-                    "Un mix jusqu'à 50 titres de ta bibliothèque, choisis selon leur son.",
+                    stringResource(R.string.library_moods_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -698,12 +714,16 @@ private fun MoodGrid(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "${totalSongs - analysedCount} titres pas encore analysés",
+                        pluralStringResource(
+                            R.plurals.library_moods_pending,
+                            totalSongs - analysedCount,
+                            totalSongs - analysedCount,
+                        ),
                         style = MaterialTheme.typography.bodySmall.merge(TabularNumbers),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
                     )
-                    TextButton(onClick = onAnalyse, shape = SynxioShape.pill) { Text("Compléter") }
+                    TextButton(onClick = onAnalyse, shape = SynxioShape.pill) { Text(stringResource(R.string.library_moods_complete)) }
                 }
             }
         }
@@ -714,10 +734,11 @@ private fun MoodGrid(
 @Composable
 private fun RunCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
+    val openDescription = stringResource(R.string.library_run_open)
     GlassCard(
         modifier = modifier
             .fillMaxWidth()
-            .semantics { contentDescription = "Ouvrir la course au tempo" },
+            .semantics { contentDescription = openDescription },
         onClick = onClick,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -729,9 +750,9 @@ private fun RunCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
             )
             Spacer(Modifier.width(Space.md))
             Column(Modifier.weight(1f)) {
-                Text("Course au tempo", style = MaterialTheme.typography.titleLarge, color = scheme.onSurface)
+                Text(stringResource(R.string.library_run_title), style = MaterialTheme.typography.titleLarge, color = scheme.onSurface)
                 Text(
-                    "La musique suit tes pas : des titres au rythme de ta cadence.",
+                    stringResource(R.string.library_run_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = scheme.onSurfaceVariant,
                 )
@@ -746,10 +767,11 @@ private fun MoodCard(mood: Mood, onClick: () -> Unit, modifier: Modifier = Modif
     val scheme = MaterialTheme.colorScheme
     val colors = SynxioTheme.colors
     val moodLabel = stringResource(mood.labelRes)
+    val playDescription = stringResource(R.string.library_mood_play, moodLabel)
     GlassCard(
         modifier = modifier
             .fillMaxWidth()
-            .semantics { contentDescription = "Lancer l'ambiance $moodLabel" },
+            .semantics { contentDescription = playDescription },
         onClick = onClick,
     ) {
         Column {
@@ -801,8 +823,8 @@ private fun PodcastsTab(
     if (podcasts.isEmpty()) {
         EmptyOrLoading(
             viewModel = viewModel,
-            title = "Aucun podcast",
-            subtitle = "Tes podcasts et livres audio apparaîtront ici.",
+            title = stringResource(R.string.library_podcasts_empty_title),
+            subtitle = stringResource(R.string.library_podcasts_empty_subtitle),
             icon = Icons.Rounded.Podcasts,
         )
         return
@@ -847,12 +869,15 @@ private fun EpisodeStateBadge(song: Song, saved: fr.synxio.player.data.db.Podcas
     when (episodeState(saved, song.durationMs)) {
         EpisodeState.PLAYED -> Icon(
             Icons.Rounded.Check,
-            contentDescription = "Lu",
+            contentDescription = stringResource(R.string.library_episode_played),
             tint = scheme.primary,
             modifier = Modifier.padding(horizontal = Space.xs),
         )
         EpisodeState.IN_PROGRESS -> Text(
-            "encore ${(song.durationMs - (saved?.positionMs ?: 0L)).coerceAtLeast(0L).asLongDuration()}",
+            stringResource(
+                R.string.book_remaining,
+                longDuration((song.durationMs - (saved?.positionMs ?: 0L)).coerceAtLeast(0L)),
+            ),
             style = MaterialTheme.typography.labelMedium.merge(TabularNumbers),
             color = scheme.primary,
             maxLines = 1,
@@ -893,8 +918,8 @@ private fun SongsTab(
     if (songs.isEmpty()) {
         EmptyOrLoading(
             viewModel = viewModel,
-            title = "Aucun titre",
-            subtitle = "Ta bibliothèque est vide pour le moment.",
+            title = stringResource(R.string.library_songs_empty_title),
+            subtitle = stringResource(R.string.library_songs_empty_subtitle),
             icon = Icons.Rounded.LibraryMusic,
         )
         return
@@ -953,6 +978,9 @@ private fun SongsTab(
                 Motion.standardOrSnap(LocalReduceMotion.current, Motion.SHORT),
                 label = "selectionTint",
             )
+            val selectionState = stringResource(
+                if (isSelected) R.string.common_state_selected else R.string.common_state_not_selected
+            )
             SongRow(
                 song = song,
                 onClick = {
@@ -971,7 +999,7 @@ private fun SongsTab(
                     .background(selectionTint, SynxioShape.artworkMd)
                     .then(
                         if (selectionMode) {
-                            Modifier.semantics { stateDescription = if (isSelected) "Sélectionné" else "Non sélectionné" }
+                            Modifier.semantics { stateDescription = selectionState }
                         } else {
                             Modifier.nowPlayingSemantics(isCurrent, isPlaying)
                         }
@@ -1066,16 +1094,21 @@ private fun SelectionBar(
             containerColor = scheme.surfaceContainerHigh,
             icon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = scheme.error) },
             title = {
-                Text("Supprimer $count titre${if (count > 1) "s" else ""} ?", style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    pluralStringResource(R.plurals.library_selection_delete_title, count, count),
+                    style = MaterialTheme.typography.headlineSmall,
+                )
             },
-            text = { Text("Les fichiers seront définitivement supprimés de l'appareil.") },
+            text = { Text(stringResource(R.string.library_selection_delete_message)) },
             confirmButton = {
                 TextButton(onClick = { confirmDelete = false; onDelete() }, shape = SynxioShape.pill) {
-                    Text("Supprimer", color = scheme.error)
+                    Text(stringResource(R.string.common_action_delete), color = scheme.error)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDelete = false }, shape = SynxioShape.pill) { Text("Annuler") }
+                TextButton(onClick = { confirmDelete = false }, shape = SynxioShape.pill) {
+                    Text(stringResource(R.string.common_action_cancel))
+                }
             },
         )
     }
@@ -1093,7 +1126,7 @@ private fun SelectionBar(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onClear) {
-                Icon(Icons.Rounded.Close, contentDescription = "Annuler la sélection")
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.library_selection_cancel))
             }
             AnimatedContent(
                 targetState = count,
@@ -1110,35 +1143,35 @@ private fun SelectionBar(
                 label = "selectionCount",
             ) { n ->
                 Text(
-                    text = "$n sélectionné${if (n > 1) "s" else ""}",
+                    text = pluralStringResource(R.plurals.library_selection_count, n, n),
                     style = MaterialTheme.typography.titleMedium.merge(TabularNumbers),
                 )
             }
             TextButton(onClick = if (allSelected) onClear else onSelectAll, shape = SynxioShape.pill) {
-                Text(if (allSelected) "Aucun" else "Tout")
+                Text(stringResource(if (allSelected) R.string.library_selection_none else R.string.library_selection_all))
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Space.xxs)) {
             IconButton(onClick = onPlay) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = "Lire la sélection")
+                Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.library_selection_play))
             }
             IconButton(onClick = onPlayNext) {
-                Icon(Icons.Rounded.SkipNext, contentDescription = "Lire juste après")
+                Icon(Icons.Rounded.SkipNext, contentDescription = stringResource(R.string.song_sheet_play_next))
             }
             IconButton(onClick = onAddToQueue) {
-                Icon(Icons.AutoMirrored.Rounded.QueueMusic, contentDescription = "Ajouter à la file")
+                Icon(Icons.AutoMirrored.Rounded.QueueMusic, contentDescription = stringResource(R.string.song_sheet_add_to_queue))
             }
             IconButton(onClick = onAddToPlaylist) {
-                Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = "Ajouter à une playlist")
+                Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = stringResource(R.string.song_sheet_add_to_playlist))
             }
             IconButton(onClick = onFavorite) {
-                Icon(Icons.Rounded.Favorite, contentDescription = "Basculer les favoris", tint = SynxioTheme.colors.favorite)
+                Icon(Icons.Rounded.Favorite, contentDescription = stringResource(R.string.library_selection_toggle_favorites), tint = SynxioTheme.colors.favorite)
             }
             IconButton(onClick = {
                 // Android 11+ confirme lui-même (corbeille système).
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) onDelete() else confirmDelete = true
             }) {
-                Icon(Icons.Rounded.Delete, contentDescription = "Supprimer de l'appareil")
+                Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.song_sheet_delete_from_device))
             }
         }
     }
@@ -1153,8 +1186,8 @@ private fun AlbumsTab(viewModel: AppViewModel, onOpenAlbum: (Long) -> Unit) {
     if (albums.isEmpty()) {
         EmptyOrLoading(
             viewModel = viewModel,
-            title = "Aucun album",
-            subtitle = "Tes albums apparaîtront ici après le scan.",
+            title = stringResource(R.string.library_albums_empty_title),
+            subtitle = stringResource(R.string.library_albums_empty_subtitle),
             icon = Icons.Rounded.Album,
             skeleton = SkeletonKind.Grid,
             columns = columns,
@@ -1208,8 +1241,8 @@ private fun ArtistsTab(viewModel: AppViewModel, onOpenArtist: (String) -> Unit) 
     if (artists.isEmpty()) {
         EmptyOrLoading(
             viewModel = viewModel,
-            title = "Aucun artiste",
-            subtitle = "Tes artistes apparaîtront ici après le scan.",
+            title = stringResource(R.string.library_artists_empty_title),
+            subtitle = stringResource(R.string.library_artists_empty_subtitle),
             icon = Icons.Rounded.Person,
             skeleton = SkeletonKind.Circles,
             columns = 3,
@@ -1259,8 +1292,8 @@ private fun GenresTab(viewModel: AppViewModel, onOpenGenre: (String) -> Unit) {
     if (library.genres.isEmpty()) {
         EmptyOrLoading(
             viewModel = viewModel,
-            title = "Aucun genre",
-            subtitle = "Tes fichiers n'ont pas de tag de genre.",
+            title = stringResource(R.string.library_genres_empty_title),
+            subtitle = stringResource(R.string.library_genres_empty_subtitle),
             icon = Icons.Rounded.Category,
         )
         return
@@ -1289,8 +1322,8 @@ private fun FoldersTab(viewModel: AppViewModel, onOpenFolder: (String) -> Unit) 
     if (library.folders.isEmpty()) {
         EmptyOrLoading(
             viewModel = viewModel,
-            title = "Aucun dossier",
-            subtitle = "Aucun dossier ne contient de musique pour le moment.",
+            title = stringResource(R.string.library_folders_empty_title),
+            subtitle = stringResource(R.string.library_folders_empty_subtitle),
             icon = Icons.Rounded.Folder,
         )
         return
@@ -1401,7 +1434,10 @@ private fun ListToolbar(
         if (reduce) snap() else Motion.spatialBouncy(),
         label = "sortArrow",
     )
-    val direction = if (descending) "décroissant" else "croissant"
+    val direction = stringResource(if (descending) R.string.library_sort_descending else R.string.library_sort_ascending)
+    val sortDescription = stringResource(R.string.library_sort_description, sortLabel, direction)
+    val selectedState = stringResource(R.string.common_state_selected)
+    val notSelectedState = stringResource(R.string.common_state_not_selected)
 
     Column(Modifier.padding(horizontal = inset, vertical = Space.sm)) {
         Row(
@@ -1410,13 +1446,13 @@ private fun ListToolbar(
             horizontalArrangement = Arrangement.spacedBy(Space.md),
         ) {
             BrandButton(
-                text = "Lecture",
+                text = stringResource(R.string.library_action_play),
                 onClick = onPlayAll,
                 icon = Icons.Rounded.PlayArrow,
                 modifier = Modifier.weight(1f),
             )
             GlassButton(
-                text = "Aléatoire",
+                text = stringResource(R.string.folders_shuffle),
                 onClick = onShuffle,
                 icon = Icons.Rounded.Shuffle,
                 modifier = Modifier.weight(1f),
@@ -1430,7 +1466,7 @@ private fun ListToolbar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "$count élément${if (count > 1) "s" else ""}",
+                text = pluralStringResource(R.plurals.library_items_count, count, count),
                 style = MaterialTheme.typography.labelMedium.merge(TabularNumbers),
                 color = scheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
@@ -1441,9 +1477,9 @@ private fun ListToolbar(
                         .pressBounce(0.95f)
                         .heightIn(min = Space.touchTarget)
                         .clip(SynxioShape.pill)
-                        .clickable(onClickLabel = "Changer le tri", role = Role.Button) { expanded = true }
+                        .clickable(onClickLabel = stringResource(R.string.library_sort_change), role = Role.Button) { expanded = true }
                         .semantics(mergeDescendants = true) {
-                            contentDescription = "Trier : $sortLabel, ordre $direction"
+                            contentDescription = sortDescription
                         }
                         .padding(start = Space.md, end = Space.sm),
                     verticalAlignment = Alignment.CenterVertically,
@@ -1490,12 +1526,19 @@ private fun ListToolbar(
                             } else null,
                             onClick = { onSortSelected(index); expanded = false },
                             modifier = Modifier.semantics {
-                                stateDescription = if (current) "sélectionné" else "non sélectionné"
+                                stateDescription = if (current) selectedState else notSelectedState
                             },
                         )
                     }
                     DropdownMenuItem(
-                        text = { Text(if (descending) "Ordre croissant" else "Ordre décroissant") },
+                        text = {
+                            Text(
+                                stringResource(
+                                    if (descending) R.string.library_sort_set_ascending
+                                    else R.string.library_sort_set_descending
+                                )
+                            )
+                        },
                         leadingIcon = {
                             Icon(
                                 Icons.Rounded.ArrowDownward,

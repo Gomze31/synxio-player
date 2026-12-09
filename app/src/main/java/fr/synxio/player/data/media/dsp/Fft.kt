@@ -8,7 +8,7 @@ import kotlin.math.sqrt
 /** FFT réelle radix-2 itérative, sans allocation par appel au-delà des tampons fournis. Pur. */
 class Fft(val size: Int) {
     init {
-        require(size >= 2 && size and (size - 1) == 0) { "taille puissance de 2 attendue : $size" }
+        require(size >= 2 && size and (size - 1) == 0) { "power-of-two size expected: $size" }
     }
 
     private val re = FloatArray(size)

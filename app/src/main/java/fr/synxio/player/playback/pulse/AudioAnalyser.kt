@@ -57,7 +57,7 @@ class AudioAnalyser(
     }
 
     fun analyse(frame: FloatArray): AudioPulse {
-        require(frame.size == frameSize) { "trame de ${frame.size}, attendu $frameSize" }
+        require(frame.size == frameSize) { "frame of ${frame.size}, expected $frameSize" }
         var sumSquares = 0f
         for (i in 0 until frameSize) {
             re[i] = frame[i] * window[i]

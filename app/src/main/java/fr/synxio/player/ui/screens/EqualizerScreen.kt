@@ -1,5 +1,9 @@
 package fr.synxio.player.ui.screens
 
+import fr.synxio.player.core.util.AppLocale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -142,15 +146,15 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         topBar = {
             TopAppBar(
                 colors = synxioTopBarColors(),
-                title = { Text("Égaliseur", style = MaterialTheme.typography.headlineSmall) },
+                title = { Text(stringResource(R.string.player_eq_title), style = MaterialTheme.typography.headlineSmall) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.player_action_back))
                     }
                 },
                 actions = {
                     IconButton(onClick = viewModel::refresh) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = "Actualiser")
+                        Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.player_action_refresh))
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -159,13 +163,11 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     ) { padding ->
         if (!capabilities.available) {
             EmptyState(
-                title = "Égaliseur indisponible",
-                subtitle = "Lance d'abord un morceau : les effets audio ne sont créés " +
-                    "qu'une fois la session de lecture ouverte. Certains appareils " +
-                    "n'exposent pas d'égaliseur système.",
+                title = stringResource(R.string.player_eq_unavailable_title),
+                subtitle = stringResource(R.string.player_eq_unavailable_subtitle),
                 icon = Icons.Rounded.Equalizer,
                 modifier = Modifier.padding(padding),
-                actionLabel = "Réessayer",
+                actionLabel = stringResource(R.string.common_action_retry),
                 onAction = viewModel::refresh,
             )
             return@Scaffold
@@ -204,9 +206,13 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         EqIconTile(Icons.Rounded.Equalizer)
                         Spacer(Modifier.width(Space.md))
                         Column(Modifier.weight(1f)) {
-                            Text("Activer l'égaliseur", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.player_eq_enable), style = MaterialTheme.typography.titleMedium)
                             Text(
-                                text = "${capabilities.bands.size} bandes détectées sur cet appareil",
+                                text = pluralStringResource(
+                                    R.plurals.player_eq_bands_detected,
+                                    capabilities.bands.size,
+                                    capabilities.bands.size,
+                                ),
                                 style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -241,9 +247,9 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 
             // --- Bandes et courbe de réponse ------------------------------------------
             EqSectionTitle(
-                eyebrow = "Courbe",
-                title = "Bandes",
-                actionLabel = "Remettre à plat",
+                eyebrow = stringResource(R.string.player_eq_curve_eyebrow),
+                title = stringResource(R.string.player_eq_bands_title),
+                actionLabel = stringResource(R.string.player_eq_reset_flat),
                 onAction = viewModel::resetBands,
             )
             GlassCard(
@@ -267,7 +273,7 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             // --- Association profil ↔ casque connecté ---------------------------------
             if (connectedDevice.isNotBlank()) {
                 val memorised = deviceProfiles[connectedDevice]
-                EqSectionTitle(eyebrow = "Casque connecté", title = connectedDevice)
+                EqSectionTitle(eyebrow = stringResource(R.string.player_eq_device_eyebrow), title = connectedDevice)
                 GlassCard(Modifier.fillMaxWidth()) {
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -276,8 +282,8 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                             Text(
                                 text = memorised
                                     ?.let { EqCurves.byId(it)?.name() }
-                                    ?.let { "Profil mémorisé : $it — appliqué automatiquement" }
-                                    ?: "Aucun profil mémorisé pour ce casque",
+                                    ?.let { stringResource(R.string.player_eq_profile_remembered, it) }
+                                    ?: stringResource(R.string.player_eq_profile_none),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.weight(1f),
@@ -290,14 +296,14 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         ) {
                             if (activeCurveId != null) {
                                 GlassButton(
-                                    text = "Mémoriser le profil actuel",
+                                    text = stringResource(R.string.player_eq_profile_remember),
                                     onClick = viewModel::rememberProfileForDevice,
                                 )
                             } else {
                                 // Rien à mémoriser tant qu'aucun profil n'est choisi : on le dit
                                 // plutôt que d'afficher un bouton grisé muet.
                                 Text(
-                                    "Choisis un profil d'écoute pour pouvoir le mémoriser.",
+                                    stringResource(R.string.player_eq_profile_choose),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -306,7 +312,7 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                 TextButton(
                                     onClick = viewModel::forgetProfileForDevice,
                                     modifier = Modifier.heightIn(min = Space.touchTarget),
-                                ) { Text("Oublier") }
+                                ) { Text(stringResource(R.string.player_eq_profile_forget)) }
                             }
                         }
                     }
@@ -314,7 +320,10 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             }
 
             // --- Profils d'écoute (courbes interpolées sur les bandes réelles) ---------
-            EqSectionTitle(eyebrow = "Profils", title = "Profils d'écoute")
+            EqSectionTitle(
+                eyebrow = stringResource(R.string.player_eq_profiles_eyebrow),
+                title = stringResource(R.string.player_eq_profiles_title),
+            )
             GlassCard(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -365,7 +374,10 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             }
 
             if (capabilities.presets.isNotEmpty()) {
-                EqSectionTitle(eyebrow = "Appareil", title = "Préréglages du constructeur")
+                EqSectionTitle(
+                    eyebrow = stringResource(R.string.player_eq_presets_eyebrow),
+                    title = stringResource(R.string.player_eq_presets_title),
+                )
                 GlassCard(Modifier.fillMaxWidth()) {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(Space.sm),
@@ -385,12 +397,15 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             val hasEffects = capabilities.bassBoostSupported || capabilities.virtualizerSupported ||
                 capabilities.reverbSupported || capabilities.loudnessSupported
             if (hasEffects) {
-                EqSectionTitle(eyebrow = "Espace", title = "Effets")
+                EqSectionTitle(
+                    eyebrow = stringResource(R.string.player_eq_effects_eyebrow),
+                    title = stringResource(R.string.player_eq_effects_title),
+                )
                 GlassCard(Modifier.fillMaxWidth()) {
                     Column {
                         if (capabilities.bassBoostSupported) {
                             EffectSlider(
-                                label = "Renforcement des basses",
+                                label = stringResource(R.string.player_eq_bass_boost),
                                 value = settings.bassBoost,
                                 max = 1000,
                                 enabled = settings.equalizerEnabled,
@@ -400,7 +415,7 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                         }
                         if (capabilities.virtualizerSupported) {
                             EffectSlider(
-                                label = "Spatialisation",
+                                label = stringResource(R.string.player_eq_virtualizer),
                                 value = settings.virtualizer,
                                 max = 1000,
                                 enabled = settings.equalizerEnabled,
@@ -409,19 +424,20 @@ fun EqualizerScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                             )
                         }
                         if (capabilities.reverbSupported) {
+                            val reverbNone = stringResource(R.string.player_eq_reverb_none)
                             EffectSlider(
-                                label = "Réverbération (pièce → salle)",
+                                label = stringResource(R.string.player_eq_reverb),
                                 value = settings.reverbPreset,
                                 max = 6,
                                 enabled = settings.equalizerEnabled,
                                 steps = 5,
-                                format = { if (it == 0) "Aucune" else "$it / 6" },
+                                format = { if (it == 0) reverbNone else "$it / 6" },
                                 onChange = viewModel::setReverbPreset,
                             )
                         }
                         if (capabilities.loudnessSupported) {
                             EffectSlider(
-                                label = "Gain de volume",
+                                label = stringResource(R.string.player_eq_loudness),
                                 value = settings.loudnessGain,
                                 max = 2000,
                                 enabled = settings.equalizerEnabled,
@@ -499,14 +515,14 @@ private fun eqSwitchColors() = SwitchDefaults.colors(
 private fun formatDb(millibel: Int): String {
     val db = millibel / 100f
     val sign = if (db > 0f) "+" else ""
-    val text = if (millibel % 100 == 0) "${millibel / 100}" else String.format(Locale.FRENCH, "%.1f", db)
+    val text = if (millibel % 100 == 0) "${millibel / 100}" else String.format(AppLocale.current(), "%.1f", db)
     return "$sign$text dB"
 }
 
 private fun formatFrequency(hz: Int): String =
     if (hz >= 1000) {
         val khz = hz / 1000f
-        (if (hz % 1000 == 0) "${hz / 1000}" else String.format(Locale.FRENCH, "%.1f", khz)) + " kHz"
+        (if (hz % 1000 == 0) "${hz / 1000}" else String.format(AppLocale.current(), "%.1f", khz)) + " kHz"
     } else "$hz Hz"
 
 // Gabarit vertical d'une bande : fixe, pour que la courbe dessinée derrière passe
@@ -674,6 +690,7 @@ private fun BandColumn(
     val glow = LocalGlowEffects.current
     val value = formatDb(level.toInt())
     val frequency = formatFrequency(frequencyHz)
+    val bandDescription = stringResource(R.string.player_eq_band_description, frequency)
     val span = (max - min).coerceAtLeast(1f)
     val currentOnChange by rememberUpdatedState(onChange)
     val trackColor = scheme.onSurface.copy(alpha = 0.10f)
@@ -696,7 +713,7 @@ private fun BandColumn(
                 .fillMaxWidth()
                 .height(BandTrackHeight)
                 .semantics {
-                    contentDescription = "Bande $frequency"
+                    contentDescription = bandDescription
                     stateDescription = value
                     progressBarRangeInfo = ProgressBarRangeInfo(level.toFloat(), min..max)
                     if (enabled) {

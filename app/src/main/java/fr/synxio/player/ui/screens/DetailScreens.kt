@@ -95,9 +95,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import fr.synxio.player.core.util.asLongDuration
-import fr.synxio.player.core.util.pluralAlbums
-import fr.synxio.player.core.util.pluralSongs
+import fr.synxio.player.ui.text.albumsCount
+import fr.synxio.player.ui.text.longDuration
+import fr.synxio.player.ui.text.songsCount
 import fr.synxio.player.data.model.Playlist
 import fr.synxio.player.data.model.Song
 import fr.synxio.player.ui.components.AddToPlaylistHost
@@ -153,9 +153,8 @@ private val TitleRevealScroll = 300.dp
  * veut y glisser d'autres informations (année d'un album…). [onSubtitleClick] rend le
  * sous-titre actionnable (ex. ouvrir l'artiste depuis un album).
  *
- * [eyebrow] est le surtitre de l'en-tête (« ALBUM », « PLAYLIST »…). Sans lui, il est
- * déduit du sous-titre pour les appelants qui passent la nature de la liste comme
- * sous-titre (« Genre », « Playlist à règles »…). [heroSharedKey] fait voyager la
+ * [eyebrow] est le surtitre de l'en-tête (« ALBUM », « PLAYLIST »…). Sans lui, le surtitre
+ * générique « Sélection » est affiché. [heroSharedKey] fait voyager la
  * pochette depuis la carte touchée (même clé des deux côtés).
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -180,7 +179,7 @@ fun SongListScreen(
     subtitleClickLabel: String? = null,
     eyebrow: String? = null,
     heroSharedKey: Any? = null,
-    playLabel: String = "Lire",
+    playLabel: String = stringResource(R.string.common_action_play),
     onPlay: (() -> Unit)? = null,
 ) {
     val library by viewModel.library.collectAsStateWithLifecycle()
@@ -191,12 +190,10 @@ fun SongListScreen(
     val listState = rememberLazyListState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
-    val stats = remember(songs, meta) {
-        meta ?: "${songs.size.pluralSongs()} · ${songs.sumOf { it.durationMs }.asLongDuration()}"
-    }
-    // Les écrans appelés depuis la navigation passent la nature de la liste en sous-titre :
-    // elle devient le surtitre, et le sous-titre ne la répète pas.
-    val resolvedEyebrow = eyebrow ?: inferEyebrow(subtitle)
+    val totalDurationMs = remember(songs) { songs.sumOf { it.durationMs } }
+    val stats = meta ?: "${songsCount(songs.size)} · ${longDuration(totalDurationMs)}"
+    // Sans surtitre fourni, le sous-titre ne répète pas le surtitre générique.
+    val resolvedEyebrow = eyebrow ?: stringResource(R.string.library_detail_eyebrow_selection)
     val shownSubtitle = if (eyebrow == null && subtitle.equals(resolvedEyebrow, ignoreCase = true)) "" else subtitle
 
     Scaffold(
@@ -219,10 +216,10 @@ fun SongListScreen(
             }
             songs.isEmpty() -> {
                 EmptyState(
-                    title = "Rien ici",
-                    subtitle = "Cette sélection ne contient aucun titre.",
+                    title = stringResource(R.string.library_detail_empty_title),
+                    subtitle = stringResource(R.string.library_detail_empty_subtitle),
                     modifier = Modifier.padding(padding),
-                    actionLabel = "Retour",
+                    actionLabel = stringResource(R.string.library_action_back),
                     onAction = onBack,
                 )
                 return@Scaffold
@@ -301,22 +298,13 @@ fun SongListScreen(
     )
 }
 
-/**
- * Surtitre déduit du sous-titre passé par la navigation : les genres et playlists à
- * règles y mettent leur nature, les dossiers leur chemin, les sélections leur description.
- */
-private fun inferEyebrow(subtitle: String): String = when {
-    subtitle.equals("Genre", ignoreCase = true) -> "Genre"
-    subtitle.equals("Playlist", ignoreCase = true) -> "Playlist"
-    subtitle.startsWith("Playlist à règles", ignoreCase = true) -> "Playlist à règles"
-    subtitle.contains('/') -> "Dossier"
-    else -> "Sélection"
-}
-
 /** Annonce le titre en cours aux lecteurs d'écran : la couleur seule ne suffit pas. */
-private fun Modifier.currentSongSemantics(isCurrent: Boolean, isPlaying: Boolean): Modifier =
-    if (!isCurrent) this
-    else semantics { stateDescription = if (isPlaying) "En cours de lecture" else "En pause" }
+@Composable
+private fun Modifier.currentSongSemantics(isCurrent: Boolean, isPlaying: Boolean): Modifier {
+    if (!isCurrent) return this
+    val state = stringResource(if (isPlaying) R.string.common_state_playing else R.string.common_state_paused)
+    return semantics { stateDescription = state }
+}
 
 /**
  * Barre du haut des écrans de détail : transparente sur l'en-tête, verre dès que la liste
@@ -360,7 +348,7 @@ private fun DetailTopBar(
         },
         navigationIcon = {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.library_action_back))
             }
         },
         actions = actions,
@@ -395,7 +383,7 @@ private fun DetailMessageScreen(
                 subtitle = subtitle,
                 icon = icon,
                 modifier = Modifier.padding(padding),
-                actionLabel = "Retour",
+                actionLabel = stringResource(R.string.library_action_back),
                 onAction = onBack,
             )
         }
@@ -408,11 +396,12 @@ private fun DetailMessageScreen(
  */
 @Composable
 private fun DetailLoading(modifier: Modifier = Modifier) {
+    val loadingDescription = stringResource(R.string.library_loading)
     Column(
         modifier
             .fillMaxSize()
             .padding(horizontal = Space.gutter)
-            .semantics { contentDescription = "Chargement de la bibliothèque" },
+            .semantics { contentDescription = loadingDescription },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(Space.sm))
@@ -515,7 +504,7 @@ private fun DetailHero(
     topInset: Dp,
     listState: LazyListState,
     sharedKey: Any?,
-    playLabel: String = "Lire",
+    playLabel: String = stringResource(R.string.common_action_play),
     artworkShape: Shape = SynxioShape.artworkLg,
     onSubtitleClick: (() -> Unit)? = null,
     subtitleClickLabel: String? = null,
@@ -628,7 +617,7 @@ private fun DetailHero(
                     modifier = Modifier.weight(1f),
                 )
                 GlassButton(
-                    text = "Aléatoire",
+                    text = stringResource(R.string.folders_shuffle),
                     onClick = onShuffle,
                     icon = Icons.Rounded.Shuffle,
                     modifier = Modifier.weight(1f),
@@ -665,23 +654,21 @@ fun AlbumDetailScreen(
 
     if (album == null) {
         DetailMessageScreen(
-            topBarTitle = "Album",
+            topBarTitle = stringResource(R.string.song_sheet_detail_album),
             onBack = onBack,
             loading = !library.hasScanned && albumId != null,
-            title = "Album introuvable",
-            subtitle = "Il a peut-être été supprimé depuis le dernier scan.",
+            title = stringResource(R.string.library_album_missing_title),
+            subtitle = stringResource(R.string.library_detail_missing_subtitle),
             icon = Icons.Rounded.Album,
         )
         return
     }
 
-    val meta = remember(album) {
-        listOfNotNull(
-            album.year.takeIf { it > 0 }?.toString(),
-            album.songCount.pluralSongs(),
-            album.durationMs.asLongDuration(),
-        ).joinToString(" · ")
-    }
+    val meta = listOfNotNull(
+        album.year.takeIf { it > 0 }?.toString(),
+        songsCount(album.songCount),
+        longDuration(album.durationMs),
+    ).joinToString(" · ")
 
     SongListScreen(
         viewModel = viewModel,
@@ -695,18 +682,18 @@ fun AlbumDetailScreen(
         onOpenArtist = onOpenArtist,
         meta = meta,
         onSubtitleClick = { onOpenArtist(album.artist) },
-        subtitleClickLabel = "Voir l'artiste",
-        eyebrow = "Album",
+        subtitleClickLabel = stringResource(R.string.library_album_see_artist),
+        eyebrow = stringResource(R.string.song_sheet_detail_album),
         heroSharedKey = SharedKeys.albumArt(album.id),
         topBarActions = {
             IconButton(onClick = { pickPlaylist = true }) {
-                Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = "Ajouter l'album à une playlist")
+                Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = stringResource(R.string.library_album_add_to_playlist))
             }
             IconButton(
                 onClick = { viewModel.refetchMetadata(album.songs, album.title) },
                 enabled = !metadataProgress.manual,
             ) {
-                Icon(Icons.Rounded.ImageSearch, contentDescription = "Récupérer les infos et les pochettes de l'album")
+                Icon(Icons.Rounded.ImageSearch, contentDescription = stringResource(R.string.library_album_fetch_info))
             }
             Box {
                 var queueMenu by remember { mutableStateOf(false) }
@@ -748,20 +735,18 @@ fun ArtistDetailScreen(
 
     if (artist == null) {
         DetailMessageScreen(
-            topBarTitle = artistName.ifBlank { "Artiste" },
+            topBarTitle = artistName.ifBlank { stringResource(R.string.song_sheet_detail_artist) },
             onBack = onBack,
             loading = !library.hasScanned,
-            title = "Artiste introuvable",
-            subtitle = "Il a peut-être été supprimé depuis le dernier scan.",
+            title = stringResource(R.string.library_artist_missing_title),
+            subtitle = stringResource(R.string.library_detail_missing_subtitle),
             icon = Icons.Rounded.Person,
         )
         return
     }
 
     val topSongs = remember(artist) { artist.songs.sortedByDescending { it.dateAddedSec }.take(5) }
-    val meta = remember(artist) {
-        "${artist.albumCount.pluralAlbums()} · ${artist.songCount.pluralSongs()} · ${artist.durationMs.asLongDuration()}"
-    }
+    val meta = "${albumsCount(artist.albumCount)} · ${songsCount(artist.songCount)} · ${longDuration(artist.durationMs)}"
     val listState = rememberLazyListState()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
@@ -778,7 +763,7 @@ fun ArtistDetailScreen(
                     IconButton(onClick = { pickPlaylist = true }) {
                         Icon(
                             Icons.AutoMirrored.Rounded.PlaylistAdd,
-                            contentDescription = "Ajouter tous les titres de l'artiste à une playlist",
+                            contentDescription = stringResource(R.string.library_artist_add_to_playlist),
                         )
                     }
                 },
@@ -794,7 +779,7 @@ fun ArtistDetailScreen(
                 // Portrait rond, comme sur la carte d'artiste dont il arrive.
                 DetailHero(
                     artworkModel = artist.artworkUri,
-                    eyebrow = "Artiste",
+                    eyebrow = stringResource(R.string.song_sheet_detail_artist),
                     title = artist.name,
                     subtitle = "",
                     stats = meta,
@@ -808,7 +793,11 @@ fun ArtistDetailScreen(
             }
 
             item(key = "recent-title", contentType = "section") {
-                SectionHeader("Titres récents", Modifier.padding(top = Space.sm), eyebrow = "Derniers ajouts")
+                SectionHeader(
+                    stringResource(R.string.library_artist_recent_title),
+                    Modifier.padding(top = Space.sm),
+                    eyebrow = stringResource(R.string.library_artist_recent_eyebrow),
+                )
             }
             itemsIndexed(topSongs, key = { _, it -> "top-${it.id}" }, contentType = { _, _ -> "song" }) { index, song ->
                 val isCurrent = currentSongId == song.id
@@ -829,7 +818,11 @@ fun ArtistDetailScreen(
             }
 
             if (artist.albums.isNotEmpty()) item(key = "albums-title", contentType = "section") {
-                SectionHeader("Albums", Modifier.padding(top = Space.lg), eyebrow = "Discographie")
+                SectionHeader(
+                    stringResource(R.string.enum_librarytab_albums),
+                    Modifier.padding(top = Space.lg),
+                    eyebrow = stringResource(R.string.library_artist_albums_eyebrow),
+                )
             }
             // Carrousel de cartes : chaque pochette voyage vers l'en-tête de l'album.
             if (artist.albums.isNotEmpty()) item(key = "albums", contentType = "carousel") {
@@ -915,15 +908,16 @@ fun PlaylistDetailScreen(
     var menuExpanded by remember { mutableStateOf(false) }
     var reordering by remember { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
+    val renamedMessage = stringResource(R.string.library_playlist_renamed)
 
     val current = state?.value
     if (current == null) {
         DetailMessageScreen(
-            topBarTitle = "Playlist",
+            topBarTitle = stringResource(R.string.library_playlist_label),
             onBack = onBack,
             loading = state == null,
-            title = "Playlist introuvable",
-            subtitle = "Elle a peut-être été supprimée.",
+            title = stringResource(R.string.library_playlist_missing_title),
+            subtitle = stringResource(R.string.library_playlist_missing_subtitle),
             icon = Icons.AutoMirrored.Rounded.QueueMusic,
         )
         return
@@ -938,12 +932,12 @@ fun PlaylistDetailScreen(
         onBack = onBack,
         onEditTags = onEditTags,
         onRemoveSong = { viewModel.removeFromPlaylist(current.id, it.id) },
-        eyebrow = "Playlist",
+        eyebrow = stringResource(R.string.library_playlist_label),
         heroSharedKey = SharedKeys.playlistArt(current.id),
         topBarActions = {
             Box {
                 IconButton(onClick = { menuExpanded = true }) {
-                    Icon(Icons.Rounded.MoreVert, contentDescription = "Options de la playlist")
+                    Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.library_playlist_options))
                 }
                 DropdownMenu(
                     expanded = menuExpanded,
@@ -953,18 +947,18 @@ fun PlaylistDetailScreen(
                 ) {
                     if (current.songs.size > 1) {
                         DropdownMenuItem(
-                            text = { Text("Réorganiser") },
+                            text = { Text(stringResource(R.string.library_playlist_reorder)) },
                             leadingIcon = { Icon(Icons.Rounded.SwapVert, null) },
                             onClick = { reordering = true; menuExpanded = false },
                         )
                     }
                     DropdownMenuItem(
-                        text = { Text("Renommer") },
+                        text = { Text(stringResource(R.string.library_playlist_rename)) },
                         leadingIcon = { Icon(Icons.Rounded.Edit, null) },
                         onClick = { renaming = true; menuExpanded = false },
                     )
                     DropdownMenuItem(
-                        text = { Text("Supprimer la playlist", color = scheme.error) },
+                        text = { Text(stringResource(R.string.library_playlist_delete), color = scheme.error) },
                         leadingIcon = { Icon(Icons.Rounded.Delete, null, tint = scheme.error) },
                         onClick = { confirmDelete = true; menuExpanded = false },
                     )
@@ -975,7 +969,7 @@ fun PlaylistDetailScreen(
 
     if (reordering) {
         fr.synxio.player.ui.components.ReorderSongsSheet(
-            title = "Réorganiser",
+            title = stringResource(R.string.library_playlist_reorder),
             songs = current.songs,
             onMove = { from, to -> viewModel.moveInPlaylist(current.id, from, to) },
             onDismiss = { reordering = false },
@@ -988,7 +982,7 @@ fun PlaylistDetailScreen(
             onDismiss = { renaming = false },
             onConfirm = { name ->
                 viewModel.renamePlaylist(current.id, name)
-                viewModel.showMessage("Playlist renommée")
+                viewModel.showMessage(renamedMessage)
                 renaming = false
             },
         )
@@ -999,8 +993,13 @@ fun PlaylistDetailScreen(
             onDismissRequest = { confirmDelete = false },
             containerColor = scheme.surfaceContainerHigh,
             icon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = scheme.error) },
-            title = { Text("Supprimer « ${current.name} » ?", style = MaterialTheme.typography.headlineSmall) },
-            text = { Text("La playlist sera supprimée. Les titres restent dans ta bibliothèque.") },
+            title = {
+                Text(
+                    stringResource(R.string.library_playlist_delete_title, current.name),
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+            },
+            text = { Text(stringResource(R.string.library_playlist_delete_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -1010,10 +1009,10 @@ fun PlaylistDetailScreen(
                         onBack()
                     },
                     shape = SynxioShape.pill,
-                ) { Text("Supprimer", color = scheme.error) }
+                ) { Text(stringResource(R.string.common_action_delete), color = scheme.error) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDelete = false }, shape = SynxioShape.pill) { Text("Annuler") }
+                TextButton(onClick = { confirmDelete = false }, shape = SynxioShape.pill) { Text(stringResource(R.string.common_action_cancel)) }
             },
         )
     }
@@ -1034,16 +1033,16 @@ private fun RenamePlaylistDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         icon = { Icon(Icons.Rounded.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-        title = { Text("Renommer la playlist", style = MaterialTheme.typography.headlineSmall) },
+        title = { Text(stringResource(R.string.library_playlist_rename_title), style = MaterialTheme.typography.headlineSmall) },
         text = {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it; showError = false },
                 singleLine = true,
-                label = { Text("Nom") },
+                label = { Text(stringResource(R.string.playlist_sheet_name)) },
                 isError = showError && isBlank,
                 supportingText = if (showError && isBlank) {
-                    { Text("Le nom ne peut pas être vide.") }
+                    { Text(stringResource(R.string.library_playlist_name_empty)) }
                 } else null,
                 shape = SynxioShape.cardSm,
                 modifier = Modifier.fillMaxWidth(),
@@ -1051,12 +1050,12 @@ private fun RenamePlaylistDialog(
         },
         confirmButton = {
             BrandButton(
-                text = "Renommer",
+                text = stringResource(R.string.library_playlist_rename),
                 onClick = { if (isBlank) showError = true else onConfirm(name.trim()) },
             )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, shape = SynxioShape.pill) { Text("Annuler") }
+            TextButton(onClick = onDismiss, shape = SynxioShape.pill) { Text(stringResource(R.string.common_action_cancel)) }
         },
     )
 }

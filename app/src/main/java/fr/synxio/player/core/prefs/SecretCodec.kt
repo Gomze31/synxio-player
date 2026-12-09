@@ -22,7 +22,7 @@ class SecretCodec(private val key: SecretKey) {
 
     fun decrypt(stored: String): String {
         val bytes = Base64.getDecoder().decode(stored)
-        require(bytes.size > IV_BYTES) { "Secret chiffré trop court" }
+        require(bytes.size > IV_BYTES) { "Encrypted secret too short" }
         val iv = bytes.copyOfRange(0, IV_BYTES)
         val encrypted = bytes.copyOfRange(IV_BYTES, bytes.size)
         val cipher = Cipher.getInstance(TRANSFORMATION)

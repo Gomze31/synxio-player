@@ -13,6 +13,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.session.MediaConstants
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.data.db.QueueDao
 import fr.synxio.player.data.model.Album
 import fr.synxio.player.data.model.Artist
@@ -153,14 +154,14 @@ class MediaLibraryTree @Inject constructor(
      */
     @Volatile var actionLimit: Int = 0
 
-    private class ActionSpec(val id: String, val label: String, val icon: Int)
+    private class ActionSpec(val id: String, val labelRes: Int, val icon: Int)
 
     private val actionSpecs = listOf(
-        ActionSpec(AutoKeys.ACTION_FAVORITE, "Favori", R.drawable.ic_auto_favorite_border),
-        ActionSpec(AutoKeys.ACTION_UNFAVORITE, "Retirer des favoris", R.drawable.ic_auto_favorite),
-        ActionSpec(AutoKeys.ACTION_PLAY_NEXT, "Lire ensuite", R.drawable.ic_auto_play_next),
-        ActionSpec(AutoKeys.ACTION_ADD_TO_QUEUE, "Ajouter à la file", R.drawable.ic_auto_queue),
-        ActionSpec(AutoKeys.ACTION_SHUFFLE, "Aléatoire", R.drawable.ic_auto_shuffle),
+        ActionSpec(AutoKeys.ACTION_FAVORITE, R.string.playback_auto_action_favorite, R.drawable.ic_auto_favorite_border),
+        ActionSpec(AutoKeys.ACTION_UNFAVORITE, R.string.playback_auto_action_unfavorite, R.drawable.ic_auto_favorite),
+        ActionSpec(AutoKeys.ACTION_PLAY_NEXT, R.string.playback_auto_action_play_next, R.drawable.ic_auto_play_next),
+        ActionSpec(AutoKeys.ACTION_ADD_TO_QUEUE, R.string.playback_auto_action_add_to_queue, R.drawable.ic_auto_queue),
+        ActionSpec(AutoKeys.ACTION_SHUFFLE, R.string.playback_auto_action_shuffle, R.drawable.ic_auto_shuffle),
     )
 
     /** Styles par défaut de l'hôte et actions du menu contextuel, transmis avec la racine. */
@@ -169,10 +170,11 @@ class MediaLibraryTree @Inject constructor(
         putInt(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_PLAYABLE, MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM)
         if (actionLimit > 0) {
             val list = ArrayList<Bundle>(actionSpecs.size)
+            val localized = AppLocale.localized(context)
             for (spec in actionSpecs) {
                 list += Bundle().apply {
                     putString(AutoKeys.ACTION_ID, spec.id)
-                    putString(AutoKeys.ACTION_LABEL, spec.label)
+                    putString(AutoKeys.ACTION_LABEL, localized.getString(spec.labelRes))
                     putString(AutoKeys.ACTION_ICON_URI, resourceUri(spec.icon).toString())
                     putBundle(AutoKeys.ACTION_EXTRAS, Bundle.EMPTY)
                 }

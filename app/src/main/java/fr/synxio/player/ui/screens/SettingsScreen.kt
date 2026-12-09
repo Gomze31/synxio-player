@@ -160,9 +160,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.synxio.player.BuildConfig
-import fr.synxio.player.core.util.asFileSize
-import fr.synxio.player.core.util.asLongDuration
-import fr.synxio.player.core.util.pluralSongs
+import fr.synxio.player.R
 import fr.synxio.player.ui.components.overallFraction
 import fr.synxio.player.data.model.AccentSource
 import fr.synxio.player.data.model.AlbumSort
@@ -205,6 +203,12 @@ import fr.synxio.player.ui.viewmodel.SettingsViewModel
 import fr.synxio.player.ui.viewmodel.UpdateViewModel
 import fr.synxio.player.ui.text.label
 import fr.synxio.player.ui.text.hintRes
+import fr.synxio.player.ui.text.albumsCount
+import fr.synxio.player.ui.text.fileSize
+import fr.synxio.player.ui.text.longDuration
+import fr.synxio.player.ui.text.songsCount
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
 // Fonctions utilitaires pour convertir String en enum
@@ -219,58 +223,58 @@ private fun String.toSongSort(): SongSort = SongSort.entries.firstOrNull { it.na
  * Catégories de sous-menus des paramètres.
  */
 enum class SettingsSubMenu(
-    val title: String,
-    val subtitle: String,
+    @StringRes val titleRes: Int,
+    @StringRes val subtitleRes: Int,
     val icon: ImageVector,
 ) {
     APPEARANCE(
-        "Apparence & Thèmes",
-        "Thèmes, couleurs, style du lecteur et affichage",
+        R.string.settings_menu_appearance_title,
+        R.string.settings_menu_appearance_subtitle,
         Icons.Rounded.Palette,
     ),
     PLAYBACK(
-        "Lecture & Audio",
-        "Fondu, gapless, minuterie, Galaxy Buds et réveils",
+        R.string.settings_menu_playback_title,
+        R.string.settings_menu_playback_subtitle,
         Icons.Rounded.PlayCircle,
     ),
     CAR(
-        "Voiture",
-        "Détection Bluetooth, mode voiture et lecture automatique",
+        R.string.settings_menu_car_title,
+        R.string.settings_menu_car_subtitle,
         Icons.Rounded.DirectionsCar,
     ),
     VOLUME(
-        "Volume & Normalisation",
-        "Normalisation du volume et limiteur",
+        R.string.settings_menu_volume_title,
+        R.string.settings_menu_volume_subtitle,
         Icons.AutoMirrored.Rounded.VolumeUp,
     ),
     LIBRARY(
-        "Bibliothèque & Fichiers",
-        "Durée minimale, onglet par défaut, scan et doublons",
+        R.string.settings_menu_library_title,
+        R.string.settings_menu_library_subtitle,
         Icons.Rounded.Folder,
     ),
     EQUALIZER(
-        "Égaliseur & Effets Sonores",
-        "Égaliseur système, bass boost, spatialisation et gain",
+        R.string.settings_menu_equalizer_title,
+        R.string.settings_menu_equalizer_subtitle,
         Icons.Rounded.GraphicEq,
     ),
     LYRICS_AND_SOCIAL(
-        "Paroles & Connexions",
-        "Paroles LRCLIB, Last.fm scrobble et Discord Presence",
+        R.string.settings_menu_connections_title,
+        R.string.settings_menu_connections_subtitle,
         Icons.Rounded.Language,
     ),
     STATS_AND_HISTORY(
-        "Statistiques & Historique",
-        "Top écoutes, habitudes et journal de lecture",
+        R.string.settings_menu_stats_title,
+        R.string.settings_menu_stats_subtitle,
         Icons.Rounded.History,
     ),
     BACKUP_AND_RESTORE(
-        "Sauvegarde & Données",
-        "Exporter, importer et réinitialiser les données",
+        R.string.settings_menu_backup_title,
+        R.string.settings_menu_backup_subtitle,
         Icons.Rounded.Backup,
     ),
     SYSTEM_AND_ABOUT(
-        "Système & À propos",
-        "Mises à jour, purge du cache et version",
+        R.string.settings_menu_system_title,
+        R.string.settings_menu_system_subtitle,
         Icons.Rounded.Info,
     ),
 }
@@ -280,12 +284,12 @@ enum class SettingsSubMenu(
  * liste de courses. Rangées par intention (voir, écouter, ranger, partager, garder),
  * elles se parcourent d'un coup d'œil.
  */
-private val HubGroups: List<Pair<String, List<SettingsSubMenu>>> = listOf(
-    "Apparence" to listOf(SettingsSubMenu.APPEARANCE),
-    "Écoute" to listOf(SettingsSubMenu.PLAYBACK, SettingsSubMenu.CAR, SettingsSubMenu.VOLUME, SettingsSubMenu.EQUALIZER),
-    "Bibliothèque" to listOf(SettingsSubMenu.LIBRARY, SettingsSubMenu.STATS_AND_HISTORY),
-    "Connexions" to listOf(SettingsSubMenu.LYRICS_AND_SOCIAL),
-    "Données et système" to listOf(SettingsSubMenu.BACKUP_AND_RESTORE, SettingsSubMenu.SYSTEM_AND_ABOUT),
+private val HubGroups: List<Pair<Int, List<SettingsSubMenu>>> = listOf(
+    R.string.settings_hub_group_appearance to listOf(SettingsSubMenu.APPEARANCE),
+    R.string.settings_hub_group_listening to listOf(SettingsSubMenu.PLAYBACK, SettingsSubMenu.CAR, SettingsSubMenu.VOLUME, SettingsSubMenu.EQUALIZER),
+    R.string.settings_hub_group_library to listOf(SettingsSubMenu.LIBRARY, SettingsSubMenu.STATS_AND_HISTORY),
+    R.string.settings_hub_group_connections to listOf(SettingsSubMenu.LYRICS_AND_SOCIAL),
+    R.string.settings_hub_group_data to listOf(SettingsSubMenu.BACKUP_AND_RESTORE, SettingsSubMenu.SYSTEM_AND_ABOUT),
 )
 
 @Composable
@@ -295,24 +299,74 @@ private fun SettingsSubMenu.getSummary(
 ): String = when (this) {
     SettingsSubMenu.APPEARANCE ->
         "${settings.themeMode.label()} • ${stringResource(ThemePreset.fromName(settings.themePreset).labelRes)} • ${settings.nowPlayingSkin.label()}"
-    SettingsSubMenu.PLAYBACK ->
-        "${if (settings.crossfadeMs > 0) "Fondu ${settings.crossfadeMs / 1000}s (${stringResource(settings.crossfadeCurve.labelRes)})" else "Gapless"} • ${if (settings.autoRewindSec > 0) "Rembobinage ${settings.autoRewindSec}s" else "Direct"}"
-    SettingsSubMenu.CAR ->
-        "${if (settings.carAddresses.isEmpty()) "Aucune voiture cochée" else "${settings.carAddresses.size} voiture(s)"} • ${if (settings.carOpenDriveMode) "Mode voiture auto" else "Mode voiture manuel"}"
-    SettingsSubMenu.VOLUME ->
-        "Normalisation ${if (settings.normalizeVolume) "active (${settings.normalizeTargetDbfs.toInt()} dBFS)" else "désactivée"} • Limite ${if (settings.maxVolumeLimit) "${(settings.maxVolumeValue * 100).toInt()} %" else "aucune"}"
+    SettingsSubMenu.PLAYBACK -> {
+        val transition = if (settings.crossfadeMs > 0) {
+            stringResource(
+                R.string.settings_summary_crossfade,
+                settings.crossfadeMs / 1000,
+                stringResource(settings.crossfadeCurve.labelRes),
+            )
+        } else {
+            stringResource(R.string.settings_summary_gapless)
+        }
+        val rewind = if (settings.autoRewindSec > 0) {
+            stringResource(R.string.settings_summary_rewind, settings.autoRewindSec)
+        } else {
+            stringResource(R.string.settings_summary_rewind_off)
+        }
+        "$transition • $rewind"
+    }
+    SettingsSubMenu.CAR -> {
+        val cars = if (settings.carAddresses.isEmpty()) {
+            stringResource(R.string.settings_summary_cars_none)
+        } else {
+            pluralStringResource(R.plurals.settings_summary_cars_count, settings.carAddresses.size, settings.carAddresses.size)
+        }
+        val mode = stringResource(
+            if (settings.carOpenDriveMode) R.string.settings_summary_car_mode_auto else R.string.settings_summary_car_mode_manual
+        )
+        "$cars • $mode"
+    }
+    SettingsSubMenu.VOLUME -> {
+        val normalize = if (settings.normalizeVolume) {
+            stringResource(R.string.settings_summary_normalize_on, settings.normalizeTargetDbfs.toInt())
+        } else {
+            stringResource(R.string.settings_summary_normalize_off)
+        }
+        val limit = if (settings.maxVolumeLimit) {
+            stringResource(R.string.settings_summary_limit_on, (settings.maxVolumeValue * 100).toInt())
+        } else {
+            stringResource(R.string.settings_summary_limit_off)
+        }
+        "$normalize • $limit"
+    }
     SettingsSubMenu.LIBRARY ->
-        "Min. ${settings.minDurationSec}s • Onglet ${settings.defaultTab.label()} • ${library.albums.size} albums"
+        stringResource(
+            R.string.settings_summary_library,
+            settings.minDurationSec,
+            settings.defaultTab.label(),
+            albumsCount(library.albums.size),
+        )
     SettingsSubMenu.EQUALIZER ->
-        "Égaliseur ${if (settings.equalizerEnabled) "Actif" else "Désactivé"} • Bass Boost ${settings.bassBoost / 10}%"
-    SettingsSubMenu.LYRICS_AND_SOCIAL ->
-        "Paroles ${if (settings.lyricsOnlineEnabled) "LRCLIB" else "Locale"} • ${if (settings.scrobbleEnabled) "Last.fm connecté" else "Last.fm inactif"}"
+        stringResource(
+            if (settings.equalizerEnabled) R.string.settings_summary_equalizer_on else R.string.settings_summary_equalizer_off,
+            settings.bassBoost / 10,
+        )
+    SettingsSubMenu.LYRICS_AND_SOCIAL -> {
+        val lyrics = stringResource(
+            if (settings.lyricsOnlineEnabled) R.string.settings_summary_lyrics_online else R.string.settings_summary_lyrics_local
+        )
+        val lastFm = stringResource(
+            if (settings.scrobbleEnabled) R.string.settings_summary_lastfm_on else R.string.settings_summary_lastfm_off
+        )
+        "$lyrics • $lastFm"
+    }
     SettingsSubMenu.STATS_AND_HISTORY ->
-        "Top écoutes et journal de lecture"
+        stringResource(R.string.settings_summary_stats)
     SettingsSubMenu.BACKUP_AND_RESTORE ->
-        "Export et import JSON des données"
+        stringResource(R.string.settings_summary_backup)
     SettingsSubMenu.SYSTEM_AND_ABOUT ->
-        "Synxio v${BuildConfig.VERSION_NAME} • Mises à jour & Cache"
+        stringResource(R.string.settings_summary_system, BuildConfig.VERSION_NAME)
 }
 
 /**
@@ -435,9 +489,9 @@ fun SettingsScreen(
                     // SOUS-MENU : APPARENCE
                     // ================================================================
                     SettingsSubMenu.APPEARANCE -> {
-                        group(0, "theme", "Thème") {
+                        group(0, "theme", R.string.settings_group_theme_title) {
                             SegmentedSetting(
-                                title = "Mode de thème",
+                                title = stringResource(R.string.settings_theme_mode_title),
                                 icon = Icons.Rounded.Brightness6,
                                 // Libellé court dans le segment (« AMOLED »), complet pour TalkBack.
                                 options = ThemeMode.entries.map { it.label() },
@@ -455,16 +509,16 @@ fun SettingsScreen(
                             )
                             GroupDivider()
                             ClickableSetting(
-                                title = "Couleurs de l'application",
+                                title = stringResource(R.string.settings_colors_title),
                                 subtitle = settings.accentSource.label(),
                                 icon = Icons.Rounded.ColorLens,
                                 onClick = { showColorSheet = true }
                             )
                         }
 
-                        group(1, "player", "Lecteur") {
+                        group(1, "player", R.string.settings_group_player_title) {
                             SegmentedSetting(
-                                title = "Style du lecteur",
+                                title = stringResource(R.string.settings_player_skin_title),
                                 icon = Icons.Rounded.PlayCircle,
                                 options = NowPlayingSkin.entries.map { it.label() },
                                 selectedIndex = NowPlayingSkin.entries.indexOf(settings.nowPlayingSkin),
@@ -472,44 +526,44 @@ fun SettingsScreen(
                             )
                             GroupDivider()
                             SwitchSetting(
-                                title = "Fond flouté",
-                                subtitle = "Floute la pochette derrière le lecteur plein écran",
+                                title = stringResource(R.string.settings_blur_title),
+                                subtitle = stringResource(R.string.settings_blur_subtitle),
                                 icon = Icons.Rounded.BlurOn,
                                 checked = settings.blurBackground,
                                 onCheckedChange = settingsViewModel::setBlurBackground
                             )
                             GroupDivider()
                             SwitchSetting(
-                                title = "Visualiseur audio",
-                                subtitle = "Affiche l'indicateur d'ondes sonores dans le lecteur",
+                                title = stringResource(R.string.settings_visualizer_title),
+                                subtitle = stringResource(R.string.settings_visualizer_subtitle),
                                 icon = Icons.Rounded.GraphicEq,
                                 checked = settings.showVisualizer,
                                 onCheckedChange = settingsViewModel::setShowVisualizer
                             )
                             GroupDivider()
                             SwitchSetting(
-                                title = "Maintenir l'écran allumé",
-                                subtitle = "Garde l'écran actif tant que le lecteur plein écran est affiché",
+                                title = stringResource(R.string.settings_keep_screen_on_title),
+                                subtitle = stringResource(R.string.settings_keep_screen_on_subtitle),
                                 icon = Icons.Rounded.SmartDisplay,
                                 checked = settings.keepScreenOnNowPlaying,
                                 onCheckedChange = settingsViewModel::setKeepScreenOnNowPlaying
                             )
                         }
 
-                        group(2, "display", "Affichage") {
+                        group(2, "display", R.string.settings_group_display_title) {
                             SliderSetting(
-                                title = "Colonnes de la grille d'albums",
-                                subtitle = "Nombre de colonnes dans la vue grille des albums",
+                                title = stringResource(R.string.settings_album_columns_title),
+                                subtitle = stringResource(R.string.settings_album_columns_subtitle),
                                 icon = Icons.Rounded.Album,
                                 value = settings.albumGridColumns.toFloat(),
                                 valueRange = 2f..4f,
                                 steps = 1,
-                                display = { "${it.toInt()} colonnes" },
+                                display = { pluralStringResource(R.plurals.settings_album_columns_count, it.toInt(), it.toInt()) },
                                 onChange = { settingsViewModel.setAlbumColumns(it.toInt()) }
                             )
                             GroupDivider()
                             ChipSetting(
-                                title = "Taille du texte",
+                                title = stringResource(R.string.settings_text_size_title),
                                 icon = Icons.Rounded.FormatSize,
                                 options = TextSize.entries.map { entry -> entry.label() },
                                 selectedIndex = TextSize.entries.indexOf(settings.textSize.toTextSize()),
@@ -519,34 +573,34 @@ fun SettingsScreen(
 
                         // Mouvement et lumière vont ensemble : ce sont les deux réglages
                         // de « confort visuel », et les deux coupent des effets ambiants.
-                        group(3, "motion", "Mouvement et lumière") {
+                        group(3, "motion", R.string.settings_group_motion_title) {
                             SwitchSetting(
-                                title = "Réduire les animations",
-                                subtitle = "Désactive certaines animations pour améliorer les performances",
+                                title = stringResource(R.string.settings_reduce_animations_title),
+                                subtitle = stringResource(R.string.settings_reduce_animations_subtitle),
                                 icon = Icons.Rounded.DataSaverOn,
                                 checked = settings.reduceAnimations,
                                 onCheckedChange = settingsViewModel::setReduceAnimations
                             )
                             GroupDivider()
                             SwitchSetting(
-                                title = "Effets lumineux",
-                                subtitle = "Halos, aurore du fond et lueur des pochettes",
+                                title = stringResource(R.string.settings_glow_title),
+                                subtitle = stringResource(R.string.settings_glow_subtitle),
                                 icon = Icons.Rounded.AutoAwesome,
                                 checked = settings.glowEffects,
                                 onCheckedChange = { settingsViewModel.setGlowEffects(it) }
                             )
                             GroupDivider()
                             SwitchSetting(
-                                title = "Scène réactive",
-                                subtitle = "L'aurore et la signature respirent sur la musique",
+                                title = stringResource(R.string.settings_scene_reactive_title),
+                                subtitle = stringResource(R.string.settings_scene_reactive_subtitle),
                                 icon = Icons.Rounded.GraphicEq,
                                 checked = settings.sceneReactive,
                                 onCheckedChange = settingsViewModel::setSceneReactive
                             )
                             GroupDivider()
                             SwitchSetting(
-                                title = "Canvas animé",
-                                subtitle = "Une boucle de lumière derrière la pochette, au rythme du titre",
+                                title = stringResource(R.string.settings_canvas_title),
+                                subtitle = stringResource(R.string.settings_canvas_subtitle),
                                 icon = Icons.Rounded.BlurOn,
                                 checked = settings.canvasAnimated,
                                 onCheckedChange = settingsViewModel::setCanvasAnimated
@@ -555,8 +609,8 @@ fun SettingsScreen(
                                 Column {
                                     GroupDivider()
                                     ClickableSetting(
-                                        title = "Réessayer les shaders",
-                                        subtitle = "Cet appareil a refusé les effets avancés ; retente après une mise à jour système",
+                                        title = stringResource(R.string.settings_retry_shaders_title),
+                                        subtitle = stringResource(R.string.settings_retry_shaders_subtitle),
                                         icon = Icons.Rounded.Refresh,
                                         onClick = settingsViewModel::retryShaders
                                     )
@@ -564,8 +618,8 @@ fun SettingsScreen(
                             }
                             GroupDivider()
                             SwitchSetting(
-                                title = "Retour haptique",
-                                subtitle = "Vibrations légères sur les commandes et les gestes",
+                                title = stringResource(R.string.settings_haptics_title),
+                                subtitle = stringResource(R.string.settings_haptics_subtitle),
                                 icon = Icons.Rounded.Vibration,
                                 checked = settings.hapticsEnabled,
                                 onCheckedChange = settingsViewModel::setHapticsEnabled
@@ -574,26 +628,27 @@ fun SettingsScreen(
 
                         // Le lanceur doit accepter l'épinglage : sinon, on explique le
                         // geste manuel plutôt que de proposer un bouton sans effet.
-                        group(4, "widgets", "Widgets") {
+                        group(4, "widgets", R.string.settings_group_widgets_title) {
                             val context = LocalContext.current
+                            val pinHint = stringResource(R.string.settings_widget_pin_hint)
                             ClickableSetting(
-                                title = "Ajouter le widget compact",
-                                subtitle = "Pochette, titre et commandes sur l'écran d'accueil",
+                                title = stringResource(R.string.settings_widget_compact_title),
+                                subtitle = stringResource(R.string.settings_widget_compact_subtitle),
                                 icon = Icons.Rounded.Widgets,
                                 onClick = {
                                     if (!fr.synxio.player.widget.requestPinWidget(context, large = false)) {
-                                        viewModel.showMessage("Ajoute-le par un appui long sur l'écran d'accueil › Widgets › Synxio")
+                                        viewModel.showMessage(pinHint)
                                     }
                                 },
                             )
                             GroupDivider()
                             ClickableSetting(
-                                title = "Ajouter le grand widget",
-                                subtitle = "Grande pochette, progression et toutes les commandes",
+                                title = stringResource(R.string.settings_widget_large_title),
+                                subtitle = stringResource(R.string.settings_widget_large_subtitle),
                                 icon = Icons.Rounded.Widgets,
                                 onClick = {
                                     if (!fr.synxio.player.widget.requestPinWidget(context, large = true)) {
-                                        viewModel.showMessage("Ajoute-le par un appui long sur l'écran d'accueil › Widgets › Synxio")
+                                        viewModel.showMessage(pinHint)
                                     }
                                 },
                             )
@@ -604,21 +659,21 @@ fun SettingsScreen(
                     // SOUS-MENU : LECTURE & AUDIO
                     // ================================================================
                     SettingsSubMenu.PLAYBACK -> {
-                        group(0, "transitions", "Enchaînement") {
+                        group(0, "transitions", R.string.settings_group_transitions_title) {
                             SliderSetting(
-                                title = "Fondu entre les morceaux",
-                                subtitle = "Le suivant démarre pendant que le courant s'éteint ; 0 s = enchaînement sans blanc (gapless natif)",
+                                title = stringResource(R.string.settings_crossfade_title),
+                                subtitle = stringResource(R.string.settings_crossfade_subtitle),
                                 icon = Icons.Rounded.LinearScale,
                                 value = settings.crossfadeMs / 1000f,
                                 valueRange = 0f..12f,
                                 steps = 11,
-                                display = { if (it < 0.5f) "Désactivé" else "${it.toInt()} s" },
+                                display = { if (it < 0.5f) stringResource(R.string.settings_state_off) else "${it.toInt()} s" },
                                 onChange = { settingsViewModel.setCrossfade((it * 1000).toInt()) }
                             )
                             GroupDivider()
                             val curves = fr.synxio.player.playback.engine.CrossfadeCurve.entries
                             SegmentedSetting(
-                                title = "Courbe du fondu",
+                                title = stringResource(R.string.settings_crossfade_curve_title),
                                 icon = Icons.Rounded.LinearScale,
                                 options = curves.map { stringResource(it.labelRes) },
                                 descriptions = curves.map { stringResource(it.descriptionRes) },
@@ -628,56 +683,56 @@ fun SettingsScreen(
                             GroupDivider()
                             val hasTraits = settingsViewModel.hasAnalysedTraits()
                             SwitchSetting(
-                                title = "Caler sur l'énergie",
-                                subtitle = if (hasTraits) "Le fondu finit où le son s'arrête vraiment et le suivant démarre après son silence d'intro"
-                                else "Disponible quand des titres ont été analysés (Lecture & Audio › Radio)",
+                                title = stringResource(R.string.settings_crossfade_energy_title),
+                                subtitle = if (hasTraits) stringResource(R.string.settings_crossfade_energy_subtitle)
+                                else stringResource(R.string.settings_crossfade_energy_unavailable),
                                 icon = Icons.Rounded.AutoAwesome,
                                 checked = settings.crossfadeEnergyAligned && hasTraits,
                                 onCheckedChange = { if (hasTraits) settingsViewModel.setCrossfadeEnergyAligned(it) }
                             )
                             GroupDivider()
                             SwitchSetting(
-                                title = "Ignorer les silences",
-                                subtitle = "Saute les blancs en début et fin de piste",
+                                title = stringResource(R.string.settings_skip_silence_title),
+                                subtitle = stringResource(R.string.settings_skip_silence_subtitle),
                                 icon = Icons.Rounded.Loop,
                                 checked = settings.skipSilence,
                                 onCheckedChange = settingsViewModel::setSkipSilence
                             )
                         }
 
-                        group(1, "queue", "File d'attente") {
+                        group(1, "queue", R.string.settings_group_queue_title) {
                             SwitchSetting(
                                 title = "Auto-DJ",
-                                subtitle = "Prolonge la file avec des titres similaires quand elle se termine",
+                                subtitle = stringResource(R.string.settings_auto_dj_subtitle),
                                 icon = Icons.Rounded.Loop,
                                 checked = settings.autoDjEnabled,
                                 onCheckedChange = settingsViewModel::setAutoDj
                             )
                             GroupDivider()
                             SwitchSetting(
-                                title = "Aléatoire sans les titres zappés",
-                                subtitle = "Écarte ceux que tu coupes systématiquement",
+                                title = stringResource(R.string.settings_shuffle_skips_title),
+                                subtitle = stringResource(R.string.settings_shuffle_skips_subtitle),
                                 icon = Icons.Rounded.Shuffle,
                                 checked = settings.shuffleSkipsDisliked,
                                 onCheckedChange = settingsViewModel::setShuffleSkipsDisliked
                             )
                             GroupDivider()
                             SwitchSetting(
-                                title = "Reprendre la file au démarrage",
-                                subtitle = "Retrouve ta file d'attente là où tu l'avais laissée",
+                                title = stringResource(R.string.settings_remember_queue_title),
+                                subtitle = stringResource(R.string.settings_remember_queue_subtitle),
                                 icon = Icons.AutoMirrored.Rounded.QueueMusic,
                                 checked = settings.rememberQueue,
                                 onCheckedChange = settingsViewModel::setRememberQueue
                             )
                         }
 
-                        group(2, "resume", "Reprise et casque") {
-                            val rewindOptions = listOf("Désactivé", "3 s", "5 s")
-                            val rewindDescriptions = listOf("Désactivé", "3 secondes", "5 secondes")
+                        group(2, "resume", R.string.settings_group_resume_title) {
+                            val rewindOptions = listOf(stringResource(R.string.settings_state_off), "3 s", "5 s")
+                            val rewindDescriptions = listOf(stringResource(R.string.settings_state_off), stringResource(R.string.settings_rewind_3s_description), stringResource(R.string.settings_rewind_5s_description))
                             val rewindValues = listOf(0, 3, 5)
                             val selectedIndex = rewindValues.indexOf(settings.autoRewindSec).coerceAtLeast(0)
                             SegmentedSetting(
-                                title = "Rembobinage automatique à la reprise",
+                                title = stringResource(R.string.settings_rewind_title),
                                 icon = Icons.Rounded.Restore,
                                 options = rewindOptions,
                                 descriptions = rewindDescriptions,
@@ -686,26 +741,26 @@ fun SettingsScreen(
                             )
                             GroupDivider()
                             SwitchSetting(
-                                title = "Reprendre au branchement du casque",
-                                subtitle = "La lecture repart quand tu connectes des écouteurs, filaires ou Bluetooth",
+                                title = stringResource(R.string.settings_resume_headset_title),
+                                subtitle = stringResource(R.string.settings_resume_headset_subtitle),
                                 icon = Icons.Rounded.PhonelinkSetup,
                                 checked = settings.resumeOnHeadsetConnect,
                                 onCheckedChange = settingsViewModel::setResumeOnHeadsetConnect
                             )
                             GroupDivider()
                             SwitchSetting(
-                                title = "Gestes du bouton de casque",
-                                subtitle = "Deux appuis : titre suivant · trois appuis : titre précédent. Maintenir suivant ou précédent avance ou recule dans le morceau",
+                                title = stringResource(R.string.settings_headset_gestures_title),
+                                subtitle = stringResource(R.string.settings_headset_gestures_subtitle),
                                 icon = Icons.Rounded.Headphones,
                                 checked = settings.headsetMultiClick,
                                 onCheckedChange = settingsViewModel::setHeadsetMultiClick
                             )
                         }
 
-                        group(3, "sleep", "Minuterie") {
+                        group(3, "sleep", R.string.settings_group_sleep_title) {
                             SwitchSetting(
-                                title = "Arrêter après inactivité",
-                                subtitle = "Arrête la lecture après une période d'inactivité",
+                                title = stringResource(R.string.settings_inactivity_title),
+                                subtitle = stringResource(R.string.settings_inactivity_subtitle),
                                 icon = Icons.Rounded.Timer,
                                 checked = settings.stopAfterInactivityMin > 0,
                                 onCheckedChange = {
@@ -716,8 +771,8 @@ fun SettingsScreen(
                                 Column {
                                     GroupDivider()
                                     SliderSetting(
-                                        title = "Durée d'inactivité",
-                                        subtitle = "Temps avant l'arrêt automatique",
+                                        title = stringResource(R.string.settings_inactivity_duration_title),
+                                        subtitle = stringResource(R.string.settings_inactivity_duration_subtitle),
                                         icon = Icons.Rounded.Timer,
                                         // Pendant la fermeture, la valeur repasse à 0 : on borne
                                         // pour que le curseur ne saute pas hors de sa plage.
@@ -731,7 +786,7 @@ fun SettingsScreen(
                             }
                             GroupDivider()
                             ChipSetting(
-                                title = "Immobilité avant pause",
+                                title = stringResource(R.string.settings_stillness_title),
                                 options = listOf("5 min", "10 min", "20 min"),
                                 selectedIndex = listOf(5, 10, 20).indexOf(settings.stillnessPauseMin).coerceAtLeast(0),
                                 onSelect = { settingsViewModel.setStillnessPauseMin(listOf(5, 10, 20)[it]) },
@@ -739,7 +794,7 @@ fun SettingsScreen(
                             )
                         }
 
-                        group(4, "radio", "Radio") {
+                        group(4, "radio", R.string.settings_group_radio_title) {
                             val fingerprints by settingsViewModel.similarityProgress
                                 .collectAsStateWithLifecycle()
                             FingerprintSetting(
@@ -751,21 +806,21 @@ fun SettingsScreen(
                             )
                             GroupDivider()
                             SwitchSetting(
-                                title = "Analyser seulement en charge",
-                                subtitle = "Niveau sonore et empreintes attendent le chargeur",
+                                title = stringResource(R.string.settings_analyse_charging_title),
+                                subtitle = stringResource(R.string.settings_analyse_charging_subtitle),
                                 checked = settings.analyseOnlyWhenCharging,
                                 onCheckedChange = settingsViewModel::setAnalyseOnlyWhenCharging,
                             )
                         }
 
-                        group(5, "buds", "Galaxy Buds") {
+                        group(5, "buds", R.string.settings_group_buds_title) {
                             BudsSettings(settings = settings, settingsViewModel = settingsViewModel)
                         }
 
-                        group(6, "alarms", "Réveil") {
+                        group(6, "alarms", R.string.settings_group_alarms_title) {
                             ClickableSetting(
-                                title = "Réveils en musique",
-                                subtitle = "Réveille-toi avec tes favoris, ton mix du jour ou une playlist",
+                                title = stringResource(R.string.settings_alarms_title),
+                                subtitle = stringResource(R.string.settings_alarms_subtitle),
                                 icon = Icons.Rounded.Alarm,
                                 onClick = onOpenAlarms,
                             )
@@ -776,22 +831,22 @@ fun SettingsScreen(
                     // SOUS-MENU : VOITURE
                     // ================================================================
                     SettingsSubMenu.CAR -> {
-                        group(0, "cars", "Mes voitures") {
+                        group(0, "cars", R.string.settings_group_cars_title) {
                             CarsSettings(settings = settings, settingsViewModel = settingsViewModel)
                         }
 
-                        group(1, "car-connect", "À la connexion") {
+                        group(1, "car-connect", R.string.settings_group_car_connect_title) {
                             SwitchSetting(
-                                title = "Proposer le mode voiture",
-                                subtitle = "Une notification « Voiture détectée » avec Mode voiture et Lancer la lecture",
+                                title = stringResource(R.string.settings_car_notify_title),
+                                subtitle = stringResource(R.string.settings_car_notify_subtitle),
                                 icon = Icons.Rounded.DirectionsCar,
                                 checked = settings.carNotify,
                                 onCheckedChange = settingsViewModel::setCarNotify,
                             )
                             GroupDivider()
                             SwitchSetting(
-                                title = "Lancer la lecture",
-                                subtitle = "La musique démarre toute seule, sans ouvrir l'écran",
+                                title = stringResource(R.string.settings_car_autoplay_title),
+                                subtitle = stringResource(R.string.settings_car_autoplay_subtitle),
                                 icon = Icons.Rounded.PlayCircle,
                                 checked = settings.carAutoPlay,
                                 onCheckedChange = settingsViewModel::setCarAutoPlay,
@@ -800,7 +855,7 @@ fun SettingsScreen(
                                 Column {
                                     GroupDivider()
                                     ChipSetting(
-                                        title = "Quoi lancer",
+                                        title = stringResource(R.string.settings_car_source_title),
                                         options = fr.synxio.player.core.car.CarPlaySource.entries.map { stringResource(it.labelRes) },
                                         selectedIndex = settings.carPlaySource.ordinal,
                                         onSelect = { settingsViewModel.setCarPlaySource(fr.synxio.player.core.car.CarPlaySource.entries[it]) },
@@ -812,7 +867,7 @@ fun SettingsScreen(
                                         Column {
                                             GroupDivider()
                                             if (choices.isEmpty()) {
-                                                ClickableSetting(title = "Aucune playlist", subtitle = "Crée une playlist pour la choisir ici", onClick = {})
+                                                ClickableSetting(title = stringResource(R.string.settings_car_no_playlist_title), subtitle = stringResource(R.string.settings_car_no_playlist_subtitle), onClick = {})
                                             } else {
                                                 ChipSetting(
                                                     title = "Playlist",
@@ -827,26 +882,26 @@ fun SettingsScreen(
                             }
                             GroupDivider()
                             SwitchSetting(
-                                title = "Ouvrir le mode voiture automatiquement",
-                                subtitle = "Seulement si Synxio est à l'écran ; sinon la notification suffit",
+                                title = stringResource(R.string.settings_car_open_drive_title),
+                                subtitle = stringResource(R.string.settings_car_open_drive_subtitle),
                                 icon = Icons.Rounded.DirectionsCar,
                                 checked = settings.carOpenDriveMode,
                                 onCheckedChange = settingsViewModel::setCarOpenDriveMode,
                             )
                         }
 
-                        group(2, "car-disconnect", "À la déconnexion") {
+                        group(2, "car-disconnect", R.string.settings_group_car_disconnect_title) {
                             SwitchSetting(
-                                title = "Quitter avec la voiture",
-                                subtitle = "Le mode voiture se referme quand la voiture se débranche",
+                                title = stringResource(R.string.settings_car_exit_title),
+                                subtitle = stringResource(R.string.settings_car_exit_subtitle),
                                 icon = Icons.AutoMirrored.Rounded.ArrowBack,
                                 checked = settings.carExitWithCar,
                                 onCheckedChange = settingsViewModel::setCarExitWithCar,
                             )
                             GroupDivider()
                             SwitchSetting(
-                                title = "Mettre en pause à la déconnexion",
-                                subtitle = "Même si la voiture n'était pas la sortie audio",
+                                title = stringResource(R.string.settings_car_pause_title),
+                                subtitle = stringResource(R.string.settings_car_pause_subtitle),
                                 icon = Icons.Rounded.Pause,
                                 checked = settings.carPauseOnDisconnect,
                                 onCheckedChange = settingsViewModel::setCarPauseOnDisconnect,
@@ -858,7 +913,7 @@ fun SettingsScreen(
                     // SOUS-MENU : VOLUME & NORMALISATION
                     // ================================================================
                     SettingsSubMenu.VOLUME -> {
-                        group(0, "normalize", "Normalisation") {
+                        group(0, "normalize", R.string.settings_group_normalize_title) {
                             val progress by settingsViewModel.loudnessProgress.collectAsStateWithLifecycle()
                             NormalizationSetting(
                                 enabled = settings.normalizeVolume,
@@ -873,10 +928,10 @@ fun SettingsScreen(
                             )
                         }
 
-                        group(1, "limit", "Protection auditive") {
+                        group(1, "limit", R.string.settings_group_limit_title) {
                             SwitchSetting(
-                                title = "Limiter le volume",
-                                subtitle = "Empêche de dépasser un volume maximum pour protéger l'audition",
+                                title = stringResource(R.string.settings_volume_limit_title),
+                                subtitle = stringResource(R.string.settings_volume_limit_subtitle),
                                 icon = Icons.Rounded.Speaker,
                                 checked = settings.maxVolumeLimit,
                                 onCheckedChange = settingsViewModel::setMaxVolumeLimit
@@ -885,8 +940,8 @@ fun SettingsScreen(
                                 Column {
                                     GroupDivider()
                                     SliderSetting(
-                                        title = "Volume maximum",
-                                        subtitle = "Niveau de volume maximum autorisé",
+                                        title = stringResource(R.string.settings_volume_max_title),
+                                        subtitle = stringResource(R.string.settings_volume_max_subtitle),
                                         icon = Icons.Rounded.LinearScale,
                                         value = settings.maxVolumeValue,
                                         valueRange = 0.5f..1f,
@@ -903,20 +958,20 @@ fun SettingsScreen(
                     // SOUS-MENU : BIBLIOTHÈQUE & FICHIERS
                     // ================================================================
                     SettingsSubMenu.LIBRARY -> {
-                        group(0, "index", "Indexation") {
+                        group(0, "index", R.string.settings_group_index_title) {
                             SliderSetting(
-                                title = "Durée minimale d'un titre",
-                                subtitle = "Filtre les sonneries et notifications indexées comme musique",
+                                title = stringResource(R.string.settings_min_duration_title),
+                                subtitle = stringResource(R.string.settings_min_duration_subtitle),
                                 icon = Icons.Rounded.Timer,
                                 value = settings.minDurationSec.toFloat(),
                                 valueRange = 0f..120f,
                                 steps = 11,
-                                display = { if (it < 1f) "Aucun filtre" else "${it.toInt()} s" },
+                                display = { if (it < 1f) stringResource(R.string.settings_min_duration_none) else "${it.toInt()} s" },
                                 onChange = { settingsViewModel.setMinDuration(it.toInt()) }
                             )
                             GroupDivider()
                             ChipSetting(
-                                title = "Onglet par défaut",
+                                title = stringResource(R.string.settings_default_tab_title),
                                 icon = Icons.Rounded.Tab,
                                 options = LibraryTab.entries.map { it.label() },
                                 selectedIndex = LibraryTab.entries.indexOf(settings.defaultTab),
@@ -924,50 +979,50 @@ fun SettingsScreen(
                             )
                         }
 
-                        group(1, "tools", "Outils") {
+                        group(1, "tools", R.string.settings_group_tools_title) {
                             val scanState by viewModel.scanState.collectAsStateWithLifecycle()
                             val lastSync = scanState?.lastScanAt?.takeIf { it > 0 }?.let {
                                 java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT)
                                     .format(java.util.Date(it))
                             }
                             ClickableSetting(
-                                title = "Relancer le scan",
+                                title = stringResource(R.string.settings_rescan_title),
                                 subtitle = listOfNotNull(
-                                    "${library.songs.size.pluralSongs()} · ${library.totalDurationMs.asLongDuration()}",
-                                    lastSync?.let { "Dernière synchronisation : $it" },
+                                    "${songsCount(library.songs.size)} · ${longDuration(library.totalDurationMs)}",
+                                    lastSync?.let { stringResource(R.string.settings_scan_last_sync, it) },
                                 ).joinToString("\n"),
                                 icon = Icons.Rounded.Sync,
                                 onClick = { viewModel.rescan() }
                             )
                             GroupDivider()
                             ClickableSetting(
-                                title = "Atelier des tags",
-                                subtitle = "Écris dans tes fichiers les artistes, albums et pochettes retrouvés",
+                                title = stringResource(R.string.settings_tag_workshop_title),
+                                subtitle = stringResource(R.string.settings_tag_workshop_subtitle),
                                 icon = Icons.Rounded.AutoFixHigh,
                                 onClick = onOpenRepair
                             )
                             GroupDivider()
                             ClickableSetting(
-                                title = "Supprimer les fichiers en double",
-                                subtitle = "Analyse tes fichiers et libère de l'espace de stockage",
+                                title = stringResource(R.string.settings_duplicates_title),
+                                subtitle = stringResource(R.string.settings_duplicates_subtitle),
                                 icon = Icons.Rounded.ContentCopy,
                                 onClick = onOpenDuplicates
                             )
                             GroupDivider()
                             ClickableSetting(
-                                title = "Recherche avancée",
-                                subtitle = "Filtres par artiste, album, genre, durée, etc.",
+                                title = stringResource(R.string.settings_advanced_search_title),
+                                subtitle = stringResource(R.string.settings_advanced_search_subtitle),
                                 icon = Icons.Rounded.Search,
                                 onClick = onNavigateToAdvancedSearch
                             )
                         }
 
-                        group(2, "metadata", "Métadonnées et pochettes") {
+                        group(2, "metadata", R.string.settings_group_metadata_title) {
                             MetadataStatusRow(progress = metadataProgress, stats = metadataStats)
                             GroupDivider()
                             SwitchSetting(
-                                title = "Compléter en ligne",
-                                subtitle = "MusicBrainz et Cover Art Archive pour les titres que les tags et le nom de fichier ne suffisent pas à identifier. Wi-Fi uniquement, sauf demande manuelle",
+                                title = stringResource(R.string.settings_online_metadata_title),
+                                subtitle = stringResource(R.string.settings_online_metadata_subtitle),
                                 icon = Icons.Rounded.Language,
                                 checked = settings.onlineMetadataEnabled,
                                 onCheckedChange = settingsViewModel::setOnlineMetadata
@@ -975,16 +1030,16 @@ fun SettingsScreen(
                             if (needsImagePermission) {
                                 GroupDivider()
                                 ClickableSetting(
-                                    title = "Lire les images des dossiers",
-                                    subtitle = "cover.jpg, folder.jpg, front.png… Android demande l'accès aux photos pour les voir",
+                                    title = stringResource(R.string.settings_folder_images_title),
+                                    subtitle = stringResource(R.string.settings_folder_images_subtitle),
                                     icon = Icons.Rounded.Image,
                                     onClick = { imagePermissionLauncher.launch(android.Manifest.permission.READ_MEDIA_IMAGES) }
                                 )
                             }
                             GroupDivider()
                             ClickableSetting(
-                                title = "Tout réanalyser",
-                                subtitle = "Relit tags et pochettes de toute la bibliothèque",
+                                title = stringResource(R.string.settings_reanalyse_title),
+                                subtitle = stringResource(R.string.settings_reanalyse_subtitle),
                                 icon = Icons.Rounded.Sync,
                                 onClick = viewModel::reanalyseMetadata
                             )
@@ -995,15 +1050,15 @@ fun SettingsScreen(
                     // SOUS-MENU : ÉGALISEUR & EFFETS
                     // ================================================================
                     SettingsSubMenu.EQUALIZER -> {
-                        group(0, "eq", "Égaliseur") {
+                        group(0, "eq", R.string.settings_group_eq_title) {
                             ClickableSetting(
-                                title = "Ouvrir l'égaliseur complet",
-                                subtitle = if (settings.equalizerEnabled) "Actif • Personnaliser les bandes et presets" else "Désactivé • Appuyer pour ouvrir",
+                                title = stringResource(R.string.settings_eq_open_title),
+                                subtitle = if (settings.equalizerEnabled) stringResource(R.string.settings_eq_open_subtitle_on) else stringResource(R.string.settings_eq_open_subtitle_off),
                                 icon = Icons.Rounded.Equalizer,
                                 onClick = onOpenEqualizer
                             )
                             Text(
-                                text = "Synxio s'interface directement avec le moteur audio système d'Android pour offrir le meilleur compromis latence et clarté acoustique.",
+                                text = stringResource(R.string.settings_eq_note),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(start = RowStartIndent, end = Space.lg, bottom = Space.md),
@@ -1015,18 +1070,17 @@ fun SettingsScreen(
                     // SOUS-MENU : PAROLES & CONNEXIONS
                     // ================================================================
                     SettingsSubMenu.LYRICS_AND_SOCIAL -> {
-                        group(0, "lyrics", "Paroles") {
+                        group(0, "lyrics", R.string.settings_group_lyrics_title) {
                             SwitchSetting(
-                                title = "Chercher les paroles en ligne",
-                                subtitle = "Utilise LRCLIB quand aucun fichier .lrc n'est trouvé",
+                                title = stringResource(R.string.settings_lyrics_online_title),
+                                subtitle = stringResource(R.string.settings_lyrics_online_subtitle),
                                 icon = Icons.Rounded.Language,
                                 checked = settings.lyricsOnlineEnabled,
                                 onCheckedChange = settingsViewModel::setLyricsOnline
                             )
                             SwitchSetting(
-                                title = "Traduire les paroles automatiquement",
-                                subtitle = "Dans la langue du téléphone, sur l'appareil (ML Kit). " +
-                                    "Les paroles déjà dans cette langue ne sont pas touchées.",
+                                title = stringResource(R.string.settings_lyrics_translate_title),
+                                subtitle = stringResource(R.string.settings_lyrics_translate_subtitle),
                                 icon = Icons.Rounded.Translate,
                                 checked = settings.autoTranslateLyrics,
                                 onCheckedChange = settingsViewModel::setAutoTranslateLyrics
@@ -1034,12 +1088,12 @@ fun SettingsScreen(
                         }
 
                         if (lastFmAvailable) {
-                            group(1, "lastfm", "Last.fm") {
+                            group(1, "lastfm", R.string.settings_group_lastfm_title) {
                                 SwitchSetting(
-                                    title = "Scrobbling Last.fm",
+                                    title = stringResource(R.string.settings_lastfm_scrobble_title),
                                     subtitle = settings.lastFmUsername.takeIf { it.isNotBlank() }
-                                        ?.let { "Connecté en tant que $it" }
-                                        ?: "Connecte ton compte pour envoyer tes écoutes",
+                                        ?.let { stringResource(R.string.settings_lastfm_connected_as, it) }
+                                        ?: stringResource(R.string.settings_lastfm_connect_hint),
                                     icon = Icons.Rounded.SurroundSound,
                                     checked = settings.scrobbleEnabled,
                                     onCheckedChange = settingsViewModel::setScrobbleEnabled
@@ -1047,24 +1101,24 @@ fun SettingsScreen(
                             }
                         }
 
-                        group(2, "discord", "Discord") { DiscordSection(onMessage = viewModel::showMessage) }
+                        group(2, "discord", R.string.settings_group_discord_title) { DiscordSection(onMessage = viewModel::showMessage) }
                     }
 
                     // ================================================================
                     // SOUS-MENU : STATISTIQUES & HISTORIQUE
                     // ================================================================
                     SettingsSubMenu.STATS_AND_HISTORY -> {
-                        group(0, "stats", "Ton écoute") {
+                        group(0, "stats", R.string.settings_group_stats_title) {
                             ClickableSetting(
-                                title = "Mes statistiques",
-                                subtitle = "Top artistes, albums, et plus encore",
+                                title = stringResource(R.string.settings_stats_title),
+                                subtitle = stringResource(R.string.settings_stats_subtitle),
                                 icon = Icons.Rounded.Star,
                                 onClick = onNavigateToStats
                             )
                             GroupDivider()
                             ClickableSetting(
-                                title = "Historique de lecture",
-                                subtitle = "Voir l'historique des morceaux écoutés",
+                                title = stringResource(R.string.settings_history_title),
+                                subtitle = stringResource(R.string.settings_history_subtitle),
                                 icon = Icons.Rounded.History,
                                 onClick = onNavigateToHistory
                             )
@@ -1075,10 +1129,10 @@ fun SettingsScreen(
                     // SOUS-MENU : SAUVEGARDE & DONNÉES
                     // ================================================================
                     SettingsSubMenu.BACKUP_AND_RESTORE -> {
-                        group(0, "backup", "Données") {
+                        group(0, "backup", R.string.settings_group_backup_title) {
                             ClickableSetting(
-                                title = "Sauvegarde et restauration",
-                                subtitle = "Exporte et importe tes playlists, favoris et données",
+                                title = stringResource(R.string.settings_backup_title),
+                                subtitle = stringResource(R.string.settings_backup_subtitle),
                                 icon = Icons.Rounded.Save,
                                 onClick = onNavigateToBackup
                             )
@@ -1097,11 +1151,11 @@ fun SettingsScreen(
                             )
                         }
 
-                        group(1, "language", "Langue") {
+                        group(1, "language", R.string.settings_group_language_title) {
                             var selected by remember { mutableStateOf(fr.synxio.player.core.util.AppLocale.selectedChoice()) }
                             SegmentedSetting(
-                                title = "Langue de l'application",
-                                options = listOf("Système", "Français", "English"),
+                                title = stringResource(R.string.settings_language_title),
+                                options = listOf(stringResource(R.string.settings_language_system), stringResource(R.string.settings_language_french), "English"),
                                 selectedIndex = fr.synxio.player.core.util.AppLanguageChoice.entries.indexOf(selected),
                                 onSelect = { index ->
                                     val choice = fr.synxio.player.core.util.AppLanguageChoice.entries[index]
@@ -1110,29 +1164,30 @@ fun SettingsScreen(
                                 },
                                 icon = Icons.Rounded.Language,
                                 descriptions = listOf(
-                                    "Suit la langue du téléphone",
-                                    "Toujours en français",
+                                    stringResource(R.string.settings_language_system_description),
+                                    stringResource(R.string.settings_language_french_description),
                                     "Always in English",
                                 ),
                             )
                         }
-                        group(2, "maintenance", "Maintenance") {
+                        group(2, "maintenance", R.string.settings_group_maintenance_title) {
+                            val cachesCleared = stringResource(R.string.settings_caches_cleared)
                             ClickableSetting(
-                                title = "Nettoyer les caches",
-                                subtitle = "Pochettes d'album décodées et fichiers temporaires",
+                                title = stringResource(R.string.settings_caches_title),
+                                subtitle = stringResource(R.string.settings_caches_subtitle),
                                 icon = Icons.Rounded.Restore,
                                 onClick = {
                                     settingsViewModel.clearAllCaches {
-                                        viewModel.showMessage("Caches des pochettes et données temporaires nettoyés !")
+                                        viewModel.showMessage(cachesCleared)
                                     }
                                 }
                             )
                         }
 
-                        group(3, "about", "À propos") {
+                        group(3, "about", R.string.settings_group_about_title) {
                             ClickableSetting(
-                                title = "À propos de Synxio",
-                                subtitle = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) - Lecteur local, sans pub, open source",
+                                title = stringResource(R.string.settings_about_title),
+                                subtitle = stringResource(R.string.settings_about_subtitle, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
                                 icon = Icons.Rounded.Info,
                                 onClick = onNavigateToAbout
                             )
@@ -1180,8 +1235,11 @@ private fun SettingsHub(
     onJump: (SettingEntry) -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    val results = remember(query) {
-        if (query.isBlank()) emptyList() else SettingsSearch.search(query, SettingsCatalog.entries)
+    // Catalogue résolu dans la langue de l'app : la recherche porte sur les libellés affichés.
+    val context = LocalContext.current
+    val catalog = remember(context) { SettingsCatalog.entries(context) }
+    val results = remember(query, catalog) {
+        if (query.isBlank()) emptyList() else SettingsSearch.search(query, catalog)
     }
     LazyColumn(
         state = listState,
@@ -1190,12 +1248,12 @@ private fun SettingsHub(
     ) {
         item(key = "hub-header") {
             ScreenHeader(
-                title = "Réglages",
+                title = stringResource(R.string.settings_title),
                 eyebrow = "Synxio · v${BuildConfig.VERSION_NAME}",
-                subtitle = "${library.songs.size.pluralSongs()} · ${library.albums.size} albums",
+                subtitle = "${songsCount(library.songs.size)} · ${albumsCount(library.albums.size)}",
                 actions = {
                     IconButton(onClick = onOpenEqualizer) {
-                        Icon(Icons.Rounded.Tune, contentDescription = "Égaliseur rapide")
+                        Icon(Icons.Rounded.Tune, contentDescription = stringResource(R.string.settings_quick_equalizer))
                     }
                 },
             )
@@ -1208,12 +1266,12 @@ private fun SettingsHub(
                     .fillMaxWidth()
                     .padding(horizontal = Space.gutter)
                     .padding(top = Space.sm),
-                placeholder = { Text("Rechercher un réglage") },
+                placeholder = { Text(stringResource(R.string.settings_search_placeholder)) },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = { query = "" }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Effacer la recherche")
+                            Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.settings_search_clear))
                         }
                     }
                 },
@@ -1223,10 +1281,10 @@ private fun SettingsHub(
         }
         if (query.isNotBlank()) {
             item(key = "hub-results") {
-                SettingsGroup(title = if (results.isEmpty()) "Aucun réglage" else "Résultats") {
+                SettingsGroup(title = if (results.isEmpty()) stringResource(R.string.settings_search_empty_title) else stringResource(R.string.settings_search_results_title)) {
                     if (results.isEmpty()) {
                         Text(
-                            "Essaie « fondu », « casque », « widget » ou « sauvegarde ».",
+                            stringResource(R.string.settings_search_empty_hint),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(Space.md),
@@ -1236,7 +1294,7 @@ private fun SettingsHub(
                         if (i > 0) GroupDivider()
                         ClickableSetting(
                             title = entry.title,
-                            subtitle = "${entry.menu.title} › ${SettingsCatalog.groupTitle(entry.menu, entry.group)}",
+                            subtitle = "${stringResource(entry.menu.titleRes)} › ${SettingsCatalog.groupTitle(context, entry.menu, entry.group)}",
                             icon = entry.menu.icon,
                             onClick = { onJump(entry) },
                         )
@@ -1246,7 +1304,7 @@ private fun SettingsHub(
         } else HubGroups.forEachIndexed { index, (title, menus) ->
             item(key = "hub-$title") {
                 SettingsGroup(
-                    title = title,
+                    title = stringResource(title),
                     modifier = Modifier.enterCascade(index, key = "hub-$title"),
                 ) {
                     menus.forEachIndexed { i, menu ->
@@ -1278,7 +1336,7 @@ private fun SubMenuRow(menu: SettingsSubMenu, summary: String, onClick: () -> Un
     ) {
         SettingIconTile(menu.icon)
         Column(Modifier.weight(1f)) {
-            Text(menu.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(menu.titleRes), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(Space.xxs))
             Text(
                 summary,
@@ -1306,12 +1364,12 @@ private fun SubPageHeader(menu: SettingsSubMenu, onBack: () -> Unit) {
             onClick = onBack,
             modifier = Modifier.padding(start = Space.xs, top = Space.xs),
         ) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour aux paramètres")
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.settings_back))
         }
         ScreenHeader(
-            title = menu.title,
-            eyebrow = "Réglages",
-            subtitle = menu.subtitle,
+            title = stringResource(menu.titleRes),
+            eyebrow = stringResource(R.string.settings_title),
+            subtitle = stringResource(menu.subtitleRes),
             modifier = Modifier.padding(top = 0.dp),
         )
     }
@@ -1344,12 +1402,12 @@ private val highlightedGroup = mutableStateOf<String?>(null)
 private fun LazyListScope.group(
     index: Int,
     key: String,
-    title: String,
+    @StringRes titleRes: Int,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     item(key = key) {
         SettingsGroup(
-            title = title,
+            title = stringResource(titleRes),
             modifier = Modifier.enterCascade(index, key = key),
             highlighted = highlightedGroup.value == key,
             content = content,
@@ -1505,29 +1563,29 @@ private fun BudsSettings(settings: fr.synxio.player.core.prefs.Settings, setting
     BudsStatusRow(buds = buds, permitted = permitted, onAskPermission = askPermission)
     GroupDivider()
     SwitchSetting(
-        title = "Correction auto de l'égaliseur",
-        subtitle = "Courbe dédiée aux Buds3 Pro et Buds FE à chaque connexion, sauf si tu as associé une autre courbe à tes écouteurs",
+        title = stringResource(R.string.settings_buds_auto_eq_title),
+        subtitle = stringResource(R.string.settings_buds_auto_eq_subtitle),
         icon = Icons.Rounded.GraphicEq,
         checked = settings.budsAutoEq,
         onCheckedChange = settingsViewModel::setBudsAutoEq,
     )
     GroupDivider()
     TapActionSetting(
-        title = "Double toucher",
-        defaultLabel = "Titre suivant",
+        title = stringResource(R.string.settings_buds_double_tap_title),
+        defaultLabel = stringResource(R.string.settings_buds_double_tap_default),
         selected = settings.budsDoubleTap,
         onSelect = settingsViewModel::setBudsDoubleTap,
     )
     GroupDivider()
     TapActionSetting(
-        title = "Triple toucher",
-        defaultLabel = "Titre précédent",
+        title = stringResource(R.string.settings_buds_triple_tap_title),
+        defaultLabel = stringResource(R.string.settings_buds_triple_tap_default),
         selected = settings.budsTripleTap,
         onSelect = settingsViewModel::setBudsTripleTap,
     )
     GroupDivider()
     ChipSetting(
-        title = "À la connexion, si rien ne joue",
+        title = stringResource(R.string.settings_buds_connect_title),
         options = BudsConnectSource.entries.map { stringResource(it.labelRes) },
         selectedIndex = settings.budsConnectSource.ordinal,
         onSelect = { settingsViewModel.setBudsConnectSource(BudsConnectSource.entries[it]) },
@@ -1535,9 +1593,9 @@ private fun BudsSettings(settings: fr.synxio.player.core.prefs.Settings, setting
     )
     GroupDivider()
     SwitchSetting(
-        title = "Alerte batterie faible",
-        subtitle = if (permitted) "Notification à 15 % puis à 5 %"
-        else "Demande l'accès Bluetooth pour lire la batterie des écouteurs",
+        title = stringResource(R.string.settings_buds_battery_alert_title),
+        subtitle = if (permitted) stringResource(R.string.settings_buds_battery_alert_subtitle)
+        else stringResource(R.string.settings_buds_battery_alert_permission),
         icon = Icons.Rounded.BatteryAlert,
         checked = settings.budsBatteryAlert && permitted,
         onCheckedChange = { on ->
@@ -1547,7 +1605,7 @@ private fun BudsSettings(settings: fr.synxio.player.core.prefs.Settings, setting
     )
     GroupDivider()
     SwitchSetting(
-        title = "Audio 360",
+        title = stringResource(R.string.settings_buds_spatial_title),
         subtitle = spatial.describe(),
         icon = Icons.Rounded.SpatialAudio,
         checked = settings.spatialAudio,
@@ -1555,9 +1613,9 @@ private fun BudsSettings(settings: fr.synxio.player.core.prefs.Settings, setting
     )
     GroupDivider()
     ClickableSetting(
-        title = "Réduction de bruit et son ambiant",
-        subtitle = if (wearableInstalled) "Se règlent dans Galaxy Wearable, avec la détection du port et la localisation"
-        else "Installe Galaxy Wearable pour les régler",
+        title = stringResource(R.string.settings_buds_anc_title),
+        subtitle = if (wearableInstalled) stringResource(R.string.settings_buds_anc_subtitle)
+        else stringResource(R.string.settings_buds_anc_install),
         icon = Icons.Rounded.Tune,
         onClick = { settingsViewModel.openWearable() },
     )
@@ -1581,11 +1639,11 @@ private fun CarsSettings(settings: fr.synxio.player.core.prefs.Settings, setting
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) permission.launch(Manifest.permission.BLUETOOTH_CONNECT)
     }
 
-    val status = car?.let { "Connectée : ${it.name}" } ?: "Aucune voiture connectée"
+    val status = car?.let { stringResource(R.string.settings_car_connected, it.name) } ?: stringResource(R.string.settings_car_none)
     if (!permitted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         ClickableSetting(
             title = status,
-            subtitle = "Touche pour autoriser l'accès Bluetooth : il sert à reconnaître ta voiture",
+            subtitle = stringResource(R.string.settings_car_permission_hint),
             icon = Icons.Rounded.DirectionsCar,
             onClick = askPermission,
         )
@@ -1593,7 +1651,7 @@ private fun CarsSettings(settings: fr.synxio.player.core.prefs.Settings, setting
     }
     ClickableSetting(
         title = status,
-        subtitle = "Les autoradios se reconnaissent seuls ; coche les autres appareils de ta voiture ci-dessous",
+        subtitle = stringResource(R.string.settings_car_devices_hint),
         icon = Icons.Rounded.DirectionsCar,
         onClick = { bonded = settingsViewModel.bondedDevices() },
     )
@@ -1609,24 +1667,24 @@ private fun CarsSettings(settings: fr.synxio.player.core.prefs.Settings, setting
     }
     if (bonded.isEmpty()) {
         GroupDivider()
-        ClickableSetting(title = "Aucun appareil appairé", subtitle = "Appaire ta voiture dans les réglages Bluetooth du téléphone", onClick = {})
+        ClickableSetting(title = stringResource(R.string.settings_car_no_bonded_title), subtitle = stringResource(R.string.settings_car_no_bonded_subtitle), onClick = {})
     }
 }
 
 /** Écouteurs connectés, batterie et codec ; sans permission, la ligne la demande. */
 @Composable
 private fun BudsStatusRow(buds: BudsState?, permitted: Boolean, onAskPermission: () -> Unit) {
-    val title = buds?.model?.displayName ?: "Aucun Galaxy Buds connecté"
+    val title = buds?.model?.displayName ?: stringResource(R.string.settings_buds_none)
     val details = buds?.let { b ->
         listOfNotNull(
-            b.batteryPercent?.let { "Batterie $it %" },
+            b.batteryPercent?.let { stringResource(R.string.settings_buds_battery, it) },
             b.codec?.let { "Codec $it" },
         ).joinToString(" · ").ifEmpty {
-            if (permitted) "Batterie et codec s'afficheront à leur prochaine annonce" else null
+            if (permitted) stringResource(R.string.settings_buds_details_pending) else null
         }
     }
-    val subtitle = if (permitted) details ?: "Connecte tes Buds3 Pro ou Buds FE"
-    else listOfNotNull(details, "Touche pour autoriser l'accès Bluetooth (batterie, codec)").joinToString(" · ")
+    val subtitle = if (permitted) details ?: stringResource(R.string.settings_buds_connect_hint)
+    else listOfNotNull(details, stringResource(R.string.settings_buds_permission_hint)).joinToString(" · ")
     val icon = if (buds?.batteryPercent != null) Icons.Rounded.EarbudsBattery else Icons.Rounded.Earbuds
     if (!permitted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         ClickableSetting(title = title, subtitle = subtitle, icon = icon, onClick = onAskPermission)
@@ -1662,12 +1720,13 @@ private fun TapActionSetting(
     )
 }
 
+@Composable
 private fun SpatialStatus.describe(): String = when {
-    !supported -> "Ce téléphone ne spatialise pas la musique"
-    !available -> "Disponible avec des écouteurs compatibles"
-    !enabled -> "Active « Son spatial » dans les réglages Bluetooth de tes écouteurs"
-    headTracking -> "Actif, avec suivi des mouvements de la tête"
-    else -> "Actif sur ces écouteurs"
+    !supported -> stringResource(R.string.settings_spatial_unsupported)
+    !available -> stringResource(R.string.settings_spatial_unavailable)
+    !enabled -> stringResource(R.string.settings_spatial_disabled)
+    headTracking -> stringResource(R.string.settings_spatial_head_tracking)
+    else -> stringResource(R.string.settings_spatial_active)
 }
 
 /**
@@ -1759,11 +1818,13 @@ private fun SliderSetting(
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
     steps: Int,
-    display: (Float) -> String,
+    display: @Composable (Float) -> String,
     onChange: (Float) -> Unit,
     subtitle: String? = null,
     icon: ImageVector? = null
 ) {
+    // Calculé ici : `semantics` n'est pas un contexte composable.
+    val shown = display(value)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1792,7 +1853,7 @@ private fun SliderSetting(
                     Spacer(Modifier.width(Space.md))
                     // La valeur dans une pilule teintée : elle se lit comme un résultat.
                     Text(
-                        text = display(value),
+                        text = shown,
                         style = MaterialTheme.typography.labelLarge.merge(TabularNumbers),
                         color = MaterialTheme.colorScheme.primary,
                         maxLines = 1,
@@ -1823,7 +1884,7 @@ private fun SliderSetting(
             modifier = Modifier
                 .padding(start = if (icon != null) IconIndent else 0.dp)
                 // TalkBack lit la valeur formatée (« 30 min ») plutôt qu'un pourcentage brut.
-                .semantics { stateDescription = display(value) }
+                .semantics { stateDescription = shown }
         )
     }
 }
@@ -2008,7 +2069,7 @@ private fun ThemePresetPicker(
             .padding(vertical = Space.md)
     ) {
         Box(Modifier.padding(horizontal = Space.md)) {
-            ChoiceTitle("Thème visuel", Icons.Rounded.Palette)
+            ChoiceTitle(stringResource(R.string.settings_theme_preset_title), Icons.Rounded.Palette)
         }
         Spacer(Modifier.height(Space.sm))
         LazyRow(
@@ -2197,10 +2258,10 @@ private fun ColorSettingsSheet(
                 .padding(horizontal = Space.gutter)
                 .padding(bottom = Space.xl)
         ) {
-            Text("APPARENCE", style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.settings_colors_eyebrow), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(Space.xxs))
             Text(
-                text = "Couleurs de l'application",
+                text = stringResource(R.string.settings_colors_title),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.semantics { heading() },
@@ -2208,7 +2269,7 @@ private fun ColorSettingsSheet(
 
             Spacer(Modifier.height(Space.lg))
 
-            SheetSubtitle("Source de la couleur d'accent")
+            SheetSubtitle(stringResource(R.string.settings_colors_accent_source))
 
             GlassCard(Modifier.fillMaxWidth(), contentPadding = Space.xs) {
                 Column(Modifier.selectableGroup()) {
@@ -2225,7 +2286,7 @@ private fun ColorSettingsSheet(
                                 )
                                 if (source == AccentSource.CUSTOM) {
                                     Text(
-                                        text = "Personnalise les couleurs manuellement",
+                                        text = stringResource(R.string.settings_colors_custom_hint),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -2239,7 +2300,7 @@ private fun ColorSettingsSheet(
             Reveal(visible = currentAccentSource == AccentSource.CUSTOM) {
                 Column {
                     Spacer(Modifier.height(Space.xl))
-                    SheetSubtitle("Couleur principale")
+                    SheetSubtitle(stringResource(R.string.settings_colors_primary))
                     ColorGrid(
                         selected = currentPrimary,
                         onSelect = {
@@ -2248,7 +2309,7 @@ private fun ColorSettingsSheet(
                         },
                     )
                     Spacer(Modifier.height(Space.lg))
-                    SheetSubtitle("Couleur secondaire")
+                    SheetSubtitle(stringResource(R.string.settings_colors_secondary))
                     ColorGrid(
                         selected = currentSecondary,
                         onSelect = {
@@ -2262,7 +2323,7 @@ private fun ColorSettingsSheet(
             Spacer(Modifier.height(Space.xl))
 
             BrandButton(
-                text = "Terminé",
+                text = stringResource(R.string.common_action_done),
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -2414,10 +2475,10 @@ private fun TextSizeSettingsSheet(
                 .padding(horizontal = Space.gutter)
                 .padding(bottom = Space.xl)
         ) {
-            Text("AFFICHAGE", style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.settings_text_size_eyebrow), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(Space.xxs))
             Text(
-                text = "Taille du texte",
+                text = stringResource(R.string.settings_text_size_title),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.semantics { heading() },
@@ -2426,7 +2487,7 @@ private fun TextSizeSettingsSheet(
             Spacer(Modifier.height(Space.sm))
 
             Text(
-                text = "Choisissez la taille qui vous convient",
+                text = stringResource(R.string.settings_text_size_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -2448,7 +2509,7 @@ private fun TextSizeSettingsSheet(
                             )
                             // Aperçu de la taille
                             Text(
-                                text = "Aperçu ${size.label()}",
+                                text = stringResource(R.string.settings_text_size_preview, size.label()),
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontSize = MaterialTheme.typography.bodyMedium.fontSize * size.scale
                                 ),
@@ -2464,7 +2525,7 @@ private fun TextSizeSettingsSheet(
             Spacer(Modifier.height(Space.xl))
 
             BrandButton(
-                text = "Terminé",
+                text = stringResource(R.string.common_action_done),
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -2496,8 +2557,8 @@ private fun NormalizationSetting(
 ) {
     Column {
         SwitchSetting(
-            title = "Normaliser le volume",
-            subtitle = "Aligne le niveau sonore des morceaux entre eux",
+            title = stringResource(R.string.settings_normalize_title),
+            subtitle = stringResource(R.string.settings_normalize_subtitle),
             icon = Icons.Rounded.GraphicEq,
             checked = enabled,
             onCheckedChange = onToggle,
@@ -2514,20 +2575,20 @@ private fun NormalizationSetting(
                 AnalysisCrossfade(stage) { s ->
                     when (s) {
                         AnalysisStage.RUNNING -> ProgressBlock(
-                            label = "Analyse des fichiers · ${progress.done} / ${progress.total}",
+                            label = stringResource(R.string.settings_normalize_progress, progress.done, progress.total),
                             fraction = progress.fraction,
-                            actionLabel = "Arrêter l'analyse",
+                            actionLabel = stringResource(R.string.settings_normalize_stop),
                             onAction = onCancel,
                         )
                         AnalysisStage.PENDING -> ClickableSetting(
-                            title = "Analyser $pendingCount titre${if (pendingCount > 1) "s" else ""}",
-                            subtitle = "Mesure nécessaire pour aligner leur volume",
+                            title = pluralStringResource(R.plurals.settings_normalize_analyse_count, pendingCount, pendingCount),
+                            subtitle = stringResource(R.string.settings_normalize_pending_subtitle),
                             icon = Icons.Rounded.Equalizer,
                             onClick = onAnalyse,
                         )
                         AnalysisStage.DONE -> ClickableSetting(
-                            title = "Tous les titres sont mesurés",
-                            subtitle = "Toucher pour tout remesurer",
+                            title = stringResource(R.string.settings_normalize_done_title),
+                            subtitle = stringResource(R.string.settings_normalize_done_subtitle),
                             icon = Icons.Rounded.Equalizer,
                             onClick = onReset,
                         )
@@ -2535,8 +2596,8 @@ private fun NormalizationSetting(
                 }
                 GroupDivider()
                 SliderSetting(
-                    title = "Niveau cible",
-                    subtitle = "Plus bas = plus de morceaux alignés, volume général plus faible",
+                    title = stringResource(R.string.settings_normalize_target_title),
+                    subtitle = stringResource(R.string.settings_normalize_target_subtitle),
                     value = targetDbfs,
                     valueRange = -24f..-6f,
                     steps = 17,
@@ -2595,25 +2656,25 @@ private fun UpdateSection(onMessage: (String) -> Unit, modifier: Modifier = Modi
         }
     }
 
-    SettingsGroup(title = "Mises à jour", modifier = modifier) {
+    SettingsGroup(title = stringResource(R.string.settings_updates_title), modifier = modifier) {
         val release = state.available
         when {
             state.downloading -> {
                 ProgressBlock(
-                    label = "Téléchargement · ${(state.progress * 100).toInt()} %",
+                    label = stringResource(R.string.settings_update_downloading, (state.progress * 100).toInt()),
                     fraction = state.progress,
-                    actionLabel = "Annuler",
+                    actionLabel = stringResource(R.string.common_action_cancel),
                     onAction = viewModel::cancel,
                 )
             }
 
             release != null -> {
                 ClickableSetting(
-                    title = "Mettre à jour vers ${release.versionName}",
+                    title = stringResource(R.string.settings_update_available_title, release.versionName),
                     subtitle = buildString {
-                        append("Publiée le ${release.publishedAt}")
+                        append(stringResource(R.string.settings_update_published, release.publishedAt))
                         if (release.sizeBytes > 0) {
-                            append(" · ${release.sizeBytes.asFileSize()}")
+                            append(" · ${fileSize(release.sizeBytes)}")
                         }
                         if (release.notes.isNotBlank()) {
                             append("\n${release.notes.lineSequence().first()}")
@@ -2626,9 +2687,9 @@ private fun UpdateSection(onMessage: (String) -> Unit, modifier: Modifier = Modi
 
             else -> {
                 ClickableSetting(
-                    title = "Rechercher une mise à jour",
-                    subtitle = if (state.checking) "Vérification…"
-                    else "Version installée : ${state.currentVersion}",
+                    title = stringResource(R.string.settings_update_check_title),
+                    subtitle = if (state.checking) stringResource(R.string.settings_update_checking)
+                    else stringResource(R.string.settings_update_installed, state.currentVersion),
                     icon = Icons.Rounded.Sync,
                     onClick = viewModel::checkNow,
                 )
@@ -2659,7 +2720,7 @@ private fun DiscordSection(onMessage: (String) -> Unit) {
 
     Column {
         SwitchSetting(
-            title = "Statut d'activité Discord",
+            title = stringResource(R.string.settings_discord_presence_title),
             subtitle = state.presenceSubtitle,
             icon = Icons.Rounded.Person,
             checked = state.presenceEnabled,
@@ -2667,18 +2728,18 @@ private fun DiscordSection(onMessage: (String) -> Unit) {
         )
         GroupDivider()
         SwitchSetting(
-            title = "Annoncer sur Discord",
-            subtitle = "Publie chaque morceau dans un salon via un webhook",
+            title = stringResource(R.string.settings_discord_announce_title),
+            subtitle = stringResource(R.string.settings_discord_announce_subtitle),
             icon = Icons.Rounded.Forum,
             checked = state.enabled,
             onCheckedChange = viewModel::setEnabled,
         )
         GroupDivider()
         ClickableSetting(
-            title = if (state.webhookUrl.isBlank()) "Configurer le webhook"
-            else "Webhook configuré",
+            title = if (state.webhookUrl.isBlank()) stringResource(R.string.settings_discord_webhook_setup)
+            else stringResource(R.string.settings_discord_webhook_ready),
             subtitle = if (state.webhookUrl.isBlank())
-                "Salon Discord → Paramètres → Intégrations → Webhooks"
+                stringResource(R.string.settings_discord_webhook_path)
             else state.maskedUrl,
             icon = Icons.Rounded.Link,
             onClick = { editing = true },
@@ -2688,8 +2749,8 @@ private fun DiscordSection(onMessage: (String) -> Unit) {
             Column {
                 GroupDivider()
                 ClickableSetting(
-                    title = if (state.testing) "Envoi…" else "Envoyer un message de test",
-                    subtitle = "Vérifie que Synxio peut écrire dans le salon",
+                    title = if (state.testing) stringResource(R.string.settings_discord_test_sending) else stringResource(R.string.settings_discord_test_title),
+                    subtitle = stringResource(R.string.settings_discord_test_subtitle),
                     icon = Icons.AutoMirrored.Rounded.Send,
                     onClick = viewModel::sendTest,
                 )
@@ -2701,14 +2762,13 @@ private fun DiscordSection(onMessage: (String) -> Unit) {
         var draft by remember { mutableStateOf(state.webhookUrl) }
         SynxioDialog(onDismiss = { editing = false }) {
             Text(
-                "Webhook Discord",
+                stringResource(R.string.settings_discord_dialog_title),
                 style = MaterialTheme.typography.headlineSmall,
                 modifier = Modifier.semantics { heading() },
             )
             Spacer(Modifier.height(Space.md))
             Text(
-                text = "Dans Discord : clic droit sur le salon → Modifier le salon → " +
-                    "Intégrations → Webhooks → Nouveau webhook → Copier l'URL.",
+                text = stringResource(R.string.settings_discord_dialog_help),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -2719,7 +2779,7 @@ private fun DiscordSection(onMessage: (String) -> Unit) {
             OutlinedTextField(
                 value = draft,
                 onValueChange = { draft = it },
-                label = { Text("URL du webhook") },
+                label = { Text(stringResource(R.string.settings_discord_url_label)) },
                 singleLine = true,
                 isError = invalid,
                 shape = SynxioShape.cardSm,
@@ -2728,13 +2788,13 @@ private fun DiscordSection(onMessage: (String) -> Unit) {
                     unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                 ),
                 supportingText = if (invalid) {
-                    { Text("Adresse attendue : https://discord.com/api/webhooks/…") }
+                    { Text(stringResource(R.string.settings_discord_url_error)) }
                 } else null,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(Space.sm))
             Text(
-                text = "Cette URL permet d'écrire dans le salon : garde-la pour toi.",
+                text = stringResource(R.string.settings_discord_url_warning),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -2744,9 +2804,9 @@ private fun DiscordSection(onMessage: (String) -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(Space.sm, Alignment.End),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = { editing = false }) { Text("Annuler") }
+                TextButton(onClick = { editing = false }) { Text(stringResource(R.string.common_action_cancel)) }
                 BrandButton(
-                    text = "Enregistrer",
+                    text = stringResource(R.string.common_action_save),
                     enabled = !invalid,
                     onClick = {
                         viewModel.setUrl(draft.trim())
@@ -2781,20 +2841,20 @@ private fun FingerprintSetting(
     AnalysisCrossfade(stage) { s ->
         when (s) {
             AnalysisStage.RUNNING -> ProgressBlock(
-                label = "Écoute de ta bibliothèque · ${progress.done} / ${progress.total}",
+                label = stringResource(R.string.settings_fingerprint_progress, progress.done, progress.total),
                 fraction = progress.fraction,
-                actionLabel = "Arrêter",
+                actionLabel = stringResource(R.string.settings_action_stop),
                 onAction = onCancel,
             )
             AnalysisStage.PENDING -> ClickableSetting(
-                title = "Analyser le son de $pendingCount titre${if (pendingCount > 1) "s" else ""}",
-                subtitle = "Nécessaire pour proposer des morceaux qui se ressemblent",
+                title = pluralStringResource(R.plurals.settings_fingerprint_analyse_count, pendingCount, pendingCount),
+                subtitle = stringResource(R.string.settings_fingerprint_pending_subtitle),
                 icon = Icons.Rounded.Radio,
                 onClick = onAnalyse,
             )
             AnalysisStage.DONE -> ClickableSetting(
-                title = "Tous les titres sont analysés",
-                subtitle = "« Lancer une radio » est disponible dans le menu d'un titre",
+                title = stringResource(R.string.settings_fingerprint_done_title),
+                subtitle = stringResource(R.string.settings_fingerprint_done_subtitle),
                 icon = Icons.Rounded.Radio,
                 onClick = onReset,
             )
@@ -2814,16 +2874,16 @@ private fun MetadataStatusRow(
             if (progress.total > 0) append(" · ${progress.done}/${progress.total}")
         }
     } else {
-        "Bibliothèque analysée"
+        stringResource(R.string.settings_metadata_done_title)
     }
     val subtitle = when {
-        stats == null && progress.running -> "Les pochettes et les noms apparaissent au fur et à mesure"
-        stats == null -> "L'analyse démarre au prochain scan"
+        stats == null && progress.running -> stringResource(R.string.settings_metadata_running_hint)
+        stats == null -> stringResource(R.string.settings_metadata_waiting_hint)
         else -> buildList {
-            add(stats.total.pluralSongs())
-            add(if (stats.unknownArtist == 0) "tous les artistes connus" else "${stats.unknownArtist} sans artiste")
-            add(if (stats.noArtwork == 0) "toutes les pochettes trouvées" else "${stats.noArtwork} sans pochette")
-            if (stats.fromOnline > 0) add("${stats.fromOnline} complétés en ligne")
+            add(songsCount(stats.total))
+            add(if (stats.unknownArtist == 0) stringResource(R.string.settings_metadata_all_artists) else stringResource(R.string.settings_metadata_unknown_artists, stats.unknownArtist))
+            add(if (stats.noArtwork == 0) stringResource(R.string.settings_metadata_all_artwork) else stringResource(R.string.settings_metadata_no_artwork, stats.noArtwork))
+            if (stats.fromOnline > 0) add(pluralStringResource(R.plurals.settings_metadata_online_count, stats.fromOnline, stats.fromOnline))
         }.joinToString(" · ")
     }
     Column(

@@ -1,23 +1,40 @@
 package fr.synxio.player.ui.screens.settings
 
+import fr.synxio.player.R
 import fr.synxio.player.ui.screens.SettingsSubMenu
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.w3c.dom.Element
 import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
 
 class SettingsCatalogTest {
 
+    /** Textes français par nom de ressource, lus dans `res/values/strings*.xml`. */
+    private val strings: Map<String, String> = loadStrings()
+
+    /** Nom de ressource par id, lu sur la classe `R.string` compilée. */
+    private val names: Map<Int, String> = R.string::class.java.fields
+        .filter { it.type == Int::class.javaPrimitiveType }
+        .associate { it.getInt(null) to it.name }
+
+    private val resolve: (Int) -> String = { id -> strings.getValue(names.getValue(id)) }
+
+    private val entries: List<SettingEntry> = SettingsCatalog.entries(resolve)
+
     @Test
     fun `entrees uniques et chaque sous-menu couvert`() {
-        val keys = SettingsCatalog.entries.map { Triple(it.menu, it.group, it.title) }
+        val keys = entries.map { Triple(it.menu, it.group, it.title) }
         assertEquals(keys.size, keys.toSet().size)
         SettingsSubMenu.entries.forEach { menu ->
-            assertTrue("sous-menu sans entrée : $menu", SettingsCatalog.entries.any { it.menu == menu })
+            assertTrue("sous-menu sans entrée : $menu", entries.any { it.menu == menu })
             assertTrue("sous-menu sans groupe : $menu", !SettingsCatalog.groups[menu].isNullOrEmpty())
         }
-        SettingsCatalog.entries.forEach { entry ->
+        entries.forEach { entry ->
             assertTrue("groupe inconnu ${entry.group} pour ${entry.title}", SettingsCatalog.groups.getValue(entry.menu).any { it.key == entry.group })
+            assertTrue("titre vide pour ${entry.group}", entry.title.isNotBlank())
+            assertTrue("mots-clés vides pour ${entry.title}", entry.keywords.isNotEmpty())
         }
     }
 
@@ -25,8 +42,12 @@ class SettingsCatalogTest {
     fun `synchronisation avec le source de l'ecran`() {
         val source = File(SOURCE).readLines()
         val menuRegex = Regex("""SettingsSubMenu\.([A-Z_]+) -> \{""")
-        val groupRegex = Regex("""group\(\d+, "([^"]+)", "([^"]+)"\)""")
-        val titleRegex = Regex("""^\s+title = "([^"$]+)"""")
+        // Le surtitre et le titre sont soit un littéral, soit une ressource sans argument.
+        val groupRegex = Regex("""group\(\d+, "([^"]+)", (?:"([^"]+)"|(?:stringResource\(\s*)?R\.string\.(\w+)(?:\s*\))?)\)""")
+        val titleRegex = Regex("""^\s+title = (?:"([^"$]+)"|stringResource\(\s*R\.string\.(\w+)\s*\))""")
+        fun textOf(match: MatchResult, literal: Int, key: Int): String? =
+            match.groupValues[literal].ifEmpty { strings[match.groupValues[key]].orEmpty() }.ifEmpty { null }
+
         var menu: SettingsSubMenu? = null
         var group: String? = null
         val found = mutableListOf<Triple<SettingsSubMenu, String, String>>()
@@ -36,27 +57,29 @@ class SettingsCatalogTest {
             groupRegex.find(line)?.let { m ->
                 group = m.groupValues[1]
                 val current = menu ?: return@let
-                assertEquals("surtitre du groupe ${m.groupValues[1]}", m.groupValues[2], SettingsCatalog.groupTitle(current, m.groupValues[1]))
+                val title = textOf(m, 2, 3) ?: return@let
+                assertEquals("surtitre du groupe ${m.groupValues[1]}", title, SettingsCatalog.groupTitle(current, m.groupValues[1], resolve))
             }
             titleRegex.find(line)?.let { m ->
                 val currentMenu = menu ?: return@let
                 val currentGroup = group ?: "updates"
-                found += Triple(currentMenu, currentGroup, m.groupValues[1])
+                val title = textOf(m, 1, 2) ?: return@let
+                found += Triple(currentMenu, currentGroup, title)
             }
         }
         assertTrue("aucun titre lu dans le source", found.size > 40)
-        val catalogued = SettingsCatalog.entries.map { Triple(it.menu, it.group, it.title) }.toSet()
+        val catalogued = entries.map { Triple(it.menu, it.group, it.title) }.toSet()
         val missing = found.filter { it !in catalogued }
         assertTrue("réglages absents du catalogue : $missing", missing.isEmpty())
 
         val text = source.joinToString("\n")
-        val phantom = SettingsCatalog.entries.filter { it.inSource && !text.contains("\"${it.title}\"") }
+        val referenced = Regex("""R\.string\.(\w+)""").findAll(text).mapNotNull { strings[it.groupValues[1]] }.toSet()
+        val phantom = entries.filter { it.inSource && !text.contains("\"${it.title}\"") && it.title !in referenced }
         assertTrue("entrées du catalogue sans titre dans l'écran : ${phantom.map { it.title }}", phantom.isEmpty())
     }
 
     @Test
     fun `recherche - titre, mot-cle, accents, rien`() {
-        val entries = SettingsCatalog.entries
         assertEquals("Fondu entre les morceaux", SettingsSearch.search("fondu", entries).first().title)
         assertEquals("Fondu entre les morceaux", SettingsSearch.search("crossfade", entries).first().title)
         assertTrue(SettingsSearch.search("egaliseur", entries).any { it.title == "Ouvrir l'égaliseur complet" })
@@ -65,7 +88,33 @@ class SettingsCatalogTest {
         assertTrue(SettingsSearch.search("a", entries).isEmpty())
     }
 
+    @Test
+    fun `lie a un resolveur, le catalogue sans argument se resout`() {
+        SettingsCatalog.bind(resolve)
+        assertEquals(entries, SettingsCatalog.entries)
+        assertEquals("Thème", SettingsCatalog.groupTitle(SettingsSubMenu.APPEARANCE, "theme"))
+        assertEquals("inconnu", SettingsCatalog.groupTitle(SettingsSubMenu.APPEARANCE, "inconnu"))
+    }
+
+    private fun loadStrings(): Map<String, String> {
+        val out = mutableMapOf<String, String>()
+        val files = File(VALUES).listFiles { f -> f.name.startsWith("strings") && f.extension == "xml" }.orEmpty()
+        files.forEach { file ->
+            val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).documentElement.childNodes
+            for (i in 0 until nodes.length) {
+                val node = nodes.item(i) as? Element ?: continue
+                if (node.tagName == "string") out[node.getAttribute("name")] = unescape(node.textContent)
+            }
+        }
+        return out
+    }
+
+    /** Défait l'échappement Android (`\'`, `\"`, `\n`) ; les entités XML sont déjà résolues. */
+    private fun unescape(raw: String): String =
+        raw.replace(Regex("""\\(.)""")) { m -> if (m.groupValues[1] == "n") "\n" else m.groupValues[1] }
+
     private companion object {
         const val SOURCE = "src/main/java/fr/synxio/player/ui/screens/SettingsScreen.kt"
+        const val VALUES = "src/main/res/values"
     }
 }

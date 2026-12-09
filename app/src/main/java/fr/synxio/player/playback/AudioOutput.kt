@@ -9,6 +9,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -20,14 +22,28 @@ import javax.inject.Singleton
 /** Familles de sorties audio, telles qu'on les présente à l'utilisateur. */
 enum class AudioOutputKind { SPEAKER, WIRED, USB, BLUETOOTH, CAR, HEARING_AID, HDMI, OTHER }
 
-/** Sortie qui reçoit la musique en ce moment. */
+/**
+ * Sortie qui reçoit la musique en ce moment. [name] : le nom du produit, vide quand
+ * l'appareil n'en donne pas ; [AudioOutputMonitor] le remplace alors par le libellé de sa
+ * famille ([AudioOutputKind.labelRes]) dans la langue de l'app.
+ */
 data class AudioOutput(val kind: AudioOutputKind, val name: String) {
     /** Le haut-parleur du téléphone n'a pas besoin d'être signalé. */
     val isExternal: Boolean get() = kind != AudioOutputKind.SPEAKER
 
     companion object {
-        val Speaker = AudioOutput(AudioOutputKind.SPEAKER, "Haut-parleur du téléphone")
+        val Speaker = AudioOutput(AudioOutputKind.SPEAKER, "")
     }
+}
+
+/** Libellé générique d'une famille de sorties, pour un appareil sans nom de produit. */
+fun AudioOutputKind.labelRes(): Int = when (this) {
+    AudioOutputKind.SPEAKER -> R.string.playback_output_speaker
+    AudioOutputKind.WIRED -> R.string.playback_output_wired
+    AudioOutputKind.USB -> R.string.playback_output_usb
+    AudioOutputKind.BLUETOOTH, AudioOutputKind.CAR -> R.string.playback_output_bluetooth
+    AudioOutputKind.HEARING_AID -> R.string.playback_output_hearing_aid
+    AudioOutputKind.HDMI, AudioOutputKind.OTHER -> R.string.playback_output_external
 }
 
 /** Ce que l'on retient d'un `AudioDeviceInfo`, pour décider sans Android. */
@@ -93,15 +109,15 @@ object AudioOutputs {
         return when (device.type) {
             AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> AudioOutput.Speaker
             AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_BLE_SPEAKER ->
-                AudioOutput(if (looksLikeCar(name)) AudioOutputKind.CAR else AudioOutputKind.BLUETOOTH, name.ifEmpty { "Appareil Bluetooth" })
-            AudioDeviceInfo.TYPE_HEARING_AID -> AudioOutput(AudioOutputKind.HEARING_AID, name.ifEmpty { "Appareil auditif" })
+                AudioOutput(if (looksLikeCar(name)) AudioOutputKind.CAR else AudioOutputKind.BLUETOOTH, name)
+            AudioDeviceInfo.TYPE_HEARING_AID -> AudioOutput(AudioOutputKind.HEARING_AID, name)
             // Pour une prise jack, le « nom du produit » est celui du téléphone : on ne l'affiche pas.
             AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES ->
-                AudioOutput(AudioOutputKind.WIRED, "Casque filaire")
+                AudioOutput(AudioOutputKind.WIRED, "")
             AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_ACCESSORY ->
-                AudioOutput(AudioOutputKind.USB, name.ifEmpty { "Sortie USB" })
+                AudioOutput(AudioOutputKind.USB, name)
             AudioDeviceInfo.TYPE_HDMI -> AudioOutput(AudioOutputKind.HDMI, name.ifEmpty { "HDMI" })
-            else -> AudioOutput(AudioOutputKind.OTHER, name.ifEmpty { "Sortie externe" })
+            else -> AudioOutput(AudioOutputKind.OTHER, name)
         }
     }
 
@@ -133,12 +149,12 @@ class AudioOutputMonitor @Inject constructor(
     val output: Flow<AudioOutput> = callbackFlow {
         val audioManager = context.getSystemService(AudioManager::class.java)
         if (audioManager == null) {
-            trySend(AudioOutput.Speaker)
+            trySend(AudioOutput.Speaker.named())
             awaitClose { }
             return@callbackFlow
         }
         fun publish() {
-            trySend(current(audioManager))
+            trySend(current(audioManager).named())
         }
         val callback = object : AudioDeviceCallback() {
             override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) = publish()
@@ -160,6 +176,10 @@ class AudioOutputMonitor @Inject constructor(
         } else emptyList()
         AudioOutputs.pick(routed, connected)
     }.getOrDefault(AudioOutput.Speaker)
+
+    /** Sans nom de produit, le libellé de la famille dans la langue de l'app. */
+    private fun AudioOutput.named(): AudioOutput =
+        if (name.isNotEmpty()) this else copy(name = AppLocale.localized(context).getString(kind.labelRes()))
 
     private fun AudioDeviceInfo.toOutputDevice() = OutputDevice(type, productName?.toString())
 }

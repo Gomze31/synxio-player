@@ -15,6 +15,8 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
 import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.data.model.FlowArc
 import fr.synxio.player.data.model.FlowEngine
 import fr.synxio.player.data.model.FlowTrack
@@ -416,6 +418,8 @@ class PlayerConnection @Inject constructor(
      */
     private fun syncState(rebuildQueue: Boolean) {
         val c = controller ?: return
+        // Résolu seulement si un élément hors bibliothèque (webradio, fichier ouvert) en a besoin.
+        val unknownTitle by lazy(LazyThreadSafetyMode.NONE) { text(R.string.playback_unknown_title) }
         val previous = _state.value
         val queue = if (rebuildQueue || previous.queue.size != c.mediaItemCount) {
             // La file a changé autrement que par le Flow (ajout, retrait, nouvelle liste) :
@@ -423,13 +427,13 @@ class PlayerConnection @Inject constructor(
             flow?.let { if (queueIds(c) != it.ids) flow = null }
             (0 until c.mediaItemCount).mapNotNull {
                 val item = c.getMediaItemAt(it)
-                musicRepository.songById(item.songId) ?: item.toSynthesizedSong()
+                musicRepository.songById(item.songId) ?: item.toSynthesizedSong(unknownTitle)
             }
         } else {
             previous.queue
         }
         val current = c.currentMediaItem?.let { item ->
-            musicRepository.songById(item.songId) ?: item.toSynthesizedSong()
+            musicRepository.songById(item.songId) ?: item.toSynthesizedSong(unknownTitle)
         }
 
         // Cet état est reconstruit à chaque événement du lecteur, y compris une simple
@@ -468,10 +472,14 @@ class PlayerConnection @Inject constructor(
         )
     }
 
+    /** Texte des ressources dans la langue de l'app (le contexte d'application garde celle du système). */
+    private fun text(id: Int, vararg args: Any): String = AppLocale.localized(context).getString(id, *args)
+
     private inner class ControllerListener : Player.Listener {
         override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-            val title = controller?.currentMediaItem?.mediaMetadata?.title ?: "ce titre"
-            _errors.tryEmit("Impossible de lire « $title » (${error.errorCodeName})")
+            val title = controller?.currentMediaItem?.mediaMetadata?.title?.toString()
+                ?: text(R.string.playback_error_this_song)
+            _errors.tryEmit(text(R.string.playback_error_cannot_play, title, error.errorCodeName))
         }
 
         override fun onEvents(player: Player, events: Player.Events) {
@@ -542,7 +550,8 @@ class PlayerConnection @Inject constructor(
 
         whenConnected {
             val c = controller ?: return@whenConnected
-            val title = displayName?.substringBeforeLast('.')?.takeIf { it.isNotBlank() } ?: "Fichier audio"
+            val title = displayName?.substringBeforeLast('.')?.takeIf { it.isNotBlank() }
+                ?: text(R.string.playback_audio_file_title)
             val item = MediaItem.Builder()
                 .setMediaId((-(uri.toString().hashCode().toLong() and 0x7FFFFFFF) - 1).toString())
                 .setUri(uri)
@@ -731,7 +740,7 @@ class PlayerConnection @Inject constructor(
             song?.toFlowTrack(index.toLong(), trackTraits.traitsFor(song)) ?: FlowTrack(index.toLong(), "", 0f, -1, 0f)
         }
         if (tracks.count { it.hasData } < 2) {
-            _errors.tryEmit("Flow : pas assez de titres analysés dans la file. L'analyse du son continue en arrière-plan.")
+            _errors.tryEmit(text(R.string.playback_flow_not_enough_analysed))
             return
         }
         val currentSong = c.currentMediaItem?.let { musicRepository.songById(it.songId) }

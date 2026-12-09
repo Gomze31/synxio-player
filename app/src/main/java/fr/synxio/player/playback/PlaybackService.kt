@@ -579,7 +579,7 @@ class PlaybackService : MediaLibraryService() {
                 player.gains.volumeCap = if (s.maxVolumeLimit) s.maxVolumeValue else 1f
 
                 if (s.partyEnabled && partyServer == null) {
-                    partyServer = PartyServer.startOnFreePort()
+                    partyServer = PartyServer.startOnFreePort(partyTexts())
                     updatePartyServerState()
                 } else if (!s.partyEnabled && partyServer != null) {
                     partyServer?.stop()
@@ -1451,7 +1451,7 @@ class PlaybackService : MediaLibraryService() {
                 for (action in fr.synxio.player.core.car.carActions(event, settings, foreground)) {
                     when (action) {
                         is fr.synxio.player.core.car.CarAction.StartPlayback -> startCarPlayback(action.source, action.playlistId)
-                        fr.synxio.player.core.car.CarAction.Notify -> notifyCar(car?.name ?: before?.name ?: "Voiture")
+                        fr.synxio.player.core.car.CarAction.Notify -> notifyCar(car?.name ?: before?.name ?: text(R.string.playback_car_channel_name))
                         fr.synxio.player.core.car.CarAction.OpenDriveMode -> runCatching {
                             startActivity(driveModeIntent().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                         }
@@ -1470,13 +1470,29 @@ class PlaybackService : MediaLibraryService() {
         flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
     }
 
+    /** Texte des ressources dans la langue de l'app (un service garde la langue du système). */
+    private fun text(id: Int, vararg args: Any): String =
+        fr.synxio.player.core.util.AppLocale.localized(this).getString(id, *args)
+
+    /** Textes de la page web du mode soirée, figés dans la langue de l'app au démarrage du serveur. */
+    private fun partyTexts() = PartyTexts(
+        languageTag = fr.synxio.player.core.util.AppLocale.current().toLanguageTag(),
+        idleTitle = text(R.string.playback_party_idle_title),
+        idleArtist = text(R.string.playback_party_idle_artist),
+        waitingTitle = text(R.string.playback_party_waiting_title),
+        live = text(R.string.playback_party_live),
+        paused = text(R.string.playback_party_paused),
+        footer = text(R.string.playback_party_footer),
+    )
+
     private fun notifyCar(name: String) {
         val manager = getSystemService(android.app.NotificationManager::class.java) ?: return
         if (!androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()) return
         if (manager.getNotificationChannel(CAR_CHANNEL_ID) == null) {
             manager.createNotificationChannel(
-                android.app.NotificationChannel(CAR_CHANNEL_ID, "Voiture", android.app.NotificationManager.IMPORTANCE_DEFAULT)
-                    .apply { description = "Voiture détectée en Bluetooth" }
+                android.app.NotificationChannel(
+                    CAR_CHANNEL_ID, text(R.string.playback_car_channel_name), android.app.NotificationManager.IMPORTANCE_DEFAULT,
+                ).apply { description = text(R.string.playback_car_channel_description) }
             )
         }
         val openDrive = PendingIntent.getActivity(
@@ -1488,11 +1504,11 @@ class PlaybackService : MediaLibraryService() {
         )
         val notification = androidx.core.app.NotificationCompat.Builder(this, CAR_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_music)
-            .setContentTitle("Voiture détectée")
+            .setContentTitle(text(R.string.playback_car_notification_title))
             .setContentText(name)
             .setContentIntent(openDrive)
-            .addAction(0, "Mode voiture", openDrive)
-            .addAction(0, "Lancer la lecture", play)
+            .addAction(0, text(R.string.playback_car_action_drive_mode), openDrive)
+            .addAction(0, text(R.string.playback_action_start_playback), play)
             .setAutoCancel(true)
             .build()
         runCatching { manager.notify(CAR_NOTIFICATION_ID, notification) }
@@ -1573,14 +1589,17 @@ class PlaybackService : MediaLibraryService() {
         if (!androidx.core.app.NotificationManagerCompat.from(this).areNotificationsEnabled()) return
         if (manager.getNotificationChannel(BUDS_CHANNEL_ID) == null) {
             manager.createNotificationChannel(
-                android.app.NotificationChannel(BUDS_CHANNEL_ID, "Écouteurs", android.app.NotificationManager.IMPORTANCE_DEFAULT)
-                    .apply { description = "Batterie faible des Galaxy Buds" }
+                android.app.NotificationChannel(
+                    BUDS_CHANNEL_ID, text(R.string.playback_buds_channel_name), android.app.NotificationManager.IMPORTANCE_DEFAULT,
+                ).apply { description = text(R.string.playback_buds_channel_description) }
             )
         }
         val notification = androidx.core.app.NotificationCompat.Builder(this, BUDS_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_music)
-            .setContentTitle("$model : batterie à $percent %")
-            .setContentText(if (percent <= 5) "Remets-les dans leur boîtier, la lecture va bientôt s'arrêter" else "Pense à les recharger")
+            .setContentTitle(text(R.string.playback_buds_battery_title, model, percent))
+            .setContentText(
+                text(if (percent <= 5) R.string.playback_buds_battery_critical else R.string.playback_buds_battery_low)
+            )
             .setContentIntent(sessionActivityIntent())
             .setAutoCancel(true)
             .build()
@@ -1930,7 +1949,7 @@ class PlaybackService : MediaLibraryService() {
             val request = first?.requestMetadata
             if (mediaItems.size == 1 && request?.searchQuery != null) {
                 val queue = libraryTree.resolveVoice(request.toVoiceRequest())
-                    ?: return Futures.immediateFailedFuture(UnsupportedOperationException("Aucun titre pour cette demande"))
+                    ?: return Futures.immediateFailedFuture(UnsupportedOperationException("No song matches this request"))
                 return Futures.immediateFuture(queue.toStartPosition())
             }
 
@@ -1938,7 +1957,7 @@ class PlaybackService : MediaLibraryService() {
                 val mediaId = first.mediaId
                 if (mediaId.startsWith(BrowseIds.RADIO_PREFIX)) {
                     val radio = libraryTree.radioItem(mediaId)
-                        ?: return Futures.immediateFailedFuture(UnsupportedOperationException("Radio introuvable"))
+                        ?: return Futures.immediateFailedFuture(UnsupportedOperationException("Radio station not found"))
                     return Futures.immediateFuture(
                         MediaSession.MediaItemsWithStartPosition(forActivePlayer(listOf(radio)), 0, C.TIME_UNSET)
                     )
@@ -2011,7 +2030,7 @@ class PlaybackService : MediaLibraryService() {
                 val remember = settingsRepository.settings.first().rememberQueue
                 val restored = if (remember) runCatching { loadSavedQueue() }.getOrNull() else null
                 if (restored == null) {
-                    future.setException(UnsupportedOperationException("Aucune file sauvegardée"))
+                    future.setException(UnsupportedOperationException("No saved queue"))
                 } else {
                     val (queue, state) = restored
                     // Aléatoire et répétition sont des propriétés du lecteur, conservées par
@@ -2107,19 +2126,24 @@ class PlaybackService : MediaLibraryService() {
         state.favorite?.let { buttons.add(favoriteButton(it)) }
         buttons.add(
             CommandButton.Builder(if (state.shuffle) CommandButton.ICON_SHUFFLE_ON else CommandButton.ICON_SHUFFLE_OFF)
-                .setDisplayName(if (state.shuffle) "Désactiver la lecture aléatoire" else "Lecture aléatoire")
+                .setDisplayName(
+                    text(
+                        if (state.shuffle) R.string.playback_notification_action_shuffle_disable
+                        else R.string.playback_notification_action_shuffle_enable
+                    )
+                )
                 .setCustomIconResId(if (state.shuffle) R.drawable.ic_widget_shuffle else R.drawable.ic_action_shuffle_off)
                 .setSessionCommand(SessionCommand(CMD_TOGGLE_SHUFFLE, Bundle.EMPTY))
                 .build()
         )
         val (repeatIcon, repeatRes, repeatLabel) = when (state.repeatMode) {
-            Player.REPEAT_MODE_ALL -> Triple(CommandButton.ICON_REPEAT_ALL, R.drawable.ic_widget_repeat, "Répéter le titre")
-            Player.REPEAT_MODE_ONE -> Triple(CommandButton.ICON_REPEAT_ONE, R.drawable.ic_widget_repeat_one, "Désactiver la répétition")
-            else -> Triple(CommandButton.ICON_REPEAT_OFF, R.drawable.ic_action_repeat_off, "Tout répéter")
+            Player.REPEAT_MODE_ALL -> Triple(CommandButton.ICON_REPEAT_ALL, R.drawable.ic_widget_repeat, R.string.playback_notification_action_repeat_one)
+            Player.REPEAT_MODE_ONE -> Triple(CommandButton.ICON_REPEAT_ONE, R.drawable.ic_widget_repeat_one, R.string.playback_notification_action_repeat_disable)
+            else -> Triple(CommandButton.ICON_REPEAT_OFF, R.drawable.ic_action_repeat_off, R.string.playback_notification_action_repeat_all)
         }
         buttons.add(
             CommandButton.Builder(repeatIcon)
-                .setDisplayName(repeatLabel)
+                .setDisplayName(text(repeatLabel))
                 .setCustomIconResId(repeatRes)
                 .setSessionCommand(SessionCommand(CMD_CYCLE_REPEAT, Bundle.EMPTY))
                 .build()
@@ -2129,7 +2153,12 @@ class PlaybackService : MediaLibraryService() {
 
     private fun favoriteButton(isFavorite: Boolean) =
         CommandButton.Builder(if (isFavorite) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
-            .setDisplayName(if (isFavorite) "Retirer des favoris" else "Ajouter aux favoris")
+            .setDisplayName(
+                text(
+                    if (isFavorite) R.string.playback_notification_action_favorite_remove
+                    else R.string.playback_notification_action_favorite_add
+                )
+            )
             .setCustomIconResId(if (isFavorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border)
             .setSessionCommand(SessionCommand(CMD_TOGGLE_FAVORITE, Bundle.EMPTY))
             .build()
@@ -2141,7 +2170,7 @@ class PlaybackService : MediaLibraryService() {
             ?: return SessionResult(androidx.media3.session.SessionError.ERROR_BAD_VALUE)
         val action = libraryTree.tree.action(command.customAction, mediaId)
             ?: return SessionResult(androidx.media3.session.SessionError.ERROR_BAD_VALUE)
-        val result = Bundle().apply { putString(AutoKeys.RESULT_MESSAGE, action.message) }
+        val result = Bundle().apply { putString(AutoKeys.RESULT_MESSAGE, text(action.messageRes)) }
         when (action) {
             is AutoAction.SetFavorite -> {
                 serviceScope.launch { musicRepository.setFavorite(action.song, action.favorite) }
@@ -2181,7 +2210,7 @@ class PlaybackService : MediaLibraryService() {
             putBoolean(MediaConstants.EXTRAS_KEY_SLOT_RESERVATION_SEEK_TO_PREV, true)
             putBoolean(MediaConstants.EXTRAS_KEY_SLOT_RESERVATION_SEEK_TO_NEXT, true)
             BrowseTree.phoneActionLabel(libraryTree.hasPermission)?.let { label ->
-                putString(MediaConstants.EXTRAS_KEY_ERROR_RESOLUTION_ACTION_LABEL_COMPAT, label)
+                putString(MediaConstants.EXTRAS_KEY_ERROR_RESOLUTION_ACTION_LABEL_COMPAT, text(label))
                 putParcelable(MediaConstants.EXTRAS_KEY_ERROR_RESOLUTION_ACTION_INTENT_COMPAT, openOnPhoneIntent())
             }
         }

@@ -633,8 +633,8 @@ class MetadataEnricher @Inject constructor(
         _stats.value = stats
         Log.i(
             TAG,
-            "Bilan : ${stats.total} titres, artiste inconnu ${stats.unknownArtist}, sans pochette ${stats.noArtwork}, " +
-                "artiste déduit ${stats.guessed}, complétés en ligne ${stats.fromOnline}",
+            "Summary: ${stats.total} songs, unknown artist ${stats.unknownArtist}, no artwork ${stats.noArtwork}, " +
+                "inferred artist ${stats.guessed}, completed online ${stats.fromOnline}",
         )
     }
 

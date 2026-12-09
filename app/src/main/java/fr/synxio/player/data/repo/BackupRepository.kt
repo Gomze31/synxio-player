@@ -2,6 +2,9 @@ package fr.synxio.player.data.repo
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.StringRes
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.core.prefs.Settings
 import fr.synxio.player.core.prefs.SettingsRepository
 import fr.synxio.player.data.db.FavoriteEntity
@@ -65,12 +68,26 @@ class BackupRepository @Inject constructor(
             context.contentResolver.openAssetFileDescriptor(uri, "r")?.use { it.length }
         }.getOrNull()
         if (declared != null && declared > MAX_BACKUP_BYTES) {
-            throw IOException("Fichier de sauvegarde trop volumineux")
+            throw IOException(str(R.string.tools_backup_error_too_large))
         }
         val input = context.contentResolver.openInputStream(uri)
-            ?: throw IOException("Impossible d'ouvrir le fichier d'entrée")
-        return input.use { readCapped(it, MAX_BACKUP_BYTES) }.toString(Charsets.UTF_8)
+            ?: throw IOException(str(R.string.tools_backup_error_open_input))
+        return input.use { readCappedLocalized(it, MAX_BACKUP_BYTES) }.toString(Charsets.UTF_8)
     }
+
+    /** Texte de l'app dans la langue choisie : ces messages d'erreur finissent dans la snackbar. */
+    private fun str(@StringRes id: Int): String = AppLocale.localized(context).getString(id)
+
+    /** [readCapped], avec un message lisible par l'utilisateur quand la limite est dépassée. */
+    private fun readCappedLocalized(input: java.io.InputStream, maxBytes: Long): ByteArray =
+        try {
+            readCapped(input, maxBytes)
+        } catch (e: TooLargeException) {
+            throw IOException(str(R.string.tools_backup_error_too_large), e)
+        }
+
+    /** Lecture bornée dépassée : distinguée des autres erreurs d'E/S pour être traduite. */
+    internal class TooLargeException : IOException("File too large")
 
     internal companion object {
         /** 20 Mo : très au-delà d'une sauvegarde réelle (quelques centaines de Ko). */
@@ -85,7 +102,7 @@ class BackupRepository @Inject constructor(
                 val read = input.read(buffer)
                 if (read < 0) break
                 total += read
-                if (total > maxBytes) throw IOException("Fichier de sauvegarde trop volumineux")
+                if (total > maxBytes) throw TooLargeException()
                 out.write(buffer, 0, read)
             }
             return out.toByteArray()
@@ -188,7 +205,7 @@ class BackupRepository @Inject constructor(
                 outputStream.bufferedWriter().use { writer ->
                     writer.write(jsonString)
                 }
-            } ?: throw IOException("Impossible d'ouvrir le fichier de sortie")
+            } ?: throw IOException(str(R.string.tools_backup_error_open_output))
         }
     }
 
@@ -460,7 +477,7 @@ class BackupRepository @Inject constructor(
                 // "wt" : on tronque, sinon un fichier plus court que l'ancien garderait sa fin.
                 context.contentResolver.openOutputStream(uri, "wt")?.bufferedWriter(Charsets.UTF_8)?.use { writer ->
                     writer.write(M3u8Format.write(playlist.name, playlist.songs))
-                } ?: throw IOException("Impossible d'ouvrir le fichier de sortie")
+                } ?: throw IOException(str(R.string.tools_backup_error_open_output))
             }
         }
 
@@ -476,20 +493,22 @@ class BackupRepository @Inject constructor(
         withContext(Dispatchers.IO) {
             runCatching {
                 val input = context.contentResolver.openInputStream(uri)
-                    ?: throw IOException("Impossible d'ouvrir le fichier d'entrée")
-                val text = input.use { readCapped(it, M3u8Format.MAX_BYTES) }.toString(Charsets.UTF_8)
+                    ?: throw IOException(str(R.string.tools_backup_error_open_input))
+                val text = input.use { readCappedLocalized(it, M3u8Format.MAX_BYTES) }.toString(Charsets.UTF_8)
                 val parsed = M3u8Format.parse(text)
-                if (parsed.entries.isEmpty()) throw IOException("Ce fichier ne contient aucun titre")
+                if (parsed.entries.isEmpty()) throw IOException(str(R.string.tools_backup_error_m3u_empty))
 
                 val library = musicRepository.library.value
                 if (!library.hasScanned) {
-                    throw IOException("La bibliothèque est encore en cours de chargement, réessaie dans un instant")
+                    throw IOException(str(R.string.tools_backup_error_library_loading))
                 }
                 val songs = M3u8Format.match(parsed.entries, library.songs)
                 if (songs.isEmpty()) {
-                    throw IOException("Aucun titre de cette playlist n'a été trouvé dans ta bibliothèque")
+                    throw IOException(str(R.string.tools_backup_error_m3u_no_match))
                 }
-                val name = playlistRepository.uniqueName(playlistName.trim().ifBlank { parsed.name ?: "Playlist importée" })
+                val name = playlistRepository.uniqueName(
+                    playlistName.trim().ifBlank { parsed.name ?: str(R.string.tools_backup_imported_playlist_default) }
+                )
                 playlistRepository.create(name, songs)
                 M3u8ImportReport(name, songs.size, parsed.entries.size)
             }

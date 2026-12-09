@@ -64,8 +64,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fr.synxio.player.core.util.asLongDuration
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import fr.synxio.player.core.util.asDuration
+import fr.synxio.player.ui.text.longDuration
 import fr.synxio.player.data.media.StorageTreePaths
 import fr.synxio.player.data.model.BookProgress
 import fr.synxio.player.data.model.Folder
@@ -132,11 +135,11 @@ fun AudiobooksScreen(
             .map { (path, songs) -> Folder(path, songs.sortedBy { it.track }) }
             .sortedBy { it.name }
     }
-    val summary = remember(books) {
-        val total = books.sumOf { book -> book.songs.sumOf { it.durationMs } }
-        val count = if (books.size <= 1) "${books.size} livre" else "${books.size} livres"
-        if (books.isEmpty()) null else "$count · ${total.asLongDuration()}"
+    val totalDurationMs = remember(books) { books.sumOf { book -> book.songs.sumOf { it.durationMs } } }
+    val summary = if (books.isEmpty()) null else {
+        "${pluralStringResource(R.plurals.library_books_count, books.size, books.size)} · ${longDuration(totalDurationMs)}"
     }
+    val loadingDescription = stringResource(R.string.library_audiobooks_loading)
     // Le grand titre vit dans la liste ; la barre ne le reprend qu'une fois passé dessous.
     val showBarTitle by remember {
         derivedStateOf { listState.firstVisibleItemIndex > 0 }
@@ -155,19 +158,19 @@ fun AudiobooksScreen(
                         enter = fadeIn(Motion.standardOrSnap(reduce, Motion.SHORT)),
                         exit = fadeOut(Motion.standardOrSnap(reduce, Motion.XS)),
                     ) {
-                        Text("Livres audio", style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.library_audiobooks), style = MaterialTheme.typography.titleLarge)
                     }
                 },
                 navigationIcon = {
                     if (onBack != null) {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.library_action_back))
                         }
                     }
                 },
                 actions = {
                     IconButton(onClick = { showManageFolders = true }) {
-                        Icon(Icons.Rounded.FolderOpen, contentDescription = "Gérer les dossiers de livres audio")
+                        Icon(Icons.Rounded.FolderOpen, contentDescription = stringResource(R.string.library_audiobooks_manage_folders))
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -180,26 +183,26 @@ fun AudiobooksScreen(
                     .fillMaxSize()
                     .padding(padding)
                     .padding(horizontal = Space.sm, vertical = Space.sm)
-                    .semantics { contentDescription = "Chargement des livres audio" },
+                    .semantics { contentDescription = loadingDescription },
             ) { repeat(6) { SkeletonSongRow() } }
 
             // Deux vides différents, deux remèdes différents : sans dossier déclaré, il
             // faut en choisir un ; avec des dossiers mais rien dedans, il faut vérifier
             // leur contenu ou relancer le scan.
             books.isEmpty() && audiobookFolders.isEmpty() -> EmptyState(
-                title = "Aucun livre audio",
-                subtitle = "Choisis le dossier où tu ranges tes livres audio : ils seront rangés ici, à part de ta musique.",
+                title = stringResource(R.string.library_audiobooks_empty_title),
+                subtitle = stringResource(R.string.library_audiobooks_empty_subtitle),
                 icon = Icons.AutoMirrored.Rounded.MenuBook,
-                actionLabel = "Choisir un dossier",
+                actionLabel = stringResource(R.string.library_audiobooks_pick_folder),
                 onAction = { showManageFolders = true },
                 modifier = Modifier.padding(padding),
             )
 
             books.isEmpty() -> EmptyState(
-                title = "Dossiers vides",
-                subtitle = "Aucun fichier audio trouvé dans tes dossiers de livres audio. Vérifie leur contenu, puis relance un scan.",
+                title = stringResource(R.string.library_audiobooks_empty_folders_title),
+                subtitle = stringResource(R.string.library_audiobooks_empty_folders_subtitle),
                 icon = Icons.AutoMirrored.Rounded.MenuBook,
-                actionLabel = "Relancer le scan",
+                actionLabel = stringResource(R.string.library_action_rescan),
                 onAction = { viewModel.rescan() },
                 modifier = Modifier.padding(padding),
             )
@@ -218,8 +221,8 @@ fun AudiobooksScreen(
             ) {
                 item(key = "header", contentType = "header") {
                     ScreenHeader(
-                        title = "Livres audio",
-                        eyebrow = "À écouter",
+                        title = stringResource(R.string.library_audiobooks),
+                        eyebrow = stringResource(R.string.library_audiobooks_eyebrow),
                         subtitle = summary,
                         // La liste est en retrait de Space.sm : on ramène le titre sur la gouttière.
                         modifier = Modifier.offset(x = -Space.sm),
@@ -263,7 +266,8 @@ private fun BookRow(
 ) {
     val scheme = MaterialTheme.colorScheme
     val chapters = book.songCount
-    val duration = remember(book) { book.songs.sumOf { it.durationMs }.asLongDuration() }
+    val durationMs = remember(book) { book.songs.sumOf { it.durationMs } }
+    val duration = longDuration(durationMs)
     val status = progress?.statusText()?.resolve()
     Row(
         modifier
@@ -271,7 +275,7 @@ private fun BookRow(
             .fillMaxWidth()
             .clip(SynxioShape.card)
             .glass(SynxioShape.card, strength = 0.45f)
-            .clickable(onClickLabel = "Ouvrir le livre", role = Role.Button, onClick = onClick)
+            .clickable(onClickLabel = stringResource(R.string.library_book_open), role = Role.Button, onClick = onClick)
             .padding(Space.md),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.lg),
@@ -290,7 +294,7 @@ private fun BookRow(
             )
             Spacer(Modifier.height(Space.xxs))
             Text(
-                status ?: "${if (chapters <= 1) "$chapters chapitre" else "$chapters chapitres"} · $duration",
+                status ?: "${pluralStringResource(R.plurals.book_chapters_count, chapters, chapters)} · $duration",
                 style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers),
                 color = scheme.onSurfaceVariant,
                 maxLines = 1,
@@ -304,7 +308,7 @@ private fun BookRow(
                 ) {
                     BrandProgressBar(progress = progress.fraction, modifier = Modifier.weight(1f))
                     Text(
-                        "${progress.percent} %",
+                        stringResource(R.string.library_book_percent, progress.percent),
                         style = MaterialTheme.typography.labelMedium.merge(TabularNumbers),
                         color = scheme.onSurfaceVariant,
                     )
@@ -340,7 +344,7 @@ fun BookHeaderExtras(viewModel: AppViewModel, files: List<Song>, progress: BookP
     if (hasEmbedded) {
         Spacer(Modifier.height(Space.md))
         GlassButton(
-            text = "Chapitres (${chapters.size})",
+            text = stringResource(R.string.library_book_chapters_button, chapters.size),
             onClick = { showChapters = true },
             icon = Icons.AutoMirrored.Rounded.List,
             modifier = Modifier.fillMaxWidth(),
@@ -349,7 +353,7 @@ fun BookHeaderExtras(viewModel: AppViewModel, files: List<Song>, progress: BookP
     if (bookmarks.isNotEmpty()) {
         Spacer(Modifier.height(Space.lg))
         Text(
-            "Signets",
+            stringResource(R.string.library_book_bookmarks),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier
                 .fillMaxWidth()
@@ -363,7 +367,7 @@ fun BookHeaderExtras(viewModel: AppViewModel, files: List<Song>, progress: BookP
                 BookmarkRow(
                     bookmark = bookmark,
                     place = file?.let { bookPlace(ordered, embedded, it.id, bookmark.positionMs) }
-                        ?: "Fichier introuvable",
+                        ?: stringResource(R.string.library_book_file_missing),
                     onOpen = { viewModel.openBookmark(ordered, bookmark) },
                     onDelete = { viewModel.deleteBookmark(bookmark.id) },
                 )
@@ -400,14 +404,14 @@ fun BookProgressCard(progress: BookProgress, modifier: Modifier = Modifier) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                if (progress.finished) "Livre terminé" else progress.chapterText().resolve(),
+                if (progress.finished) stringResource(R.string.library_book_finished) else progress.chapterText().resolve(),
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                "${progress.percent} %",
+                stringResource(R.string.library_book_percent, progress.percent),
                 style = MaterialTheme.typography.titleSmall.merge(TabularNumbers),
                 color = scheme.primary,
             )
@@ -427,7 +431,7 @@ fun BookProgressCard(progress: BookProgress, modifier: Modifier = Modifier) {
         Spacer(Modifier.height(Space.xs))
         Row {
             Text(
-                "${progress.elapsedMs.asLongDuration()} d'écoute",
+                stringResource(R.string.library_book_listened, longDuration(progress.elapsedMs)),
                 style = MaterialTheme.typography.bodySmall.merge(TabularNumbers),
                 color = scheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
@@ -450,6 +454,8 @@ fun ManageAudiobookFoldersDialog(
 ) {
     // Un choix refusé l'était sans un mot : le dossier n'apparaissait simplement pas.
     var pickError by remember { mutableStateOf<String?>(null) }
+    val errorNotLocal = stringResource(R.string.library_audiobooks_error_not_local)
+    val errorDuplicate = stringResource(R.string.library_audiobooks_error_duplicate)
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree()
     ) { uri: Uri? ->
@@ -457,9 +463,8 @@ fun ManageAudiobookFoldersDialog(
         val documentId = runCatching { DocumentsContract.getTreeDocumentId(uri) }.getOrNull()
         val path = StorageTreePaths.pathOf(uri.authority, documentId)
         when {
-            path == null -> pickError =
-                "Ce dossier n'est pas sur le stockage du téléphone ou une carte SD. Choisis-le depuis le stockage interne."
-            path in folders -> pickError = "Ce dossier est déjà dans la liste."
+            path == null -> pickError = errorNotLocal
+            path in folders -> pickError = errorDuplicate
             else -> {
                 pickError = null
                 onAdd(path)
@@ -472,11 +477,11 @@ fun ManageAudiobookFoldersDialog(
         onDismissRequest = onDismiss,
         containerColor = scheme.surfaceContainerHigh,
         icon = { Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, tint = scheme.primary) },
-        title = { Text("Dossiers de livres audio", style = MaterialTheme.typography.headlineSmall) },
+        title = { Text(stringResource(R.string.library_audiobooks_folders_title), style = MaterialTheme.typography.headlineSmall) },
         text = {
             Column {
                 Text(
-                    "Les fichiers de ces dossiers n'apparaissent plus dans ta bibliothèque musicale : ils sont rangés ici.",
+                    stringResource(R.string.library_audiobooks_folders_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = scheme.onSurfaceVariant,
                 )
@@ -484,7 +489,7 @@ fun ManageAudiobookFoldersDialog(
 
                 if (folders.isEmpty()) {
                     Text(
-                        "Aucun dossier pour l'instant.",
+                        stringResource(R.string.library_audiobooks_folders_none),
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                     )
@@ -520,7 +525,7 @@ fun ManageAudiobookFoldersDialog(
                                 // Retirer un dossier ne supprime aucun fichier : ils
                                 // retournent simplement dans la bibliothèque musicale.
                                 TextButton(onClick = { onRemove(folder) }, shape = SynxioShape.pill) {
-                                    Text("Retirer")
+                                    Text(stringResource(R.string.library_action_remove))
                                 }
                             }
                         }
@@ -530,7 +535,7 @@ fun ManageAudiobookFoldersDialog(
                 Spacer(Modifier.height(Space.lg))
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     GlassButton(
-                        text = "Ajouter un dossier…",
+                        text = stringResource(R.string.library_audiobooks_add_folder),
                         onClick = { launcher.launch(null) },
                         icon = Icons.Rounded.CreateNewFolder,
                         modifier = Modifier.fillMaxWidth(),
@@ -548,7 +553,7 @@ fun ManageAudiobookFoldersDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, shape = SynxioShape.pill) { Text("Fermer") }
+            TextButton(onClick = onDismiss, shape = SynxioShape.pill) { Text(stringResource(R.string.common_action_close)) }
         },
     )
 }

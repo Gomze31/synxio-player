@@ -4,7 +4,11 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import fr.synxio.player.core.util.pluralSongs
+import fr.synxio.player.R
+import fr.synxio.player.data.model.UiText
+import fr.synxio.player.data.model.plural
+import fr.synxio.player.data.model.raw
+import fr.synxio.player.data.model.res
 import fr.synxio.player.data.repo.BackupRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,11 +43,15 @@ class BackupViewModel @Inject constructor(
         _backupState.value = BackupState.Exporting
         val result = backupRepository.exportToFile(uri)
         _backupState.value = if (result.isSuccess) {
-            BackupState.ExportSuccess("Données exportées avec succès")
+            BackupState.ExportSuccess(res(R.string.tools_backup_export_done))
         } else {
-            BackupState.ExportFailed(result.exceptionOrNull()?.message ?: "Erreur inconnue")
+            BackupState.ExportFailed(result.exceptionOrNull().asUiText())
         }
     }
+
+    /** Message de l'exception s'il existe, sinon « erreur inconnue » dans la langue de l'app. */
+    private fun Throwable?.asUiText(): UiText =
+        this?.message?.raw() ?: res(R.string.tools_error_unknown)
 
     /**
      * Importe les données depuis un fichier.
@@ -54,9 +62,9 @@ class BackupViewModel @Inject constructor(
         _backupState.value = BackupState.Importing
         val result = backupRepository.importFromFile(uri)
         _backupState.value = if (result.isSuccess) {
-            BackupState.ImportSuccess("Données importées avec succès")
+            BackupState.ImportSuccess(res(R.string.tools_backup_import_done))
         } else {
-            BackupState.ImportFailed(result.exceptionOrNull()?.message ?: "Erreur inconnue")
+            BackupState.ImportFailed(result.exceptionOrNull().asUiText())
         }
     }
 
@@ -73,10 +81,10 @@ class BackupViewModel @Inject constructor(
                 _backupInfo.value = infoResult.getOrNull()
                 BackupState.ValidFile
             } else {
-                BackupState.InvalidFile("Fichier invalide")
+                BackupState.InvalidFile(res(R.string.tools_backup_file_invalid))
             }
         } else {
-            BackupState.InvalidFile("Ce fichier n'est pas une sauvegarde Synxio valide")
+            BackupState.InvalidFile(res(R.string.tools_backup_file_not_synxio))
         }
     }
 
@@ -87,9 +95,9 @@ class BackupViewModel @Inject constructor(
         _backupState.value = BackupState.Clearing
         val result = backupRepository.clearAllData()
         _backupState.value = if (result.isSuccess) {
-            BackupState.ClearSuccess("Toutes les données ont été supprimées")
+            BackupState.ClearSuccess(res(R.string.tools_backup_clear_done))
         } else {
-            BackupState.ClearFailed(result.exceptionOrNull()?.message ?: "Erreur inconnue")
+            BackupState.ClearFailed(result.exceptionOrNull().asUiText())
         }
     }
 
@@ -109,9 +117,9 @@ class BackupViewModel @Inject constructor(
             _backupState.value = BackupState.Exporting
             val result = backupRepository.exportPlaylistToM3u8(playlist, uri)
             _backupState.value = if (result.isSuccess) {
-                BackupState.ExportSuccess("Playlist exportée avec succès")
+                BackupState.ExportSuccess(res(R.string.tools_backup_playlist_export_done))
             } else {
-                BackupState.ExportFailed(result.exceptionOrNull()?.message ?: "Erreur inconnue")
+                BackupState.ExportFailed(result.exceptionOrNull().asUiText())
             }
         }
 
@@ -126,10 +134,16 @@ class BackupViewModel @Inject constructor(
         _backupState.value = result.fold(
             onSuccess = { report ->
                 val missing = report.total - report.found
-                val base = "« ${report.playlistName} » créée : ${report.found.pluralSongs()}"
-                BackupState.ImportSuccess(if (missing > 0) "$base ($missing introuvable${if (missing > 1) "s" else ""})" else base)
+                val songs = plural(R.plurals.common_songs_count, report.found)
+                BackupState.ImportSuccess(
+                    if (missing > 0) {
+                        plural(R.plurals.tools_backup_m3u_imported_missing, missing, report.playlistName, songs, missing)
+                    } else {
+                        res(R.string.tools_backup_m3u_imported, report.playlistName, songs)
+                    }
+                )
             },
-            onFailure = { BackupState.ImportFailed(it.message ?: "Erreur inconnue") },
+            onFailure = { BackupState.ImportFailed(it.asUiText()) },
         )
     }
 
@@ -148,12 +162,12 @@ class BackupViewModel @Inject constructor(
         object Importing : BackupState()
         object Clearing : BackupState()
         object ValidFile : BackupState()
-        data class InvalidFile(val message: String) : BackupState()
-        data class ExportSuccess(val message: String) : BackupState()
-        data class ExportFailed(val message: String) : BackupState()
-        data class ImportSuccess(val message: String) : BackupState()
-        data class ImportFailed(val message: String) : BackupState()
-        data class ClearSuccess(val message: String) : BackupState()
-        data class ClearFailed(val message: String) : BackupState()
+        data class InvalidFile(val message: UiText) : BackupState()
+        data class ExportSuccess(val message: UiText) : BackupState()
+        data class ExportFailed(val message: UiText) : BackupState()
+        data class ImportSuccess(val message: UiText) : BackupState()
+        data class ImportFailed(val message: UiText) : BackupState()
+        data class ClearSuccess(val message: UiText) : BackupState()
+        data class ClearFailed(val message: UiText) : BackupState()
     }
 }

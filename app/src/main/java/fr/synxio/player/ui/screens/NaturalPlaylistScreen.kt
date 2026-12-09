@@ -38,9 +38,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import fr.synxio.player.core.util.asDuration
-import fr.synxio.player.core.util.pluralSongs
 import fr.synxio.player.data.model.RulePlaylistRules
+import fr.synxio.player.ui.text.songsCount
 import fr.synxio.player.ui.components.BrandButton
 import fr.synxio.player.ui.components.GlassButton
 import fr.synxio.player.ui.components.GlassCard
@@ -56,13 +58,14 @@ import fr.synxio.player.ui.viewmodel.NaturalPlaylistViewModel
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.imePadding
 
+/** Phrases d'exemple : elles restent en français dans toutes les langues, la grammaire lue l'est. */
 private val EXAMPLES = listOf(
-    "Une heure de rock calme des années 90",
-    "Du rap énergique que je n'ai jamais écouté",
-    "Mes favoris en flow",
-    "30 titres de chanson française pour travailler",
-    "Électro rapide, sans Daft Punk, en aléatoire",
-    "Morceaux courts en la mineur",
+    R.string.library_natural_example_1,
+    R.string.library_natural_example_2,
+    R.string.library_natural_example_3,
+    R.string.library_natural_example_4,
+    R.string.library_natural_example_5,
+    R.string.library_natural_example_6,
 )
 
 /**
@@ -84,6 +87,7 @@ fun NaturalPlaylistScreen(
     val scope = rememberCoroutineScope()
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val scheme = MaterialTheme.colorScheme
+    val noMatchMessage = stringResource(R.string.library_natural_no_match_message)
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -91,10 +95,10 @@ fun NaturalPlaylistScreen(
         topBar = {
             TopAppBar(
                 colors = synxioTopBarColors(),
-                title = { Text("Décris ta playlist", style = MaterialTheme.typography.headlineSmall) },
+                title = { Text(stringResource(R.string.library_natural_title), style = MaterialTheme.typography.headlineSmall) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.library_action_back))
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -104,26 +108,26 @@ fun NaturalPlaylistScreen(
             Column(Modifier.padding(horizontal = Space.gutter, vertical = Space.md), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     GlassButton(
-                        text = "Lire",
+                        text = stringResource(R.string.common_action_play),
                         icon = Icons.Rounded.PlayArrow,
                         onClick = {
-                            if (state.songs.isEmpty()) viewModel.showMessage("Aucun titre ne correspond pour l'instant.")
+                            if (state.songs.isEmpty()) viewModel.showMessage(noMatchMessage)
                             else viewModel.play(state.songs)
                         },
                         modifier = Modifier.weight(1f),
                     )
                     GlassButton(
-                        text = "Lire en Flow",
+                        text = stringResource(R.string.library_natural_play_flow),
                         icon = Icons.Rounded.AutoAwesome,
                         onClick = {
-                            if (state.songs.isEmpty()) viewModel.showMessage("Aucun titre ne correspond pour l'instant.")
+                            if (state.songs.isEmpty()) viewModel.showMessage(noMatchMessage)
                             else scope.launch { viewModel.play(natural.flowSongs()) }
                         },
                         modifier = Modifier.weight(1f),
                     )
                 }
                 BrandButton(
-                    text = "Enregistrer",
+                    text = stringResource(R.string.common_action_save),
                     icon = Icons.Rounded.Save,
                     enabled = state.hasRules,
                     onClick = { onSave(state.suggestedName, state.rules) },
@@ -144,7 +148,7 @@ fun NaturalPlaylistScreen(
                 OutlinedTextField(
                     value = state.text,
                     onValueChange = natural::setText,
-                    placeholder = { Text("Une heure de rock calme des années 90…") },
+                    placeholder = { Text(stringResource(R.string.library_natural_placeholder)) },
                     minLines = 2,
                     maxLines = 4,
                     shape = SynxioShape.cardSm,
@@ -157,9 +161,15 @@ fun NaturalPlaylistScreen(
             if (state.understood.isEmpty()) {
                 item(key = "examples") {
                     Column(Modifier.enterCascade(1, "natural-examples")) {
-                        Label(if (state.text.isBlank()) "Par exemple" else "Rien de compris pour l'instant. Essaie :")
+                        Label(
+                            stringResource(
+                                if (state.text.isBlank()) R.string.library_natural_examples_label
+                                else R.string.library_natural_examples_retry
+                            )
+                        )
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
-                            EXAMPLES.forEach { example ->
+                            EXAMPLES.forEach { exampleRes ->
+                                val example = stringResource(exampleRes)
                                 LumenChip(label = example, selected = false, onClick = { natural.setText(example) })
                             }
                         }
@@ -173,7 +183,7 @@ fun NaturalPlaylistScreen(
                 item(key = "understood") {
                     GlassCard(Modifier.fillMaxWidth().enterCascade(1, "natural-understood")) {
                         Column {
-                            Label("Compris · appuie pour retirer")
+                            Label(stringResource(R.string.library_natural_understood))
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
                                 state.understood.forEachIndexed { index, clause ->
                                     val active = index !in state.removed
@@ -196,13 +206,14 @@ fun NaturalPlaylistScreen(
                 item(key = "count") {
                     Column(Modifier.padding(horizontal = Space.xs)) {
                         Text(
-                            text = if (state.count == 0) "Aucun titre ne correspond" else "${state.count.pluralSongs()} · ${state.durationMs.asDuration()}",
+                            text = if (state.count == 0) stringResource(R.string.library_natural_no_match)
+                            else "${songsCount(state.count)} · ${state.durationMs.asDuration()}",
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.semantics { heading() },
                         )
                         if (state.needsAnalysis) {
                             Text(
-                                text = "Tempo, énergie et tonalité ne voient que les titres analysés : l'analyse du son continue en arrière-plan.",
+                                text = stringResource(R.string.library_natural_needs_analysis),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = scheme.onSurfaceVariant,
                             )
@@ -220,7 +231,7 @@ fun NaturalPlaylistScreen(
                 if (state.count > state.preview.size) {
                     item(key = "more") {
                         Text(
-                            text = "… et ${state.count - state.preview.size} autres",
+                            text = stringResource(R.string.library_natural_more, state.count - state.preview.size),
                             style = MaterialTheme.typography.bodySmall,
                             color = scheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = Space.xs),
@@ -245,7 +256,7 @@ private fun Label(text: String) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun IgnoredChips(words: List<String>) {
-    Label("Ignoré")
+    Label(stringResource(R.string.library_natural_ignored))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         words.forEach { word -> LumenChip(label = word, selected = false, onClick = {}) }
     }

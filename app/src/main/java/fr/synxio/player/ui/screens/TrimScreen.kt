@@ -61,6 +61,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -190,19 +192,21 @@ fun TrimScreen(
     }
 
     val selectionDuration = (range.endInclusive - range.start).toLong()
+    val previewButtonLabel = if (isPlayingPreview) stringResource(R.string.tools_trim_preview_stop)
+    else stringResource(R.string.tools_trim_preview_play)
 
     Scaffold(
         containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 colors = synxioTopBarColors(),
-                title = { Text("Découpage audio", style = MaterialTheme.typography.headlineSmall) },
+                title = { Text(stringResource(R.string.tools_trim_title), style = MaterialTheme.typography.headlineSmall) },
                 navigationIcon = {
                     IconButton(onClick = {
                         stopPreview()
                         onBack()
                     }) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.tools_action_back))
                     }
                 }
             )
@@ -242,7 +246,7 @@ fun TrimScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "Durée totale : ${song.durationMs.asDuration()}",
+                            text = stringResource(R.string.tools_trim_total_duration, song.durationMs.asDuration()),
                             style = MaterialTheme.typography.labelMedium.merge(TabularNumbers),
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -253,7 +257,7 @@ fun TrimScreen(
             Spacer(modifier = Modifier.height(Space.xl))
 
             // Durée de la sélection : le chiffre héros de l'écran.
-            Text("EXTRAIT SÉLECTIONNÉ", style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.tools_trim_selection_eyebrow), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
             Text(
                 text = selectionDuration.asDuration(),
                 style = MaterialTheme.typography.displayLarge.merge(TabularNumbers),
@@ -286,7 +290,7 @@ fun TrimScreen(
             ) {
                 // Contrôles du Début
                 Column(horizontalAlignment = Alignment.Start) {
-                    Text("DÉBUT", style = EyebrowTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.tools_trim_start_eyebrow), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
                         text = range.start.toLong().asDuration(),
                         style = MaterialTheme.typography.titleLarge.merge(TabularNumbers),
@@ -297,7 +301,7 @@ fun TrimScreen(
                     ) {
                         NudgeButton(
                             label = "-1s",
-                            description = "Début une seconde plus tôt",
+                            description = stringResource(R.string.tools_trim_start_earlier),
                             enabled = range.start > 0f,
                             onClick = {
                                 val newStart = (range.start - 1000f).coerceAtLeast(0f)
@@ -306,7 +310,7 @@ fun TrimScreen(
                         )
                         NudgeButton(
                             label = "+1s",
-                            description = "Début une seconde plus tard",
+                            description = stringResource(R.string.tools_trim_start_later),
                             enabled = range.start + 1000f <= range.endInclusive - 1000f,
                             onClick = {
                                 val newStart = range.start + 1000f
@@ -320,7 +324,7 @@ fun TrimScreen(
 
                 // Contrôles de la Fin
                 Column(horizontalAlignment = Alignment.End) {
-                    Text("FIN", style = EyebrowTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.tools_trim_end_eyebrow), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
                         text = range.endInclusive.toLong().asDuration(),
                         style = MaterialTheme.typography.titleLarge.merge(TabularNumbers),
@@ -331,7 +335,7 @@ fun TrimScreen(
                     ) {
                         NudgeButton(
                             label = "-1s",
-                            description = "Fin une seconde plus tôt",
+                            description = stringResource(R.string.tools_trim_end_earlier),
                             enabled = range.endInclusive - 1000f >= range.start + 1000f,
                             onClick = {
                                 val newEnd = range.endInclusive - 1000f
@@ -342,7 +346,7 @@ fun TrimScreen(
                         )
                         NudgeButton(
                             label = "+1s",
-                            description = "Fin une seconde plus tard",
+                            description = stringResource(R.string.tools_trim_end_later),
                             enabled = range.endInclusive < totalDuration,
                             onClick = {
                                 val newEnd = (range.endInclusive + 1000f).coerceAtMost(totalDuration)
@@ -359,7 +363,7 @@ fun TrimScreen(
             GlassCard(Modifier.fillMaxWidth()) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "Pré-écoute de l'extrait",
+                        text = stringResource(R.string.tools_trim_preview_title),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.semantics { heading() }
                     )
@@ -371,7 +375,7 @@ fun TrimScreen(
                     ) {
                         // Tester le début (3s)
                         GlassButton(
-                            text = "Début 3 s",
+                            text = stringResource(R.string.tools_trim_preview_start),
                             icon = Icons.Rounded.FastRewind,
                             onClick = {
                                 val start = range.start.toLong()
@@ -391,13 +395,13 @@ fun TrimScreen(
                                 }
                             },
                             modifier = Modifier.semantics {
-                                contentDescription = if (isPlayingPreview) "Arrêter la pré-écoute" else "Écouter l'extrait"
+                                contentDescription = previewButtonLabel
                             },
                         )
 
                         // Tester la fin (3s)
                         GlassButton(
-                            text = "Fin 3 s",
+                            text = stringResource(R.string.tools_trim_preview_end),
                             icon = Icons.Rounded.FastForward,
                             onClick = {
                                 val end = range.endInclusive.toLong()
@@ -418,7 +422,8 @@ fun TrimScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) { processing ->
                 BrandButton(
-                    text = if (processing) "Création du fichier audio…" else "Sauvegarder l'extrait découpé",
+                    text = if (processing) stringResource(R.string.tools_trim_saving)
+                    else stringResource(R.string.tools_trim_save_action),
                     icon = Icons.Rounded.ContentCut,
                     enabled = !processing && selectionDuration >= 1000L,
                     modifier = Modifier.fillMaxWidth(),
@@ -455,6 +460,7 @@ private fun WaveformRange(
     val startSource = remember { MutableInteractionSource() }
     val endSource = remember { MutableInteractionSource() }
     val amplitudes = remember(seed) { waveAmplitudes(seed) }
+    val rangeLabel = stringResource(R.string.tools_trim_range_description)
 
     Box(
         Modifier
@@ -474,7 +480,7 @@ private fun WaveformRange(
             track = { state -> WaveTrack(state, amplitudes, totalDuration, playhead) },
             modifier = Modifier
                 .fillMaxWidth()
-                .semantics { contentDescription = "Bornes de l'extrait" },
+                .semantics { contentDescription = rangeLabel },
         )
     }
 }

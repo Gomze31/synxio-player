@@ -101,10 +101,23 @@ import fr.synxio.player.ui.theme.synxioTopBarColors
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import fr.synxio.player.ui.viewmodel.StatsViewModel
 import java.util.Locale
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import fr.synxio.player.ui.text.label
 import fr.synxio.player.core.util.AppLocale
+import java.time.DayOfWeek
 
+/** Cles de la carte `weekdayStats` du depot (identifiants de donnees, jamais affiches tels quels). */
 private val WEEKDAYS = listOf("Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche")
+
+/** Nom du jour d'indice [index] (0 = lundi) dans la langue de l'app. */
+private fun weekdayName(index: Int, locale: Locale, short: Boolean = false): String {
+    val style = if (short) java.time.format.TextStyle.SHORT else java.time.format.TextStyle.FULL
+    val name = DayOfWeek.of(index + 1).getDisplayName(style, locale)
+    return if (short) name.trimEnd('.').replaceFirstChar { it.titlecase(locale) } else name
+}
 
 /** Durée du comptage des chiffres clés et de la pousse des barres à l'apparition. */
 private const val COUNT_UP_MS = 900
@@ -162,10 +175,10 @@ fun StatsScreen(
         topBar = {
             LargeTopAppBar(
                 colors = synxioTopBarColors(),
-                title = { Text("Statistiques", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(stringResource(R.string.stats_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.stats_action_back))
                     }
                 },
                 actions = {
@@ -173,7 +186,7 @@ fun StatsScreen(
                         TextButton(onClick = onOpenRecap) {
                             Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(Space.xs))
-                            Text("Ton récap")
+                            Text(stringResource(R.string.stats_recap_action))
                         }
                     }
                 },
@@ -184,8 +197,8 @@ fun StatsScreen(
         // Rien n'a jamais été écouté : un graphique de zéros n'apprend rien.
         if (statsSummary.totalPlayCount == 0 && periodEmpty) {
             EmptyState(
-                title = "Pas encore de statistiques",
-                subtitle = "Écoute quelques titres : tes artistes, albums et habitudes d'écoute apparaîtront ici.",
+                title = stringResource(R.string.stats_empty_title),
+                subtitle = stringResource(R.string.stats_empty_subtitle),
                 icon = Icons.Rounded.BarChart,
                 modifier = Modifier.padding(padding),
             )
@@ -244,7 +257,7 @@ fun StatsScreen(
             if (periodEmpty) {
                 item(key = "period-empty", contentType = "note") {
                     Text(
-                        text = "Rien d'écouté sur cette période. Choisis une période plus longue.",
+                        text = stringResource(R.string.stats_period_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
@@ -258,7 +271,7 @@ fun StatsScreen(
                 val index = order++
                 item(key = "artists", contentType = "podium") {
                     Column(Modifier.animateItem().enterCascade(index, "stats-artists")) {
-                        SectionHeader("Artistes les plus écoutés", eyebrow = "Podium")
+                        SectionHeader(stringResource(R.string.stats_top_artists_title), eyebrow = stringResource(R.string.stats_podium_eyebrow))
                         Podium(
                             entries = topArtists.take(3),
                             label = { it.artist.name },
@@ -266,7 +279,7 @@ fun StatsScreen(
                             artwork = { it.artist.artworkUri },
                             sharedKey = { SharedKeys.artistArt(it.artist.name) },
                             artworkShape = CircleShape,
-                            clickLabel = "Ouvrir l'artiste",
+                            clickLabel = stringResource(R.string.lists_open_artist),
                             onClick = { onOpenArtist(it.artist.name) },
                         )
                     }
@@ -277,7 +290,7 @@ fun StatsScreen(
                 val index = order++
                 item(key = "albums", contentType = "podium") {
                     Column(Modifier.animateItem().enterCascade(index, "stats-albums")) {
-                        SectionHeader("Albums les plus écoutés", eyebrow = "Podium")
+                        SectionHeader(stringResource(R.string.stats_top_albums_title), eyebrow = stringResource(R.string.stats_podium_eyebrow))
                         Podium(
                             entries = topAlbums.take(3),
                             label = { it.album.title },
@@ -285,7 +298,7 @@ fun StatsScreen(
                             artwork = { it.album.artworkUri },
                             sharedKey = { SharedKeys.albumArt(it.album.id) },
                             artworkShape = SynxioShape.artworkMd,
-                            clickLabel = "Ouvrir l'album",
+                            clickLabel = stringResource(R.string.lists_open_album),
                             onClick = { onOpenAlbum(it.album.id) },
                         )
                     }
@@ -296,7 +309,7 @@ fun StatsScreen(
                 val index = order++
                 item(key = "genres", contentType = "chart") {
                     Column(Modifier.animateItem().enterCascade(index, "stats-genres")) {
-                        SectionHeader("Genres", eyebrow = "Tes couleurs")
+                        SectionHeader(stringResource(R.string.stats_genres_title), eyebrow = stringResource(R.string.stats_genres_eyebrow))
                         GenreBars(genres)
                     }
                 }
@@ -304,7 +317,11 @@ fun StatsScreen(
 
             if (recent.isNotEmpty()) {
                 item(key = "recent-title", contentType = "header") {
-                    SectionHeader("Écoutés récemment", eyebrow = "Dernières écoutes", modifier = Modifier.animateItem())
+                    SectionHeader(
+                        stringResource(R.string.stats_recent_title),
+                        eyebrow = stringResource(R.string.stats_recent_eyebrow),
+                        modifier = Modifier.animateItem(),
+                    )
                 }
                 // Clé par position : un même titre peut revenir plusieurs fois dans l'historique.
                 itemsIndexed(recent, key = { index, _ -> "recent-$index" }, contentType = { _, _ -> "song" }) { index, song ->
@@ -322,7 +339,11 @@ fun StatsScreen(
 
             if (most.isNotEmpty()) {
                 item(key = "most-title", contentType = "header") {
-                    SectionHeader("Les plus joués", eyebrow = "Classement", modifier = Modifier.animateItem())
+                    SectionHeader(
+                        stringResource(R.string.stats_most_played_title),
+                        eyebrow = stringResource(R.string.stats_most_played_eyebrow),
+                        modifier = Modifier.animateItem(),
+                    )
                 }
                 itemsIndexed(most, key = { index, _ -> "most-$index" }, contentType = { _, _ -> "song" }) { index, song ->
                     SongRow(
@@ -341,7 +362,7 @@ fun StatsScreen(
             if (weekdayStats.values.any { it > 0 }) {
                 item(key = "weekday", contentType = "chart") {
                     Column(Modifier.animateItem()) {
-                        SectionHeader("Lectures par jour de la semaine", eyebrow = "Tes habitudes")
+                        SectionHeader(stringResource(R.string.stats_weekday_title), eyebrow = stringResource(R.string.stats_weekday_eyebrow))
                         WeekdayBarChart(weekdayStats)
                     }
                 }
@@ -350,7 +371,7 @@ fun StatsScreen(
             if (playedSongsCount + unplayedSongsCount > 0) {
                 item(key = "coverage", contentType = "chart") {
                     Column(Modifier.animateItem()) {
-                        SectionHeader("Bibliothèque explorée", eyebrow = "Couverture")
+                        SectionHeader(stringResource(R.string.stats_coverage_title), eyebrow = stringResource(R.string.stats_coverage_eyebrow))
                         CoverageDonut(played = playedSongsCount, unplayed = unplayedSongsCount)
                     }
                 }
@@ -362,7 +383,10 @@ fun StatsScreen(
 private const val SONG_PREVIEW = 5
 
 /** Les deux volets de l'écran : le résumé par période, et les insights de l'année. */
-enum class StatsTab(val label: String) { SUMMARY("Résumé"), INSIGHTS("Insights") }
+enum class StatsTab(@StringRes val labelRes: Int) {
+    SUMMARY(R.string.stats_tab_summary),
+    INSIGHTS(R.string.stats_tab_insights),
+}
 
 private val SegmentHeight = 40.dp
 
@@ -411,7 +435,7 @@ private fun SegmentedSwitch(selected: StatsTab, onSelect: (StatsTab) -> Unit, mo
                         .selectable(selected = active, role = Role.Tab, onClick = { onSelect(segment) }),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(segment.label, style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1)
+                    Text(stringResource(segment.labelRes), style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1)
                 }
             }
         }
@@ -454,6 +478,7 @@ private fun SummaryTiles(
     val shownSize = countUp(librarySize)
     val time = formatListening(listenedMs)
     val periodLower = period.label().lowercase(AppLocale.current())
+    val timeDescription = stringResource(R.string.stats_listening_time_description, time, periodLower)
     Column(
         modifier
             .fillMaxWidth()
@@ -463,12 +488,12 @@ private fun SummaryTiles(
         GlassCard(
             modifier = Modifier
                 .fillMaxWidth()
-                .clearAndSetSemantics { contentDescription = "$time d'écoute, $periodLower" },
+                .clearAndSetSemantics { contentDescription = timeDescription },
             contentPadding = Space.lg + Space.xs,
         ) {
             Column {
                 Text(
-                    "Temps d'écoute · ${period.label()}".uppercase(),
+                    stringResource(R.string.stats_listening_time_eyebrow, period.label()).uppercase(AppLocale.current()),
                     style = EyebrowTextStyle,
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
@@ -487,13 +512,13 @@ private fun SummaryTiles(
             StatTile(
                 value = "$shownPlays",
                 finalValue = "$plays",
-                label = if (plays > 1) "lectures" else "lecture",
+                label = pluralStringResource(R.plurals.stats_plays_label, plays),
                 modifier = Modifier.weight(1f),
             )
             StatTile(
                 value = "$shownSize",
                 finalValue = "$librarySize",
-                label = if (librarySize > 1) "titres" else "titre",
+                label = pluralStringResource(R.plurals.stats_songs_label, librarySize),
                 modifier = Modifier.weight(1f),
             )
         }
@@ -589,7 +614,7 @@ private fun RankCard(
     modifier: Modifier = Modifier,
 ) {
     val medal = rankColor(rank)
-    val playsText = if (plays > 1) "$plays lectures" else "$plays lecture"
+    val playsText = pluralStringResource(R.plurals.song_sheet_detail_play_count, plays, plays)
     // La première marche est plus haute : une pochette plus grande et une lueur dorée.
     val artSize: Dp = if (rank == 1) 84.dp else 64.dp
     GlassCard(
@@ -684,7 +709,10 @@ private fun readableOn(background: Color): Color {
 @Composable
 private fun GenreBars(genres: List<Pair<String, Int>>) {
     val max = genres.maxOf { it.second }.coerceAtLeast(1)
-    val summary = genres.joinToString(prefix = "Genres les plus écoutés : ") { (name, count) -> "$name, $count" }
+    val summary = stringResource(
+        R.string.stats_genres_summary,
+        genres.joinToString { (name, count) -> "$name, $count" },
+    )
     GlassCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -781,9 +809,15 @@ private fun Bar(fraction: Float, horizontal: Boolean, modifier: Modifier = Modif
 private fun WeekdayBarChart(stats: Map<String, Int>) {
     val max = (stats.values.maxOrNull() ?: 0).coerceAtLeast(1)
     val busiest = stats.maxByOrNull { it.value }?.takeIf { it.value > 0 }?.key
-    val summary = remember(stats) {
-        "Lectures par jour : " + WEEKDAYS.joinToString { "${it.lowercase(Locale.FRENCH)} ${stats[it] ?: 0}" } +
-            (busiest?.let { ". Jour le plus actif : ${it.lowercase(Locale.FRENCH)}" } ?: "")
+    val locale = AppLocale.current()
+    val perDay = remember(stats, locale) {
+        WEEKDAYS.withIndex().joinToString { (index, key) -> "${weekdayName(index, locale)} ${stats[key] ?: 0}" }
+    }
+    val busiestIndex = busiest?.let { WEEKDAYS.indexOf(it) } ?: -1
+    val summary = if (busiestIndex >= 0) {
+        stringResource(R.string.stats_weekday_summary_busiest, perDay, weekdayName(busiestIndex, locale))
+    } else {
+        stringResource(R.string.stats_weekday_summary, perDay)
     }
     val scheme = MaterialTheme.colorScheme
     GlassCard(
@@ -821,7 +855,7 @@ private fun WeekdayBarChart(stats: Map<String, Int>) {
                     )
                     Spacer(Modifier.height(Space.sm))
                     Text(
-                        text = day.take(3),
+                        text = weekdayName(index, locale, short = true),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (isBusiest) scheme.primary else scheme.onSurfaceVariant,
                         maxLines = 1,
@@ -852,13 +886,12 @@ private fun CoverageDonut(played: Int, unplayed: Int) {
     val ring = remember(colors.brandStart, colors.brandEnd) {
         Brush.sweepGradient(listOf(colors.brandStart, colors.brandEnd, colors.brandStart))
     }
+    val coverageDescription = stringResource(R.string.stats_coverage_description, played, total, percent, unplayed)
     GlassCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = Space.gutter)
-            .clearAndSetSemantics {
-                contentDescription = "$played titres écoutés sur $total, soit $percent %. $unplayed jamais écoutés."
-            },
+            .clearAndSetSemantics { contentDescription = coverageDescription },
     ) {
         Row(
             modifier = Modifier
@@ -884,8 +917,8 @@ private fun CoverageDonut(played: Int, unplayed: Int) {
             }
             Spacer(Modifier.width(Space.xl))
             Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
-                LegendLine(brush = colors.brandBrush, value = played, label = "écoutés")
-                LegendLine(brush = Brush.linearGradient(listOf(track, track)), value = unplayed, label = "jamais écoutés")
+                LegendLine(brush = colors.brandBrush, value = played, label = stringResource(R.string.stats_coverage_played))
+                LegendLine(brush = Brush.linearGradient(listOf(track, track)), value = unplayed, label = stringResource(R.string.stats_coverage_unplayed))
             }
         }
     }

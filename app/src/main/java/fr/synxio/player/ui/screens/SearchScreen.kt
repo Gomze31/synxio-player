@@ -72,7 +72,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import fr.synxio.player.data.model.Song
+import fr.synxio.player.ui.text.albumsCount
+import fr.synxio.player.ui.text.songsCount
 import fr.synxio.player.ui.components.AlbumCard
 import fr.synxio.player.ui.components.ArtistCard
 import fr.synxio.player.ui.components.EmptyState
@@ -114,9 +120,9 @@ private fun DescribePlaylistRow(onClick: () -> Unit) {
             Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(Space.md))
             Column(Modifier.weight(1f)) {
-                Text("Décris ta playlist…", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.home_search_describe_title), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    "« Une heure de rock calme des années 90 »",
+                    stringResource(R.string.home_search_describe_example),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -147,8 +153,12 @@ private val AlbumCardWidth = 156.dp
 private enum class SearchPane { LOADING, IDLE, SEARCHING, RESULTS, NONE }
 
 /** Filtre des résultats, côté affichage seulement : la recherche reste la même. */
-private enum class SearchFilter(val label: String) {
-    ALL("Tout"), SONGS("Titres"), ARTISTS("Artistes"), ALBUMS("Albums"), GENRES("Genres")
+private enum class SearchFilter(@StringRes val labelRes: Int) {
+    ALL(R.string.home_search_filter_all),
+    SONGS(R.string.enum_librarytab_songs),
+    ARTISTS(R.string.enum_librarytab_artists),
+    ALBUMS(R.string.enum_librarytab_albums),
+    GENRES(R.string.enum_librarytab_genres),
 }
 
 @Composable
@@ -235,13 +245,13 @@ fun SearchScreen(
 
     Column(modifier.fillMaxSize()) {
         ScreenHeader(
-            title = "Rechercher",
-            eyebrow = "Ta bibliothèque",
+            title = stringResource(R.string.home_search_title),
+            eyebrow = stringResource(R.string.home_eyebrow_your_library),
             actions = {
                 // Discret mais toujours à portée : télécharger n'est pas l'usage principal
                 // de l'onglet, il ne doit pas repousser les résultats.
                 IconButton(onClick = onNavigateToDownload, modifier = Modifier.size(Space.touchTarget)) {
-                    Icon(Icons.Rounded.Download, contentDescription = "Télécharger depuis YouTube")
+                    Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.home_search_download))
                 }
             },
         )
@@ -292,10 +302,10 @@ fun SearchScreen(
                 )
 
                 SearchPane.NONE -> EmptyState(
-                    title = "Aucun résultat",
-                    subtitle = "Rien ne correspond à « $query » dans ta bibliothèque. Tu peux le chercher sur YouTube et le télécharger.",
+                    title = stringResource(R.string.home_search_none_title),
+                    subtitle = stringResource(R.string.home_search_none_subtitle, query),
                     icon = Icons.Rounded.SearchOff,
-                    actionLabel = "Télécharger depuis YouTube",
+                    actionLabel = stringResource(R.string.home_search_download),
                     onAction = onNavigateToDownload,
                 )
 
@@ -307,7 +317,7 @@ fun SearchScreen(
                         ) {
                             items(available, key = { it.name }) { f ->
                                 LumenChip(
-                                    label = f.label,
+                                    label = stringResource(f.labelRes),
                                     selected = f == filter,
                                     onClick = { filterName = f.name },
                                     modifier = Modifier.animateItem(),
@@ -324,12 +334,12 @@ fun SearchScreen(
                             item(key = "h-songs", contentType = "header") {
                                 val canExpand = results.songs.size > SONG_PREVIEW_COUNT && filter == SearchFilter.ALL
                                 SectionHeader(
-                                    title = "Titres",
-                                    eyebrow = countLabel(results.songs.size, "titre", "titres"),
+                                    title = stringResource(R.string.enum_librarytab_songs),
+                                    eyebrow = songsCount(results.songs.size),
                                     actionLabel = when {
                                         !canExpand -> null
-                                        songsExpanded -> "Réduire"
-                                        else -> "Tout voir"
+                                        songsExpanded -> stringResource(R.string.home_action_collapse)
+                                        else -> stringResource(R.string.home_action_see_all)
                                     },
                                     onAction = if (canExpand) ({ songsExpanded = !songsExpanded }) else null,
                                     modifier = itemMotion(reduceMotion),
@@ -357,8 +367,12 @@ fun SearchScreen(
                             item(key = "artists", contentType = "artistRow") {
                                 Column(itemMotion(reduceMotion)) {
                                     SectionHeader(
-                                        title = "Artistes",
-                                        eyebrow = countLabel(results.artists.size, "artiste", "artistes"),
+                                        title = stringResource(R.string.enum_librarytab_artists),
+                                        eyebrow = pluralStringResource(
+                                            R.plurals.home_search_artists_count,
+                                            results.artists.size,
+                                            results.artists.size,
+                                        ),
                                     )
                                     LazyRow(
                                         // ArtistCard porte Space.sm de marge interne : gutter = md + sm.
@@ -383,8 +397,8 @@ fun SearchScreen(
                             item(key = "albums", contentType = "albumRow") {
                                 Column(itemMotion(reduceMotion)) {
                                     SectionHeader(
-                                        title = "Albums",
-                                        eyebrow = countLabel(results.albums.size, "album", "albums"),
+                                        title = stringResource(R.string.enum_librarytab_albums),
+                                        eyebrow = albumsCount(results.albums.size),
                                     )
                                     LazyRow(contentPadding = PaddingValues(horizontal = Space.md)) {
                                         items(results.albums, key = { it.id }) { album ->
@@ -405,8 +419,12 @@ fun SearchScreen(
                         if (show(SearchFilter.GENRES) && results.genres.isNotEmpty()) {
                             item(key = "h-genres", contentType = "header") {
                                 SectionHeader(
-                                    title = "Genres",
-                                    eyebrow = countLabel(results.genres.size, "genre", "genres"),
+                                    title = stringResource(R.string.enum_librarytab_genres),
+                                    eyebrow = pluralStringResource(
+                                        R.plurals.home_search_genres_count,
+                                        results.genres.size,
+                                        results.genres.size,
+                                    ),
                                     modifier = itemMotion(reduceMotion),
                                 )
                             }
@@ -442,8 +460,6 @@ private val recentSaver = listSaver<MutableState<List<String>>, String>(
     restore = { mutableStateOf(it) },
 )
 
-private fun countLabel(n: Int, one: String, many: String) = if (n > 1) "$n $many" else "$n $one"
-
 /**
  * Champ de recherche en verre. Au focus, il s'élargit vers les bords, se teinte de la
  * signature, se cercle d'un liseré lumineux et l'icône pivote d'un quart de tour léger,
@@ -459,9 +475,10 @@ internal fun LumenSearchField(
     onSearch: () -> Unit,
     focusRequester: FocusRequester,
     modifier: Modifier = Modifier,
-    placeholder: String = "Titre, artiste, album, genre…",
+    placeholder: String = stringResource(R.string.home_search_placeholder),
 ) {
     val reduce = LocalReduceMotion.current
+    val fieldDescription = stringResource(R.string.home_search_field_description)
     val scheme = MaterialTheme.colorScheme
     val colors = SynxioTheme.colors
     val interaction = remember { MutableInteractionSource() }
@@ -547,7 +564,7 @@ internal fun LumenSearchField(
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focusRequester)
-                    .semantics { contentDescription = "Rechercher dans la bibliothèque" },
+                    .semantics { contentDescription = fieldDescription },
             )
         }
         AnimatedVisibility(
@@ -556,7 +573,7 @@ internal fun LumenSearchField(
             exit = if (reduce) fadeOut(snap()) else scaleOut(Motion.exit()) + fadeOut(Motion.exit()),
         ) {
             IconButton(onClick = onClear, modifier = Modifier.size(Space.touchTarget)) {
-                Icon(Icons.Rounded.Close, contentDescription = "Effacer la recherche")
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.home_search_clear))
             }
         }
     }
@@ -577,9 +594,9 @@ private fun IdlePane(
     Column(Modifier.fillMaxSize()) {
         if (recent.isNotEmpty()) {
             SectionHeader(
-                title = "Recherches récentes",
-                eyebrow = "Reprendre",
-                actionLabel = "Effacer",
+                title = stringResource(R.string.home_search_recent_title),
+                eyebrow = stringResource(R.string.home_search_recent_eyebrow),
+                actionLabel = stringResource(R.string.home_search_recent_clear),
                 onAction = onClearRecent,
             )
             LazyRow(
@@ -598,7 +615,10 @@ private fun IdlePane(
             }
         }
         if (genres.isNotEmpty()) {
-            SectionHeader(title = "Parcourir", eyebrow = "Genres")
+            SectionHeader(
+                title = stringResource(R.string.home_search_browse),
+                eyebrow = stringResource(R.string.enum_librarytab_genres),
+            )
             LazyRow(
                 contentPadding = PaddingValues(horizontal = Space.gutter),
                 horizontalArrangement = Arrangement.spacedBy(Space.sm),
@@ -609,8 +629,8 @@ private fun IdlePane(
             }
         }
         EmptyState(
-            title = "Cherche dans ta bibliothèque",
-            subtitle = "Titres, artistes, albums ou genres. La recherche ignore les accents et tolère les fautes de frappe.",
+            title = stringResource(R.string.home_search_idle_title),
+            subtitle = stringResource(R.string.home_search_idle_subtitle),
             icon = Icons.Rounded.Search,
             modifier = Modifier.weight(1f),
         )
@@ -620,11 +640,12 @@ private fun IdlePane(
 /** Lignes fantômes pendant le premier scan ou le temps que la recherche réponde. */
 @Composable
 private fun SearchSkeleton() {
+    val loadingDescription = stringResource(R.string.home_search_loading)
     Column(
         Modifier
             .fillMaxSize()
             .padding(horizontal = Space.sm, vertical = Space.md)
-            .semantics { contentDescription = "Recherche en cours" },
+            .semantics { contentDescription = loadingDescription },
     ) {
         repeat(7) { SkeletonSongRow() }
     }

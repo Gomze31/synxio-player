@@ -4,7 +4,11 @@ import android.content.IntentSender
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.synxio.player.R
 import fr.synxio.player.data.model.Song
+import fr.synxio.player.data.model.UiText
+import fr.synxio.player.data.model.raw
+import fr.synxio.player.data.model.res
 import fr.synxio.player.data.repo.MetadataMatch
 import fr.synxio.player.data.repo.MetadataRepository
 import fr.synxio.player.data.repo.MusicRepository
@@ -22,7 +26,7 @@ data class TagEditorUiState(
     val song: Song? = null,
     val edit: TagEdit = TagEdit(),
     val saving: Boolean = false,
-    val message: String? = null,
+    val message: UiText? = null,
     val consentRequest: IntentSender? = null,
     val saved: Boolean = false,
     // --- Recherche en ligne ---
@@ -59,7 +63,7 @@ class TagEditorViewModel @Inject constructor(
         if (_state.value.song?.id == songId) return
         val song = music.songById(songId)
         if (song == null) {
-            _state.value = TagEditorUiState(loading = false, message = "Titre introuvable")
+            _state.value = TagEditorUiState(loading = false, message = res(R.string.tools_tageditor_song_not_found))
             return
         }
         _state.value = TagEditorUiState(loading = true, song = song)
@@ -80,13 +84,13 @@ class TagEditorViewModel @Inject constructor(
                     _state.value = _state.value.copy(
                         searching = false,
                         matches = results,
-                        message = if (results.isEmpty()) "Aucune correspondance trouvée" else null,
+                        message = if (results.isEmpty()) res(R.string.tools_tageditor_no_match) else null,
                     )
                 }
                 .onFailure {
                     _state.value = _state.value.copy(
                         searching = false,
-                        message = "Recherche impossible : ${it.message}",
+                        message = res(R.string.tools_tageditor_search_failed, it.message.orEmpty()),
                     )
                 }
         }
@@ -102,7 +106,7 @@ class TagEditorViewModel @Inject constructor(
                 .onFailure {
                     _state.value = _state.value.copy(
                         searching = false,
-                        message = "Recherche impossible : ${it.message}",
+                        message = res(R.string.tools_tageditor_search_failed, it.message.orEmpty()),
                     )
                 }
         }
@@ -137,9 +141,9 @@ class TagEditorViewModel @Inject constructor(
                     artwork = artwork ?: _state.value.edit.artwork,
                 ),
                 message = when {
-                    withArtwork && artwork == null -> "Infos appliquées, pochette indisponible"
-                    withArtwork -> "Infos et pochette prêtes — vérifie puis enregistre"
-                    else -> "Infos appliquées — vérifie puis enregistre"
+                    withArtwork && artwork == null -> res(R.string.tools_tageditor_applied_no_artwork)
+                    withArtwork -> res(R.string.tools_tageditor_applied_with_artwork)
+                    else -> res(R.string.tools_tageditor_applied)
                 },
             )
         }
@@ -166,19 +170,19 @@ class TagEditorViewModel @Inject constructor(
                     _state.value = _state.value.copy(
                         saving = false,
                         saved = true,
-                        message = "Tags enregistrés",
+                        message = res(R.string.tools_tageditor_saved),
                     )
                 }
 
                 is TagWriteResult.NeedsUserConsent -> _state.value = _state.value.copy(
                     saving = false,
                     consentRequest = result.intentSender,
-                    message = "Android demande ton autorisation pour modifier ce fichier",
+                    message = res(R.string.tools_tageditor_consent_needed),
                 )
 
                 is TagWriteResult.Failure -> _state.value = _state.value.copy(
                     saving = false,
-                    message = result.message,
+                    message = result.message.raw(),
                 )
             }
         }
@@ -188,7 +192,7 @@ class TagEditorViewModel @Inject constructor(
     fun onConsentResult(granted: Boolean) {
         _state.value = _state.value.copy(consentRequest = null)
         if (granted) save() else {
-            _state.value = _state.value.copy(message = "Modification refusée")
+            _state.value = _state.value.copy(message = res(R.string.tools_tageditor_denied))
         }
     }
 

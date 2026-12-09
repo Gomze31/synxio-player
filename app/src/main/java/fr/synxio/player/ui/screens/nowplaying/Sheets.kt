@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens.nowplaying
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
@@ -167,7 +168,7 @@ fun LyricsPane(
     modifier: Modifier = Modifier,
     offsetMs: Long = 0L,
     offsetLabel: String = "",
-    emptyMessage: String = "Aucune parole trouvée pour ce titre.",
+    emptyMessage: String = stringResource(R.string.player_lyrics_empty_default),
     isTranslating: Boolean = false,
     targetLanguage: String? = null,
     translationNote: String? = null,
@@ -273,18 +274,18 @@ fun LyricsPane(
             if (isTranslating) {
                 CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(Space.sm))
-                Text("Traduction en cours…", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.player_lyrics_translating), style = MaterialTheme.typography.labelLarge)
             } else if (targetLanguage != null) {
                 TextButton(onClick = onRevertTranslation) {
                     Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(Space.sm))
-                    Text("Version originale")
+                    Text(stringResource(R.string.player_lyrics_original))
                 }
             } else {
                 TextButton(onClick = { onTranslate(fr.synxio.player.core.util.AppLocale.mlKitLanguage()) }) {
                     Icon(Icons.Rounded.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(Space.sm))
-                    Text("Traduire en français")
+                    Text(stringResource(R.string.player_lyrics_translate))
                 }
             }
         }
@@ -312,7 +313,7 @@ private fun LyricsOffsetBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        TextButton(onClick = { onNudge(-500L) }) { Text("−0,5 s") }
+        TextButton(onClick = { onNudge(-500L) }) { Text(stringResource(R.string.player_lyrics_nudge_back)) }
 
         // Largeur fixe : sans elle, passer de « synchro » à « +2,5 s » décale les deux
         // boutons, et le toucher suivant tombe à côté de celui qu'on visait.
@@ -326,13 +327,13 @@ private fun LyricsOffsetBar(
             modifier = Modifier.width(88.dp),
         )
 
-        TextButton(onClick = { onNudge(500L) }) { Text("+0,5 s") }
+        TextButton(onClick = { onNudge(500L) }) { Text(stringResource(R.string.player_lyrics_nudge_forward)) }
 
         // Bouton explicite : le libellé lui-même était cliquable pour réinitialiser,
         // sans rien qui l'indique — on remettait le décalage à zéro en croyant lire.
         if (!aligned) {
             IconButton(onClick = onReset) {
-                Icon(Icons.Rounded.Refresh, contentDescription = "Réinitialiser le décalage")
+                Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.player_lyrics_offset_reset))
             }
         }
     }
@@ -387,7 +388,7 @@ private fun LyricRow(line: LyricLine, active: Boolean, synced: Boolean, sungChar
             }
             .clickable(
                 enabled = synced,
-                onClickLabel = "Lire à partir de cette ligne",
+                onClickLabel = stringResource(R.string.player_lyrics_play_from_line),
                 onClick = onClick,
             )
             .padding(horizontal = Space.sm),
@@ -444,22 +445,22 @@ fun QueueSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("À SUIVRE", style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
-                    SheetTitle("File d'attente")
+                    Text(stringResource(R.string.player_queue_eyebrow), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
+                    SheetTitle(stringResource(R.string.player_queue_title))
                     Text(
-                        text = "${queue.size} titre" + if (queue.size > 1) "s" else "",
+                        text = pluralStringResource(R.plurals.common_songs_count, queue.size, queue.size),
                         style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = TabularNums),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 if (queue.isNotEmpty()) {
                     GlassButton(
-                        text = "Enregistrer",
+                        text = stringResource(R.string.common_action_save),
                         onClick = { naming = true },
                         icon = Icons.AutoMirrored.Rounded.PlaylistAdd,
                     )
                     Spacer(Modifier.width(Space.xs))
-                    GlassButton(text = "Vider", onClick = onClear, icon = Icons.Rounded.Close)
+                    GlassButton(text = stringResource(R.string.player_queue_clear), onClick = onClear, icon = Icons.Rounded.Close)
                 }
             }
 
@@ -475,14 +476,16 @@ fun QueueSheet(
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            text = if (flowActive) "Flow · ${flowArc.label()}" else "Flow",
+                            text = if (flowActive) stringResource(R.string.player_queue_flow_arc, flowArc.label())
+                            else stringResource(R.string.player_action_flow),
                             style = MaterialTheme.typography.titleSmall,
                         )
                         Text(
                             text = when {
-                                flowActive && flowReason != null -> "Pourquoi ce titre : ${flowReason.resolve()}"
-                                flowActive -> "Enchaînement par tempo et tonalité"
-                                else -> "Enchaîne par tempo et tonalité. Appui long : l'arc."
+                                flowActive && flowReason != null ->
+                                    stringResource(R.string.player_np_flow_reason, flowReason.resolve())
+                                flowActive -> stringResource(R.string.player_queue_flow_active)
+                                else -> stringResource(R.string.player_queue_flow_hint)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -492,7 +495,7 @@ fun QueueSheet(
                     Spacer(Modifier.width(Space.sm))
                     Box {
                         GlassButton(
-                            text = if (flowActive) "Rétablir" else "Flow",
+                            text = stringResource(if (flowActive) R.string.player_queue_flow_restore else R.string.player_action_flow),
                             onClick = onToggleFlow,
                             icon = if (flowActive) Icons.AutoMirrored.Rounded.Undo else Icons.Rounded.AutoAwesome,
                             onLongClick = { arcMenu = true },
@@ -514,8 +517,8 @@ fun QueueSheet(
 
             if (queue.isEmpty()) {
                 EmptyState(
-                    title = "La file est vide",
-                    subtitle = "Ajoute des titres depuis leur menu « Plus ».",
+                    title = stringResource(R.string.player_queue_empty_title),
+                    subtitle = stringResource(R.string.player_queue_empty_subtitle),
                     icon = Icons.AutoMirrored.Rounded.QueueMusic,
                     modifier = Modifier.heightIn(max = 360.dp),
                 )
@@ -600,7 +603,7 @@ fun QueueSheet(
                         trailing = {
                             Icon(
                                 Icons.Rounded.DragHandle,
-                                contentDescription = "Déplacer ${song.title}",
+                                contentDescription = stringResource(R.string.player_queue_move_item, song.title),
                                 tint = if (dragged) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier
                                     .size(Space.touchTarget)
@@ -612,25 +615,25 @@ fun QueueSheet(
                                     onClick = { menuOpen = true },
                                     modifier = Modifier.size(Space.touchTarget),
                                 ) {
-                                    Icon(Icons.Rounded.MoreVert, contentDescription = "Options de ${song.title}")
+                                    Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.player_queue_item_options, song.title))
                                 }
                                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                                     if (index > 0) {
                                         DropdownMenuItem(
-                                            text = { Text("Monter") },
+                                            text = { Text(stringResource(R.string.reorder_move_up)) },
                                             leadingIcon = { Icon(Icons.Rounded.ArrowUpward, contentDescription = null) },
                                             onClick = { menuOpen = false; onMove(index, index - 1) },
                                         )
                                     }
                                     if (index < queue.lastIndex) {
                                         DropdownMenuItem(
-                                            text = { Text("Descendre") },
+                                            text = { Text(stringResource(R.string.reorder_move_down)) },
                                             leadingIcon = { Icon(Icons.Rounded.ArrowDownward, contentDescription = null) },
                                             onClick = { menuOpen = false; onMove(index, index + 1) },
                                         )
                                     }
                                     DropdownMenuItem(
-                                        text = { Text("Retirer de la file") },
+                                        text = { Text(stringResource(R.string.player_queue_remove_item)) },
                                         leadingIcon = { Icon(Icons.Rounded.Close, contentDescription = null) },
                                         onClick = { menuOpen = false; onRemove(index) },
                                     )
@@ -645,27 +648,28 @@ fun QueueSheet(
     }
     if (naming) {
         val today = remember { java.text.SimpleDateFormat("dd/MM", java.util.Locale.FRANCE).format(java.util.Date()) }
-        var name by remember { mutableStateOf("File du $today") }
+        val defaultName = stringResource(R.string.player_queue_default_name, today)
+        var name by remember { mutableStateOf(defaultName) }
         AlertDialog(
             onDismissRequest = { naming = false },
-            title = { Text("Enregistrer la file", style = MaterialTheme.typography.headlineSmall) },
+            title = { Text(stringResource(R.string.player_queue_save_title), style = MaterialTheme.typography.headlineSmall) },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             text = {
                 androidx.compose.material3.OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Nom de la playlist") },
+                    label = { Text(stringResource(R.string.player_queue_save_name)) },
                     singleLine = true,
                     shape = fr.synxio.player.ui.theme.SynxioShape.cardSm,
                 )
             },
             confirmButton = {
                 fr.synxio.player.ui.components.BrandButton(
-                    text = "Créer",
-                    onClick = { onSaveAsPlaylist(name.ifBlank { "File du $today" }); naming = false },
+                    text = stringResource(R.string.common_action_create),
+                    onClick = { onSaveAsPlaylist(name.ifBlank { defaultName }); naming = false },
                 )
             },
-            dismissButton = { TextButton(onClick = { naming = false }) { Text("Annuler") } },
+            dismissButton = { TextButton(onClick = { naming = false }) { Text(stringResource(R.string.common_action_cancel)) } },
         )
     }
 }
@@ -697,11 +701,11 @@ fun SleepTimerSheet(
                 .navigationBarsPadding()
                 .padding(horizontal = Space.xl, vertical = Space.sm)
         ) {
-            SheetTitle("Minuterie de veille")
+            SheetTitle(stringResource(R.string.player_sleep_title))
             Spacer(Modifier.height(Space.xs))
             Text(
-                if (adaptive) "La durée choisie est le maximum : la lecture peut s'arrêter avant, dès que tu t'endors."
-                else "Le volume diminue progressivement 60 secondes avant l'arrêt.",
+                if (adaptive) stringResource(R.string.player_sleep_intro_adaptive)
+                else stringResource(R.string.player_sleep_intro),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -709,15 +713,15 @@ fun SleepTimerSheet(
 
             if (state.active) {
                 Text(
-                    text = "Arrêt dans ${state.remainingMs.asDuration()}" +
-                        (if (state.finishCurrentTrack) " (à la fin du morceau)" else "") +
-                        (if (state.adaptive) " (adaptative)" else ""),
+                    text = stringResource(R.string.player_sleep_stops_in, state.remainingMs.asDuration()) +
+                        (if (state.finishCurrentTrack) " " + stringResource(R.string.player_sleep_suffix_track) else "") +
+                        (if (state.adaptive) " " + stringResource(R.string.player_sleep_suffix_adaptive) else ""),
                     style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = TabularNums),
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(Modifier.height(Space.md))
                 GlassButton(
-                    text = "Annuler la minuterie",
+                    text = stringResource(R.string.player_sleep_cancel),
                     onClick = { onCancel(); onDismiss() },
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -757,7 +761,7 @@ fun SleepTimerSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Finir le morceau en cours",
+                    stringResource(R.string.player_sleep_finish_track),
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f),
                 )
@@ -771,9 +775,9 @@ fun SleepTimerSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Veille adaptative", style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.player_sleep_adaptive_title), style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        "Fondu sur 20 min, pause si le téléphone ne bouge plus écran éteint, secoue pour prolonger",
+                        stringResource(R.string.player_sleep_adaptive_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -793,7 +797,7 @@ fun SleepTimerSheet(
             if (onChapterEnd != null) {
                 Spacer(Modifier.height(Space.md))
                 GlassButton(
-                    text = listOfNotNull("Fin du chapitre", chapterEndLabel).joinToString(" · "),
+                    text = listOfNotNull(stringResource(R.string.player_sleep_chapter_end), chapterEndLabel).joinToString(" · "),
                     onClick = { onChapterEnd(); onDismiss() },
                     icon = Icons.AutoMirrored.Rounded.MenuBook,
                     modifier = Modifier.fillMaxWidth(),
@@ -802,7 +806,7 @@ fun SleepTimerSheet(
 
             Spacer(Modifier.height(Space.lg))
             BrandButton(
-                text = "Démarrer",
+                text = stringResource(R.string.player_sleep_start),
                 onClick = { onStart(minutes, finishTrack, adaptive); onDismiss() },
                 icon = Icons.Rounded.Bedtime,
                 modifier = Modifier.fillMaxWidth(),
@@ -837,10 +841,10 @@ fun SpeedSheet(
                 .navigationBarsPadding()
                 .padding(horizontal = Space.xl, vertical = Space.sm)
         ) {
-            SheetTitle("Vitesse et tonalité")
+            SheetTitle(stringResource(R.string.player_speed_title))
             if (showName != null) {
                 Text(
-                    text = "Vitesse mémorisée pour « $showName » ; la musique garde la sienne.",
+                    text = stringResource(R.string.player_speed_show_memorised, showName),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -848,7 +852,7 @@ fun SpeedSheet(
             Spacer(Modifier.height(Space.lg))
 
             Text(
-                "Vitesse : ${"%.2f".format(currentSpeed)}×",
+                stringResource(R.string.player_speed_value, "%.2f".format(currentSpeed)),
                 style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = TabularNums),
             )
             Slider(
@@ -871,7 +875,7 @@ fun SpeedSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    "Lier la tonalité à la vitesse",
+                    stringResource(R.string.player_speed_link_pitch),
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f),
                 )
@@ -880,7 +884,7 @@ fun SpeedSheet(
 
             if (!linkPitch) {
                 Text(
-                    "Tonalité : ${"%.2f".format(currentPitch)}×",
+                    stringResource(R.string.player_speed_pitch_value, "%.2f".format(currentPitch)),
                     style = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = TabularNums),
                 )
                 Slider(
@@ -910,12 +914,12 @@ fun SpeedSheet(
             Spacer(Modifier.height(Space.lg))
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(Space.sm)) {
                 GlassButton(
-                    text = "Réinitialiser",
+                    text = stringResource(R.string.player_action_reset),
                     onClick = { onApply(1f, 1f); onDismiss() },
                     modifier = Modifier.weight(1f),
                 )
                 BrandButton(
-                    text = "Appliquer",
+                    text = stringResource(R.string.player_action_apply),
                     onClick = { onApply(currentSpeed, currentPitch); onDismiss() },
                     modifier = Modifier.weight(1f),
                 )
@@ -1006,14 +1010,14 @@ fun NowPlayingMenuSheet(
 
             // Grille de raccourcis : les réglages d'écoute qu'on touche le plus.
             val actions = listOf(
-                QuickAction(Icons.AutoMirrored.Rounded.QueueMusic, "File") { onShowQueue(); onDismiss() },
-                QuickAction(Icons.Rounded.Lyrics, "Paroles") { onShowLyrics(); onDismiss() },
-                QuickAction(Icons.Rounded.Bedtime, "Minuteur") { onShowSleepTimer(); onDismiss() },
-                QuickAction(Icons.Rounded.Speed, "Vitesse") { onShowSpeed(); onDismiss() },
-                QuickAction(Icons.Rounded.Equalizer, "Égaliseur") { onOpenEqualizer(); onDismiss() },
-                QuickAction(Icons.Rounded.Mic, "Karaoké") { onToggleKaraoke(); onDismiss() },
-                QuickAction(Icons.Rounded.Repeat, "Boucle A-B") { onToggleAbLoop(); onDismiss() },
-                QuickAction(Icons.Rounded.DirectionsCar, "Voiture") { onOpenDriveMode(); onDismiss() },
+                QuickAction(Icons.AutoMirrored.Rounded.QueueMusic, stringResource(R.string.player_np_chip_queue)) { onShowQueue(); onDismiss() },
+                QuickAction(Icons.Rounded.Lyrics, stringResource(R.string.player_np_chip_lyrics)) { onShowLyrics(); onDismiss() },
+                QuickAction(Icons.Rounded.Bedtime, stringResource(R.string.player_np_chip_timer)) { onShowSleepTimer(); onDismiss() },
+                QuickAction(Icons.Rounded.Speed, stringResource(R.string.player_menu_speed)) { onShowSpeed(); onDismiss() },
+                QuickAction(Icons.Rounded.Equalizer, stringResource(R.string.player_eq_title)) { onOpenEqualizer(); onDismiss() },
+                QuickAction(Icons.Rounded.Mic, stringResource(R.string.player_menu_karaoke)) { onToggleKaraoke(); onDismiss() },
+                QuickAction(Icons.Rounded.Repeat, stringResource(R.string.player_menu_ab_loop)) { onToggleAbLoop(); onDismiss() },
+                QuickAction(Icons.Rounded.DirectionsCar, stringResource(R.string.player_menu_car)) { onOpenDriveMode(); onDismiss() },
             )
 
             Column(Modifier.fillMaxWidth().padding(horizontal = Space.md)) {
@@ -1054,12 +1058,12 @@ fun NowPlayingMenuSheet(
 
             Spacer(Modifier.height(Space.sm))
 
-            MenuRow(Icons.AutoMirrored.Rounded.PlaylistAdd, "Ajouter à une playlist") { onAddToPlaylist(); onDismiss() }
-            MenuRow(Icons.Rounded.Album, "Aller à l'album") { onOpenAlbum(); onDismiss() }
-            MenuRow(Icons.Rounded.Person, "Aller à l'artiste") { onOpenArtist(); onDismiss() }
-            MenuRow(Icons.Rounded.Edit, "Modifier les tags") { onEditTags(); onDismiss() }
-            MenuRow(Icons.Rounded.Share, "Partager une carte") { onShare(); onDismiss() }
-            MenuRow(Icons.Rounded.RingVolume, "Définir comme sonnerie") {
+            MenuRow(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.song_sheet_add_to_playlist)) { onAddToPlaylist(); onDismiss() }
+            MenuRow(Icons.Rounded.Album, stringResource(R.string.song_sheet_go_to_album)) { onOpenAlbum(); onDismiss() }
+            MenuRow(Icons.Rounded.Person, stringResource(R.string.song_sheet_go_to_artist)) { onOpenArtist(); onDismiss() }
+            MenuRow(Icons.Rounded.Edit, stringResource(R.string.song_sheet_edit_tags)) { onEditTags(); onDismiss() }
+            MenuRow(Icons.Rounded.Share, stringResource(R.string.player_menu_share_card)) { onShare(); onDismiss() }
+            MenuRow(Icons.Rounded.RingVolume, stringResource(R.string.player_menu_set_ringtone)) {
                 if (RingtoneHelper.hasWriteSettingsPermission(context)) {
                     scope.launch(Dispatchers.IO) { RingtoneHelper.setAsRingtone(context, song) }
                     onDismiss()
@@ -1077,24 +1081,24 @@ fun NowPlayingMenuSheet(
                         .padding(start = Space.lg, end = Space.sm, top = Space.md, bottom = Space.xs),
                 ) {
                     Text(
-                        text = "Pour définir une sonnerie, autorise Synxio à modifier les paramètres système.",
+                        text = stringResource(R.string.player_ringtone_permission),
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                     )
                     Row(Modifier.align(Alignment.End)) {
-                        TextButton(onClick = { ringtoneNeedsPermission = false }) { Text("Plus tard") }
+                        TextButton(onClick = { ringtoneNeedsPermission = false }) { Text(stringResource(R.string.player_action_later)) }
                         TextButton(onClick = {
                             context.startActivity(RingtoneHelper.getWriteSettingsIntent(context))
                             onDismiss()
-                        }) { Text("Ouvrir les réglages") }
+                        }) { Text(stringResource(R.string.player_action_open_settings)) }
                     }
                 }
             }
 
             Spacer(Modifier.height(Space.sm))
 
-            MenuRow(Icons.Rounded.ContentCut, "Découper la piste") { onTrim(); onDismiss() }
-            MenuRow(Icons.Rounded.Delete, "Supprimer le fichier", destructive = true) {
+            MenuRow(Icons.Rounded.ContentCut, stringResource(R.string.player_menu_trim)) { onTrim(); onDismiss() }
+            MenuRow(Icons.Rounded.Delete, stringResource(R.string.player_menu_delete_file), destructive = true) {
                 // Android 11+ affiche sa propre confirmation (corbeille système). Avant,
                 // la suppression est directe et définitive : on confirme nous-mêmes.
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -1109,16 +1113,16 @@ fun NowPlayingMenuSheet(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("Supprimer ce titre ?") },
-            text = { Text("« ${song.title} » sera définitivement supprimé de l'appareil.") },
+            title = { Text(stringResource(R.string.song_sheet_delete_title)) },
+            text = { Text(stringResource(R.string.song_sheet_delete_message, song.title)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
                     onDelete()
                     onDismiss()
-                }) { Text("Supprimer", color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.common_action_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Annuler") } },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.common_action_cancel)) } },
         )
     }
 }

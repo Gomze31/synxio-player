@@ -97,7 +97,7 @@ class MusicBrainzClient @Inject constructor(
                         delay(RETRY_DELAY_MS * attempt)
                         continue
                     }
-                    if (code !in 200..299) error("MusicBrainz a répondu HTTP $code")
+                    if (code !in 200..299) error("MusicBrainz answered HTTP $code")
                     return@runCatching bestMatch(parseRecordings(body), title, artist, durationMs)
                 }
                 @Suppress("UNREACHABLE_CODE") null

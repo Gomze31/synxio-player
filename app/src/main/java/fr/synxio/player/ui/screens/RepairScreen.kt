@@ -85,7 +85,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fr.synxio.player.core.util.asFileSize
+import androidx.annotation.StringRes
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import fr.synxio.player.R
+import fr.synxio.player.ui.text.fileSize
+import fr.synxio.player.ui.text.resolve
 import fr.synxio.player.data.meta.BackupSession
 import fr.synxio.player.data.meta.EnrichProgress
 import fr.synxio.player.data.meta.FieldFix
@@ -137,6 +142,7 @@ fun RepairScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val cascade by viewModel.cascade.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val reduceMotion = LocalReduceMotion.current
+    val context = LocalContext.current
     var showBackups by remember { mutableStateOf(false) }
 
     val consentLauncher = rememberLauncherForActivityResult(
@@ -149,7 +155,7 @@ fun RepairScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     }
     LaunchedEffect(state.message) {
         state.message?.let {
-            snackbar.showSnackbar(it)
+            snackbar.showSnackbar(it.resolve(context))
             viewModel.consumeMessage()
         }
     }
@@ -165,16 +171,16 @@ fun RepairScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         topBar = {
             TopAppBar(
                 colors = synxioTopBarColors(),
-                title = { Text("Atelier des tags", style = MaterialTheme.typography.headlineSmall) },
+                title = { Text(stringResource(R.string.tools_repair_title), style = MaterialTheme.typography.headlineSmall) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.tools_action_back))
                     }
                 },
                 actions = {
                     if (state.backups.isNotEmpty() && state.phase != WorkshopPhase.WRITING) {
                         IconButton(onClick = { showBackups = true }) {
-                            Icon(Icons.Rounded.History, contentDescription = "Sauvegardes des originaux")
+                            Icon(Icons.Rounded.History, contentDescription = stringResource(R.string.tools_repair_backups_action))
                         }
                     }
                 },
@@ -206,29 +212,30 @@ fun RepairScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 )
 
                 WorkshopPhase.ANALYSING -> ProgressPane(
-                    label = if (cascade.running) cascade.phase.labelRes?.let { stringResource(it) }.orEmpty() else "Comparaison avec les fichiers",
+                    label = if (cascade.running) cascade.phase.labelRes?.let { stringResource(it) }.orEmpty() else stringResource(R.string.tools_repair_comparing),
                     done = if (cascade.running) cascade.done else state.done,
                     total = if (cascade.running) cascade.total else state.total,
                     fraction = if (cascade.running) cascade.overallFraction() else state.fraction,
-                    unit = "titres",
+                    counterRes = R.string.tools_repair_progress_songs,
                     onCancel = viewModel::backToIntro,
                 )
 
                 WorkshopPhase.WRITING -> ProgressPane(
-                    label = if (state.restoring) "Restauration des originaux" else "Écriture dans les fichiers",
+                    label = if (state.restoring) stringResource(R.string.tools_repair_restoring)
+                    else stringResource(R.string.tools_repair_writing),
                     done = state.done,
                     total = state.total,
                     fraction = state.fraction,
-                    unit = "fichiers",
+                    counterRes = R.string.tools_repair_progress_files,
                     // Interrompre une écriture laisserait une séance à moitié appliquée.
                     onCancel = null,
                 )
 
                 WorkshopPhase.EMPTY -> EmptyState(
-                    title = "Rien à écrire",
-                    subtitle = "Tes fichiers ont déjà tout ce que Synxio a retrouvé.",
+                    title = stringResource(R.string.tools_repair_empty_title),
+                    subtitle = stringResource(R.string.tools_repair_empty_subtitle),
                     icon = Icons.Rounded.TaskAlt,
-                    actionLabel = "Relancer l'analyse",
+                    actionLabel = stringResource(R.string.tools_action_rescan),
                     onAction = viewModel::analyse,
                 )
 
@@ -281,26 +288,24 @@ private fun IntroPane(
             .padding(horizontal = Space.gutter, vertical = Space.md),
         verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
-        Text("DANS TES FICHIERS", style = EyebrowTextStyle, color = scheme.primary)
+        Text(stringResource(R.string.tools_repair_intro_eyebrow), style = EyebrowTextStyle, color = scheme.primary)
         Text(
-            "Ce que Synxio a retrouvé, écrit pour de bon",
+            stringResource(R.string.tools_repair_intro_title),
             style = MaterialTheme.typography.displaySmall,
             modifier = Modifier.semantics { heading() },
         )
         Text(
-            text = "Synxio affiche déjà les artistes, albums et pochettes retrouvés. L'atelier les " +
-                "écrit dans les fichiers eux-mêmes, pour qu'ils suivent ta musique partout : " +
-                "voiture, ordinateur, autres lecteurs.",
+            text = stringResource(R.string.tools_repair_intro_body),
             style = MaterialTheme.typography.bodyLarge,
             color = scheme.onSurfaceVariant,
         )
 
-        StepCard(0, Icons.Rounded.AutoFixHigh, "Propositions champ par champ",
-            "Chaque valeur avec sa source : nom du fichier, MusicBrainz, image du dossier, accents réparés.")
-        StepCard(1, Icons.Rounded.WarningAmber, "Les doutes arrivent décochés",
-            "Ordre artiste/titre incertain, fiche trouvée par le titre seul, album de compilation : à toi de trancher.")
-        StepCard(2, Icons.Rounded.Shield, "Originaux sauvegardés",
-            "Une copie de chaque fichier est gardée 30 jours. Une séance s'annule d'un geste. Le son n'est jamais réencodé.")
+        StepCard(0, Icons.Rounded.AutoFixHigh, stringResource(R.string.tools_repair_step_fields_title),
+            stringResource(R.string.tools_repair_step_fields_body))
+        StepCard(1, Icons.Rounded.WarningAmber, stringResource(R.string.tools_repair_step_doubts_title),
+            stringResource(R.string.tools_repair_step_doubts_body))
+        StepCard(2, Icons.Rounded.Shield, stringResource(R.string.tools_repair_step_backup_title),
+            stringResource(R.string.tools_repair_step_backup_body))
 
         if (cascade.running) {
             GlassCard(Modifier.fillMaxWidth()) {
@@ -310,7 +315,7 @@ private fun IntroPane(
                     BrandProgressBar(progress = cascade.overallFraction(), height = 6.dp)
                     Spacer(Modifier.height(Space.xs))
                     Text(
-                        "L'atelier attendra la fin de l'analyse de la bibliothèque.",
+                        stringResource(R.string.tools_repair_intro_waiting),
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                     )
@@ -320,21 +325,21 @@ private fun IntroPane(
 
         Spacer(Modifier.height(Space.xs))
         BrandButton(
-            text = "Préparer les corrections",
+            text = stringResource(R.string.tools_repair_start_action),
             onClick = onStart,
             icon = Icons.Rounded.AutoFixHigh,
             modifier = Modifier.fillMaxWidth(),
         )
         if (backups > 0) {
             GlassButton(
-                text = if (backups > 1) "$backups sauvegardes" else "1 sauvegarde",
+                text = pluralStringResource(R.plurals.tools_repair_backups_count, backups, backups),
                 onClick = onShowBackups,
                 icon = Icons.Rounded.History,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             )
         }
         Text(
-            text = "Rien n'est modifié à ce stade : tu verras chaque correction avant d'écrire.",
+            text = stringResource(R.string.tools_repair_intro_footnote),
             style = MaterialTheme.typography.bodyMedium,
             color = scheme.onSurfaceVariant,
         )
@@ -374,9 +379,10 @@ private fun ReviewPane(
     val visible = state.visible
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.padding(horizontal = Space.gutter, vertical = Space.sm)) {
-            Text("PROPOSITIONS", style = EyebrowTextStyle, color = scheme.primary)
+            Text(stringResource(R.string.tools_repair_review_eyebrow), style = EyebrowTextStyle, color = scheme.primary)
             Text(
-                text = "${plural(state.selectedFields, "correction")} · ${plural(state.selectedFiles, "fichier")}",
+                text = pluralStringResource(R.plurals.tools_repair_corrections_count, state.selectedFields, state.selectedFields) +
+                    " · " + pluralStringResource(R.plurals.tools_repair_files_count, state.selectedFiles, state.selectedFiles),
                 style = MaterialTheme.typography.titleLarge.merge(TabularNumbers),
                 modifier = Modifier.semantics { heading() },
             )
@@ -395,7 +401,7 @@ private fun ReviewPane(
                     WorkshopFilter.CHECK -> state.checkCount
                     WorkshopFilter.ARTWORK -> state.artworkCount
                 }
-                LumenChip(label = "${filter.label} · $count", selected = state.filter == filter, onClick = { onFilter(filter) })
+                LumenChip(label = "${stringResource(filter.labelRes)} · $count", selected = state.filter == filter, onClick = { onFilter(filter) })
             }
         }
         Row(
@@ -403,14 +409,14 @@ private fun ReviewPane(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "Cocher :",
+                stringResource(R.string.tools_repair_select_label),
                 style = MaterialTheme.typography.labelLarge,
                 color = scheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = Space.sm),
             )
-            TextButton(onClick = { onSelectVisible(false) }) { Text("les sûrs") }
-            TextButton(onClick = { onSelectVisible(true) }) { Text("tout") }
-            TextButton(onClick = onClearVisible) { Text("rien") }
+            TextButton(onClick = { onSelectVisible(false) }) { Text(stringResource(R.string.tools_repair_select_sure)) }
+            TextButton(onClick = { onSelectVisible(true) }) { Text(stringResource(R.string.tools_repair_select_all)) }
+            TextButton(onClick = onClearVisible) { Text(stringResource(R.string.tools_repair_select_none)) }
         }
 
         LazyColumn(
@@ -450,10 +456,10 @@ private fun ReviewPane(
                 Icon(Icons.Rounded.Shield, contentDescription = null, tint = SynxioTheme.colors.success, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(Space.sm))
                 Column(Modifier.weight(1f)) {
-                    Text("Sauvegarder les originaux", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.tools_repair_backup_toggle), style = MaterialTheme.typography.titleSmall)
                     Text(
-                        text = if (state.backupFits) "${state.backupBytes.asFileSize()} · gardés 30 jours"
-                        else "Pas assez de place (${state.backupBytes.asFileSize()} nécessaires)",
+                        text = if (state.backupFits) stringResource(R.string.tools_repair_backup_kept, fileSize(state.backupBytes))
+                        else stringResource(R.string.tools_repair_backup_no_space, fileSize(state.backupBytes)),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (state.backupFits) scheme.onSurfaceVariant else scheme.error,
                     )
@@ -467,11 +473,8 @@ private fun ReviewPane(
             }
             Spacer(Modifier.height(Space.sm))
             BrandButton(
-                text = when {
-                    state.selectedFiles == 0 -> "Coche au moins une correction"
-                    state.selectedFiles == 1 -> "Écrire dans 1 fichier"
-                    else -> "Écrire dans ${state.selectedFiles} fichiers"
-                },
+                text = if (state.selectedFiles == 0) stringResource(R.string.tools_repair_write_hint)
+                else pluralStringResource(R.plurals.tools_repair_write_action, state.selectedFiles, state.selectedFiles),
                 onClick = onApply,
                 enabled = state.selectedFiles > 0,
                 icon = Icons.Rounded.AutoFixHigh,
@@ -536,7 +539,7 @@ private fun FixCard(
             if (!fix.sure) {
                 Icon(
                     Icons.Rounded.WarningAmber,
-                    contentDescription = "À vérifier",
+                    contentDescription = stringResource(R.string.tools_repair_filter_check),
                     tint = SynxioTheme.colors.warning,
                     modifier = Modifier.size(20.dp).padding(end = Space.xxs),
                 )
@@ -586,14 +589,14 @@ private fun FieldRow(fix: FieldFix, checked: Boolean, onToggle: () -> Unit) {
                 if (fix.current != null) {
                     Icon(
                         Icons.AutoMirrored.Rounded.ArrowForward,
-                        contentDescription = "devient",
+                        contentDescription = stringResource(R.string.tools_repair_becomes),
                         tint = scheme.onSurfaceVariant.copy(alpha = alpha),
                         modifier = Modifier.size(14.dp),
                     )
                     Spacer(Modifier.width(Space.xs))
                 }
                 Text(
-                    text = fix.proposed,
+                    text = if (fix.field == FixField.ARTWORK) stringResource(R.string.tools_repair_artwork_embedded) else fix.proposed,
                     style = MaterialTheme.typography.bodyMedium,
                     color = scheme.onSurface.copy(alpha = alpha),
                     maxLines = 2,
@@ -602,7 +605,7 @@ private fun FieldRow(fix: FieldFix, checked: Boolean, onToggle: () -> Unit) {
             }
             fix.doubt?.let { doubt ->
                 Text(
-                    text = doubt,
+                    text = doubt.resolve(),
                     style = MaterialTheme.typography.labelMedium,
                     color = SynxioTheme.colors.warning,
                 )
@@ -641,9 +644,11 @@ private fun ProgressPane(
     done: Int,
     total: Int,
     fraction: Float,
-    unit: String,
+    /** Compteur « fait / total unité », à deux arguments entiers. */
+    @StringRes counterRes: Int,
     onCancel: (() -> Unit)?,
 ) {
+    val progressDescription = stringResource(R.string.tools_repair_progress_description, label, done, total)
     val reduce = LocalReduceMotion.current
     val animated by animateFloatAsState(
         targetValue = fraction.coerceIn(0f, 1f),
@@ -660,17 +665,17 @@ private fun ProgressPane(
             Column {
                 Text(label.uppercase(), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.height(Space.sm))
-                Text("${(animated * 100).toInt()} %", style = MaterialTheme.typography.displayMedium.merge(TabularNumbers))
+                Text(stringResource(R.string.tools_percent, (animated * 100).toInt()), style = MaterialTheme.typography.displayMedium.merge(TabularNumbers))
                 Spacer(Modifier.height(Space.md))
                 BrandProgressBar(
                     progress = animated,
                     height = 8.dp,
-                    modifier = Modifier.semantics { contentDescription = "$label $done sur $total" },
+                    modifier = Modifier.semantics { contentDescription = progressDescription },
                 )
                 Spacer(Modifier.height(Space.sm))
                 if (total > 0) {
                     Text(
-                        "$done / $total $unit",
+                        stringResource(counterRes, done, total),
                         style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -691,7 +696,7 @@ private fun ProgressPane(
         if (onCancel != null) {
             Spacer(Modifier.height(Space.xl))
             GlassButton(
-                text = "Arrêter",
+                text = stringResource(R.string.tools_repair_stop_action),
                 onClick = onCancel,
                 icon = Icons.Rounded.Stop,
                 modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -716,17 +721,17 @@ private fun DonePane(
         verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         item {
-            Text("TERMINÉ", style = EyebrowTextStyle, color = scheme.primary)
+            Text(stringResource(R.string.tools_repair_done_eyebrow), style = EyebrowTextStyle, color = scheme.primary)
             Text(
-                text = if (ok > 1) "$ok fichiers corrigés" else "$ok fichier corrigé",
+                text = pluralStringResource(R.plurals.tools_repair_done_title, ok, ok),
                 style = MaterialTheme.typography.displaySmall,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
                 text = if (report?.backup != null) {
-                    "Les originaux sont sauvegardés (${report.backup.totalBytes.asFileSize()}). Tu peux tout annuler pendant 30 jours."
+                    stringResource(R.string.tools_repair_done_backed_up, fileSize(report.backup.totalBytes))
                 } else {
-                    "Aucune sauvegarde n'a été faite pour cette séance."
+                    stringResource(R.string.tools_repair_done_no_backup)
                 },
                 style = MaterialTheme.typography.bodyLarge,
                 color = scheme.onSurfaceVariant,
@@ -734,7 +739,7 @@ private fun DonePane(
         }
         if (failed.isNotEmpty()) {
             item {
-                Text("ÉCHECS · ${failed.size}", style = EyebrowTextStyle, color = scheme.error)
+                Text(stringResource(R.string.tools_repair_failures_eyebrow, failed.size), style = EyebrowTextStyle, color = scheme.error)
             }
             items(failed) { (file, reason) ->
                 GlassCard(Modifier.fillMaxWidth()) {
@@ -747,12 +752,12 @@ private fun DonePane(
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
-                BrandButton(text = "Terminé", onClick = onClose, icon = Icons.Rounded.TaskAlt, modifier = Modifier.fillMaxWidth())
+                BrandButton(text = stringResource(R.string.common_action_done), onClick = onClose, icon = Icons.Rounded.TaskAlt, modifier = Modifier.fillMaxWidth())
                 if (report?.backup != null && ok > 0) {
-                    GlassButton(text = "Annuler ces modifications", onClick = onUndo, icon = Icons.Rounded.Restore, modifier = Modifier.fillMaxWidth())
+                    GlassButton(text = stringResource(R.string.tools_repair_undo_action), onClick = onUndo, icon = Icons.Rounded.Restore, modifier = Modifier.fillMaxWidth())
                 }
                 TextButton(onClick = onAgain, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                    Text("Relancer l'analyse")
+                    Text(stringResource(R.string.tools_action_rescan))
                 }
             }
         }
@@ -783,14 +788,14 @@ private fun BackupsSheet(
                 .padding(horizontal = Space.xl, vertical = Space.sm),
             verticalArrangement = Arrangement.spacedBy(Space.sm),
         ) {
-            Text("SAUVEGARDES", style = EyebrowTextStyle, color = scheme.primary)
+            Text(stringResource(R.string.tools_repair_backups_eyebrow), style = EyebrowTextStyle, color = scheme.primary)
             Text(
-                "Originaux gardés avant chaque écriture, effacés au bout de 30 jours.",
+                stringResource(R.string.tools_repair_backups_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = scheme.onSurfaceVariant,
             )
             if (backups.isEmpty()) {
-                Text("Aucune sauvegarde.", style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.tools_repair_backups_empty), style = MaterialTheme.typography.bodyLarge)
             }
             backups.forEach { session ->
                 Row(
@@ -807,16 +812,17 @@ private fun BackupsSheet(
                             style = MaterialTheme.typography.titleSmall,
                         )
                         Text(
-                            "${session.files.size} fichiers · ${session.totalBytes.asFileSize()}",
+                            pluralStringResource(R.plurals.tools_repair_files_count, session.files.size, session.files.size) +
+                                " · " + fileSize(session.totalBytes),
                             style = MaterialTheme.typography.bodySmall.merge(TabularNumbers),
                             color = scheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = { confirm = session }) {
-                        Icon(Icons.Rounded.Restore, contentDescription = "Remettre ces fichiers comme avant")
+                        Icon(Icons.Rounded.Restore, contentDescription = stringResource(R.string.tools_repair_backup_restore))
                     }
                     IconButton(onClick = { onDelete(session) }) {
-                        Icon(Icons.Rounded.Delete, contentDescription = "Supprimer cette sauvegarde", tint = scheme.error)
+                        Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.tools_repair_backup_delete), tint = scheme.error)
                     }
                 }
             }
@@ -826,10 +832,10 @@ private fun BackupsSheet(
     confirm?.let { session ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirm = null },
-            title = { Text("Remettre ${session.files.size} fichiers comme avant ?") },
-            text = { Text("Les tags et pochettes écrits pendant cette séance seront remplacés par les originaux.") },
-            confirmButton = { TextButton(onClick = { confirm = null; onRestore(session) }) { Text("Restaurer") } },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Annuler") } },
+            title = { Text(pluralStringResource(R.plurals.tools_repair_restore_confirm_title, session.files.size, session.files.size)) },
+            text = { Text(stringResource(R.string.tools_repair_restore_confirm_body)) },
+            confirmButton = { TextButton(onClick = { confirm = null; onRestore(session) }) { Text(stringResource(R.string.tools_backup_action_restore)) } },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.common_action_cancel)) } },
         )
     }
 }
@@ -847,5 +853,3 @@ private fun IconBadge(icon: ImageVector) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
     }
 }
-
-private fun plural(count: Int, word: String) = if (count > 1) "$count ${word}s" else "$count $word"

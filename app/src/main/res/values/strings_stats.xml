@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
+    <!-- Statistiques -->
+    <string name="stats_title">Statistiques</string>
+    <string name="stats_action_back">Retour</string>
+    <string name="stats_recap_action">Ton récap</string>
+    <string name="stats_empty_title">Pas encore de statistiques</string>
+    <string name="stats_empty_subtitle">Écoute quelques titres : tes artistes, albums et habitudes d\'écoute apparaîtront ici.</string>
+    <string name="stats_period_empty">Rien d\'écouté sur cette période. Choisis une période plus longue.</string>
+    <string name="stats_tab_summary">Résumé</string>
+    <string name="stats_tab_insights">Insights</string>
+    <string name="stats_podium_eyebrow">Podium</string>
+    <string name="stats_top_artists_title">Artistes les plus écoutés</string>
+    <string name="stats_top_albums_title">Albums les plus écoutés</string>
+    <string name="stats_genres_title">Genres</string>
+    <string name="stats_genres_eyebrow">Tes couleurs</string>
+    <string name="stats_genres_summary">Genres les plus écoutés : %s</string>
+    <string name="stats_recent_title">Écoutés récemment</string>
+    <string name="stats_recent_eyebrow">Dernières écoutes</string>
+    <string name="stats_most_played_title">Les plus joués</string>
+    <string name="stats_most_played_eyebrow">Classement</string>
+    <string name="stats_weekday_title">Lectures par jour de la semaine</string>
+    <string name="stats_weekday_eyebrow">Tes habitudes</string>
+    <string name="stats_weekday_summary">Lectures par jour : %s</string>
+    <string name="stats_weekday_summary_busiest">Lectures par jour : %1$s. Jour le plus actif : %2$s</string>
+    <string name="stats_coverage_title">Bibliothèque explorée</string>
+    <string name="stats_coverage_eyebrow">Couverture</string>
+    <string name="stats_coverage_description">%1$d titres écoutés sur %2$d, soit %3$d %%. %4$d jamais écoutés.</string>
+    <string name="stats_coverage_played">écoutés</string>
+    <string name="stats_coverage_unplayed">jamais écoutés</string>
+    <string name="stats_listening_time_description">%1$s d\'écoute, %2$s</string>
+    <string name="stats_listening_time_eyebrow">Temps d\'écoute · %s</string>
+    <plurals name="stats_plays_label" tools:ignore="ImpliedQuantity">
+        <item quantity="one">lecture</item>
+        <item quantity="many">lectures</item>
+        <item quantity="other">lectures</item>
+    </plurals>
+    <plurals name="stats_songs_label" tools:ignore="ImpliedQuantity">
+        <item quantity="one">titre</item>
+        <item quantity="many">titres</item>
+        <item quantity="other">titres</item>
+    </plurals>
+
+    <!-- Insights -->
+    <string name="stats_insights_empty_title">Écoute quelques jours…</string>
+    <string name="stats_insights_empty_subtitle">Tes séries, tes heures d\'écoute et ton tempo apparaîtront ici au fil des jours.</string>
+    <string name="stats_insights_heatmap_title">Une année d\'écoute</string>
+    <string name="stats_insights_heatmap_eyebrow">Jour après jour</string>
+    <string name="stats_insights_heatmap_description">%s d\'écoute sur l\'année.</string>
+    <string name="stats_insights_heatmap_description_best">%1$s d\'écoute sur l\'année. Jour le plus écouté : %2$s, %3$s.</string>
+    <string name="stats_insights_heatmap_less">moins</string>
+    <string name="stats_insights_heatmap_more">plus</string>
+    <string name="stats_insights_clock_title">Tes heures</string>
+    <string name="stats_insights_clock_eyebrow">Horloge</string>
+    <string name="stats_insights_clock_description">Heure de pointe : %1$d h, %2$s. Tu écoutes surtout %3$s.</string>
+    <string name="stats_insights_clock_none_description">Pas encore d\'écoute.</string>
+    <string name="stats_insights_clock_peak">Pointe à %d h</string>
+    <string name="stats_insights_clock_mostly">Tu écoutes surtout %s.</string>
+    <string name="stats_insights_clock_peak_total">%s à cette heure sur l\'année</string>
+    <string name="stats_insights_clock_empty">Pas encore d\'écoute à placer sur l\'horloge.</string>
+    <string name="stats_insights_daypart_morning">le matin</string>
+    <string name="stats_insights_daypart_afternoon">l\'après-midi</string>
+    <string name="stats_insights_daypart_evening">le soir</string>
+    <string name="stats_insights_daypart_night">la nuit</string>
+    <string name="stats_insights_month_title">Ce mois-ci</string>
+    <string name="stats_insights_month_eyebrow">Mois contre mois</string>
+    <string name="stats_insights_month_nothing">Rien d\'écouté ces deux mois-ci.</string>
+    <string name="stats_insights_month_all_new">Rien d\'écouté en %s : tout est nouveau.</string>
+    <string name="stats_insights_month_more">+%1$s par rapport à %2$s.</string>
+    <string name="stats_insights_month_less">−%1$s par rapport à %2$s.</string>
+    <string name="stats_insights_month_same">Autant qu\'en %s.</string>
+    <string name="stats_insights_month_summary">%1$s : %2$s, %3$s</string>
+    <string name="stats_insights_month_summary_artist">%1$s : %2$s, %3$s, artiste numéro un %4$s</string>
+    <string name="stats_insights_tempo_title">Ton tempo</string>
+    <string name="stats_insights_tempo_eyebrow">30 derniers jours</string>
+    <string name="stats_insights_tempo_no_analysis">Analyse le son de ta bibliothèque dans les Réglages pour voir ton tempo et ton énergie.</string>
+    <string name="stats_insights_tempo_same">comme le mois dernier</string>
+    <string name="stats_insights_tempo_faster">plus rapide que le mois dernier (+%d BPM)</string>
+    <string name="stats_insights_tempo_slower">plus lent que le mois dernier (−%d BPM)</string>
+    <string name="stats_insights_tempo_headline">Tu écoutes à %d BPM en moyenne.</string>
+    <string name="stats_insights_tempo_headline_compared">Tu écoutes à %1$d BPM en moyenne, %2$s.</string>
+    <string name="stats_insights_tempo_description">%1$s Énergie moyenne %2$d %%. %3$s.</string>
+    <string name="stats_insights_tempo_energy">Énergie</string>
+    <string name="stats_insights_firsts_title">Premières fois</string>
+    <string name="stats_insights_firsts_eyebrow">Découvertes qui ont pris</string>
+    <plurals name="stats_insights_listens_count">
+        <item quantity="one">%d écoute</item>
+        <item quantity="many">%d d\'écoutes</item>
+        <item quantity="other">%d écoutes</item>
+    </plurals>
+    <plurals name="stats_insights_streak_label" tools:ignore="ImpliedQuantity">
+        <item quantity="one">jour d\'affilée</item>
+        <item quantity="many">jours d\'affilée</item>
+        <item quantity="other">jours d\'affilée</item>
+    </plurals>
+    <string name="stats_insights_streak_none">pas de série en cours</string>
+    <string name="stats_insights_streak_record">record %d</string>
+    <string name="stats_insights_streak_is_record">ton record</string>
+    <string name="stats_insights_streak_hint">5 min par jour suffisent</string>
+    <plurals name="stats_insights_streak_description">
+        <item quantity="one">%1$d jour d\'affilée, record %2$d</item>
+        <item quantity="many">%1$d jours d\'affilée, record %2$d</item>
+        <item quantity="other">%1$d jours d\'affilée, record %2$d</item>
+    </plurals>
+    <string name="stats_insights_streak_none_description">Pas de série en cours. %s.</string>
+    <string name="stats_insights_week_label">cette semaine</string>
+    <string name="stats_insights_week_footnote">7 derniers jours</string>
+    <string name="stats_insights_week_description">%s d\'écoute cette semaine</string>
+
+    <!-- Récap -->
+    <string name="stats_recap_too_early_title">Ton récap se prépare</string>
+    <string name="stats_recap_too_early_subtitle">Il faut au moins 5 écoutes sur la période pour en tirer un bilan (tu en as %d). Chaque titre écouté jusqu\'à la moitié compte.</string>
+    <string name="stats_recap_share_chooser">Partager mon récap</string>
+    <string name="stats_recap_time_eyebrow">Ton récap · %s</string>
+    <string name="stats_recap_time_lead">Tu as écouté</string>
+    <string name="stats_recap_time_caption">%1$s, %2$s, sur %3$s.</string>
+    <plurals name="stats_recap_distinct_songs">
+        <item quantity="one">%d titre différent</item>
+        <item quantity="many">%d de titres différents</item>
+        <item quantity="other">%d titres différents</item>
+    </plurals>
+    <plurals name="stats_recap_active_days">
+        <item quantity="one">%d jour</item>
+        <item quantity="many">%d de jours</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
+    <string name="stats_recap_top_song_eyebrow">Ton titre n°1</string>
+    <string name="stats_recap_artwork_description">Pochette de %s</string>
+    <plurals name="stats_recap_played_times">
+        <item quantity="one">Écouté %d fois</item>
+        <item quantity="many">Écouté %d de fois</item>
+        <item quantity="other">Écouté %d fois</item>
+    </plurals>
+    <string name="stats_recap_artists_eyebrow">Tes artistes</string>
+    <string name="stats_recap_moment_eyebrow">Ton moment musique</string>
+    <string name="stats_recap_moment_lead">Tu écoutes surtout</string>
+    <string name="stats_recap_moment_day">le %s</string>
+    <string name="stats_recap_discoveries_eyebrow">Tes découvertes</string>
+    <plurals name="stats_recap_discoveries_label" tools:ignore="ImpliedQuantity">
+        <item quantity="one">titre écouté pour la première fois</item>
+        <item quantity="many">titres écoutés pour la première fois</item>
+        <item quantity="other">titres écoutés pour la première fois</item>
+    </plurals>
+    <string name="stats_recap_discoveries_caption">Les mixs du jour de l\'accueil t\'en proposent de nouveaux chaque matin.</string>
+    <string name="stats_recap_summary_eyebrow">En résumé</string>
+    <string name="stats_recap_summary_title">%s, c\'était…</string>
+    <string name="stats_recap_summary_time">Temps d\'écoute</string>
+    <string name="stats_recap_summary_top_song">Titre n°1</string>
+    <string name="stats_recap_summary_top_artist">Artiste n°1</string>
+    <string name="stats_recap_summary_discoveries">Découvertes</string>
+    <string name="stats_recap_share">Partager</string>
+    <string name="stats_recap_play_top">Écouter le top</string>
+    <string name="stats_recap_page_position">Carte %1$d sur %2$d</string>
+
+    <!-- Historique -->
+    <string name="stats_history_title">Historique</string>
+    <string name="stats_history_clear_action">Effacer l\'historique</string>
+    <string name="stats_history_empty_title">Aucune écoute enregistrée</string>
+    <string name="stats_history_empty_subtitle">Les titres que tu écoutes apparaîtront ici, jour par jour.</string>
+    <string name="stats_history_period_empty">Aucune écoute sur cette période.</string>
+    <string name="stats_history_clear_title">Effacer l\'historique ?</string>
+    <string name="stats_history_clear_message">Toutes les écoutes enregistrées seront supprimées. Tes statistiques de lecture ne sont pas touchées. Cette action est irréversible.</string>
+    <string name="stats_history_clear_confirm">Effacer</string>
+    <plurals name="stats_history_listens_label" tools:ignore="ImpliedQuantity">
+        <item quantity="one">écoute</item>
+        <item quantity="many">écoutes</item>
+        <item quantity="other">écoutes</item>
+    </plurals>
+    <string name="stats_history_week_summary">Écoutes des sept derniers jours : %s</string>
+    <string name="stats_history_play_next">Lire ensuite</string>
+
+    <!-- Webradios -->
+    <string name="stats_radios_title">Webradios</string>
+    <string name="stats_radios_eyebrow">En direct</string>
+    <string name="stats_radios_category_france">France</string>
+    <string name="stats_radios_category_favorites">Favoris</string>
+    <string name="stats_radios_category_world">Top monde</string>
+    <string name="stats_radios_category_pop">Pop &amp; hits</string>
+    <string name="stats_radios_category_rock">Rock</string>
+    <string name="stats_radios_category_electro">Électro</string>
+    <string name="stats_radios_category_jazz">Jazz</string>
+    <string name="stats_radios_category_classical">Classique</string>
+    <string name="stats_radios_category_news">Infos &amp; talk</string>
+    <string name="stats_radios_subtitle_search">Recherche dans tout l\'annuaire</string>
+    <string name="stats_radios_subtitle_loading">Réglage des fréquences…</string>
+    <plurals name="stats_radios_subtitle_count">
+        <item quantity="one">%1$s · %2$d station</item>
+        <item quantity="many">%1$s · %2$d de stations</item>
+        <item quantity="other">%1$s · %2$d stations</item>
+    </plurals>
+    <string name="stats_radios_refresh">Actualiser les stations</string>
+    <string name="stats_radios_loading">Chargement des stations</string>
+    <string name="stats_radios_refreshing">Actualisation des stations</string>
+    <string name="stats_radios_error_title">Impossible de joindre les serveurs radio</string>
+    <string name="stats_radios_error_subtitle">Vérifie ta connexion internet, puis réessaie.</string>
+    <string name="stats_radios_favorites_empty_title">Aucune radio favorite</string>
+    <string name="stats_radios_favorites_empty_subtitle">Touche l\'étoile d\'une station pour la retrouver ici en un geste.</string>
+    <string name="stats_radios_empty_title">Aucune station trouvée</string>
+    <string name="stats_radios_empty_search">Rien ne correspond à « %s ». Essaie un autre nom ou une ville.</string>
+    <string name="stats_radios_empty_category">Cette catégorie est vide pour le moment.</string>
+    <string name="stats_radios_search_placeholder">Rechercher une station (NRJ, BBC, Jazz…)</string>
+    <string name="stats_radios_search_clear">Effacer la recherche</string>
+    <string name="stats_radios_play_station">Écouter la station</string>
+    <string name="stats_radios_live_stream">Flux audio direct</string>
+</resources>

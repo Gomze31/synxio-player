@@ -68,6 +68,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -77,6 +78,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.synxio.player.R
 import fr.synxio.player.data.repo.YoutubeUrls
 import fr.synxio.player.ui.components.BrandButton
 import fr.synxio.player.ui.components.BrandProgressBar
@@ -130,6 +132,14 @@ fun DownloadScreen(
     val reduceMotion = LocalReduceMotion.current
     val scheme = MaterialTheme.colorScheme
 
+    // Textes lus hors composition (snackbar, sémantique) : résolus ici, capturés par les lambdas.
+    val clipboardLinkMessage = stringResource(R.string.tools_download_clipboard_link)
+    val onlyYoutubeMessage = stringResource(R.string.tools_download_only_youtube)
+    val clipboardEmptyMessage = stringResource(R.string.tools_download_clipboard_empty)
+    val openVideoMessage = stringResource(R.string.tools_download_open_video_hint)
+    val pageLoadingLabel = stringResource(R.string.tools_download_page_loading)
+    val downloadProgressLabel = stringResource(R.string.tools_download_progress_label, progress.toInt())
+
     // Gestion du bouton retour système : reculer dans l'historique web s'il existe
     BackHandler {
         if (webViewInstance?.canGoBack() == true) {
@@ -153,7 +163,7 @@ fun DownloadScreen(
                     inputUrl = safeUrl
                     currentUrl = safeUrl
                     webViewInstance?.loadUrl(safeUrl)
-                    viewModel.showMessage("Lien YouTube repris du presse-papier")
+                    viewModel.showMessage(clipboardLinkMessage)
                 }
             }
         }
@@ -168,7 +178,7 @@ fun DownloadScreen(
             // Lien vers un autre site (ou autre schéma) : jamais chargé dans la WebView.
             // Tout autre texte devient une simple recherche YouTube (encodée), donc inoffensif.
             trimmed.contains("://") || trimmed.startsWith("javascript:", ignoreCase = true) -> {
-                viewModel.showMessage("Seuls les liens YouTube sont acceptés")
+                viewModel.showMessage(onlyYoutubeMessage)
                 return
             }
             else -> "https://m.youtube.com/results?search_query=${android.net.Uri.encode(trimmed)}"
@@ -205,8 +215,8 @@ fun DownloadScreen(
                     colors = synxioTopBarColors(),
                     title = {
                         Column {
-                            Text("TÉLÉCHARGEUR", style = EyebrowTextStyle, color = scheme.primary)
-                            Text("YouTube en MP3", style = MaterialTheme.typography.headlineSmall)
+                            Text(stringResource(R.string.tools_download_eyebrow), style = EyebrowTextStyle, color = scheme.primary)
+                            Text(stringResource(R.string.tools_download_title), style = MaterialTheme.typography.headlineSmall)
                         }
                     },
                     navigationIcon = {
@@ -217,7 +227,7 @@ fun DownloadScreen(
                                 onBack()
                             }
                         }) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.tools_action_back))
                         }
                     },
                     actions = {
@@ -227,10 +237,10 @@ fun DownloadScreen(
                             inputUrl = home
                             webViewInstance?.loadUrl(home)
                         }) {
-                            Icon(Icons.Rounded.Home, contentDescription = "Accueil")
+                            Icon(Icons.Rounded.Home, contentDescription = stringResource(R.string.tools_download_web_home))
                         }
                         IconButton(onClick = { webViewInstance?.reload() }) {
-                            Icon(Icons.Rounded.Refresh, contentDescription = "Actualiser")
+                            Icon(Icons.Rounded.Refresh, contentDescription = stringResource(R.string.tools_download_web_refresh))
                         }
                     }
                 )
@@ -253,14 +263,14 @@ fun DownloadScreen(
                             onClick = { webViewInstance?.goBack() },
                             enabled = canGoBackWeb
                         ) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Page précédente")
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.tools_download_web_previous))
                         }
 
                         IconButton(
                             onClick = { webViewInstance?.goForward() },
                             enabled = canGoForwardWeb
                         ) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = "Page suivante")
+                            Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = stringResource(R.string.tools_download_web_next))
                         }
 
                         OutlinedTextField(
@@ -269,7 +279,7 @@ fun DownloadScreen(
                             modifier = Modifier.weight(1f),
                             placeholder = {
                                 Text(
-                                    "Rechercher ou coller un lien",
+                                    stringResource(R.string.tools_download_field_placeholder),
                                     style = MaterialTheme.typography.bodyMedium,
                                     maxLines = 1
                                 )
@@ -288,7 +298,7 @@ fun DownloadScreen(
                             trailingIcon = {
                                 if (inputUrl.isNotBlank()) {
                                     IconButton(onClick = { inputUrl = "" }) {
-                                        Icon(Icons.Rounded.Close, contentDescription = "Effacer le champ")
+                                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.tools_download_field_clear))
                                     }
                                 } else {
                                     IconButton(onClick = {
@@ -298,11 +308,11 @@ fun DownloadScreen(
                                             if (!clip.isNullOrBlank()) {
                                                 loadTargetUrl(clip)
                                             } else {
-                                                viewModel.showMessage("Le presse-papier est vide")
+                                                viewModel.showMessage(clipboardEmptyMessage)
                                             }
                                         }
                                     }) {
-                                        Icon(Icons.Rounded.ContentPaste, contentDescription = "Coller")
+                                        Icon(Icons.Rounded.ContentPaste, contentDescription = stringResource(R.string.tools_download_field_paste))
                                     }
                                 }
                             }
@@ -311,7 +321,7 @@ fun DownloadScreen(
                         IconButton(onClick = { loadTargetUrl(inputUrl.ifBlank { currentUrl }) }) {
                             Icon(
                                 Icons.Rounded.Search,
-                                contentDescription = "Ouvrir",
+                                contentDescription = stringResource(R.string.tools_download_field_open),
                                 tint = scheme.primary
                             )
                         }
@@ -330,7 +340,7 @@ fun DownloadScreen(
                             trackColor = Color.Transparent,
                             modifier = Modifier
                                 .padding(horizontal = Space.md, vertical = Space.xxs)
-                                .semantics { contentDescription = "Chargement de la page" },
+                                .semantics { contentDescription = pageLoadingLabel },
                         )
                     }
                 }
@@ -347,13 +357,14 @@ fun DownloadScreen(
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            text = if (ytDlpOutdated) "yt-dlp est peut-être périmé" else "Moteur yt-dlp",
+                            text = if (ytDlpOutdated) stringResource(R.string.tools_download_engine_outdated)
+                            else stringResource(R.string.tools_download_engine_title),
                             style = MaterialTheme.typography.labelLarge,
                             color = if (ytDlpOutdated) scheme.error else scheme.onSurface,
                         )
                         Text(
-                            text = ytDlpVersion?.let { "Version $it · vérifiée à chaque mise à jour" }
-                                ?: "Version inconnue",
+                            text = ytDlpVersion?.let { stringResource(R.string.tools_download_engine_version, it) }
+                                ?: stringResource(R.string.tools_download_engine_version_unknown),
                             style = MaterialTheme.typography.bodySmall,
                             color = scheme.onSurfaceVariant,
                         )
@@ -361,7 +372,8 @@ fun DownloadScreen(
                     // GlassButton n'a pas de paramètre enabled : le clic est neutralisé pendant
                     // une mise à jour ou un téléchargement.
                     GlassButton(
-                        text = if (isUpdatingYtDlp) "Mise à jour…" else "Mettre à jour",
+                        text = if (isUpdatingYtDlp) stringResource(R.string.tools_download_engine_updating)
+                        else stringResource(R.string.tools_download_engine_update),
                         icon = Icons.Rounded.SystemUpdateAlt,
                         onClick = { if (!isUpdatingYtDlp && !isDownloading) viewModel.updateYtDlp() },
                     )
@@ -402,14 +414,14 @@ fun DownloadScreen(
                             trackColor = scheme.onSurface.copy(alpha = 0.12f),
                         )
                         Text(
-                            text = "Téléchargement… ${progress.toInt()} %",
+                            text = stringResource(R.string.tools_download_progress_ongoing, progress.toInt()),
                             style = MaterialTheme.typography.labelLarge.merge(TabularNumbers),
                             color = scheme.onSurface,
                         )
                     }
 
                     DownloadAction.Ready -> BrandButton(
-                        text = "Télécharger en MP3",
+                        text = stringResource(R.string.tools_download_action_download),
                         icon = Icons.Rounded.Download,
                         modifier = Modifier.heightIn(min = 56.dp),
                         onClick = {
@@ -420,7 +432,7 @@ fun DownloadScreen(
                             if (target2 != null) {
                                 viewModel.downloadYoutube(target2)
                             } else {
-                                viewModel.showMessage("Ouvre une vidéo YouTube pour la télécharger")
+                                viewModel.showMessage(openVideoMessage)
                             }
                         },
                     )
@@ -428,7 +440,7 @@ fun DownloadScreen(
                     // Pas de vidéo à l'écran : bouton secondaire en verre, qui explique au lieu
                     // de rester grisé sans raison.
                     DownloadAction.NoVideo -> GlassButton(
-                        text = "Ouvre une vidéo",
+                        text = stringResource(R.string.tools_download_action_open_video),
                         icon = Icons.Rounded.VideoLibrary,
                         modifier = Modifier.heightIn(min = 56.dp),
                         onClick = {
@@ -436,7 +448,7 @@ fun DownloadScreen(
                             if (target2 != null) {
                                 viewModel.downloadYoutube(target2)
                             } else {
-                                viewModel.showMessage("Ouvre une vidéo YouTube pour la télécharger")
+                                viewModel.showMessage(openVideoMessage)
                             }
                         },
                     )
@@ -468,16 +480,16 @@ fun DownloadScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("EN COURS", style = EyebrowTextStyle, color = scheme.primary)
+                            Text(stringResource(R.string.tools_download_status_eyebrow), style = EyebrowTextStyle, color = scheme.primary)
                             Text(
-                                text = "Téléchargement et conversion en MP3",
+                                text = stringResource(R.string.tools_download_status_title),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = scheme.onSurface,
                             )
                         }
                         Spacer(Modifier.width(Space.md))
                         Text(
-                            text = "${progress.toInt()} %",
+                            text = stringResource(R.string.tools_percent, progress.toInt()),
                             style = MaterialTheme.typography.headlineSmall.merge(TabularNumbers),
                             color = scheme.onSurface,
                         )
@@ -486,7 +498,7 @@ fun DownloadScreen(
                     BrandProgressBar(
                         progress = downloadFraction,
                         height = 6.dp,
-                        modifier = Modifier.semantics { contentDescription = "Téléchargement ${progress.toInt()} %" },
+                        modifier = Modifier.semantics { contentDescription = downloadProgressLabel },
                     )
                 }
             }

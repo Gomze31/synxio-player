@@ -145,7 +145,7 @@ fun PartyScreen(
                 title = { Text("Synxio Party", style = MaterialTheme.typography.headlineSmall) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.player_action_back))
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -161,13 +161,13 @@ fun PartyScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                "SOIRÉE",
+                stringResource(R.string.player_party_eyebrow),
                 style = EyebrowTextStyle,
                 color = scheme.primary,
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                "Ta musique, sur tous les téléphones",
+                stringResource(R.string.player_party_headline),
                 style = MaterialTheme.typography.displaySmall,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -175,7 +175,7 @@ fun PartyScreen(
             )
             Spacer(Modifier.height(Space.sm))
             Text(
-                text = "Partage la musique en cours avec tes amis sur le même réseau Wi-Fi, sans application à installer de leur côté.",
+                text = stringResource(R.string.player_party_intro),
                 style = MaterialTheme.typography.bodyLarge,
                 color = scheme.onSurfaceVariant,
                 modifier = Modifier.fillMaxWidth(),
@@ -198,7 +198,7 @@ fun PartyScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Activer Synxio Party", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.player_party_enable), style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(Space.xs))
                         ServerStatus(phase)
                     }
@@ -228,8 +228,8 @@ fun PartyScreen(
             ) { target ->
                 when (target) {
                     PartyPhase.Off -> EmptyState(
-                        title = "Le mode Party est éteint",
-                        subtitle = "Active-le ci-dessus pour obtenir un QR code à partager.",
+                        title = stringResource(R.string.player_party_off_title),
+                        subtitle = stringResource(R.string.player_party_off_subtitle),
                         icon = Icons.Rounded.Celebration,
                         modifier = Modifier.height(320.dp),
                     )
@@ -241,6 +241,8 @@ fun PartyScreen(
                         // mais AnimatedContent peut recomposer l'ancien contenu en sortie.
                         val serverUrl = activeUrl
                         val bitmap = qrCodeBitmap
+                        val linkCopied = stringResource(R.string.player_party_link_copied)
+                        val noBrowser = stringResource(R.string.player_party_no_browser)
                         if (serverUrl != null && bitmap != null) {
                             LivePane(
                                 serverUrl = serverUrl,
@@ -248,12 +250,12 @@ fun PartyScreen(
                                 onCopy = {
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                                     clipboard?.setPrimaryClip(ClipData.newPlainText("Synxio Party", serverUrl))
-                                    viewModel.showMessage("Lien copié")
+                                    viewModel.showMessage(linkCopied)
                                 },
                                 onOpen = {
                                     runCatching {
                                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(serverUrl)))
-                                    }.onFailure { viewModel.showMessage("Aucun navigateur pour ouvrir le lien") }
+                                    }.onFailure { viewModel.showMessage(noBrowser) }
                                 },
                             )
                         }
@@ -276,9 +278,9 @@ private fun ServerStatus(phase: PartyPhase) {
     val reduce = LocalReduceMotion.current
     val startFailed by PartyServer.startFailed.collectAsStateWithLifecycle()
     val label = when (phase) {
-        PartyPhase.Off -> "Serveur arrêté"
-        PartyPhase.Starting -> if (startFailed) stringResource(R.string.party_start_failed) else "Démarrage du serveur…"
-        PartyPhase.Live -> "En ligne sur le Wi-Fi"
+        PartyPhase.Off -> stringResource(R.string.player_party_status_off)
+        PartyPhase.Starting -> if (startFailed) stringResource(R.string.party_start_failed) else stringResource(R.string.player_party_status_starting)
+        PartyPhase.Live -> stringResource(R.string.player_party_status_live)
     }
     val dot by animateColorAsState(
         when (phase) {
@@ -356,7 +358,7 @@ private fun StartingPane() {
             Icon(Icons.Rounded.Wifi, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(Space.sm))
             Text(
-                "Démarrage du serveur local… Une connexion Wi-Fi est nécessaire.",
+                stringResource(R.string.player_party_starting_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -389,7 +391,7 @@ private fun LivePane(
 
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Text(
-            text = "Scanne ce QR code pour rejoindre",
+            text = stringResource(R.string.player_party_scan),
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
@@ -428,7 +430,7 @@ private fun LivePane(
                 ) {
                     Image(
                         bitmap = image,
-                        contentDescription = "QR code de la session Synxio Party",
+                        contentDescription = stringResource(R.string.player_party_qr_description),
                         modifier = Modifier.fillMaxSize()
                     )
                 }
@@ -438,7 +440,7 @@ private fun LivePane(
         Spacer(Modifier.height(Space.xl))
 
         Text(
-            text = "ou partage cette adresse :",
+            text = stringResource(R.string.player_party_or_share),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium
         )
@@ -459,7 +461,7 @@ private fun LivePane(
             verticalArrangement = Arrangement.spacedBy(Space.sm),
         ) {
             BrandButton(
-                text = if (copied) "Lien copié" else "Copier le lien",
+                text = stringResource(if (copied) R.string.player_party_link_copied else R.string.player_party_copy_link),
                 icon = if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
                 onClick = {
                     onCopy()
@@ -468,7 +470,7 @@ private fun LivePane(
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
             GlassButton(
-                text = "Ouvrir",
+                text = stringResource(R.string.player_action_open),
                 icon = Icons.Rounded.OpenInBrowser,
                 onClick = onOpen,
             )

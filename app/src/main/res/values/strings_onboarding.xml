@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
+    <!-- Premier lancement -->
+    <string name="onboarding_action_back">Retour</string>
+    <string name="onboarding_skip">Passer</string>
+    <string name="onboarding_next">Suivant</string>
+    <string name="onboarding_start">Commencer</string>
+    <string name="onboarding_page_position">Page %1$d sur %2$d</string>
+    <string name="onboarding_welcome_eyebrow">Bienvenue</string>
+    <string name="onboarding_welcome_title">Ta musique,\nrien qu\'à toi.</string>
+    <string name="onboarding_welcome_body">Synxio lit les fichiers audio de ton téléphone. Aucun compte, aucune publicité. Les services en ligne (paroles, Last.fm, Discord) sont optionnels.</string>
+    <string name="onboarding_sound_eyebrow">Le son</string>
+    <string name="onboarding_sound_title">Un son\nà ton goût.</string>
+    <string name="onboarding_sound_body">Égaliseur, normalisation du volume, fondu enchaîné et mode karaoké.</string>
+    <string name="onboarding_light_eyebrow">La lumière</string>
+    <string name="onboarding_light_title">L\'app prend\nla couleur\nde ta musique.</string>
+    <string name="onboarding_light_body">L\'interface se teinte selon la pochette du titre en cours, comme éclairée par elle.</string>
+    <string name="onboarding_data_eyebrow">Tes données</string>
+    <string name="onboarding_data_title">Tout reste\nici.</string>
+    <string name="onboarding_data_body">Favoris, playlists et statistiques sont stockés sur l\'appareil. Rien ne part sans toi.</string>
+
+    <!-- Autorisation -->
+    <string name="onboarding_permission_welcome_eyebrow">BIENVENUE</string>
+    <string name="onboarding_permission_denied_eyebrow">ACCÈS REFUSÉ</string>
+    <string name="onboarding_permission_tagline">Ta musique locale, en beau.</string>
+    <string name="onboarding_permission_body">Synxio a besoin d\'accéder aux fichiers audio de ton appareil pour construire ta bibliothèque. Elle reste sur ton téléphone : pas de compte, pas de traceur, pas de publicité.</string>
+    <string name="onboarding_permission_denied_body">L\'accès a été refusé. Ouvre les réglages de l\'app, puis Autorisations &gt; Musique et audio, pour que Synxio puisse lire ta bibliothèque.</string>
+    <string name="onboarding_permission_promise">Sans compte · sans pub · hors ligne</string>
+    <string name="onboarding_permission_allow">Autoriser l\'accès</string>
+    <string name="onboarding_permission_open_settings">Ouvrir les réglages</string>
+
+    <!-- À propos -->
+    <string name="onboarding_about_hero_eyebrow">LECTEUR DE MUSIQUE LOCAL</string>
+    <string name="onboarding_about_version">Version %s</string>
+    <string name="onboarding_about_tagline">Ta musique, sur ton téléphone, sans compte ni publicité.</string>
+    <string name="onboarding_about_open">Ouvrir</string>
+    <string name="onboarding_about_group_essentials">L\'essentiel</string>
+    <string name="onboarding_about_privacy_title">Tes données restent chez toi</string>
+    <string name="onboarding_about_privacy_text">Bibliothèque, playlists, favoris et statistiques sont stockés uniquement sur ton appareil.</string>
+    <string name="onboarding_about_open_source_title">Projet open source</string>
+    <string name="onboarding_about_open_source_text">Développé en Kotlin avec Jetpack Compose.</string>
+    <string name="onboarding_about_group_links">Liens</string>
+    <string name="onboarding_about_source_title">Code source</string>
+    <string name="onboarding_about_release_notes_title">Notes de version</string>
+    <string name="onboarding_about_release_notes_text">Ce qui a changé, version après version</string>
+    <string name="onboarding_about_lyrics_title">Paroles synchronisées</string>
+    <string name="onboarding_about_lyrics_text">Fournies par LRCLIB, base libre et communautaire</string>
+    <string name="onboarding_about_group_diagnostics">Diagnostic</string>
+    <string name="onboarding_about_log_title">Journal local</string>
+    <string name="onboarding_about_log_text">%1$s, %2$s. Rien n\'est envoyé automatiquement.</string>
+    <string name="onboarding_about_crashes_none">aucun rapport de crash</string>
+    <plurals name="onboarding_about_crashes_count">
+        <item quantity="one">%d rapport de crash</item>
+        <item quantity="many">%d de rapports de crash</item>
+        <item quantity="other">%d rapports de crash</item>
+    </plurals>
+    <string name="onboarding_about_export_title">Exporter le diagnostic</string>
+    <string name="onboarding_about_export_message">Le journal peut contenir des noms de fichiers musicaux et de dossiers. Partage-le seulement avec quelqu\'un de confiance.</string>
+    <string name="onboarding_about_export_action">Exporter</string>
+    <string name="onboarding_about_export_row_text">Partager le journal et les rapports en texte</string>
+    <string name="onboarding_about_clear_title">Effacer le diagnostic</string>
+    <string name="onboarding_about_clear_message">Journal et rapports de crash seront supprimés.</string>
+    <string name="onboarding_about_clear_action">Effacer</string>
+    <string name="onboarding_about_clear_row_text">Supprimer journal et rapports</string>
+</resources>

@@ -112,13 +112,14 @@ val MediaItem.songPath: String?
 /**
  * Reconstruit un objet Song basique à partir des métadonnées d'un MediaItem.
  * Utile pour les flux réseau (webradios) qui ne sont pas en base de données.
+ * [unknownTitle] : le titre affiché quand le flux n'en donne pas, dans la langue de l'app.
  */
-fun MediaItem.toSynthesizedSong(): Song = Song(
+fun MediaItem.toSynthesizedSong(unknownTitle: String): Song = Song(
     id = songId,
-    title = (mediaMetadata.title?.toString() ?: "Titre inconnu").cleanTitle(),
-    artist = (mediaMetadata.artist?.toString() ?: "Artiste inconnu").cleanTitle(),
+    title = (mediaMetadata.title?.toString() ?: unknownTitle).cleanTitle(),
+    artist = (mediaMetadata.artist?.toString() ?: Song.UNKNOWN_ARTIST).cleanTitle(),
     artistId = -1L,
-    album = mediaMetadata.albumTitle?.toString() ?: "Inconnu",
+    album = mediaMetadata.albumTitle?.toString() ?: Song.UNKNOWN_ALBUM,
     albumId = -1L,
     albumArtist = mediaMetadata.albumArtist?.toString()?.cleanTitle(),
     genre = mediaMetadata.genre?.toString(),

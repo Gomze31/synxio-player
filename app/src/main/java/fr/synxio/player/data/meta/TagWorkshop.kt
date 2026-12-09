@@ -3,6 +3,8 @@ package fr.synxio.player.data.meta
 import androidx.annotation.StringRes
 import fr.synxio.player.R
 import fr.synxio.player.data.media.tidyTag
+import fr.synxio.player.data.model.UiText
+import fr.synxio.player.data.model.res
 import java.util.Calendar
 
 /** Champ que l'atelier peut écrire dans un fichier. */
@@ -28,13 +30,16 @@ enum class FixOrigin(@StringRes val labelRes: Int) {
     COVER_ART(R.string.enum_fixorigin_cover_art),
 }
 
-/** Une valeur à écrire dans un fichier. [doubt] non nul : à vérifier, décochée d'office. */
+/**
+ * Une valeur à écrire dans un fichier. [doubt] non nul : à vérifier, décochée d'office.
+ * Pour [FixField.ARTWORK], [proposed] est vide : l'écran affiche son propre libellé.
+ */
 data class FieldFix(
     val field: FixField,
     val current: String?,
     val proposed: String,
     val origin: FixOrigin,
-    val doubt: String? = null,
+    val doubt: UiText? = null,
 ) {
     val sure: Boolean get() = doubt == null
 }
@@ -186,28 +191,28 @@ object TagWorkshop {
             // Extraite du fichier par Synxio : elle y est déjà.
             else -> return null
         }
-        return FieldFix(FixField.ARTWORK, null, "Intégrée au fichier", origin, doubtFor(input, FixField.ARTWORK, origin, ""))
+        return FieldFix(FixField.ARTWORK, null, "", origin, doubtFor(input, FixField.ARTWORK, origin, ""))
     }
 
-    private fun doubtFor(input: WorkshopInput, field: FixField, origin: FixOrigin, proposed: String): String? {
+    private fun doubtFor(input: WorkshopInput, field: FixField, origin: FixOrigin, proposed: String): UiText? {
         when (origin) {
             FixOrigin.FILE_NAME -> {
                 if ((field == FixField.TITLE || field == FixField.ARTIST) && input.ambiguousOrder) {
-                    return "Le nom ne dit pas lequel est l'artiste"
+                    return res(R.string.tools_repair_doubt_ambiguous_order)
                 }
                 if (field == FixField.ARTIST && proposed.split(' ').count { it.isNotBlank() } > 5) {
-                    return "Ressemble plus à une phrase qu'à un artiste"
+                    return res(R.string.tools_repair_doubt_sentence)
                 }
             }
             FixOrigin.ONLINE, FixOrigin.COVER_ART -> {
-                val lookup = input.lookup ?: return "Fiche en ligne sans détail"
-                if (lookup.byTitleOnly) return "Trouvé par le titre seul : un homonyme est possible"
-                if (lookup.confidence < SURE_CONFIDENCE) return "Correspondance moyenne (${lookup.confidence} %)"
+                val lookup = input.lookup ?: return res(R.string.tools_repair_doubt_no_detail)
+                if (lookup.byTitleOnly) return res(R.string.tools_repair_doubt_title_only)
+                if (lookup.confidence < SURE_CONFIDENCE) return res(R.string.tools_repair_doubt_medium_match, lookup.confidence)
                 if ((field == FixField.ALBUM || field == FixField.YEAR || field == FixField.ALBUM_ARTIST) &&
                     looksLikeCompilation(input.resolved)
-                ) return "Album de compilation, pas l'album d'origine"
+                ) return res(R.string.tools_repair_doubt_compilation)
                 if (field == FixField.YEAR && proposed.toIntOrNull()?.let { it >= currentYear() } == true) {
-                    return "Année très récente : peut-être une réédition"
+                    return res(R.string.tools_repair_doubt_recent_year)
                 }
             }
             else -> Unit
@@ -224,7 +229,7 @@ object TagWorkshop {
         if (none { it.field in pair && it.origin == FixOrigin.FILE_NAME && it.doubt != null }) return this
         return map { fix ->
             if (fix.field in pair && fix.origin == FixOrigin.FILE_NAME && fix.doubt == null) {
-                fix.copy(doubt = "Tiré du même découpage que l'artiste, douteux lui aussi")
+                fix.copy(doubt = res(R.string.tools_repair_doubt_linked))
             } else fix
         }
     }

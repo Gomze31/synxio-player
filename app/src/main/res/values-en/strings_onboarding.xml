@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- First launch -->
+    <string name="onboarding_action_back">Back</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="onboarding_page_position">Page %1$d of %2$d</string>
+    <string name="onboarding_welcome_eyebrow">Welcome</string>
+    <string name="onboarding_welcome_title">Your music,\nyours alone.</string>
+    <string name="onboarding_welcome_body">Synxio plays the audio files on your phone. No account, no ads. Online services (lyrics, Last.fm, Discord) are optional.</string>
+    <string name="onboarding_sound_eyebrow">The sound</string>
+    <string name="onboarding_sound_title">Sound\nthe way you like it.</string>
+    <string name="onboarding_sound_body">Equalizer, volume normalization, crossfade and karaoke mode.</string>
+    <string name="onboarding_light_eyebrow">The light</string>
+    <string name="onboarding_light_title">The app takes on\nthe color\nof your music.</string>
+    <string name="onboarding_light_body">The interface tints itself from the current song\'s cover, as if lit by it.</string>
+    <string name="onboarding_data_eyebrow">Your data</string>
+    <string name="onboarding_data_title">Everything stays\nhere.</string>
+    <string name="onboarding_data_body">Favorites, playlists and stats are stored on the device. Nothing leaves without you.</string>
+
+    <!-- Permission -->
+    <string name="onboarding_permission_welcome_eyebrow">WELCOME</string>
+    <string name="onboarding_permission_denied_eyebrow">ACCESS DENIED</string>
+    <string name="onboarding_permission_tagline">Your local music, beautifully.</string>
+    <string name="onboarding_permission_body">Synxio needs access to the audio files on your device to build your library. It stays on your phone: no account, no tracker, no ads.</string>
+    <string name="onboarding_permission_denied_body">Access was denied. Open the app settings, then Permissions &gt; Music and audio, so Synxio can read your library.</string>
+    <string name="onboarding_permission_promise">No account · no ads · offline</string>
+    <string name="onboarding_permission_allow">Allow access</string>
+    <string name="onboarding_permission_open_settings">Open settings</string>
+
+    <!-- About -->
+    <string name="onboarding_about_hero_eyebrow">LOCAL MUSIC PLAYER</string>
+    <string name="onboarding_about_version">Version %s</string>
+    <string name="onboarding_about_tagline">Your music, on your phone, with no account and no ads.</string>
+    <string name="onboarding_about_open">Open</string>
+    <string name="onboarding_about_group_essentials">The essentials</string>
+    <string name="onboarding_about_privacy_title">Your data stays with you</string>
+    <string name="onboarding_about_privacy_text">Library, playlists, favorites and stats are stored only on your device.</string>
+    <string name="onboarding_about_open_source_title">Open source project</string>
+    <string name="onboarding_about_open_source_text">Built in Kotlin with Jetpack Compose.</string>
+    <string name="onboarding_about_group_links">Links</string>
+    <string name="onboarding_about_source_title">Source code</string>
+    <string name="onboarding_about_release_notes_title">Release notes</string>
+    <string name="onboarding_about_release_notes_text">What changed, version after version</string>
+    <string name="onboarding_about_lyrics_title">Synced lyrics</string>
+    <string name="onboarding_about_lyrics_text">Provided by LRCLIB, a free community database</string>
+    <string name="onboarding_about_group_diagnostics">Diagnostics</string>
+    <string name="onboarding_about_log_title">Local log</string>
+    <string name="onboarding_about_log_text">%1$s, %2$s. Nothing is sent automatically.</string>
+    <string name="onboarding_about_crashes_none">no crash reports</string>
+    <plurals name="onboarding_about_crashes_count">
+        <item quantity="one">%d crash report</item>
+        <item quantity="other">%d crash reports</item>
+    </plurals>
+    <string name="onboarding_about_export_title">Export diagnostics</string>
+    <string name="onboarding_about_export_message">The log may contain music file and folder names. Only share it with someone you trust.</string>
+    <string name="onboarding_about_export_action">Export</string>
+    <string name="onboarding_about_export_row_text">Share the log and reports as text</string>
+    <string name="onboarding_about_clear_title">Clear diagnostics</string>
+    <string name="onboarding_about_clear_message">The log and crash reports will be deleted.</string>
+    <string name="onboarding_about_clear_action">Clear</string>
+    <string name="onboarding_about_clear_row_text">Delete the log and reports</string>
+</resources>

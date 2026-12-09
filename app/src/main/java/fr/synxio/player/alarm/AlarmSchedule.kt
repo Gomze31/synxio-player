@@ -1,5 +1,9 @@
 package fr.synxio.player.alarm
 
+import fr.synxio.player.R
+import fr.synxio.player.data.model.UiText
+import fr.synxio.player.data.model.raw
+import fr.synxio.player.data.model.res
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.format.TextStyle
@@ -34,16 +38,21 @@ object AlarmSchedule {
             val candidate = today.plusDays(offset)
             if (candidate.isAfter(now) && has(days, candidate.dayOfWeek)) return candidate
         }
-        error("Masque de jours invalide : $days")
+        error("Invalid days mask: $days")
     }
 
-    fun daysLabel(days: Int): String = when (days) {
-        0 -> "Une fois"
-        EVERY_DAY -> "Tous les jours"
-        WEEKDAYS -> "En semaine"
-        WEEKEND -> "Le week-end"
+    /**
+     * Libellé des jours dans la langue de l'app : [locale] sert aux noms de jours abrégés,
+     * le reste vient des ressources à la résolution du [UiText].
+     */
+    fun daysText(days: Int, locale: Locale): UiText = when (days) {
+        0 -> res(R.string.playback_alarm_days_once)
+        EVERY_DAY -> res(R.string.playback_alarm_days_every_day)
+        WEEKDAYS -> res(R.string.playback_alarm_days_weekdays)
+        WEEKEND -> res(R.string.playback_alarm_days_weekend)
         else -> DayOfWeek.entries
             .filter { has(days, it) }
-            .joinToString(", ") { it.getDisplayName(TextStyle.SHORT, Locale.FRENCH) }
+            .joinToString(", ") { it.getDisplayName(TextStyle.SHORT, locale) }
+            .raw()
     }
 }

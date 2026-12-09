@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="widgets_action_favorite_add">Add to favorites</string>
+    <string name="widgets_action_favorite_remove">Remove from favorites</string>
+    <string name="widgets_action_open_player">Open the player</string>
+    <string name="widgets_artwork_open_player">Artwork — open the player</string>
+    <string name="widgets_action_previous">Previous song</string>
+    <string name="widgets_action_next">Next song</string>
+    <string name="widgets_action_play">Play</string>
+    <string name="widgets_action_pause">Pause</string>
+    <string name="widgets_shuffle_on">Shuffle on</string>
+    <string name="widgets_shuffle_off">Shuffle off</string>
+    <string name="widgets_repeat_one">Repeat one song</string>
+    <string name="widgets_repeat_all">Repeat queue</string>
+    <string name="widgets_repeat_off">Repeat off</string>
+</resources>

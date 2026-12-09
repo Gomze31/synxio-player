@@ -67,7 +67,14 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.ui.text.label
+import fr.synxio.player.ui.text.songsCount
+import java.time.format.DateTimeFormatter
 
 /**
  * Le volet « Insights » de l'écran Statistiques : une année en heatmap, la série de jours,
@@ -88,8 +95,8 @@ internal fun LazyListScope.insightsItems(
     if (insights.isEmpty) {
         item(key = "ins-empty", contentType = "empty") {
             EmptyState(
-                title = "Écoute quelques jours…",
-                subtitle = "Tes séries, tes heures d'écoute et ton tempo apparaîtront ici au fil des jours.",
+                title = stringResource(R.string.stats_insights_empty_title),
+                subtitle = stringResource(R.string.stats_insights_empty_subtitle),
                 icon = Icons.Rounded.Insights,
                 modifier = Modifier.animateItem(),
             )
@@ -103,35 +110,39 @@ internal fun LazyListScope.insightsItems(
 
     item(key = "ins-heatmap", contentType = "chart") {
         Column(Modifier.animateItem()) {
-            SectionHeader("Une année d'écoute", eyebrow = "Jour après jour")
+            SectionHeader(stringResource(R.string.stats_insights_heatmap_title), eyebrow = stringResource(R.string.stats_insights_heatmap_eyebrow))
             HeatmapCard(insights.heatmap)
         }
     }
 
     item(key = "ins-clock", contentType = "chart") {
         Column(Modifier.animateItem()) {
-            SectionHeader("Tes heures", eyebrow = "Horloge")
+            SectionHeader(stringResource(R.string.stats_insights_clock_title), eyebrow = stringResource(R.string.stats_insights_clock_eyebrow))
             ClockCard(insights.clock, insights.peakHour)
         }
     }
 
     item(key = "ins-month", contentType = "chart") {
         Column(Modifier.animateItem()) {
-            SectionHeader("Ce mois-ci", eyebrow = "Mois contre mois")
+            SectionHeader(stringResource(R.string.stats_insights_month_title), eyebrow = stringResource(R.string.stats_insights_month_eyebrow))
             MonthCard(insights.monthOverMonth)
         }
     }
 
     item(key = "ins-tempo", contentType = "chart") {
         Column(Modifier.animateItem()) {
-            SectionHeader("Ton tempo", eyebrow = "30 derniers jours")
+            SectionHeader(stringResource(R.string.stats_insights_tempo_title), eyebrow = stringResource(R.string.stats_insights_tempo_eyebrow))
             TempoCard(insights.tempo)
         }
     }
 
     if (insights.firsts.isNotEmpty()) {
         item(key = "ins-firsts-title", contentType = "header") {
-            SectionHeader("Premières fois", eyebrow = "Découvertes qui ont pris", modifier = Modifier.animateItem())
+            SectionHeader(
+                stringResource(R.string.stats_insights_firsts_title),
+                eyebrow = stringResource(R.string.stats_insights_firsts_eyebrow),
+                modifier = Modifier.animateItem(),
+            )
         }
         val songs = insights.firsts.map { it.song }
         itemsIndexed(insights.firsts, key = { _, it -> "first-${it.song.id}" }, contentType = { _, _ -> "song" }) { index, first ->
@@ -145,7 +156,7 @@ internal fun LazyListScope.insightsItems(
                     .padding(horizontal = Space.sm),
                 trailing = {
                     Text(
-                        text = "${first.playCount} écoutes",
+                        text = pluralStringResource(R.plurals.stats_insights_listens_count, first.playCount, first.playCount),
                         style = MaterialTheme.typography.labelMedium.merge(TabularNumbers),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -171,26 +182,30 @@ private fun StreakTiles(streak: Streak, weekMinutes: Int, modifier: Modifier = M
     ) {
         val streakValue = if (streak.current > 0) "${streak.current}" else "—"
         val streakLabel = when {
-            streak.current > 0 -> "jour${plural(streak.current)} d'affilée"
-            else -> "pas de série en cours"
+            streak.current > 0 -> pluralStringResource(R.plurals.stats_insights_streak_label, streak.current)
+            else -> stringResource(R.string.stats_insights_streak_none)
         }
         val record = when {
-            streak.best > streak.current -> "record ${streak.best}"
-            streak.current > 0 -> "ton record"
-            else -> "5 min par jour suffisent"
+            streak.best > streak.current -> stringResource(R.string.stats_insights_streak_record, streak.best)
+            streak.current > 0 -> stringResource(R.string.stats_insights_streak_is_record)
+            else -> stringResource(R.string.stats_insights_streak_hint)
         }
         InsightTile(
             value = streakValue,
             label = streakLabel,
             footnote = record,
-            description = if (streak.current > 0) "${streak.current} jours d'affilée, record ${streak.best}" else "Pas de série en cours. $record.",
+            description = if (streak.current > 0) {
+                pluralStringResource(R.plurals.stats_insights_streak_description, streak.current, streak.current, streak.best)
+            } else {
+                stringResource(R.string.stats_insights_streak_none_description, record)
+            },
             modifier = Modifier.weight(1f),
         )
         InsightTile(
             value = formatMinutes(weekMinutes),
-            label = "cette semaine",
-            footnote = "7 derniers jours",
-            description = "${formatMinutes(weekMinutes)} d'écoute cette semaine",
+            label = stringResource(R.string.stats_insights_week_label),
+            footnote = stringResource(R.string.stats_insights_week_footnote),
+            description = stringResource(R.string.stats_insights_week_description, formatMinutes(weekMinutes)),
             modifier = Modifier.weight(1f),
         )
     }
@@ -256,9 +271,14 @@ private fun HeatmapCard(heatmap: List<DayMinutes>) {
     val measurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = labelColor)
 
-    val description = buildString {
-        append("${formatMinutes(total)} d'écoute sur l'année.")
-        if (best != null && best.minutes > 0) append(" Jour le plus écouté : ${formatDay(best.date)}, ${formatMinutes(best.minutes)}.")
+    val locale = AppLocale.current()
+    val description = if (best != null && best.minutes > 0) {
+        stringResource(
+            R.string.stats_insights_heatmap_description_best,
+            formatMinutes(total), formatDay(best.date, locale), formatMinutes(best.minutes),
+        )
+    } else {
+        stringResource(R.string.stats_insights_heatmap_description, formatMinutes(total))
     }
 
     GlassCard(
@@ -309,7 +329,7 @@ private fun HeatmapCard(heatmap: List<DayMinutes>) {
                     // Repère du mois au-dessus de la colonne où il commence (sauf tout à gauche, tronqué).
                     if (day.date.month != lastMonth) {
                         if (lastMonth != null && column > 0) {
-                            val label = measurer.measure(shortMonth(day.date.month), labelStyle)
+                            val label = measurer.measure(shortMonth(day.date.month, locale), labelStyle)
                             drawText(label, topLeft = Offset(x, 0f))
                         }
                         lastMonth = day.date.month
@@ -319,7 +339,7 @@ private fun HeatmapCard(heatmap: List<DayMinutes>) {
             Spacer(Modifier.height(Space.md))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = selected?.let { "${formatDay(it.date)} · ${formatMinutes(it.minutes)}" } ?: "",
+                    text = selected?.let { "${formatDay(it.date, locale)} · ${formatMinutes(it.minutes)}" } ?: "",
                     style = MaterialTheme.typography.titleSmall.merge(TabularNumbers),
                     color = scheme.onSurface,
                     modifier = Modifier.weight(1f),
@@ -336,7 +356,7 @@ private fun HeatmapCard(heatmap: List<DayMinutes>) {
 @Composable
 private fun HeatLegend(empty: Color, accent: Color) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xxs)) {
-        Text("moins", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.stats_insights_heatmap_less), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(Space.xxs))
         (0..4).forEach { level ->
             Box(
@@ -347,7 +367,7 @@ private fun HeatLegend(empty: Color, accent: Color) {
             )
         }
         Spacer(Modifier.width(Space.xxs))
-        Text("plus", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.stats_insights_heatmap_more), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -367,8 +387,8 @@ private fun Modifier.heatmapHeight(gap: Dp, labelHeight: Dp): Modifier = layout 
 }
 
 /** « Janv. », « Févr. » → « Janv », « Févr » : court, sans point, pour tenir au-dessus d'une colonne. */
-private fun shortMonth(month: Month): String =
-    month.getDisplayName(DateTextStyle.SHORT, Locale.FRENCH).trimEnd('.').replaceFirstChar { it.uppercase() }
+private fun shortMonth(month: Month, locale: Locale): String =
+    month.getDisplayName(DateTextStyle.SHORT, locale).trimEnd('.').replaceFirstChar { it.titlecase(locale) }
 
 // ---------------------------------------------------------------------------------------
 // Horloge polaire
@@ -392,11 +412,11 @@ private fun ClockCard(clock: IntArray, peakHour: Int?) {
     val measurer = rememberTextMeasurer()
     val labelStyle = MaterialTheme.typography.labelSmall.copy(color = labelColor)
 
-    val moment = peakHour?.let(::dayPart)
+    val moment = if (peakHour != null) stringResource(dayPartRes(peakHour)) else ""
     val description = if (peakHour != null) {
-        "Heure de pointe : $peakHour h, ${formatMinutes(clock[peakHour])}. Tu écoutes surtout $moment."
+        stringResource(R.string.stats_insights_clock_description, peakHour, formatMinutes(clock[peakHour]), moment)
     } else {
-        "Pas encore d'écoute."
+        stringResource(R.string.stats_insights_clock_none_description)
     }
 
     GlassCard(
@@ -440,23 +460,23 @@ private fun ClockCard(clock: IntArray, peakHour: Int?) {
             Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                 if (peakHour != null) {
                     Text(
-                        text = "Pointe à $peakHour h",
+                        text = stringResource(R.string.stats_insights_clock_peak, peakHour),
                         style = MaterialTheme.typography.titleMedium.merge(TabularNumbers),
                         color = scheme.onSurface,
                     )
                     Text(
-                        text = "Tu écoutes surtout $moment.",
+                        text = stringResource(R.string.stats_insights_clock_mostly, moment),
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                     )
                     Text(
-                        text = formatMinutes(clock[peakHour]) + " à cette heure sur l'année",
+                        text = stringResource(R.string.stats_insights_clock_peak_total, formatMinutes(clock[peakHour])),
                         style = MaterialTheme.typography.labelMedium.merge(TabularNumbers),
                         color = scheme.primary,
                     )
                 } else {
                     Text(
-                        text = "Pas encore d'écoute à placer sur l'horloge.",
+                        text = stringResource(R.string.stats_insights_clock_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                     )
@@ -466,11 +486,12 @@ private fun ClockCard(clock: IntArray, peakHour: Int?) {
     }
 }
 
-private fun dayPart(hour: Int): String = when (hour) {
-    in 5..11 -> "le matin"
-    in 12..17 -> "l'après-midi"
-    in 18..22 -> "le soir"
-    else -> "la nuit"
+@StringRes
+private fun dayPartRes(hour: Int): Int = when (hour) {
+    in 5..11 -> R.string.stats_insights_daypart_morning
+    in 12..17 -> R.string.stats_insights_daypart_afternoon
+    in 18..22 -> R.string.stats_insights_daypart_evening
+    else -> R.string.stats_insights_daypart_night
 }
 
 // ---------------------------------------------------------------------------------------
@@ -481,19 +502,18 @@ private fun dayPart(hour: Int): String = when (hour) {
 @Composable
 private fun MonthCard(m: MonthOverMonth) {
     val scheme = MaterialTheme.colorScheme
-    val thisMonth = monthName(m.month)
-    val lastMonth = monthName(m.month.minusMonths(1))
+    val locale = AppLocale.current()
+    val thisMonth = monthName(m.month, locale)
+    val lastMonth = monthName(m.month.minusMonths(1), locale)
     val delta = when {
-        m.minutes == 0 && m.previousMinutes == 0 -> "Rien d'écouté ces deux mois-ci."
-        m.previousMinutes == 0 -> "Rien d'écouté en $lastMonth : tout est nouveau."
-        m.deltaMinutes > 0 -> "+${formatMinutes(m.deltaMinutes)} par rapport à $lastMonth."
-        m.deltaMinutes < 0 -> "−${formatMinutes(-m.deltaMinutes)} par rapport à $lastMonth."
-        else -> "Autant qu'en $lastMonth."
+        m.minutes == 0 && m.previousMinutes == 0 -> stringResource(R.string.stats_insights_month_nothing)
+        m.previousMinutes == 0 -> stringResource(R.string.stats_insights_month_all_new, lastMonth)
+        m.deltaMinutes > 0 -> stringResource(R.string.stats_insights_month_more, formatMinutes(m.deltaMinutes), lastMonth)
+        m.deltaMinutes < 0 -> stringResource(R.string.stats_insights_month_less, formatMinutes(-m.deltaMinutes), lastMonth)
+        else -> stringResource(R.string.stats_insights_month_same, lastMonth)
     }
-    val description = "$thisMonth : ${formatMinutes(m.minutes)}, ${m.distinctSongs} titres" +
-        (m.topArtist?.let { ", artiste numéro un $it" } ?: "") +
-        ". $lastMonth : ${formatMinutes(m.previousMinutes)}, ${m.previousDistinctSongs} titres" +
-        (m.previousTopArtist?.let { ", artiste numéro un $it" } ?: "") + ". $delta"
+    val description = monthSummary(thisMonth, m.minutes, m.distinctSongs, m.topArtist) + ". " +
+        monthSummary(lastMonth, m.previousMinutes, m.previousDistinctSongs, m.previousTopArtist) + ". " + delta
 
     GlassCard(
         modifier = Modifier
@@ -504,7 +524,7 @@ private fun MonthCard(m: MonthOverMonth) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.lg)) {
                 MonthColumn(
-                    title = thisMonth.replaceFirstChar { it.uppercase() },
+                    title = thisMonth.replaceFirstChar { it.titlecase(locale) },
                     minutes = m.minutes,
                     songs = m.distinctSongs,
                     artist = m.topArtist,
@@ -512,7 +532,7 @@ private fun MonthCard(m: MonthOverMonth) {
                     modifier = Modifier.weight(1f),
                 )
                 MonthColumn(
-                    title = lastMonth.replaceFirstChar { it.uppercase() },
+                    title = lastMonth.replaceFirstChar { it.titlecase(locale) },
                     minutes = m.previousMinutes,
                     songs = m.previousDistinctSongs,
                     artist = m.previousTopArtist,
@@ -528,6 +548,15 @@ private fun MonthCard(m: MonthOverMonth) {
         }
     }
 }
+
+/** Resume parle d'un mois pour TalkBack : duree, nombre de titres, artiste en tete s'il y en a un. */
+@Composable
+private fun monthSummary(month: String, minutes: Int, songs: Int, artist: String?): String =
+    if (artist != null) {
+        stringResource(R.string.stats_insights_month_summary_artist, month, formatMinutes(minutes), songsCount(songs), artist)
+    } else {
+        stringResource(R.string.stats_insights_month_summary, month, formatMinutes(minutes), songsCount(songs))
+    }
 
 @Composable
 private fun MonthColumn(title: String, minutes: Int, songs: Int, artist: String?, highlight: Boolean, modifier: Modifier = Modifier) {
@@ -547,7 +576,7 @@ private fun MonthColumn(title: String, minutes: Int, songs: Int, artist: String?
             maxLines = 1,
         )
         Text(
-            text = "$songs titre${plural(songs)}",
+            text = songsCount(songs),
             style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers),
             color = scheme.onSurfaceVariant,
             maxLines = 1,
@@ -578,7 +607,7 @@ private fun TempoCard(tempo: Tempo?) {
     if (tempo == null) {
         GlassCard(modifier = Modifier.fillMaxWidth().padding(horizontal = Space.gutter)) {
             Text(
-                text = "Analyse le son de ta bibliothèque dans les Réglages pour voir ton tempo et ton énergie.",
+                text = stringResource(R.string.stats_insights_tempo_no_analysis),
                 style = MaterialTheme.typography.bodyMedium,
                 color = scheme.onSurfaceVariant,
             )
@@ -587,19 +616,31 @@ private fun TempoCard(tempo: Tempo?) {
     }
 
     val bpm = tempo.averageBpm.roundToInt()
-    val comparison = tempo.previousAverageBpm?.let { previous ->
-        val diff = tempo.averageBpm - previous
+    val previousBpm = tempo.previousAverageBpm
+    val comparison = if (previousBpm != null) {
+        val diff = tempo.averageBpm - previousBpm
         when {
-            abs(diff) < 2f -> "comme le mois dernier"
-            diff > 0 -> "plus rapide que le mois dernier (+${diff.roundToInt()} BPM)"
-            else -> "plus lent que le mois dernier (−${(-diff).roundToInt()} BPM)"
+            abs(diff) < 2f -> stringResource(R.string.stats_insights_tempo_same)
+            diff > 0 -> stringResource(R.string.stats_insights_tempo_faster, diff.roundToInt())
+            else -> stringResource(R.string.stats_insights_tempo_slower, (-diff).roundToInt())
         }
+    } else {
+        null
     }
-    val headline = "Tu écoutes à $bpm BPM en moyenne" + (comparison?.let { ", $it" } ?: "") + "."
+    val headline = if (comparison != null) {
+        stringResource(R.string.stats_insights_tempo_headline_compared, bpm, comparison)
+    } else {
+        stringResource(R.string.stats_insights_tempo_headline, bpm)
+    }
     val energyPercent = (tempo.averageEnergy * 100).roundToInt()
     val shares = TempoBand.entries.map { it to ((tempo.distribution[it] ?: 0f) * 100).roundToInt() }
-    val description = "$headline Énergie moyenne $energyPercent %. " +
-        shares.map { (band, pct) -> "${band.label()} $pct %" }.joinToString(", ") + "."
+    val bandLabels = TempoBand.entries.associateWith { it.label() }
+    val description = stringResource(
+        R.string.stats_insights_tempo_description,
+        headline,
+        energyPercent,
+        shares.joinToString(", ") { (band, pct) -> "${bandLabels[band]} $pct %" },
+    )
 
     GlassCard(
         modifier = Modifier
@@ -615,7 +656,7 @@ private fun TempoCard(tempo: Tempo?) {
             )
             Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                 Row {
-                    Text("Énergie", style = MaterialTheme.typography.labelLarge, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.stats_insights_tempo_energy), style = MaterialTheme.typography.labelLarge, color = scheme.onSurfaceVariant, modifier = Modifier.weight(1f))
                     Text("$energyPercent %", style = MaterialTheme.typography.labelLarge.merge(TabularNumbers), color = scheme.onSurface)
                 }
                 Box(
@@ -684,12 +725,11 @@ internal fun formatMinutes(minutes: Int): String {
     return if (hours > 0) String.format(Locale.FRENCH, "%d h %02d", hours, rest) else "$minutes min"
 }
 
-/** « 12 mars », « 1er avril ». */
-private fun formatDay(date: LocalDate): String {
+/** « 12 mars », « 1er avril » en français ; « March 12 » sinon. */
+private fun formatDay(date: LocalDate, locale: Locale): String {
+    if (locale.language != Locale.FRENCH.language) return DateTimeFormatter.ofPattern("MMMM d", locale).format(date)
     val day = if (date.dayOfMonth == 1) "1er" else "${date.dayOfMonth}"
-    return "$day ${date.month.getDisplayName(DateTextStyle.FULL, Locale.FRENCH)}"
+    return "$day ${date.month.getDisplayName(DateTextStyle.FULL, locale)}"
 }
 
-private fun monthName(month: YearMonth): String = month.month.getDisplayName(DateTextStyle.FULL, Locale.FRENCH)
-
-private fun plural(count: Int): String = if (count > 1) "s" else ""
+private fun monthName(month: YearMonth, locale: Locale): String = month.month.getDisplayName(DateTextStyle.FULL, locale)

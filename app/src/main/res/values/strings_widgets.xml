@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
+    <string name="widgets_action_favorite_add">Ajouter aux favoris</string>
+    <string name="widgets_action_favorite_remove">Retirer des favoris</string>
+    <string name="widgets_action_open_player">Ouvrir le lecteur</string>
+    <string name="widgets_artwork_open_player">Pochette — ouvrir le lecteur</string>
+    <string name="widgets_action_previous">Titre précédent</string>
+    <string name="widgets_action_next">Titre suivant</string>
+    <string name="widgets_action_play">Lecture</string>
+    <string name="widgets_action_pause">Pause</string>
+    <string name="widgets_shuffle_on">Lecture aléatoire activée</string>
+    <string name="widgets_shuffle_off">Lecture aléatoire désactivée</string>
+    <string name="widgets_repeat_one">Répétition du titre</string>
+    <string name="widgets_repeat_all">Répétition de la file</string>
+    <string name="widgets_repeat_off">Répétition désactivée</string>
+</resources>

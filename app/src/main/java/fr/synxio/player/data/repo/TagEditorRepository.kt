@@ -6,7 +6,10 @@ import android.content.IntentSender
 import android.media.MediaScannerConnection
 import android.os.Build
 import android.provider.MediaStore
+import androidx.annotation.StringRes
 import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.data.model.Song
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -78,6 +81,10 @@ class TagEditorRepository @Inject constructor(
         configureTagWriting()
     }
 
+    /** Texte dans la langue de l'app : les motifs d'échec sont montrés à l'utilisateur. */
+    private fun str(@StringRes id: Int, vararg args: Any): String =
+        AppLocale.localized(context).getString(id, *args)
+
     /**
      * Écrit les tags dans le fichier avec jaudiotagger, puis force MediaStore à ré-indexer.
      *
@@ -89,7 +96,7 @@ class TagEditorRepository @Inject constructor(
         // combinant) : on écrit toujours la forme composée, la seule que tout lit bien.
         val edit = rawEdit.composed()
         val source = File(song.path)
-        if (!source.exists()) return@withContext TagWriteResult.Failure("Fichier introuvable")
+        if (!source.exists()) return@withContext TagWriteResult.Failure(str(R.string.tools_tags_error_file_missing))
 
         // Copie de travail dans le cache privé de l'application.
         //
@@ -182,7 +189,7 @@ class TagEditorRepository @Inject constructor(
             when (error) {
                 is SecurityException ->
                     requestConsent(song)?.let { TagWriteResult.NeedsUserConsent(it) }
-                        ?: TagWriteResult.Failure("Accès en écriture refusé")
+                        ?: TagWriteResult.Failure(str(R.string.tools_tags_error_write_denied))
 
                 else -> {
                     Log.w(TAG, "Écriture des tags impossible", error)
@@ -191,9 +198,9 @@ class TagEditorRepository @Inject constructor(
                     }
                     TagWriteResult.Failure(
                         if (restoreFailed) {
-                            "Écriture interrompue. Copie de l'original conservée dans le cache de l'app."
+                            str(R.string.tools_tags_error_interrupted)
                         } else {
-                            error.message ?: "Écriture des tags impossible"
+                            error.message ?: str(R.string.tools_tags_error_write_failed)
                         }
                     )
                 }
@@ -214,7 +221,7 @@ class TagEditorRepository @Inject constructor(
      * Même canal que [write] : l'URI de contenu, avec le même consentement.
      */
     suspend fun restore(song: Song, backup: File): TagWriteResult = withContext(Dispatchers.IO) {
-        if (!backup.exists()) return@withContext TagWriteResult.Failure("Sauvegarde introuvable")
+        if (!backup.exists()) return@withContext TagWriteResult.Failure(str(R.string.tools_tags_error_backup_missing))
         runCatching {
             writeThroughUri(song, backup) {}
             rescan(song.path)
@@ -222,10 +229,10 @@ class TagEditorRepository @Inject constructor(
         }.getOrElse { error ->
             if (error is SecurityException) {
                 requestConsent(song)?.let { TagWriteResult.NeedsUserConsent(it) }
-                    ?: TagWriteResult.Failure("Accès en écriture refusé")
+                    ?: TagWriteResult.Failure(str(R.string.tools_tags_error_write_denied))
             } else {
                 Log.w(TAG, "Restauration impossible", error)
-                TagWriteResult.Failure(error.message ?: "Restauration impossible")
+                TagWriteResult.Failure(error.message ?: str(R.string.tools_tags_error_restore_failed))
             }
         }
     }
@@ -233,7 +240,7 @@ class TagEditorRepository @Inject constructor(
     /** Remplace le contenu de [song] par [file] via son URI, et vérifie la taille écrite. */
     private fun writeThroughUri(song: Song, file: File, onTruncated: () -> Unit) {
         val pfd = context.contentResolver.openFileDescriptor(song.uri, "rwt")
-            ?: error("Flux d'écriture indisponible")
+            ?: error(str(R.string.tools_error_write_stream))
         pfd.use {
             onTruncated()
             java.io.FileOutputStream(it.fileDescriptor).use { output ->
@@ -242,7 +249,7 @@ class TagEditorRepository @Inject constructor(
             }
             val written = it.statSize
             check(written < 0 || written == file.length()) {
-                "Écriture incomplète ($written / ${file.length()} octets)"
+                str(R.string.tools_tags_error_incomplete, written, file.length())
             }
         }
     }

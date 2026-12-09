@@ -26,7 +26,7 @@ class PulseRingBuffer(private val capacity: Int = 8192) {
     /** Remplit [out] avec les `out.size` derniers échantillons, zéros devant si trop tôt. */
     fun readLast(out: FloatArray) {
         val n = out.size
-        require(n <= capacity) { "lecture de $n échantillons, tampon de $capacity" }
+        require(n <= capacity) { "read of $n samples, buffer of $capacity" }
         val total = written
         val available = minOf(total, n.toLong()).toInt()
         val lead = n - available

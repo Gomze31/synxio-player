@@ -104,7 +104,7 @@ class SynxioWidget : GlanceAppWidget() {
                         Slot {
                             WidgetIconButton(
                                 iconRes = if (s.favorite) R.drawable.ic_widget_favorite else R.drawable.ic_widget_favorite_border,
-                                description = if (s.favorite) "Retirer des favoris" else "Ajouter aux favoris",
+                                description = widgetString(if (s.favorite) R.string.widgets_action_favorite_remove else R.string.widgets_action_favorite_add),
                                 action = commandAction(PlayerCommandAction.FAVORITE),
                                 tint = if (s.favorite) palette.accent else palette.textVariant,
                                 size = buttonSize,
@@ -113,12 +113,12 @@ class SynxioWidget : GlanceAppWidget() {
                         }
                     }
                     Slot {
-                        WidgetIconButton(R.drawable.ic_widget_previous, "Titre précédent",
+                        WidgetIconButton(R.drawable.ic_widget_previous, widgetString(R.string.widgets_action_previous),
                             mediaKeyAction(KeyEvent.KEYCODE_MEDIA_PREVIOUS), palette.text, size = buttonSize, iconSize = 26.dp)
                     }
                     Slot { PlayPauseButton(s.isPlaying, palette, playSize) }
                     Slot {
-                        WidgetIconButton(R.drawable.ic_widget_next, "Titre suivant",
+                        WidgetIconButton(R.drawable.ic_widget_next, widgetString(R.string.widgets_action_next),
                             mediaKeyAction(KeyEvent.KEYCODE_MEDIA_NEXT), palette.text, size = buttonSize, iconSize = 26.dp)
                     }
                 }
@@ -144,7 +144,7 @@ class SynxioWidget : GlanceAppWidget() {
             }
             Spacer(GlanceModifier.width(4.dp))
             PlayPauseButton(s.isPlaying, palette, 42.dp)
-            WidgetIconButton(R.drawable.ic_widget_next, "Titre suivant",
+            WidgetIconButton(R.drawable.ic_widget_next, widgetString(R.string.widgets_action_next),
                 mediaKeyAction(KeyEvent.KEYCODE_MEDIA_NEXT), palette.text, size = 44.dp, iconSize = 24.dp)
         }
     }

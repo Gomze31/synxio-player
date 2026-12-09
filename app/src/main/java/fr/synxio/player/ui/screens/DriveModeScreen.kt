@@ -1,5 +1,7 @@
 package fr.synxio.player.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -192,14 +194,14 @@ private fun DriveModeContent(viewModel: AppViewModel, onExit: () -> Unit) {
                 colors = synxioTopBarColors(),
                 title = {
                     Column {
-                        Text("MODE VOITURE", style = EyebrowTextStyle, color = scheme.primary)
-                        Text("En route", style = MaterialTheme.typography.headlineSmall, color = scheme.onSurface)
+                        Text(stringResource(R.string.player_drive_eyebrow), style = EyebrowTextStyle, color = scheme.primary)
+                        Text(stringResource(R.string.player_drive_title), style = MaterialTheme.typography.headlineSmall, color = scheme.onSurface)
                     }
                 },
                 navigationIcon = {
                     DriveRoundButton(
                         icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                        description = "Quitter le mode voiture",
+                        description = stringResource(R.string.player_drive_exit),
                         onClick = onExit,
                         size = DriveExitButton,
                         iconSize = 36.dp,
@@ -213,8 +215,8 @@ private fun DriveModeContent(viewModel: AppViewModel, onExit: () -> Unit) {
         val current = song
         if (current == null) {
             EmptyState(
-                title = "Aucune lecture en cours",
-                subtitle = "Lance un titre depuis ta bibliothèque, puis reviens ici.",
+                title = stringResource(R.string.player_drive_empty_title),
+                subtitle = stringResource(R.string.player_drive_empty_subtitle),
                 icon = Icons.Rounded.DirectionsCar,
                 modifier = Modifier.padding(padding),
             )
@@ -346,7 +348,7 @@ private fun DriveModeContent(viewModel: AppViewModel, onExit: () -> Unit) {
                 ) {
                     DriveRoundButton(
                         icon = Icons.Rounded.SkipPrevious,
-                        description = "Titre précédent",
+                        description = stringResource(R.string.mini_player_previous),
                         onClick = { haptics.tap(); viewModel.previous() },
                     )
 
@@ -359,7 +361,7 @@ private fun DriveModeContent(viewModel: AppViewModel, onExit: () -> Unit) {
 
                     DriveRoundButton(
                         icon = Icons.Rounded.SkipNext,
-                        description = "Titre suivant",
+                        description = stringResource(R.string.mini_player_next),
                         onClick = { haptics.tap(); viewModel.next() },
                     )
                 }
@@ -376,7 +378,7 @@ private fun DriveModeContent(viewModel: AppViewModel, onExit: () -> Unit) {
                 ) {
                     DriveRoundButton(
                         icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                        description = if (isFavorite) "Retirer des favoris" else "Ajouter aux favoris",
+                        description = stringResource(if (isFavorite) R.string.favorite_action_remove else R.string.favorite_action_add),
                         onClick = { haptics.tap(); viewModel.toggleFavorite(current) },
                         size = DriveExitButton,
                         iconSize = 36.dp,
@@ -384,7 +386,7 @@ private fun DriveModeContent(viewModel: AppViewModel, onExit: () -> Unit) {
                     )
                     DriveRoundButton(
                         icon = Icons.Rounded.Shuffle,
-                        description = if (shuffle) "Désactiver l'aléatoire" else "Activer l'aléatoire",
+                        description = stringResource(if (shuffle) R.string.player_shuffle_disable else R.string.player_shuffle_enable),
                         onClick = { haptics.tap(); viewModel.toggleShuffle() },
                         size = DriveExitButton,
                         iconSize = 36.dp,
@@ -392,7 +394,7 @@ private fun DriveModeContent(viewModel: AppViewModel, onExit: () -> Unit) {
                     )
                     DriveRoundButton(
                         icon = Icons.Rounded.Mic,
-                        description = "Parler à l'Assistant",
+                        description = stringResource(R.string.player_drive_assistant),
                         onClick = {
                             haptics.tap()
                             // L'Assistant revient par la session média (« joue … sur Synxio »).
@@ -407,7 +409,7 @@ private fun DriveModeContent(viewModel: AppViewModel, onExit: () -> Unit) {
                 DriveUpNext(playerState, onSkipTo = { haptics.tap(); viewModel.skipToQueueIndex(it) })
                 Spacer(Modifier.height(Space.lg))
                 Text(
-                    "Glisse sur l'écran pour changer de titre",
+                    stringResource(R.string.player_drive_swipe_hint),
                     style = MaterialTheme.typography.bodyLarge,
                     color = scheme.onSurface.copy(alpha = 0.78f),
                     textAlign = TextAlign.Center,
@@ -426,7 +428,7 @@ private fun DriveUpNext(playerState: State<PlayerUiState>, onSkipTo: (Int) -> Un
     }
     if (next.isEmpty()) return
     Column(Modifier.fillMaxWidth()) {
-        Text("ENSUITE", style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.player_up_next_eyebrow), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.height(Space.sm))
         for (index in next) {
             val song = state.queue.getOrNull(index) ?: continue
@@ -458,12 +460,13 @@ private fun DriveUpNext(playerState: State<PlayerUiState>, onSkipTo: (Int) -> Un
 private fun DriveProgress(position: State<PlayerPosition>) {
     val brand = SynxioTheme.colors.brandBrushHorizontal
     val track = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
+    val progressDescription = stringResource(R.string.player_drive_progress)
     Box(
         Modifier
             .fillMaxWidth()
             .height(8.dp)
             .clip(SynxioShape.pill)
-            .semantics { contentDescription = "Progression du titre" }
+            .semantics { contentDescription = progressDescription }
             .drawBehind {
                 val f = position.value.progress
                 val r = CornerRadius(size.height / 2f)

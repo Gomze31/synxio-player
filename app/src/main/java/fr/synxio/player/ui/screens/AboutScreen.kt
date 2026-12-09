@@ -57,6 +57,9 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.ui.text.fileSize
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -103,10 +106,11 @@ fun AboutScreen(
     val context = LocalContext.current
     var confirmExport by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
+    val exportTitle = stringResource(R.string.onboarding_about_export_title)
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(exportTitle) {
         diagnosticsViewModel.shareIntents.collect { intent ->
-            runCatching { context.startActivity(Intent.createChooser(intent, "Exporter le diagnostic")) }
+            runCatching { context.startActivity(Intent.createChooser(intent, exportTitle)) }
                 .onFailure { diagnosticsViewModel.reportShareFailure(it) }
         }
     }
@@ -115,12 +119,17 @@ fun AboutScreen(
         AlertDialog(
             onDismissRequest = { confirmExport = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            title = { Text("Exporter le diagnostic") },
-            text = { Text("Le journal peut contenir des noms de fichiers musicaux et de dossiers. Partage-le seulement avec quelqu'un de confiance.") },
+            title = { Text(exportTitle) },
+            text = { Text(stringResource(R.string.onboarding_about_export_message)) },
             confirmButton = {
-                BrandButton(text = "Exporter", onClick = { confirmExport = false; diagnosticsViewModel.export() })
+                BrandButton(
+                    text = stringResource(R.string.onboarding_about_export_action),
+                    onClick = { confirmExport = false; diagnosticsViewModel.export() },
+                )
             },
-            dismissButton = { TextButton(onClick = { confirmExport = false }) { Text("Annuler") } },
+            dismissButton = {
+                TextButton(onClick = { confirmExport = false }) { Text(stringResource(R.string.common_action_cancel)) }
+            },
         )
     }
 
@@ -128,12 +137,17 @@ fun AboutScreen(
         AlertDialog(
             onDismissRequest = { confirmClear = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            title = { Text("Effacer le diagnostic") },
-            text = { Text("Journal et rapports de crash seront supprimés.") },
+            title = { Text(stringResource(R.string.onboarding_about_clear_title)) },
+            text = { Text(stringResource(R.string.onboarding_about_clear_message)) },
             confirmButton = {
-                BrandButton(text = "Effacer", onClick = { confirmClear = false; diagnosticsViewModel.clear() })
+                BrandButton(
+                    text = stringResource(R.string.onboarding_about_clear_action),
+                    onClick = { confirmClear = false; diagnosticsViewModel.clear() },
+                )
             },
-            dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Annuler") } },
+            dismissButton = {
+                TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.common_action_cancel)) }
+            },
         )
     }
     Scaffold(
@@ -146,7 +160,7 @@ fun AboutScreen(
                 title = {},
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.onboarding_action_back))
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -166,7 +180,7 @@ fun AboutScreen(
 
             Spacer(Modifier.height(Space.xxl))
 
-            AboutGroupTitle("L'essentiel", Modifier.enterCascade(1, key = "about-t1"))
+            AboutGroupTitle(stringResource(R.string.onboarding_about_group_essentials), Modifier.enterCascade(1, key = "about-t1"))
             GlassCard(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -176,21 +190,21 @@ fun AboutScreen(
                 Column {
                     AboutLine(
                         icon = Icons.Rounded.Lock,
-                        title = "Tes données restent chez toi",
-                        text = "Bibliothèque, playlists, favoris et statistiques sont stockés uniquement sur ton appareil.",
+                        title = stringResource(R.string.onboarding_about_privacy_title),
+                        text = stringResource(R.string.onboarding_about_privacy_text),
                     )
                     AboutDivider()
                     AboutLine(
                         icon = Icons.Rounded.Code,
-                        title = "Projet open source",
-                        text = "Développé en Kotlin avec Jetpack Compose.",
+                        title = stringResource(R.string.onboarding_about_open_source_title),
+                        text = stringResource(R.string.onboarding_about_open_source_text),
                     )
                 }
             }
 
             Spacer(Modifier.height(Space.xl))
 
-            AboutGroupTitle("Liens", Modifier.enterCascade(3, key = "about-t2"))
+            AboutGroupTitle(stringResource(R.string.onboarding_about_group_links), Modifier.enterCascade(3, key = "about-t2"))
             GlassCard(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -201,23 +215,23 @@ fun AboutScreen(
                     if (repo.isNotBlank()) {
                         AboutLine(
                             icon = Icons.Rounded.Code,
-                            title = "Code source",
+                            title = stringResource(R.string.onboarding_about_source_title),
                             text = "github.com/$repo",
                             onClick = { runCatching { uriHandler.openUri("https://github.com/$repo") } },
                         )
                         AboutDivider()
                         AboutLine(
                             icon = Icons.Rounded.NewReleases,
-                            title = "Notes de version",
-                            text = "Ce qui a changé, version après version",
+                            title = stringResource(R.string.onboarding_about_release_notes_title),
+                            text = stringResource(R.string.onboarding_about_release_notes_text),
                             onClick = { runCatching { uriHandler.openUri("https://github.com/$repo/releases") } },
                         )
                         AboutDivider()
                     }
                     AboutLine(
                         icon = Icons.Rounded.Lyrics,
-                        title = "Paroles synchronisées",
-                        text = "Fournies par LRCLIB, base libre et communautaire",
+                        title = stringResource(R.string.onboarding_about_lyrics_title),
+                        text = stringResource(R.string.onboarding_about_lyrics_text),
                         onClick = { runCatching { uriHandler.openUri("https://lrclib.net") } },
                     )
                 }
@@ -225,7 +239,7 @@ fun AboutScreen(
 
             Spacer(Modifier.height(Space.xl))
 
-            AboutGroupTitle("Diagnostic", Modifier.enterCascade(5, key = "about-t3"))
+            AboutGroupTitle(stringResource(R.string.onboarding_about_group_diagnostics), Modifier.enterCascade(5, key = "about-t3"))
             GlassCard(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -233,28 +247,28 @@ fun AboutScreen(
                 contentPadding = Space.xs,
             ) {
                 Column {
-                    val crashes = when (diagnostic.crashCount) {
-                        0 -> "aucun rapport de crash"
-                        1 -> "1 rapport de crash"
-                        else -> "${diagnostic.crashCount} rapports de crash"
+                    val crashes = if (diagnostic.crashCount == 0) {
+                        stringResource(R.string.onboarding_about_crashes_none)
+                    } else {
+                        pluralStringResource(R.plurals.onboarding_about_crashes_count, diagnostic.crashCount, diagnostic.crashCount)
                     }
                     AboutLine(
                         icon = Icons.Rounded.BugReport,
-                        title = "Journal local",
-                        text = "${diagnostic.logBytes / 1024} Ko, $crashes. Rien n'est envoyé automatiquement.",
+                        title = stringResource(R.string.onboarding_about_log_title),
+                        text = stringResource(R.string.onboarding_about_log_text, fileSize(diagnostic.logBytes), crashes),
                     )
                     AboutDivider()
                     AboutLine(
                         icon = Icons.Rounded.Share,
-                        title = "Exporter",
-                        text = "Partager le journal et les rapports en texte",
+                        title = stringResource(R.string.onboarding_about_export_action),
+                        text = stringResource(R.string.onboarding_about_export_row_text),
                         onClick = { confirmExport = true },
                     )
                     AboutDivider()
                     AboutLine(
                         icon = Icons.Rounded.DeleteSweep,
-                        title = "Effacer",
-                        text = "Supprimer journal et rapports",
+                        title = stringResource(R.string.onboarding_about_clear_action),
+                        text = stringResource(R.string.onboarding_about_clear_row_text),
                         onClick = { confirmClear = true },
                     )
                 }
@@ -309,7 +323,7 @@ private fun AboutHero(modifier: Modifier = Modifier) {
 
         Spacer(Modifier.height(Space.lg))
         Text(
-            "LECTEUR DE MUSIQUE LOCAL",
+            stringResource(R.string.onboarding_about_hero_eyebrow),
             style = EyebrowTextStyle,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -322,7 +336,7 @@ private fun AboutHero(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(Space.md))
         Text(
-            "Version ${BuildConfig.VERSION_NAME}",
+            stringResource(R.string.onboarding_about_version, BuildConfig.VERSION_NAME),
             style = MaterialTheme.typography.labelLarge.merge(TabularNumbers),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
@@ -332,7 +346,7 @@ private fun AboutHero(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(Space.lg))
         Text(
-            "Ta musique, sur ton téléphone, sans compte ni publicité.",
+            stringResource(R.string.onboarding_about_tagline),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -373,6 +387,7 @@ private fun AboutLine(
     onClick: (() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val openLabel = stringResource(R.string.onboarding_about_open)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -382,7 +397,7 @@ private fun AboutLine(
                 if (onClick != null) {
                     Modifier
                         .pressBounce(0.98f)
-                        .clickable(role = Role.Button, onClickLabel = "Ouvrir", onClick = onClick)
+                        .clickable(role = Role.Button, onClickLabel = openLabel, onClick = onClick)
                 } else Modifier
             )
             .padding(horizontal = Space.md, vertical = Space.md),

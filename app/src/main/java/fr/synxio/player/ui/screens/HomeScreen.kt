@@ -55,8 +55,11 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fr.synxio.player.core.util.asLongDuration
-import fr.synxio.player.core.util.pluralSongs
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
+import fr.synxio.player.ui.text.longDuration
+import fr.synxio.player.ui.text.songsCount
 import fr.synxio.player.data.model.BookProgress
 import fr.synxio.player.data.model.DailyMixKind
 import fr.synxio.player.data.model.Insights
@@ -166,10 +169,10 @@ fun HomeScreen(
 
     if (library.isEmpty) {
         EmptyState(
-            title = "Aucune musique trouvée",
-            subtitle = "Ajoute des fichiers audio sur ton appareil (dossier Musique ou Téléchargements), puis relance un scan.",
+            title = stringResource(R.string.home_empty_title),
+            subtitle = stringResource(R.string.home_empty_subtitle),
             icon = Icons.Rounded.LibraryMusic,
-            actionLabel = "Relancer le scan",
+            actionLabel = stringResource(R.string.home_action_rescan),
             onAction = { viewModel.rescan() },
             modifier = modifier,
         )
@@ -229,7 +232,7 @@ fun HomeScreen(
                 // La puce ouvre l'écran des ajouts récents au lieu de lancer la lecture :
                 // « qu'est-ce qui est arrivé ? » est une question, pas une commande.
                 onRecent = onSeeRecents,
-                insightsLabel = insights?.let(::insightsChipLabel),
+                insightsLabel = insights?.let { insightsChipLabel(it) },
                 onInsights = onOpenInsights,
                 modifier = Modifier.enterCascade(quickIndex, "home-quick"),
             )
@@ -259,8 +262,8 @@ fun HomeScreen(
             val (path, progress, chapters) = resumeBook
             item(key = "book", contentType = "book") {
                 HomeSection(
-                    title = "Reprendre ce livre",
-                    eyebrow = "Livre audio",
+                    title = stringResource(R.string.home_book_title),
+                    eyebrow = stringResource(R.string.home_label_audiobook),
                     modifier = Modifier.enterCascade(index, "home-book"),
                 ) {
                     ResumeBookCard(
@@ -282,8 +285,8 @@ fun HomeScreen(
             val index = order++
             item(key = "s-resume", contentType = "songSection") {
                 HomeSection(
-                    title = "Reprendre l'écoute",
-                    eyebrow = "Ton historique",
+                    title = stringResource(R.string.home_resume_title),
+                    eyebrow = stringResource(R.string.home_resume_eyebrow),
                     modifier = Modifier.enterCascade(index, "home-resume"),
                 ) {
                     SongCarousel(
@@ -300,9 +303,9 @@ fun HomeScreen(
             val index = order++
             item(key = "s-added", contentType = "songSection") {
                 HomeSection(
-                    title = "Ajoutés récemment",
-                    eyebrow = "Arrivés sur l'appareil",
-                    actionLabel = "Tout voir",
+                    title = stringResource(R.string.home_added_title),
+                    eyebrow = stringResource(R.string.home_added_eyebrow),
+                    actionLabel = stringResource(R.string.home_action_see_all),
                     onAction = onSeeRecents,
                     modifier = Modifier.enterCascade(index, "home-added"),
                 ) {
@@ -320,8 +323,8 @@ fun HomeScreen(
             val index = order++
             item(key = "s-top", contentType = "songSection") {
                 HomeSection(
-                    title = "Les plus écoutés",
-                    eyebrow = "Tes classiques",
+                    title = stringResource(R.string.home_top_title),
+                    eyebrow = stringResource(R.string.home_top_eyebrow),
                     modifier = Modifier.enterCascade(index, "home-top"),
                 ) {
                     SongCarousel(
@@ -339,8 +342,8 @@ fun HomeScreen(
             val index = order++
             item(key = "s-mixes", contentType = "smartSection") {
                 HomeSection(
-                    title = "Tes mixs du jour",
-                    eyebrow = "Renouvelés chaque matin",
+                    title = stringResource(R.string.home_mixes_title),
+                    eyebrow = stringResource(R.string.home_mixes_eyebrow),
                     modifier = Modifier.enterCascade(index, "home-mixes"),
                 ) {
                     LazyRow(
@@ -352,7 +355,7 @@ fun HomeScreen(
                                 title = mix.title.resolve(),
                                 subtitle = mix.subtitle.resolve(),
                                 artworkUris = mix.artworkUris,
-                                onClickLabel = "Lancer le mix",
+                                onClickLabel = stringResource(R.string.home_mixes_play),
                                 // Un mix est fait pour être écouté tel quel : le toucher
                                 // le lance, dans l'ordre composé.
                                 onClick = { viewModel.play(mix.songs) },
@@ -373,8 +376,8 @@ fun HomeScreen(
             val index = order++
             item(key = "s-flow", contentType = "smartSection") {
                 HomeSection(
-                    title = "Flow",
-                    eyebrow = "Ta musique en mouvement",
+                    title = stringResource(R.string.home_flow_title),
+                    eyebrow = stringResource(R.string.home_flow_eyebrow),
                     modifier = Modifier.enterCascade(index, "home-flow"),
                 ) {
                     LazyRow(
@@ -387,7 +390,7 @@ fun HomeScreen(
                                     title = flowMix.title.resolve(),
                                     subtitle = flowMix.subtitle.resolve(),
                                     artworkUris = flowMix.artworkUris,
-                                    onClickLabel = "Lancer le Flow du jour",
+                                    onClickLabel = stringResource(R.string.home_flow_play),
                                     onClick = { viewModel.play(flowMix.songs) },
                                     modifier = Modifier
                                         .animateItem()
@@ -399,9 +402,9 @@ fun HomeScreen(
                             item(key = "run") {
                                 FlowActionCard(
                                     icon = Icons.Rounded.DirectionsRun,
-                                    title = "Course",
-                                    subtitle = "La musique suit tes pas.",
-                                    onClickLabel = "Ouvrir la course au tempo",
+                                    title = stringResource(R.string.home_run_title),
+                                    subtitle = stringResource(R.string.home_run_subtitle),
+                                    onClickLabel = stringResource(R.string.home_run_open),
                                     onClick = runCard,
                                     modifier = Modifier
                                         .animateItem()
@@ -413,9 +416,9 @@ fun HomeScreen(
                             item(key = "describe") {
                                 FlowActionCard(
                                     icon = Icons.Rounded.AutoAwesome,
-                                    title = "Décris ta playlist",
-                                    subtitle = "Une phrase en français, une playlist.",
-                                    onClickLabel = "Décrire une playlist",
+                                    title = stringResource(R.string.home_describe_title),
+                                    subtitle = stringResource(R.string.home_describe_subtitle),
+                                    onClickLabel = stringResource(R.string.home_describe_open),
                                     onClick = onDescribePlaylist,
                                     modifier = Modifier
                                         .animateItem()
@@ -432,8 +435,8 @@ fun HomeScreen(
             val index = order++
             item(key = "s-memories", contentType = "smartSection") {
                 HomeSection(
-                    title = "Souvenirs",
-                    eyebrow = "L'app se souvient avec toi",
+                    title = stringResource(R.string.home_memories_title),
+                    eyebrow = stringResource(R.string.home_memories_eyebrow),
                     modifier = Modifier.enterCascade(index, "home-memories"),
                 ) {
                     LazyRow(
@@ -446,7 +449,7 @@ fun HomeScreen(
                                 title = memory.title.resolve(),
                                 subtitle = memory.subtitle.resolve(),
                                 artworkUris = memory.artworkUris,
-                                onClickLabel = "Écouter",
+                                onClickLabel = stringResource(R.string.home_memories_play),
                                 onClick = { viewModel.play(memory.songs) },
                                 // Appui long : la carte devient une playlist, nommée comme elle.
                                 onLongClick = { viewModel.createPlaylist(memory.title.resolve(context), memory.songs) },
@@ -464,8 +467,8 @@ fun HomeScreen(
             val index = order++
             item(key = "s-smart", contentType = "smartSection") {
                 HomeSection(
-                    title = "Pour toi",
-                    eyebrow = "Playlists intelligentes",
+                    title = stringResource(R.string.home_section_for_you),
+                    eyebrow = stringResource(R.string.home_smart_eyebrow),
                     modifier = Modifier.enterCascade(index, "home-smart"),
                 ) {
                     LazyRow(
@@ -493,9 +496,9 @@ fun HomeScreen(
             val index = order++
             item(key = "s-albums", contentType = "albumSection") {
                 HomeSection(
-                    title = "Albums",
-                    eyebrow = "Ta bibliothèque",
-                    actionLabel = "Tout voir",
+                    title = stringResource(R.string.enum_librarytab_albums),
+                    eyebrow = stringResource(R.string.home_eyebrow_your_library),
+                    actionLabel = stringResource(R.string.home_action_see_all),
                     onAction = onSeeAll,
                     modifier = Modifier.enterCascade(index, "home-albums"),
                 ) {
@@ -524,9 +527,9 @@ fun HomeScreen(
             val index = order++
             item(key = "s-artists", contentType = "artistSection") {
                 HomeSection(
-                    title = "Artistes",
-                    eyebrow = "Ceux que tu écoutes",
-                    actionLabel = "Tout voir",
+                    title = stringResource(R.string.enum_librarytab_artists),
+                    eyebrow = stringResource(R.string.home_artists_eyebrow),
+                    actionLabel = stringResource(R.string.home_action_see_all),
                     onAction = onSeeAll,
                     modifier = Modifier.enterCascade(index, "home-artists"),
                 ) {
@@ -553,18 +556,18 @@ fun HomeScreen(
 private fun GreetingHeader(songCount: Int, totalDurationMs: Long, modifier: Modifier = Modifier) {
     // Calculée une fois par entrée sur l'écran : inutile de relire l'horloge à chaque
     // recomposition.
-    val (greeting, title) = remember {
+    val (greetingRes, titleRes) = remember {
         when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
-            in 5..11 -> "Bonjour" to "Une matinée en musique"
-            in 12..17 -> "Bon après-midi" to "De quoi tenir l'après-midi"
-            in 18..22 -> "Bonsoir" to "Ce soir, on écoute quoi ?"
-            else -> "Bonne nuit" to "Pour les heures calmes"
+            in 5..11 -> R.string.home_greeting_morning to R.string.home_greeting_morning_title
+            in 12..17 -> R.string.home_greeting_afternoon to R.string.home_greeting_afternoon_title
+            in 18..22 -> R.string.home_greeting_evening to R.string.home_greeting_evening_title
+            else -> R.string.home_greeting_night to R.string.home_greeting_night_title
         }
     }
     ScreenHeader(
-        title = title,
-        eyebrow = greeting,
-        subtitle = "${songCount.pluralSongs()} · ${totalDurationMs.asLongDuration()} de musique",
+        title = stringResource(titleRes),
+        eyebrow = stringResource(greetingRes),
+        subtitle = stringResource(R.string.home_header_subtitle, songsCount(songCount), longDuration(totalDurationMs)),
         modifier = modifier.padding(top = Space.sm),
     )
 }
@@ -604,14 +607,19 @@ private fun QuickActions(
         }
         if (canShuffle) {
             item(key = "shuffle") {
-                LumenChip(label = "Tout mélanger", selected = false, onClick = onShuffleAll, icon = Icons.Rounded.Shuffle)
+                LumenChip(
+                    label = stringResource(R.string.home_chip_shuffle_all),
+                    selected = false,
+                    onClick = onShuffleAll,
+                    icon = Icons.Rounded.Shuffle,
+                )
             }
         }
         // Sans favori, la puce ne lancerait rien : elle est retirée plutôt que laissée muette.
         if (favoriteCount > 0) {
             item(key = "favorites") {
                 LumenChip(
-                    label = "Favoris · $favoriteCount",
+                    label = stringResource(R.string.home_chip_favorites, favoriteCount),
                     selected = false,
                     onClick = onFavorites,
                     icon = Icons.Rounded.Favorite,
@@ -620,7 +628,12 @@ private fun QuickActions(
             }
         }
         item(key = "recent") {
-            LumenChip(label = "Ajouts récents", selected = false, onClick = onRecent, icon = Icons.Rounded.NewReleases)
+            LumenChip(
+                label = stringResource(R.string.home_chip_recent),
+                selected = false,
+                onClick = onRecent,
+                icon = Icons.Rounded.NewReleases,
+            )
         }
     }
 }
@@ -629,12 +642,14 @@ private fun QuickActions(
  * Libellé de la puce Insights : la série puis la semaine, réduit à ce qui existe
  * (« 3 h 20 cette semaine » sans série ; « Insights » sans écoute du tout).
  */
+@Composable
 private fun insightsChipLabel(insights: Insights): String {
-    val parts = buildList {
-        val streak = insights.streak.current
-        if (streak > 0) add("$streak jour${if (streak > 1) "s" else ""} d'affilée")
-        if (insights.weekMinutes > 0) add("${formatMinutes(insights.weekMinutes)} cette semaine")
-    }
+    val streak = insights.streak.current
+    val streakPart = if (streak > 0) pluralStringResource(R.plurals.home_insights_streak, streak, streak) else null
+    val weekPart = if (insights.weekMinutes > 0) {
+        stringResource(R.string.home_insights_week, formatMinutes(insights.weekMinutes))
+    } else null
+    val parts = listOfNotNull(streakPart, weekPart)
     return if (parts.isEmpty()) "Insights" else parts.joinToString(" · ")
 }
 
@@ -667,7 +682,7 @@ private fun ResumeBookCard(
             .glass(SynxioShape.card, strength = 0.45f)
             .then(
                 if (onOpen != null) {
-                    Modifier.clickable(onClickLabel = "Ouvrir le livre", role = Role.Button, onClick = onOpen)
+                    Modifier.clickable(onClickLabel = stringResource(R.string.home_book_open), role = Role.Button, onClick = onOpen)
                 } else Modifier
             )
             .padding(Space.md),
@@ -723,11 +738,14 @@ private fun HeroCard(
         label = "heroTint",
     )
     val haloAlpha = if (isDarkSurface) 0.34f else 0.20f
-    val eyebrow = when {
-        !isCurrent -> "Reprendre l'écoute"
-        isPlaying -> "En lecture"
-        else -> "En pause"
-    }
+    val eyebrow = stringResource(
+        when {
+            !isCurrent -> R.string.home_resume_title
+            isPlaying -> R.string.home_now_playing
+            else -> R.string.common_state_paused
+        }
+    )
+    val openLabel = stringResource(if (isCurrent) R.string.mini_player_open else R.string.home_action_resume)
 
     Box(
         modifier
@@ -747,7 +765,7 @@ private fun HeroCard(
             }
             .clickable(
                 role = Role.Button,
-                onClickLabel = if (isCurrent) "Ouvrir le lecteur" else "Reprendre",
+                onClickLabel = openLabel,
                 onClick = onOpen,
             )
             .padding(Space.lg),
@@ -759,7 +777,7 @@ private fun HeroCard(
                     .size(HeroArtSize)
                     .glowShadow(SynxioShape.artworkLg, tint, elevation = 24.dp),
                 shape = SynxioShape.artworkLg,
-                contentDescription = "Pochette de ${song.title}",
+                contentDescription = stringResource(R.string.home_artwork_of, song.title),
             )
             Spacer(Modifier.width(Space.lg))
             Column(Modifier.weight(1f)) {
@@ -795,7 +813,7 @@ private fun HeroCard(
                     // Le geste principal de l'écran : le bouton lecture signature.
                     BrandPlayButton(isPlaying = isPlaying, onClick = onPlayPause, size = 52.dp)
                 } else {
-                    BrandButton(text = "Reprendre", onClick = onPlayPause, icon = Icons.Rounded.PlayArrow)
+                    BrandButton(text = stringResource(R.string.home_action_resume), onClick = onPlayPause, icon = Icons.Rounded.PlayArrow)
                 }
             }
         }
@@ -860,14 +878,15 @@ private fun SongCard(
 ) {
     val scheme = MaterialTheme.colorScheme
     val colors = SynxioTheme.colors
+    val playingState = stringResource(if (isPlaying) R.string.common_state_playing else R.string.common_state_paused)
     Column(
         modifier = modifier
             .pressBounce()
             .width(SongCardWidth)
             .clip(SynxioShape.artworkMd)
-            .clickable(onClickLabel = "Lire", role = Role.Button, onClick = onClick)
+            .clickable(onClickLabel = stringResource(R.string.common_action_play), role = Role.Button, onClick = onClick)
             .semantics {
-                if (isCurrent) stateDescription = if (isPlaying) "En cours de lecture" else "En pause"
+                if (isCurrent) stateDescription = playingState
             }
             // Sans cette marge, l'arrondi du clip rognait le bas du nom de l'artiste.
             .padding(bottom = Space.sm),
@@ -945,10 +964,10 @@ private fun SmartPlaylistCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) = MosaicCard(
-    title = playlist.title,
-    subtitle = playlist.songCount.pluralSongs(),
+    title = playlist.title.resolve(),
+    subtitle = songsCount(playlist.songCount),
     artworkUris = playlist.artworkUris,
-    onClickLabel = "Ouvrir la playlist",
+    onClickLabel = stringResource(R.string.lists_open_playlist),
     onClick = onClick,
     modifier = modifier,
 )
@@ -1008,6 +1027,7 @@ private fun MosaicCard(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
 ) {
+    val saveAsPlaylistLabel = stringResource(R.string.home_save_as_playlist)
     Column(
         modifier = modifier
             .pressBounce()
@@ -1016,7 +1036,7 @@ private fun MosaicCard(
             .combinedClickable(
                 onClickLabel = onClickLabel,
                 role = Role.Button,
-                onLongClickLabel = onLongClick?.let { "Enregistrer en playlist" },
+                onLongClickLabel = onLongClick?.let { saveAsPlaylistLabel },
                 onLongClick = onLongClick,
                 onClick = onClick,
             )
@@ -1052,10 +1072,11 @@ private fun MosaicCard(
  */
 @Composable
 private fun HomeSkeleton(modifier: Modifier = Modifier) {
+    val loadingDescription = stringResource(R.string.home_loading)
     Column(
         modifier = modifier
             .fillMaxSize()
-            .semantics { contentDescription = "Chargement de ta bibliothèque" }
+            .semantics { contentDescription = loadingDescription }
             .padding(vertical = Space.xl),
     ) {
         Column(Modifier.padding(horizontal = Space.gutter)) {

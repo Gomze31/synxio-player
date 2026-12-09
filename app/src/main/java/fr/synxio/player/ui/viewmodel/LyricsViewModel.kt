@@ -1,9 +1,11 @@
 package fr.synxio.player.ui.viewmodel
 
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.synxio.player.R
 import fr.synxio.player.core.prefs.SettingsRepository
 import fr.synxio.player.data.db.LyricsOffsetDao
 import fr.synxio.player.data.db.LyricsOffsetEntity
@@ -33,7 +35,7 @@ data class LyricsUiState(
     val outcome: LyricsOutcome = LyricsOutcome.FOUND,
     val targetLanguage: String? = null,
     /** Explication d'une traduction demandée qui n'a pas abouti. */
-    val translationNote: String? = null,
+    @StringRes val translationNoteRes: Int? = null,
 ) {
     /**
      * Message affiché quand il n'y a rien à montrer.
@@ -41,33 +43,22 @@ data class LyricsUiState(
      * Chaque cas oriente vers une action différente : activer un réglage, corriger les
      * tags, ou changer de réseau. Un texte unique les enverrait tous au même endroit.
      */
-    val emptyMessage: String
+    @get:StringRes
+    val emptyMessageRes: Int
         get() = when (outcome) {
-            LyricsOutcome.ONLINE_DISABLED ->
-                "Aucun fichier .lrc à côté du morceau, et aucune parole dans ses tags.\n\n" +
-                    "Active « Chercher les paroles en ligne » dans les réglages pour " +
-                    "interroger LRCLIB."
-
-            LyricsOutcome.NOT_FOUND ->
-                "LRCLIB ne connaît pas ce morceau.\n\n" +
-                    "Ses tags sont peut-être trop approximatifs pour le retrouver : " +
-                    "« Réparer les tags » dans les réglages améliore souvent la recherche."
-
-            LyricsOutcome.UNREACHABLE ->
-                "LRCLIB est injoignable depuis ce réseau.\n\n" +
-                    "Certains réseaux d'entreprise ou d'école filtrent le domaine. " +
-                    "Réessaie en données mobiles."
-
-            LyricsOutcome.FOUND ->
-                "Aucune parole trouvée pour ce titre."
+            LyricsOutcome.ONLINE_DISABLED -> R.string.player_lyrics_empty_online_disabled
+            LyricsOutcome.NOT_FOUND -> R.string.player_lyrics_empty_not_found
+            LyricsOutcome.UNREACHABLE -> R.string.player_lyrics_empty_unreachable
+            LyricsOutcome.FOUND -> R.string.player_lyrics_empty_default
         }
 
     /** Position à laquelle interroger les paroles, décalage appliqué. */
     fun adjustedPosition(positionMs: Long): Long = positionMs + offsetMs
 
-    val offsetLabel: String
+    /** Décalage lisible ; `null` quand les paroles sont synchronisées (libellé fourni par l'UI). */
+    val offsetLabel: String?
         get() = when {
-            offsetMs == 0L -> "synchro"
+            offsetMs == 0L -> null
             offsetMs > 0 -> "+%.1f s".format(offsetMs / 1000f)
             else -> "%.1f s".format(offsetMs / 1000f)
         }
@@ -150,7 +141,7 @@ class LyricsViewModel @Inject constructor(
         if (currentOriginal.lines.isEmpty()) return
 
         translateJob?.cancel()
-        _state.value = _state.value.copy(isTranslating = true, targetLanguage = targetLang, translationNote = null)
+        _state.value = _state.value.copy(isTranslating = true, targetLanguage = targetLang, translationNoteRes = null)
 
         translateJob = viewModelScope.launch {
             val result = translationRepository.translateLyrics(
@@ -172,10 +163,10 @@ class LyricsViewModel @Inject constructor(
                     isTranslating = false,
                     lyrics = currentOriginal,
                     targetLanguage = null,
-                    translationNote = when {
+                    translationNoteRes = when {
                         silent -> null
-                        error is AlreadyInTargetLanguage -> "Les paroles sont déjà dans cette langue."
-                        else -> "Traduction indisponible pour l'instant."
+                        error is AlreadyInTargetLanguage -> R.string.player_lyrics_translation_same_language
+                        else -> R.string.player_lyrics_translation_unavailable
                     },
                 )
             }
@@ -188,7 +179,7 @@ class LyricsViewModel @Inject constructor(
             lyrics = _state.value.originalLyrics,
             isTranslating = false,
             targetLanguage = null,
-            translationNote = null,
+            translationNoteRes = null,
         )
     }
 

@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared player actions -->
+    <string name="player_action_add_anyway">Add anyway</string>
+    <string name="player_action_apply">Apply</string>
+    <string name="player_action_back">Back</string>
+    <string name="player_action_export">Export</string>
+    <string name="player_action_flow">Flow</string>
+    <string name="player_action_later">Later</string>
+    <string name="player_action_open">Open</string>
+    <string name="player_action_open_settings">Open settings</string>
+    <string name="player_action_refresh">Refresh</string>
+    <string name="player_action_reset">Reset</string>
+    <string name="player_state_on_f">on</string>
+    <string name="player_state_off_f">off</string>
+    <string name="player_nothing_playing">Nothing playing</string>
+    <string name="player_up_next_eyebrow">UP NEXT</string>
+
+    <!-- Full-screen player -->
+    <string name="player_np_open_album">Open album</string>
+    <string name="player_np_open_artist">Open artist</string>
+    <string name="player_np_flow_reason">Why this song: %s</string>
+    <string name="player_np_collapse">Collapse player</string>
+    <string name="player_np_eyebrow">NOW PLAYING</string>
+    <string name="player_np_eyebrow_position">NOW PLAYING · %s</string>
+    <string name="player_np_more_options">More options</string>
+    <string name="player_np_chip_lyrics">Lyrics</string>
+    <string name="player_np_chip_queue">Queue</string>
+    <string name="player_np_chip_queue_count">Queue · %d</string>
+    <string name="player_np_chip_timer">Timer</string>
+    <string name="player_output_switch">Change audio output</string>
+    <string name="player_output_playing_on">Playing on %s</string>
+    <string name="player_output_battery_spoken">, battery %d%%</string>
+    <string name="player_seek_description">Position in the song</string>
+    <string name="player_seek_state">%1$s of %2$s</string>
+    <string name="player_seek_show_total">Show total duration</string>
+    <string name="player_seek_show_remaining">Show time remaining</string>
+    <string name="player_shuffle_label">Shuffle</string>
+    <string name="player_shuffle_enable">Turn shuffle on</string>
+    <string name="player_shuffle_disable">Turn shuffle off</string>
+    <string name="player_repeat_label">Repeat</string>
+    <string name="player_repeat_state_all">whole queue</string>
+    <string name="player_repeat_state_one">current song</string>
+    <string name="player_book_show_chapters">View chapters</string>
+    <string name="player_book_previous_chapter">Previous chapter</string>
+    <string name="player_book_chapter_list">Chapter list</string>
+    <string name="player_book_next_chapter">Next chapter</string>
+    <string name="player_book_add_bookmark">Add bookmark</string>
+
+    <!-- Lyrics -->
+    <string name="player_lyrics_empty_default">No lyrics found for this song.</string>
+    <string name="player_lyrics_empty_online_disabled">No .lrc file next to the song, and no lyrics in its tags.\n\nTurn on “Look up lyrics online” in settings to query LRCLIB.</string>
+    <string name="player_lyrics_empty_not_found">LRCLIB doesn\'t know this song.\n\nIts tags may be too rough to find it: “Repair tags” in settings often improves the search.</string>
+    <string name="player_lyrics_empty_unreachable">LRCLIB can\'t be reached from this network.\n\nSome work or school networks block the domain. Try again on mobile data.</string>
+    <string name="player_lyrics_translation_same_language">The lyrics are already in this language.</string>
+    <string name="player_lyrics_translation_unavailable">Translation unavailable right now.</string>
+    <string name="player_lyrics_translating">Translating…</string>
+    <string name="player_lyrics_original">Original version</string>
+    <string name="player_lyrics_translate">Translate to English</string>
+    <string name="player_lyrics_offset_synced">in sync</string>
+    <string name="player_lyrics_offset_reset">Reset offset</string>
+    <string name="player_lyrics_nudge_back">−0.5 s</string>
+    <string name="player_lyrics_nudge_forward">+0.5 s</string>
+    <string name="player_lyrics_play_from_line">Play from this line</string>
+
+    <!-- Queue -->
+    <string name="player_queue_eyebrow">UP NEXT</string>
+    <string name="player_queue_title">Queue</string>
+    <string name="player_queue_clear">Clear</string>
+    <string name="player_queue_flow_arc">Flow · %s</string>
+    <string name="player_queue_flow_active">Sequenced by tempo and key</string>
+    <string name="player_queue_flow_hint">Sequence by tempo and key. Long press: the arc.</string>
+    <string name="player_queue_flow_restore">Restore</string>
+    <string name="player_queue_empty_title">The queue is empty</string>
+    <string name="player_queue_empty_subtitle">Add songs from their “More” menu.</string>
+    <string name="player_queue_move_item">Move %s</string>
+    <string name="player_queue_item_options">Options for %s</string>
+    <string name="player_queue_remove_item">Remove from queue</string>
+    <string name="player_queue_default_name">Queue from %s</string>
+    <string name="player_queue_save_title">Save queue</string>
+    <string name="player_queue_save_name">Playlist name</string>
+
+    <!-- Sleep timer -->
+    <string name="player_sleep_title">Sleep timer</string>
+    <string name="player_sleep_intro">The volume fades out over the 60 seconds before playback stops.</string>
+    <string name="player_sleep_intro_adaptive">The duration you pick is the maximum: playback can stop earlier, as soon as you fall asleep.</string>
+    <string name="player_sleep_stops_in">Stops in %s</string>
+    <string name="player_sleep_suffix_track">(at the end of the song)</string>
+    <string name="player_sleep_suffix_adaptive">(adaptive)</string>
+    <string name="player_sleep_cancel">Cancel timer</string>
+    <string name="player_sleep_finish_track">Finish the current song</string>
+    <string name="player_sleep_adaptive_title">Adaptive sleep</string>
+    <string name="player_sleep_adaptive_subtitle">20-minute fade, pauses when the phone stops moving with the screen off, shake to extend</string>
+    <string name="player_sleep_chapter_end">End of chapter</string>
+    <string name="player_sleep_chapter_in">in %s</string>
+    <string name="player_sleep_start">Start</string>
+
+    <!-- Speed and pitch -->
+    <string name="player_speed_title">Speed and pitch</string>
+    <string name="player_speed_show_memorised">Speed saved for “%s”; music keeps its own.</string>
+    <string name="player_speed_value">Speed: %s×</string>
+    <string name="player_speed_link_pitch">Link pitch to speed</string>
+    <string name="player_speed_pitch_value">Pitch: %s×</string>
+
+    <!-- Player menu -->
+    <string name="player_menu_speed">Speed</string>
+    <string name="player_menu_karaoke">Karaoke</string>
+    <string name="player_menu_ab_loop">A-B loop</string>
+    <string name="player_menu_car">Car</string>
+    <string name="player_menu_share_card">Share a card</string>
+    <string name="player_menu_set_ringtone">Set as ringtone</string>
+    <string name="player_menu_trim">Trim track</string>
+    <string name="player_menu_delete_file">Delete file</string>
+    <string name="player_ringtone_permission">To set a ringtone, allow Synxio to modify system settings.</string>
+
+    <!-- Equalizer -->
+    <string name="player_eq_title">Equalizer</string>
+    <string name="player_eq_unavailable_title">Equalizer unavailable</string>
+    <string name="player_eq_unavailable_subtitle">Start a song first: audio effects are only created once the playback session is open. Some devices don\'t expose a system equalizer.</string>
+    <string name="player_eq_enable">Turn on the equalizer</string>
+    <plurals name="player_eq_bands_detected">
+        <item quantity="one">%d band detected on this device</item>
+        <item quantity="other">%d bands detected on this device</item>
+    </plurals>
+    <string name="player_eq_curve_eyebrow">Curve</string>
+    <string name="player_eq_bands_title">Bands</string>
+    <string name="player_eq_reset_flat">Reset to flat</string>
+    <string name="player_eq_band_description">Band %s</string>
+    <string name="player_eq_device_eyebrow">Connected headphones</string>
+    <string name="player_eq_profile_remembered">Saved profile: %s — applied automatically</string>
+    <string name="player_eq_profile_none">No saved profile for these headphones</string>
+    <string name="player_eq_profile_remember">Save current profile</string>
+    <string name="player_eq_profile_choose">Pick a listening profile to be able to save it.</string>
+    <string name="player_eq_profile_forget">Forget</string>
+    <string name="player_eq_profiles_eyebrow">Profiles</string>
+    <string name="player_eq_profiles_title">Listening profiles</string>
+    <string name="player_eq_presets_eyebrow">Device</string>
+    <string name="player_eq_presets_title">Manufacturer presets</string>
+    <string name="player_eq_effects_eyebrow">Space</string>
+    <string name="player_eq_effects_title">Effects</string>
+    <string name="player_eq_bass_boost">Bass boost</string>
+    <string name="player_eq_virtualizer">Spatialization</string>
+    <string name="player_eq_reverb">Reverb (room → hall)</string>
+    <string name="player_eq_reverb_none">None</string>
+    <string name="player_eq_loudness">Volume gain</string>
+
+    <!-- Tempo run -->
+    <string name="player_run_eyebrow">TEMPO RUN</string>
+    <string name="player_run_title">To the beat of your steps</string>
+    <string name="player_run_back">Back, the run keeps going</string>
+    <string name="player_run_no_sensor_long">No step counter on this device: pick your cadence below.</string>
+    <string name="player_run_stop">Stop</string>
+    <string name="player_run_cadence_eyebrow">CADENCE</string>
+    <string name="player_run_cadence_spoken">%d steps per minute</string>
+    <string name="player_run_cadence_unknown">Cadence unknown</string>
+    <string name="player_run_cadence_unit">steps / min</string>
+    <string name="player_run_hint_denied">Step counter not allowed</string>
+    <string name="player_run_hint_no_sensor">No step counter</string>
+    <string name="player_run_hint_start">Walk or run for a few seconds…</string>
+    <string name="player_run_hint_stable">Steady cadence</string>
+    <string name="player_run_hint_settling">Settling in…</string>
+    <string name="player_run_permission_title">Count your steps</string>
+    <string name="player_run_permission_body">Synxio reads the phone\'s step counter to follow your cadence: no location, nothing is recorded. Without this permission, set your cadence by hand.</string>
+    <string name="player_run_permission_denied">Permission denied: turn on “Physical activity” in the app\'s settings.</string>
+    <string name="player_run_permission_allow">Allow</string>
+    <string name="player_run_target_eyebrow">TARGET</string>
+    <string name="player_run_bpm">%d BPM</string>
+    <string name="player_run_bpm_unknown">Unknown BPM</string>
+    <string name="player_run_target_waiting">waiting</string>
+    <string name="player_run_target_locked">Locked: the music holds this tempo</string>
+    <string name="player_run_target_choose">Pick a cadence below</string>
+    <string name="player_run_target_following">Follows your cadence when it\'s steady</string>
+    <string name="player_run_target_pending">Will lock onto your cadence once it\'s steady</string>
+    <string name="player_run_lock_eyebrow">LOCK AT</string>
+    <string name="player_run_my_cadence">My cadence (%d)</string>
+    <string name="player_run_now_eyebrow">NOW PLAYING</string>
+    <string name="player_run_now_empty">Nothing playing: the run will start a song as soon as a target is known.</string>
+    <string name="player_run_next_pending">As soon as the target is known.</string>
+    <string name="player_run_next_no_match">No song at this tempo in your analyzed library: the queue carries on as usual.</string>
+    <string name="player_run_next_searching">Looking for a song…</string>
+
+    <!-- Car mode -->
+    <string name="player_drive_eyebrow">CAR MODE</string>
+    <string name="player_drive_title">On the road</string>
+    <string name="player_drive_exit">Exit car mode</string>
+    <string name="player_drive_empty_title">Nothing playing</string>
+    <string name="player_drive_empty_subtitle">Start a song from your library, then come back here.</string>
+    <string name="player_drive_assistant">Talk to Assistant</string>
+    <string name="player_drive_swipe_hint">Swipe across the screen to change song</string>
+    <string name="player_drive_progress">Song progress</string>
+
+    <!-- Synxio Party -->
+    <string name="player_party_eyebrow">PARTY</string>
+    <string name="player_party_headline">Your music, on every phone</string>
+    <string name="player_party_intro">Share what\'s playing with your friends on the same Wi-Fi network, with no app to install on their side.</string>
+    <string name="player_party_enable">Turn on Synxio Party</string>
+    <string name="player_party_off_title">Party mode is off</string>
+    <string name="player_party_off_subtitle">Turn it on above to get a QR code to share.</string>
+    <string name="player_party_link_copied">Link copied</string>
+    <string name="player_party_copy_link">Copy link</string>
+    <string name="player_party_no_browser">No browser to open the link</string>
+    <string name="player_party_status_off">Server stopped</string>
+    <string name="player_party_status_starting">Starting server…</string>
+    <string name="player_party_status_live">Live on Wi-Fi</string>
+    <string name="player_party_starting_hint">Starting the local server… A Wi-Fi connection is required.</string>
+    <string name="player_party_scan">Scan this QR code to join</string>
+    <string name="player_party_qr_description">QR code for the Synxio Party session</string>
+    <string name="player_party_or_share">or share this address:</string>
+
+    <!-- Alarms -->
+    <string name="player_alarms_title">Alarms</string>
+    <string name="player_alarms_new">New alarm</string>
+    <string name="player_alarms_edit">Edit alarm</string>
+    <string name="player_alarms_empty_title">No alarms</string>
+    <string name="player_alarms_empty_subtitle">Wake up to your favorites, your daily mix or a playlist, with a volume that rises gently.</string>
+    <string name="player_alarms_rings">Rings %s</string>
+    <string name="player_alarms_source_playlist">Playlist “%s”</string>
+    <string name="player_alarms_days">Days</string>
+    <string name="player_alarms_no_day">No day selected: the alarm will ring only once.</string>
+    <string name="player_alarms_music">Music</string>
+    <string name="player_alarms_ramp">Volume fade-in</string>
+    <string name="player_alarms_ramp_none">Full volume from the start</string>
+    <string name="player_alarms_ramp_seconds">The volume rises gently for %d s</string>
+    <string name="player_alarms_try">Try it</string>
+    <string name="player_alarm_msg_set">Alarm set: %s</string>
+    <string name="player_alarm_msg_try_now">The alarm will ring in one minute</string>
+    <string name="player_alarm_until_days">in %1$d d %2$d h</string>
+    <string name="player_alarm_until_hours">in %1$d h %2$s min</string>
+    <string name="player_alarm_until_minutes">in %d min</string>
+
+    <!-- Messages (snackbars) -->
+    <string name="player_msg_bookmark_added">Bookmark added at %s</string>
+    <string name="player_msg_bookmark_file_missing">This bookmark\'s file is no longer in the book.</string>
+    <string name="player_msg_marked_played">“%s” marked as played</string>
+    <string name="player_msg_marked_unplayed">“%s” marked as unplayed</string>
+    <string name="player_msg_radio_not_enough_data">Not enough data to build this radio.</string>
+    <string name="player_msg_radio_not_analysed">This song hasn\'t been analyzed yet</string>
+    <string name="player_msg_radio_no_neighbours">Too few analyzed songs to find similar ones</string>
+    <plurals name="player_msg_radio_started">
+        <item quantity="one">Radio started: %d similar song</item>
+        <item quantity="other">Radio started: %d similar songs</item>
+    </plurals>
+    <string name="player_msg_playback_stopped">Playback stopped</string>
+    <string name="player_msg_crash_detected">Synxio stopped unexpectedly last time.</string>
+    <string name="player_msg_library_refreshed">Library refreshed</string>
+    <plurals name="player_msg_skipped_removed">
+        <item quantity="one">%d often-skipped song left out</item>
+        <item quantity="other">%d often-skipped songs left out</item>
+    </plurals>
+    <string name="player_msg_loop_start_set">Loop start set — tap again to set the end</string>
+    <string name="player_msg_loop_active">Loop on</string>
+    <string name="player_msg_loop_cleared">Loop cleared</string>
+    <string name="player_msg_play_next_one">Song added to play next</string>
+    <plurals name="player_msg_play_next_count">
+        <item quantity="one">%d song added to play next</item>
+        <item quantity="other">%d songs added to play next</item>
+    </plurals>
+    <string name="player_msg_queue_added_one">Added to queue</string>
+    <plurals name="player_msg_queue_added_count">
+        <item quantity="one">%d song added to queue</item>
+        <item quantity="other">%d songs added to queue</item>
+    </plurals>
+    <string name="player_msg_queue_empty">The queue is empty</string>
+    <string name="player_msg_share_card_failed">Couldn\'t create the share card</string>
+    <string name="player_msg_rule_deleted">Rule “%s” deleted</string>
+    <string name="player_msg_favorite_added">Added to favorites</string>
+    <string name="player_msg_favorite_removed">Removed from favorites</string>
+    <string name="player_msg_sleep_chapter_end">Stopping at the end of the chapter</string>
+    <string name="player_msg_sleep_adaptive">Adaptive sleep, %d min at most</string>
+    <string name="player_msg_sleep_in">Sleep timer in %d min</string>
+    <string name="player_msg_sleep_cancelled">Timer canceled</string>
+    <string name="player_msg_playlist_created">Playlist “%s” created</string>
+    <string name="player_msg_playlist_deleted">Playlist “%s” deleted</string>
+    <string name="player_playlist_fallback_name">the playlist</string>
+    <string name="player_msg_playlist_already_one">Already in “%s”</string>
+    <string name="player_msg_playlist_already_all">All already in “%s”</string>
+    <string name="player_msg_playlist_added_one">Added to “%s”</string>
+    <plurals name="player_msg_playlist_added_count">
+        <item quantity="one">%1$d song added to “%2$s”</item>
+        <item quantity="other">%1$d songs added to “%2$s”</item>
+    </plurals>
+    <plurals name="player_msg_playlist_skipped">
+        <item quantity="one">%d already there</item>
+        <item quantity="other">%d already there</item>
+    </plurals>
+    <plurals name="player_msg_playlist_exported">
+        <item quantity="one">%d song exported</item>
+        <item quantity="other">%d songs exported</item>
+    </plurals>
+    <string name="player_msg_export_failed">Export failed: %s</string>
+    <string name="player_msg_playlist_imported">Playlist imported</string>
+    <string name="player_msg_import_failed">Import failed: %s</string>
+    <string name="player_msg_karaoke_on">Karaoke mode on</string>
+    <string name="player_msg_karaoke_off">Karaoke mode off</string>
+    <string name="player_msg_party_on">Party mode on</string>
+    <string name="player_msg_party_off">Party mode off</string>
+    <string name="player_msg_reanalyse_started">Tag and artwork analysis restarted</string>
+    <string name="player_msg_delete_cancelled">Deletion canceled</string>
+    <string name="player_msg_delete_failed">Couldn\'t delete the file</string>
+    <string name="player_msg_deleted_one">Song deleted</string>
+    <plurals name="player_msg_deleted_count">
+        <item quantity="one">%d song deleted</item>
+        <item quantity="other">%d songs deleted</item>
+    </plurals>
+    <string name="player_msg_trim_running">Trimming…</string>
+    <string name="player_msg_trim_done">Trim done: %s</string>
+    <string name="player_msg_trim_failed">Trim failed</string>
+    <string name="player_msg_download_starting">Starting download…</string>
+    <string name="player_msg_download_error">Download error: %s</string>
+    <string name="player_msg_ytdlp_updated">yt-dlp updated and verified (%s)</string>
+    <string name="player_msg_ytdlp_up_to_date">yt-dlp is already up to date</string>
+    <string name="player_msg_ytdlp_rejected">Update rejected: %s</string>
+    <string name="player_msg_ytdlp_rejected_kept">Update rejected, previous version kept: %s</string>
+
+    <!-- Summary of a manual metadata refetch -->
+    <string name="player_refetch_not_found">Song not found in the library</string>
+    <string name="player_refetch_online_unavailable">online search unavailable</string>
+    <string name="player_refetch_artwork_found">artwork found</string>
+    <string name="player_refetch_artwork_none">no artwork</string>
+    <string name="player_refetch_artist_found">artist identified</string>
+    <string name="player_refetch_artist_unknown">artist still unknown</string>
+    <string name="player_refetch_single">“%1$s”: %2$s, %3$s</string>
+    <string name="player_refetch_many">“%1$s”: %2$d/%3$d artworks, %4$d/%5$d artists</string>
+</resources>

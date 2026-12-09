@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bottom navigation and root dialogs -->
+    <string name="home_nav_home">Home</string>
+    <string name="home_nav_library">Music</string>
+    <string name="home_nav_search">Search</string>
+    <string name="home_nav_radios">Radios</string>
+    <string name="home_nav_settings">Settings</string>
+    <string name="home_share_chooser">Share</string>
+    <string name="home_update_title">Update available</string>
+    <string name="home_update_message">Version %1$s is available!\n\n%2$s</string>
+    <string name="home_update_confirm">Update</string>
+    <string name="home_update_later">Later</string>
+    <string name="home_update_downloading_title">Downloading…</string>
+    <string name="home_update_downloading_message">Downloading the update.</string>
+    <!-- Detail routes hosted by the root -->
+    <string name="home_detail_genre">Genre</string>
+    <string name="home_detail_folder">Folder</string>
+    <string name="home_label_audiobook">Audiobook</string>
+    <string name="home_detail_book_fallback">Book</string>
+    <string name="home_book_mark_unplayed">Mark book as unplayed</string>
+    <string name="home_book_mark_played">Mark book as played</string>
+    <string name="home_smart_fallback_title">Selection</string>
+    <string name="home_smart_fallback_subtitle">Automatic selection</string>
+    <string name="home_section_for_you">For you</string>
+    <string name="home_rule_fallback_title">Rule</string>
+    <string name="home_rule_playlist">Rule-based playlist</string>
+    <string name="home_rule_options">Rule options</string>
+    <string name="home_rule_delete_title">Delete rule</string>
+    <string name="home_rule_delete_message">Delete “%1$s”? This can\'t be undone.</string>
+    <!-- Shared actions -->
+    <string name="home_action_resume">Resume</string>
+    <string name="home_action_edit">Edit</string>
+    <string name="home_action_rescan">Rescan</string>
+    <string name="home_action_see_all">See all</string>
+    <string name="home_action_collapse">Show less</string>
+    <string name="home_action_back">Back</string>
+    <string name="home_action_play_all">Play all</string>
+    <!-- Home screen -->
+    <string name="home_empty_title">No music found</string>
+    <string name="home_empty_subtitle">Add audio files to your device (Music or Downloads folder), then rescan.</string>
+    <string name="home_loading">Loading your library</string>
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_morning_title">A morning of music</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_afternoon_title">Fuel for the afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_greeting_evening_title">What are we playing tonight?</string>
+    <string name="home_greeting_night">Good night</string>
+    <string name="home_greeting_night_title">For the quiet hours</string>
+    <string name="home_header_subtitle">%1$s · %2$s of music</string>
+    <string name="home_chip_shuffle_all">Shuffle all</string>
+    <string name="home_chip_favorites">Favorites · %1$d</string>
+    <string name="home_chip_recent">Recently added</string>
+    <plurals name="home_insights_streak">
+        <item quantity="one">%d day in a row</item>
+        <item quantity="other">%d days in a row</item>
+    </plurals>
+    <string name="home_insights_week">%1$s this week</string>
+    <string name="home_book_title">Pick up this book</string>
+    <string name="home_book_open">Open book</string>
+    <string name="home_resume_title">Keep listening</string>
+    <string name="home_resume_eyebrow">Your history</string>
+    <string name="home_now_playing">Now playing</string>
+    <string name="home_artwork_of">Cover of %1$s</string>
+    <string name="home_added_title">Recently added</string>
+    <string name="home_added_eyebrow">New on your device</string>
+    <string name="home_top_title">Most played</string>
+    <string name="home_top_eyebrow">Your classics</string>
+    <string name="home_mixes_title">Your daily mixes</string>
+    <string name="home_mixes_eyebrow">Refreshed every morning</string>
+    <string name="home_mixes_play">Play mix</string>
+    <string name="home_flow_title">Flow</string>
+    <string name="home_flow_eyebrow">Your music in motion</string>
+    <string name="home_flow_play">Play today\'s Flow</string>
+    <string name="home_run_title">Run</string>
+    <string name="home_run_subtitle">Music follows your steps.</string>
+    <string name="home_run_open">Open tempo run</string>
+    <string name="home_describe_title">Describe your playlist</string>
+    <string name="home_describe_subtitle">Describe it in French, get a playlist.</string>
+    <string name="home_describe_open">Describe a playlist</string>
+    <string name="home_memories_title">Memories</string>
+    <string name="home_memories_eyebrow">The app remembers with you</string>
+    <string name="home_memories_play">Listen</string>
+    <string name="home_smart_eyebrow">Smart playlists</string>
+    <string name="home_eyebrow_your_library">Your library</string>
+    <string name="home_artists_eyebrow">The ones you listen to</string>
+    <string name="home_save_as_playlist">Save as playlist</string>
+    <!-- Search (the describe example stays French: the parser grammar is French) -->
+    <string name="home_search_title">Search</string>
+    <string name="home_search_describe_title">Describe your playlist…</string>
+    <string name="home_search_describe_example">« Une heure de rock calme des années 90 »</string>
+    <string name="home_search_filter_all">All</string>
+    <string name="home_search_download">Download from YouTube</string>
+    <string name="home_search_none_title">No results</string>
+    <string name="home_search_none_subtitle">Nothing matches “%1$s” in your library. You can look it up on YouTube and download it.</string>
+    <plurals name="home_search_artists_count">
+        <item quantity="one">%d artist</item>
+        <item quantity="other">%d artists</item>
+    </plurals>
+    <plurals name="home_search_genres_count">
+        <item quantity="one">%d genre</item>
+        <item quantity="other">%d genres</item>
+    </plurals>
+    <string name="home_search_placeholder">Title, artist, album, genre…</string>
+    <string name="home_search_field_description">Search the library</string>
+    <string name="home_search_clear">Clear search</string>
+    <string name="home_search_recent_title">Recent searches</string>
+    <string name="home_search_recent_eyebrow">Jump back in</string>
+    <string name="home_search_recent_clear">Clear</string>
+    <string name="home_search_browse">Browse</string>
+    <string name="home_search_idle_title">Search your library</string>
+    <string name="home_search_idle_subtitle">Songs, artists, albums or genres. Search ignores accents and forgives typos.</string>
+    <string name="home_search_loading">Searching</string>
+    <!-- Advanced search -->
+    <string name="home_advanced_title">Advanced search</string>
+    <string name="home_advanced_placeholder">Title, artist, album…</string>
+    <string name="home_advanced_loading">Loading the library</string>
+    <string name="home_advanced_empty_title">Empty library</string>
+    <string name="home_advanced_empty_subtitle">Nothing to filter yet. Add music to your device, then rescan.</string>
+    <string name="home_advanced_none_subtitle">Nothing matches “%1$s”. Check the spelling or try a shorter word.</string>
+    <string name="home_advanced_count_all">Whole library · %1$s</string>
+    <string name="home_advanced_count_matches">Matches · %1$s</string>
+</resources>

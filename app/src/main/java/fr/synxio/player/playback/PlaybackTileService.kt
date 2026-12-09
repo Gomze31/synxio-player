@@ -106,16 +106,17 @@ class PlaybackTileService : TileService() {
         val c = controller
         val playing = c?.isPlaying == true
         val title = c?.mediaMetadata?.title?.toString()?.takeIf { it.isNotBlank() }
+        val localized = fr.synxio.player.core.util.AppLocale.localized(this)
         tile.state = if (playing) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.label = getString(R.string.app_name)
         tile.icon = Icon.createWithResource(this, R.drawable.ic_stat_music)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            tile.subtitle = title ?: if (playing) "Lecture" else "En pause"
+            tile.subtitle = title
+                ?: localized.getString(if (playing) R.string.playback_tile_state_playing else R.string.common_state_paused)
         }
-        tile.contentDescription = buildString {
-            append(if (playing) "Mettre en pause" else "Lancer la lecture")
-            title?.let { append(" : ").append(it) }
-        }
+        val action = localized.getString(if (playing) R.string.common_action_pause else R.string.playback_action_start_playback)
+        tile.contentDescription =
+            if (title == null) action else localized.getString(R.string.playback_tile_description_with_title, action, title)
         tile.updateTile()
     }
 }

@@ -47,8 +47,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fr.synxio.player.core.util.pluralSongs
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import fr.synxio.player.data.model.Song
+import fr.synxio.player.ui.text.songsCount
 import fr.synxio.player.ui.components.BrandButton
 import fr.synxio.player.ui.components.EmptyState
 import fr.synxio.player.ui.components.GlassButton
@@ -125,10 +127,10 @@ fun AdvancedSearchScreen(
         topBar = {
             LargeTopAppBar(
                 colors = synxioTopBarColors(),
-                title = { Text("Recherche avancée", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(stringResource(R.string.home_advanced_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.home_action_back))
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -152,9 +154,10 @@ fun AdvancedSearchScreen(
                     focusManager.clearFocus()
                 },
                 focusRequester = focusRequester,
-                placeholder = "Titre, artiste, album…",
+                placeholder = stringResource(R.string.home_advanced_placeholder),
             )
 
+            val loadingDescription = stringResource(R.string.home_advanced_loading)
             AnimatedContent(
                 targetState = pane,
                 modifier = Modifier.weight(1f),
@@ -169,19 +172,19 @@ fun AdvancedSearchScreen(
                         Modifier
                             .fillMaxSize()
                             .padding(horizontal = Space.sm, vertical = Space.md)
-                            .semantics { contentDescription = "Chargement de la bibliothèque" },
+                            .semantics { contentDescription = loadingDescription },
                     ) { repeat(8) { SkeletonSongRow() } }
 
                     AdvancedPane.EMPTY_LIBRARY -> EmptyState(
-                        title = "Bibliothèque vide",
-                        subtitle = "Aucun morceau à filtrer pour l'instant. Ajoute de la musique sur ton appareil puis relance un scan.",
-                        actionLabel = "Relancer le scan",
+                        title = stringResource(R.string.home_advanced_empty_title),
+                        subtitle = stringResource(R.string.home_advanced_empty_subtitle),
+                        actionLabel = stringResource(R.string.home_action_rescan),
                         onAction = { viewModel.rescan() },
                     )
 
                     AdvancedPane.NONE -> EmptyState(
-                        title = "Aucun résultat",
-                        subtitle = "Rien ne correspond à « $query ». Vérifie l'orthographe ou essaie un mot plus court.",
+                        title = stringResource(R.string.home_search_none_title),
+                        subtitle = stringResource(R.string.home_advanced_none_subtitle, query),
                         icon = Icons.Rounded.SearchOff,
                     )
 
@@ -258,7 +261,10 @@ private fun ResultSummary(
 ) {
     Column(modifier.padding(horizontal = Space.md, vertical = Space.sm)) {
         Text(
-            text = ((if (isWholeLibrary) "Toute la bibliothèque · " else "Correspondances · ") + count.pluralSongs()).uppercase(),
+            text = stringResource(
+                if (isWholeLibrary) R.string.home_advanced_count_all else R.string.home_advanced_count_matches,
+                songsCount(count),
+            ).uppercase(),
             style = EyebrowTextStyle.merge(fr.synxio.player.ui.theme.TabularNumbers),
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
@@ -271,8 +277,8 @@ private fun ResultSummary(
             horizontalArrangement = Arrangement.spacedBy(Space.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BrandButton(text = "Tout lire", onClick = onPlayAll, icon = Icons.Rounded.PlayArrow)
-            GlassButton(text = "Aléatoire", onClick = onShuffle, icon = Icons.Rounded.Shuffle)
+            BrandButton(text = stringResource(R.string.home_action_play_all), onClick = onPlayAll, icon = Icons.Rounded.PlayArrow)
+            GlassButton(text = stringResource(R.string.folders_shuffle), onClick = onShuffle, icon = Icons.Rounded.Shuffle)
         }
     }
 }

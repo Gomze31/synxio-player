@@ -8,6 +8,8 @@ import android.util.Log
 import androidx.core.content.FileProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.BuildConfig
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -60,9 +62,13 @@ class UpdateRepository @Inject constructor(
 
     val isConfigured: Boolean get() = BuildConfig.UPDATE_REPO.isNotBlank()
 
+    /** Lit la ressource dans la langue de l'app au moment de l'appel. */
+    private fun string(@androidx.annotation.StringRes id: Int): String =
+        AppLocale.localized(context).getString(id)
+
     /** Interroge la dernière version publiée et la compare à celle installée. */
     suspend fun check(): UpdateCheck = withContext(Dispatchers.IO) {
-        if (!isConfigured) return@withContext UpdateCheck.Failed("Aucun dépôt de mises à jour configuré")
+        if (!isConfigured) return@withContext UpdateCheck.Failed(string(R.string.update_not_configured))
 
         val url = "https://api.github.com/repos/${BuildConfig.UPDATE_REPO}/releases/latest"
         val body = runCatching {
@@ -80,11 +86,11 @@ class UpdateRepository @Inject constructor(
             }
         }.getOrElse {
             Log.w(TAG, "Vérification impossible", it)
-            return@withContext UpdateCheck.Failed("Serveur injoignable")
+            return@withContext UpdateCheck.Failed(string(R.string.update_server_unreachable))
         } ?: return@withContext UpdateCheck.UpToDate
 
         val release = parseRelease(body)
-            ?: return@withContext UpdateCheck.Failed("Publication sans fichier APK")
+            ?: return@withContext UpdateCheck.Failed(string(R.string.update_no_apk))
 
         if (isNewer(release.versionName, BuildConfig.VERSION_NAME)) {
             UpdateCheck.Available(release)
@@ -177,7 +183,7 @@ class UpdateRepository @Inject constructor(
                     }
                 }
 
-                check(partial.renameTo(target)) { "Impossible de finaliser le téléchargement" }
+                check(partial.renameTo(target)) { "Could not finalize the download" }
                 target
             }
         }

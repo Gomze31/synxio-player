@@ -1,5 +1,8 @@
 package fr.synxio.player.ui.screens
 
+import fr.synxio.player.ui.text.resolve
+import fr.synxio.player.core.util.AppLocale
+import fr.synxio.player.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -106,10 +109,10 @@ fun AlarmsScreen(onBack: () -> Unit) {
         topBar = {
             LargeTopAppBar(
                 colors = synxioTopBarColors(),
-                title = { Text("Réveils", maxLines = 1) },
+                title = { Text(stringResource(R.string.player_alarms_title), maxLines = 1) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.player_action_back))
                     }
                 },
                 scrollBehavior = scrollBehavior,
@@ -123,15 +126,14 @@ fun AlarmsScreen(onBack: () -> Unit) {
                     .padding(Space.lg),
                 contentAlignment = Alignment.Center,
             ) {
-                BrandButton(text = "Nouveau réveil", onClick = { editing = NEW_ALARM }, icon = Icons.Rounded.Add)
+                BrandButton(text = stringResource(R.string.player_alarms_new), onClick = { editing = NEW_ALARM }, icon = Icons.Rounded.Add)
             }
         },
     ) { padding ->
         if (alarms.isEmpty()) {
             EmptyState(
-                title = "Aucun réveil",
-                subtitle = "Réveille-toi avec tes favoris, ton mix du jour ou une playlist, " +
-                    "avec un volume qui monte doucement.",
+                title = stringResource(R.string.player_alarms_empty_title),
+                subtitle = stringResource(R.string.player_alarms_empty_subtitle),
                 icon = Icons.Rounded.Alarm,
                 modifier = Modifier.padding(padding),
             )
@@ -201,7 +203,7 @@ private fun AlarmCard(
                     color = scheme.onSurface.copy(alpha = dim),
                 )
                 Text(
-                    AlarmSchedule.daysLabel(alarm.days),
+                    AlarmSchedule.daysText(alarm.days, AppLocale.current()).resolve(),
                     style = MaterialTheme.typography.titleSmall,
                     color = scheme.primary.copy(alpha = dim),
                 )
@@ -214,7 +216,7 @@ private fun AlarmCard(
                 )
                 if (until != null) {
                     Text(
-                        "Sonne $until",
+                        stringResource(R.string.player_alarms_rings, until),
                         style = MaterialTheme.typography.bodySmall,
                         color = scheme.onSurfaceVariant,
                     )
@@ -227,7 +229,7 @@ private fun AlarmCard(
 
 @Composable
 private fun sourceLabel(alarm: AlarmEntity, playlistName: String?): String =
-    if (alarm.sourceKind == AlarmSource.PLAYLIST && playlistName != null) "Playlist « $playlistName »"
+    if (alarm.sourceKind == AlarmSource.PLAYLIST && playlistName != null) stringResource(R.string.player_alarms_source_playlist, playlistName)
     else stringResource(alarm.sourceKind.labelRes)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -260,7 +262,7 @@ private fun AlarmEditorSheet(
                 .navigationBarsPadding()
                 .padding(horizontal = Space.gutter, vertical = Space.md),
         ) {
-            Text(if (isNew) "Nouveau réveil" else "Modifier le réveil", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(if (isNew) R.string.player_alarms_new else R.string.player_alarms_edit), style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(Space.lg))
             // Le cadran plutôt que la saisie au clavier : TimeInput ouvrait le clavier
             // d'office, qui masquait la moitié de la feuille.
@@ -268,25 +270,25 @@ private fun AlarmEditorSheet(
                 TimePicker(state = time)
             }
 
-            Label("Jours")
+            Label(stringResource(R.string.player_alarms_days))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
                 DayOfWeek.entries.forEach { day ->
                     val on = AlarmSchedule.has(days, day)
                     LumenChip(
-                        label = day.getDisplayName(TextStyle.SHORT, Locale.FRENCH).removeSuffix("."),
+                        label = day.getDisplayName(TextStyle.SHORT, AppLocale.current()).removeSuffix("."),
                         selected = on,
                         onClick = { days = days xor AlarmSchedule.bit(day) },
                     )
                 }
             }
             Text(
-                if (days == 0) "Aucun jour choisi : le réveil sonnera une seule fois." else AlarmSchedule.daysLabel(days),
+                if (days == 0) stringResource(R.string.player_alarms_no_day) else AlarmSchedule.daysText(days, AppLocale.current()).resolve(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = Space.xs),
             )
 
-            Label("Musique")
+            Label(stringResource(R.string.player_alarms_music))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
                 AlarmSource.entries
                     .filter { it != AlarmSource.PLAYLIST || playlists.isNotEmpty() }
@@ -314,10 +316,11 @@ private fun AlarmEditorSheet(
                 }
             }
 
-            Label("Montée du volume")
+            Label(stringResource(R.string.player_alarms_ramp))
             val seconds = ramp.roundToInt()
             Text(
-                if (seconds == 0) "Volume plein dès le début" else "Le volume monte doucement pendant $seconds s",
+                if (seconds == 0) stringResource(R.string.player_alarms_ramp_none)
+                else stringResource(R.string.player_alarms_ramp_seconds, seconds),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Slider(value = ramp, onValueChange = { ramp = it }, valueRange = 0f..120f, steps = 7)
@@ -325,12 +328,12 @@ private fun AlarmEditorSheet(
             Spacer(Modifier.height(Space.lg))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (!isNew) {
-                    TextButton(onClick = onDelete) { Text("Supprimer") }
-                    TextButton(onClick = onTry) { Text("Essayer") }
+                    TextButton(onClick = onDelete) { Text(stringResource(R.string.common_action_delete)) }
+                    TextButton(onClick = onTry) { Text(stringResource(R.string.player_alarms_try)) }
                 }
                 Spacer(Modifier.weight(1f))
                 BrandButton(
-                    text = "Enregistrer",
+                    text = stringResource(R.string.common_action_save),
                     onClick = {
                         onSave(
                             initial.copy(

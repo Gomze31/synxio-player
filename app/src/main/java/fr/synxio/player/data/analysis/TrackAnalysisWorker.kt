@@ -15,6 +15,8 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.data.db.AudioFeatureDao
 import fr.synxio.player.data.db.AudioFeatureEntity
 import fr.synxio.player.data.db.LibrarySongDao
@@ -148,23 +150,29 @@ class TrackAnalysisWorker @AssistedInject constructor(
 
     private fun foregroundInfo(done: Int, total: Int): ForegroundInfo {
         val manager = applicationContext.getSystemService(NotificationManager::class.java)
+        val localized = AppLocale.localized(applicationContext)
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Analyses", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "Niveau sonore et empreintes de la bibliothèque"
+                NotificationChannel(
+                    CHANNEL_ID, localized.getString(R.string.playback_analysis_channel_name), NotificationManager.IMPORTANCE_LOW,
+                ).apply {
+                    description = localized.getString(R.string.playback_analysis_channel_description)
                 }
             )
         }
         val cancel = WorkManager.getInstance(applicationContext).createCancelPendingIntent(id)
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_notify_sync)
-            .setContentTitle("Analyse de la bibliothèque")
-            .setContentText(if (total > 0) "$done / $total titres" else "Préparation…")
+            .setContentTitle(localized.getString(R.string.playback_analysis_notification_title))
+            .setContentText(
+                if (total > 0) localized.resources.getQuantityString(R.plurals.playback_analysis_progress, total, done, total)
+                else localized.getString(R.string.playback_analysis_preparing)
+            )
             .setProgress(total, done, total == 0)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
-            .addAction(0, "Arrêter", cancel)
+            .addAction(0, localized.getString(R.string.playback_action_stop), cancel)
             .build()
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ForegroundInfo(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)

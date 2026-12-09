@@ -41,8 +41,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fr.synxio.player.core.util.pluralSongs
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import fr.synxio.player.data.model.Song
+import fr.synxio.player.ui.text.songsCount
 import fr.synxio.player.ui.components.BrandButton
 import fr.synxio.player.ui.components.EmptyState
 import fr.synxio.player.ui.components.GlassButton
@@ -101,10 +103,10 @@ fun RecentsScreen(
         topBar = {
             LargeTopAppBar(
                 colors = synxioTopBarColors(),
-                title = { Text("Ajouts récents", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(stringResource(R.string.library_recents_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Retour")
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.library_action_back))
                     }
                 },
                 actions = {
@@ -113,7 +115,7 @@ fun RecentsScreen(
                     // inerte dans la barre n'apprend rien à personne.
                     if (ordered.isNotEmpty()) {
                         IconButton(onClick = { viewModel.shufflePlay(ordered) }) {
-                            Icon(Icons.Rounded.Shuffle, contentDescription = "Lecture aléatoire des ajouts récents")
+                            Icon(Icons.Rounded.Shuffle, contentDescription = stringResource(R.string.library_recents_shuffle_description))
                         }
                     }
                 },
@@ -121,6 +123,7 @@ fun RecentsScreen(
             )
         },
     ) { padding ->
+        val loadingDescription = stringResource(R.string.library_recents_loading)
         AnimatedContent(
             targetState = pane,
             modifier = Modifier
@@ -138,12 +141,12 @@ fun RecentsScreen(
                     Modifier
                         .fillMaxSize()
                         .padding(horizontal = Space.sm, vertical = Space.md)
-                        .semantics { contentDescription = "Chargement des ajouts récents" },
+                        .semantics { contentDescription = loadingDescription },
                 ) { repeat(8) { SkeletonSongRow() } }
 
                 RecentsPane.EMPTY -> EmptyState(
-                    title = "Rien de récent",
-                    subtitle = "Aucun morceau n'a été ajouté à ton appareil ces six derniers mois.",
+                    title = stringResource(R.string.library_recents_empty_title),
+                    subtitle = stringResource(R.string.library_recents_empty_subtitle),
                     icon = Icons.Rounded.NewReleases,
                 )
 
@@ -166,8 +169,8 @@ fun RecentsScreen(
                     buckets.forEach { (label, songs) ->
                         item(key = "header-$label", contentType = "header") {
                             SectionHeader(
-                                title = label,
-                                eyebrow = songs.size.pluralSongs(),
+                                title = stringResource(label),
+                                eyebrow = songsCount(songs.size),
                                 modifier = Modifier.animateItem(),
                             )
                         }
@@ -217,7 +220,7 @@ private fun RecentsActions(
 ) {
     Column(modifier.padding(horizontal = Space.gutter, vertical = Space.sm)) {
         Text(
-            text = "${count.pluralSongs()} en six mois",
+            text = stringResource(R.string.library_recents_count, songsCount(count)),
             style = MaterialTheme.typography.bodyMedium.merge(TabularNumbers),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -228,8 +231,8 @@ private fun RecentsActions(
             horizontalArrangement = Arrangement.spacedBy(Space.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BrandButton(text = "Lecture aléatoire", onClick = onShuffle, icon = Icons.Rounded.Shuffle)
-            GlassButton(text = "Tout lire", onClick = onPlayAll, icon = Icons.Rounded.PlayArrow)
+            BrandButton(text = stringResource(R.string.library_recents_shuffle), onClick = onShuffle, icon = Icons.Rounded.Shuffle)
+            GlassButton(text = stringResource(R.string.library_action_play_all), onClick = onPlayAll, icon = Icons.Rounded.PlayArrow)
         }
     }
 }
@@ -240,16 +243,16 @@ private fun RecentsActions(
  * On s'arrête à six mois : au-delà, « récent » ne veut plus rien dire et l'écran ferait
  * doublon avec la bibliothèque triée par date.
  */
-private fun bucketize(songs: List<Song>): List<Pair<String, List<Song>>> {
+private fun bucketize(songs: List<Song>): List<Pair<Int, List<Song>>> {
     val nowSec = System.currentTimeMillis() / 1000
     val day = 24L * 3600
 
     val ranges = listOf(
-        "Aujourd'hui" to day,
-        "Cette semaine" to 7 * day,
-        "Ce mois-ci" to 30 * day,
-        "Ces trois derniers mois" to 90 * day,
-        "Ces six derniers mois" to 180 * day,
+        R.string.library_recents_range_today to day,
+        R.string.library_recents_range_week to 7 * day,
+        R.string.library_recents_range_month to 30 * day,
+        R.string.library_recents_range_three_months to 90 * day,
+        R.string.library_recents_range_six_months to 180 * day,
     )
 
     val recent = songs

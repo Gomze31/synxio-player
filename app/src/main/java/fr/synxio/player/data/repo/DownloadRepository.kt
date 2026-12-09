@@ -10,8 +10,12 @@ import android.util.Log
 import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLException
 import com.yausername.youtubedl_android.YoutubeDLRequest
+import androidx.annotation.StringRes
 import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.synxio.player.R
 import fr.synxio.player.core.diag.Diagnostics
+import fr.synxio.player.core.util.AppLocale
+import fr.synxio.player.ui.text.ContextUiTextResolver
 import fr.synxio.player.data.repo.ytdlp.YtDlpOutdated
 import fr.synxio.player.data.repo.ytdlp.YtDlpUpdater
 import kotlinx.coroutines.Dispatchers
@@ -40,11 +44,15 @@ class DownloadRepository @Inject constructor(
     /** Jamais une commande yt-dlp pendant une mise à jour, ni l'inverse. */
     private val ytDlpLock = Mutex()
 
+    /** Texte dans la langue de l'app : ces messages finissent dans la snackbar. */
+    private fun str(@StringRes id: Int, vararg args: Any): String =
+        AppLocale.localized(context).getString(id, *args)
+
     suspend fun downloadAudio(url: String, onProgress: (Float) -> Unit): Result<String> = withContext(Dispatchers.IO) {
         // Seul un lien de vidéo YouTube validé et reconstruit en https:// atteint yt-dlp :
         // un texte commençant par « - » serait interprété comme une option de ligne de commande.
         val safeUrl = YoutubeUrls.normalizeVideo(url)
-            ?: return@withContext Result.failure(IllegalArgumentException("Lien YouTube invalide"))
+            ?: return@withContext Result.failure(IllegalArgumentException(str(R.string.tools_download_error_invalid_link)))
 
         // Throwable et non Exception : un échec d'initialisation de la bibliothèque remonte
         // en Error (ExceptionInInitializerError) et faisait planter toute l'application.
@@ -54,7 +62,7 @@ class DownloadRepository @Inject constructor(
         }.onFailure {
             Log.w(TAG, "Initialisation de yt-dlp impossible", it)
             return@withContext Result.failure(
-                IllegalStateException("Le téléchargeur n'a pas pu démarrer (${it.javaClass.simpleName})")
+                IllegalStateException(str(R.string.tools_download_error_start, it.javaClass.simpleName))
             )
         }
 
@@ -104,12 +112,12 @@ class DownloadRepository @Inject constructor(
             val mp3 = workDir.listFiles()
                 ?.filter { it.extension.equals("mp3", ignoreCase = true) }
                 ?.maxByOrNull { it.lastModified() }
-                ?: return@withContext Result.failure(Exception("Aucun fichier MP3 produit"))
+                ?: return@withContext Result.failure(Exception(str(R.string.tools_download_error_no_mp3)))
 
             retagFromTitle(mp3)
             publishToMusic(mp3)
             musicRepository.refresh()
-            Result.success("« ${mp3.nameWithoutExtension} » ajouté à ta bibliothèque")
+            Result.success(str(R.string.tools_download_done, mp3.nameWithoutExtension))
         } catch (e: Throwable) {
             // Un DownloadError est rendu tel quel : l'écran en tire l'alerte « périmé ».
             Log.w(TAG, "Téléchargement impossible", e)
@@ -146,10 +154,10 @@ class DownloadRepository @Inject constructor(
 
     /** Classe un échec de yt-dlp d'après son stderr : périmé ou autre, et le journalise. */
     private fun downloadError(stderr: String, exitCode: Int?): DownloadError {
-        val code = exitCode?.toString() ?: "non nul"
+        val code = exitCode?.toString() ?: "!= 0"
         diagnostics.log(TAG, Diagnostics.Level.W, "yt-dlp a échoué ($code) : ${stderr.takeLast(600)}")
         val reason = stderr.lineSequence().lastOrNull { it.isNotBlank() }?.take(200)
-            ?: "yt-dlp s'est arrêté (code $code)"
+            ?: str(R.string.tools_download_error_exit, code)
         return if (YtDlpOutdated.looksOutdated(stderr)) DownloadError.YtDlpOutdated(reason)
         else DownloadError.Failed(reason)
     }
@@ -177,7 +185,7 @@ class DownloadRepository @Inject constructor(
         runCatching { YoutubeDL.getInstance().init(context) }
             .onFailure {
                 diagnostics.log(TAG, Diagnostics.Level.W, "Initialisation de yt-dlp impossible avant mise à jour", it)
-                return@withContext YtDlpUpdater.Result.Rejected("yt-dlp n'a pas pu démarrer")
+                return@withContext YtDlpUpdater.Result.Rejected(str(R.string.tools_ytdlp_reason_start))
             }
         val updater = YtDlpUpdater(
             binary = ytDlpBinary(),
@@ -190,6 +198,7 @@ class DownloadRepository @Inject constructor(
             },
             installedVersion = { YoutubeDL.getInstance().version(context) },
             fetchSums = ::fetchShaSums,
+            texts = ContextUiTextResolver(context),
         )
         val result = ytDlpLock.withLock {
             val libraryPrefs = context.getSharedPreferences(LIB_PREFS, Context.MODE_PRIVATE)
@@ -250,7 +259,7 @@ class DownloadRepository @Inject constructor(
             val editor = prefs.edit()
             if (version == null) editor.remove(PREF_DLP_VERSION) else editor.putString(PREF_DLP_VERSION, version)
             if (versionName == null) editor.remove(PREF_DLP_VERSION_NAME) else editor.putString(PREF_DLP_VERSION_NAME, versionName)
-            check(editor.commit()) { "écriture des préférences refusée" }
+            check(editor.commit()) { "preferences write refused" }
         }.onFailure { diagnostics.log(TAG, Diagnostics.Level.W, "Version de yt-dlp non rétablie après refus", it) }
     }
 
@@ -297,10 +306,10 @@ class DownloadRepository @Inject constructor(
                 put(MediaStore.Audio.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MUSIC}/Synxio")
                 put(MediaStore.Audio.Media.IS_PENDING, 1)
             }
-            val uri = resolver.insert(collection, values) ?: error("Impossible de créer le fichier dans Musique")
+            val uri = resolver.insert(collection, values) ?: error(str(R.string.tools_download_error_create_file))
             try {
                 resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
-                    ?: error("Flux d'écriture indisponible")
+                    ?: error(str(R.string.tools_error_write_stream))
                 resolver.update(uri, ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }, null, null)
             } catch (e: Throwable) {
                 resolver.delete(uri, null, null)

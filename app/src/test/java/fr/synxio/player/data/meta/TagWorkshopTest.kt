@@ -71,7 +71,10 @@ class TagWorkshopTest {
                 lookup = LookupInfo(confidence = 98, byTitleOnly = true),
             )
         )!!
-        assertTrue(fix.fix(FixField.ARTIST)!!.doubt!!.contains("titre seul"))
+        assertEquals(
+            fr.synxio.player.data.model.res(fr.synxio.player.R.string.tools_repair_doubt_title_only),
+            fix.fix(FixField.ARTIST)!!.doubt,
+        )
         // Le titre recopié du nom de fichier n'apporte rien.
         assertNull(fix.fix(FixField.TITLE))
     }

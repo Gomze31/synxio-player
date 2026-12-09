@@ -11,6 +11,7 @@ import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
+import fr.synxio.player.R
 import fr.synxio.player.data.model.Song
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -42,14 +43,14 @@ object RingtoneHelper {
      */
     suspend fun setAsRingtone(context: Context, song: Song): Boolean = withContext(Dispatchers.IO) {
         if (!hasWriteSettingsPermission(context)) {
-            showToast(context, "Autorisation « Modifier les paramètres système » requise")
+            showToast(context, R.string.playback_ringtone_permission_required)
             return@withContext false
         }
 
         try {
             val file = File(song.path)
             if (!file.exists()) {
-                showToast(context, "Fichier introuvable")
+                showToast(context, R.string.playback_ringtone_file_not_found)
                 return@withContext false
             }
 
@@ -73,22 +74,22 @@ object RingtoneHelper {
                 uri
             )
 
-            showToast(context, "Sonnerie modifiée avec succès !")
+            showToast(context, R.string.playback_ringtone_success)
             true
         } catch (e: SecurityException) {
             // Autorisation retirée entre-temps, ou refus du système : échec propre.
             Log.w(TAG, "Modification de la sonnerie refusée", e)
-            showToast(context, "Autorisation refusée : impossible de modifier la sonnerie")
+            showToast(context, R.string.playback_ringtone_permission_denied)
             false
         } catch (e: Exception) {
             Log.w(TAG, "Modification de la sonnerie impossible", e)
-            showToast(context, "Erreur lors de la modification de la sonnerie")
+            showToast(context, R.string.playback_ringtone_error)
             false
         }
     }
 
-    private suspend fun showToast(context: Context, message: String) = withContext(Dispatchers.Main) {
-        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    private suspend fun showToast(context: Context, messageRes: Int) = withContext(Dispatchers.Main) {
+        Toast.makeText(context, AppLocale.localized(context).getString(messageRes), Toast.LENGTH_SHORT).show()
     }
 
     private const val TAG = "RingtoneHelper"

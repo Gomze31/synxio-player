@@ -36,6 +36,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -118,7 +120,10 @@ fun PermissionScreen(
 
         Spacer(Modifier.height(Space.xl))
         Text(
-            text = if (permanentlyDenied) "ACCÈS REFUSÉ" else "BIENVENUE",
+            text = stringResource(
+                if (permanentlyDenied) R.string.onboarding_permission_denied_eyebrow
+                else R.string.onboarding_permission_welcome_eyebrow
+            ),
             style = EyebrowTextStyle,
             color = scheme.primary,
             modifier = Modifier.enterCascade(1, key = "perm-eyebrow"),
@@ -134,7 +139,7 @@ fun PermissionScreen(
         )
         Spacer(Modifier.height(Space.sm))
         Text(
-            text = "Ta musique locale, en beau.",
+            text = stringResource(R.string.onboarding_permission_tagline),
             style = MaterialTheme.typography.titleMedium,
             color = scheme.onSurface,
             textAlign = TextAlign.Center,
@@ -142,14 +147,10 @@ fun PermissionScreen(
         )
         Spacer(Modifier.height(Space.lg))
         Text(
-            text = if (permanentlyDenied) {
-                "L'accès a été refusé. Ouvre les réglages de l'app, puis Autorisations > " +
-                    "Musique et audio, pour que Synxio puisse lire ta bibliothèque."
-            } else {
-                "Synxio a besoin d'accéder aux fichiers audio de ton appareil pour " +
-                    "construire ta bibliothèque. Elle reste sur ton téléphone : pas de " +
-                    "compte, pas de traceur, pas de publicité."
-            },
+            text = stringResource(
+                if (permanentlyDenied) R.string.onboarding_permission_denied_body
+                else R.string.onboarding_permission_body
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = scheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -169,7 +170,7 @@ fun PermissionScreen(
         ) {
             Icon(Icons.Rounded.Lock, contentDescription = null, tint = scheme.primary, modifier = Modifier.size(16.dp))
             Text(
-                "Sans compte · sans pub · hors ligne",
+                stringResource(R.string.onboarding_permission_promise),
                 style = MaterialTheme.typography.labelMedium,
                 color = scheme.onSurface,
             )
@@ -177,7 +178,10 @@ fun PermissionScreen(
 
         Spacer(Modifier.height(Space.xxl))
         BrandButton(
-            text = if (permanentlyDenied) "Ouvrir les réglages" else "Autoriser l'accès",
+            text = stringResource(
+                if (permanentlyDenied) R.string.onboarding_permission_open_settings
+                else R.string.onboarding_permission_allow
+            ),
             icon = if (permanentlyDenied) Icons.Rounded.Settings else Icons.Rounded.LibraryMusic,
             onClick = {
                 if (permanentlyDenied) {

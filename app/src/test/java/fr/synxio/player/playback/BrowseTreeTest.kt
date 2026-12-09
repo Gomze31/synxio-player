@@ -99,6 +99,10 @@ class BrowseTreeTest {
         }
     }
 
+    private fun resText(id: Int) = "res:$id"
+    private fun pluralText(id: Int, quantity: Int) = "plural:$id:$quantity"
+    private fun songsText(quantity: Int) = pluralText(R.plurals.common_songs_count, quantity)
+
     private fun tree(source: BrowseSource = fullSource(), day: Long = 20_762L, texts: UiTextResolver = fakeTexts) =
         BrowseTree(source, { it.reversed() }, { day }, texts = texts)
 
@@ -125,18 +129,18 @@ class BrowseTreeTest {
         assertEquals(ChildStyle.GRID, library[1].browsableStyle)
         assertEquals(ChildStyle.LIST, library[2].browsableStyle)
         assertEquals(ChildStyle.LIST, library[3].playableStyle)
-        assertEquals("3 albums", library[0].subtitle)
-        assertEquals("5 titres", library[3].subtitle)
+        assertEquals(pluralText(R.plurals.common_albums_count, 3), library[0].subtitle)
+        assertEquals(songsText(5), library[3].subtitle)
     }
 
     @Test
     fun `accueil - raccourcis seulement, groupes vides omis`() {
         val home = tree().children(BrowseIds.TAB_HOME)
         assertEquals(listOf(BrowseIds.SHUFFLE_ALL, BrowseIds.CAT_FAVORITES, BrowseIds.SURPRISE), home.map { it.id })
-        assertTrue(home.all { it.groupTitle == BrowseTree.GROUP_SHORTCUTS })
+        assertTrue(home.all { it.groupTitle == resText(BrowseTree.GROUP_SHORTCUTS) })
         assertEquals(NodeKind.ACTION, home[0].kind)
         assertTrue(home[0].kind.playable)
-        assertEquals("1 titre", home[1].subtitle)
+        assertEquals(songsText(1), home[1].subtitle)
     }
 
     @Test
@@ -157,12 +161,12 @@ class BrowseTreeTest {
         )
         assertEquals(
             listOf(BrowseTree.GROUP_RESUME, BrowseTree.GROUP_FOR_YOU, BrowseTree.GROUP_FOR_YOU, BrowseTree.GROUP_SHORTCUTS,
-                BrowseTree.GROUP_SHORTCUTS, BrowseTree.GROUP_SHORTCUTS, BrowseTree.GROUP_RECENT),
+                BrowseTree.GROUP_SHORTCUTS, BrowseTree.GROUP_SHORTCUTS, BrowseTree.GROUP_RECENT).map(::resText),
             home.map { it.groupTitle },
         )
         val last = home[0]
-        assertEquals("Dernière file", last.title)
-        assertEquals("Alors on danse · 2 titres", last.subtitle)
+        assertEquals(resText(R.string.playback_auto_last_queue), last.title)
+        assertEquals("Alors on danse · ${songsText(2)}", last.subtitle)
         assertEquals(NodeKind.ACTION, last.kind)
         assertEquals(ChildStyle.GRID, home[1].selfStyle)
         assertTrue(home[1].art is NodeArt.Mosaic)
@@ -272,10 +276,10 @@ class BrowseTreeTest {
         val favorite = t.action("favorite", song) as AutoAction.SetFavorite
         assertEquals(2L, favorite.song.id)
         assertTrue(favorite.favorite)
-        assertEquals("Ajouté aux favoris", favorite.message)
+        assertEquals(R.string.playback_auto_message_favorite_added, favorite.messageRes)
         val unfavorite = t.action("unfavorite", BrowseIds.songInContext(BrowseIds.CAT_FAVORITES, 4)) as AutoAction.SetFavorite
         assertFalse(unfavorite.favorite)
-        assertEquals("Retiré des favoris", unfavorite.message)
+        assertEquals(R.string.playback_auto_message_favorite_removed, unfavorite.messageRes)
 
         assertEquals(listOf(2L), (t.action("play_next", song) as AutoAction.PlayNext).songs.map { it.id })
         assertEquals(listOf(2L), (t.action("add_to_queue", song) as AutoAction.AddToQueue).songs.map { it.id })
@@ -283,7 +287,7 @@ class BrowseTreeTest {
         assertEquals(listOf(3L, 2L, 1L), (t.action("shuffle", song) as AutoAction.Shuffle).songs.map { it.id })
 
         assertEquals(listOf(1L, 2L, 3L), (t.action("play_next", album) as AutoAction.PlayNext).songs.map { it.id })
-        assertEquals("Sera lu ensuite", t.action("play_next", album)!!.message)
+        assertEquals(R.string.playback_auto_message_play_next, t.action("play_next", album)!!.messageRes)
         assertEquals(listOf(3L, 2L, 1L), (t.action("shuffle", album) as AutoAction.Shuffle).songs.map { it.id })
     }
 
@@ -365,14 +369,14 @@ class BrowseTreeTest {
         assertTrue(albums.all { it.groupTitle == "Albums" })
         val titles = children.filter { it.kind == NodeKind.SONG }
         assertEquals(4, titles.size)
-        assertTrue(titles.all { it.groupTitle == "Titres" })
+        assertTrue(titles.all { it.groupTitle == resText(R.string.playback_auto_songs) })
     }
 
     @Test
     fun `playlists - les playlists vides sont masquees`() {
         val playlists = tree().children(BrowseIds.TAB_PLAYLISTS)
         assertEquals(listOf(BrowseIds.PLAYLIST_PREFIX + 7), playlists.map { it.id })
-        assertEquals("2 titres", playlists[0].subtitle)
+        assertEquals(songsText(2), playlists[0].subtitle)
         // Même album (fabrique de test) : une seule pochette dans la mosaïque.
         assertEquals(listOf(5L), (playlists[0].art as NodeArt.Mosaic).songs.map { it.id })
     }
@@ -436,10 +440,10 @@ class BrowseTreeTest {
     fun `recherche - sections artistes, albums, titres`() {
         val results = tree().search("stromae")
         val artist = results.first { it.kind == NodeKind.ARTIST }
-        assertEquals("Artistes", artist.groupTitle)
+        assertEquals(resText(R.string.playback_auto_artists), artist.groupTitle)
         val songs = tree().search("te quiero").filter { it.kind == NodeKind.SONG }
         assertEquals(listOf(2L), songs.map { it.song!!.id })
-        assertEquals("Titres", songs[0].groupTitle)
+        assertEquals(resText(R.string.playback_auto_songs), songs[0].groupTitle)
         // Le titre trouvé se joue dans la file de la recherche.
         val queue = tree().queueFor(songs[0].id)!!
         assertEquals(2L, queue.songs[queue.startIndex].id)
@@ -449,7 +453,7 @@ class BrowseTreeTest {
     fun `recherche - artiste exact en tete, puis titres, albums, playlists`() {
         val results = tree().search("stromae")
         assertEquals(NodeKind.ARTIST, results[0].kind)
-        assertEquals("Artistes", results[0].groupTitle)
+        assertEquals(resText(R.string.playback_auto_artists), results[0].groupTitle)
         assertTrue(results.size <= 30)
         assertEquals(results.size, results.distinctBy { it.id }.size)
     }
@@ -462,11 +466,11 @@ class BrowseTreeTest {
             if (text == UiText.Res(R.string.mix_daily_title)) "Ton mix du jour" else fakeTexts.resolve(text)
         }
         val t = tree(listeningSource().apply { dailyMixes = listOf(mix) }, texts = french)
-        val mixes = t.search("mix du jour").filter { it.groupTitle == "Mixs" }
+        val mixes = t.search("mix du jour").filter { it.groupTitle == resText(R.string.playback_auto_mixes) }
         assertEquals(listOf(BrowseIds.MIX_PREFIX + "daily"), mixes.map { it.id })
-        val books = t.search("dune").filter { it.groupTitle == "Livres et podcasts" }
+        val books = t.search("dune").filter { it.groupTitle == resText(R.string.playback_auto_books_and_podcasts) }
         assertEquals(listOf(BrowseIds.BOOK_PREFIX + "/livres/Dune"), books.map { it.id })
-        val episodes = t.search("épisode 2").filter { it.groupTitle == "Livres et podcasts" }
+        val episodes = t.search("épisode 2").filter { it.groupTitle == resText(R.string.playback_auto_books_and_podcasts) }
         assertEquals(listOf(201L), episodes.map { it.song?.id })
     }
 
@@ -476,8 +480,8 @@ class BrowseTreeTest {
         val genre = t.search("électro")
         assertEquals(BrowseIds.SEARCH_ALL_PREFIX + "électro", genre[0].id)
         assertEquals(NodeKind.FOLDER_PLAYABLE, genre[0].kind)
-        assertEquals("Tout lire", genre[0].title)
-        assertEquals("2 titres", genre[0].subtitle)
+        assertEquals(resText(R.string.playback_auto_play_all), genre[0].title)
+        assertEquals(songsText(2), genre[0].subtitle)
         assertEquals(setOf(1L, 5L), t.queueFor(genre[0].id)!!.songs.map { it.id }.toSet())
         assertEquals(setOf(1L, 5L), t.children(genre[0].id).mapNotNull { it.song?.id }.toSet())
 
@@ -649,16 +653,16 @@ class BrowseTreeTest {
 
     @Test
     fun `erreur resoluble - seulement sans permission`() {
-        assertEquals("Ouvrir Synxio sur le téléphone", BrowseTree.phoneActionLabel(hasPermission = false))
+        assertEquals(R.string.playback_auto_open_on_phone, BrowseTree.phoneActionLabel(hasPermission = false))
         assertNull(BrowseTree.phoneActionLabel(hasPermission = true))
     }
 
     @Test
     fun `pluriels`() {
-        assertEquals("0 titre", BrowseTree.titles(0))
-        assertEquals("1 titre", BrowseTree.titles(1))
-        assertEquals("2 titres", BrowseTree.titles(2))
-        assertNotNull(BrowseTree.plural(3, "album"))
+        // Les comptes passent par les pluriels des ressources, jamais par un « s » ajouté à la main.
+        val artists = tree().children(BrowseIds.TAB_LIBRARY)[1].subtitle
+        assertNotNull(artists)
+        assertTrue(artists!!.startsWith("plural:${R.plurals.playback_auto_artists_count}:"))
     }
 
     // --- Livres audio et podcasts ------------------------------------------------------
@@ -694,8 +698,8 @@ class BrowseTreeTest {
                 BrowseIds.CAT_AUDIOBOOKS, BrowseIds.CAT_PODCASTS),
             library.map { it.id },
         )
-        assertEquals("1 livre", library[4].subtitle)
-        assertEquals("2 épisodes", library[5].subtitle)
+        assertEquals(pluralText(R.plurals.playback_auto_books_count, 1), library[4].subtitle)
+        assertEquals(pluralText(R.plurals.playback_auto_episodes_count, 2), library[5].subtitle)
     }
 
     @Test
@@ -721,7 +725,7 @@ class BrowseTreeTest {
         val items = t.children(BrowseIds.CAT_CONTINUE)
         assertEquals(listOf(101L, 201L), items.map { it.song?.id })
         assertEquals("Dune", items[0].title)
-        assertEquals("Le Code a changé · encore 15 min", items[1].subtitle)
+        assertEquals("Le Code a changé · ${resText(R.string.book_remaining)}", items[1].subtitle)
 
         val book = t.queueFor(items[0].id)!!
         assertEquals(listOf(100L, 101L, 102L), book.songs.map { it.id })
@@ -768,6 +772,6 @@ class BrowseTreeTest {
         }
         val t = tree(source)
         assertTrue(t.children(BrowseIds.TAB_HOME).none { it.id == BrowseIds.CAT_CONTINUE })
-        assertTrue(t.children(BrowseIds.CAT_PODCASTS).first().subtitle!!.endsWith("Lu"))
+        assertTrue(t.children(BrowseIds.CAT_PODCASTS).first().subtitle!!.endsWith(resText(R.string.playback_auto_episode_played)))
     }
 }

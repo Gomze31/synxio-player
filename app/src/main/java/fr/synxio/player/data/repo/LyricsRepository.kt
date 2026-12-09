@@ -106,7 +106,7 @@ class LyricsRepository @Inject constructor(
             val file = File(base + ext)
             if (file.isFile && file.canRead()) {
                 val text = runCatching { file.readText() }.getOrNull() ?: continue
-                if (text.isNotBlank()) return parse(text, "Fichier ${file.name}")
+                if (text.isNotBlank()) return parse(text, "File ${file.name}")
             }
         }
         return null
@@ -117,7 +117,7 @@ class LyricsRepository @Inject constructor(
         if (!file.canRead()) return null
         val tag = AudioFileIO.read(file).tag ?: return null
         val text = tag.getFirst(FieldKey.LYRICS)
-        if (text.isNullOrBlank()) null else parse(text, "Tag du fichier")
+        if (text.isNullOrBlank()) null else parse(text, "Embedded tag")
     }.getOrElse {
         Log.d(TAG, "Pas de paroles embarquées pour ${song.title}")
         null

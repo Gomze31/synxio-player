@@ -1,8 +1,13 @@
 package fr.synxio.player.ui.viewmodel
 
+import android.content.Context
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.alarm.AlarmScheduler
 import fr.synxio.player.data.db.AlarmDao
 import fr.synxio.player.data.db.AlarmEntity
@@ -22,7 +27,11 @@ class AlarmsViewModel @Inject constructor(
     private val dao: AlarmDao,
     private val scheduler: AlarmScheduler,
     playlistRepository: PlaylistRepository,
+    @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
+
+    private fun str(@StringRes id: Int, vararg args: Any): String =
+        AppLocale.localized(appContext).getString(id, *args)
 
     val alarms: StateFlow<List<AlarmEntity>> = dao.observeAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -38,14 +47,14 @@ class AlarmsViewModel @Inject constructor(
         // Upsert rend l'identifiant d'une insertion, -1 pour une mise à jour.
         val saved = if (enabled.id == 0L) enabled.copy(id = rowId) else enabled
         scheduler.schedule(saved)
-        _messages.emit("Réveil réglé : ${untilLabel(saved)}")
+        _messages.emit(str(R.string.player_alarm_msg_set, untilLabel(saved)))
     }
 
     fun setEnabled(alarm: AlarmEntity, enabled: Boolean) = viewModelScope.launch {
         dao.setEnabled(alarm.id, enabled)
         val updated = alarm.copy(enabled = enabled)
         scheduler.schedule(updated)
-        if (enabled) _messages.emit("Réveil réglé : ${untilLabel(updated)}")
+        if (enabled) _messages.emit(str(R.string.player_alarm_msg_set, untilLabel(updated)))
     }
 
     fun delete(alarm: AlarmEntity) = viewModelScope.launch {
@@ -56,7 +65,7 @@ class AlarmsViewModel @Inject constructor(
     /** Fait sonner le réveil dans une minute, pour l'essayer sans attendre demain matin. */
     fun tryNow(alarm: AlarmEntity) {
         scheduler.snooze(alarm.id, minutes = 1)
-        _messages.tryEmit("Le réveil va sonner dans une minute")
+        _messages.tryEmit(str(R.string.player_alarm_msg_try_now))
     }
 
     /** « dans 7 h 12 min » jusqu'au prochain déclenchement. */
@@ -65,9 +74,9 @@ class AlarmsViewModel @Inject constructor(
         val hours = minutes / 60
         val rest = minutes % 60
         return when {
-            hours >= 24 -> "dans ${hours / 24} j ${hours % 24} h"
-            hours > 0 -> "dans $hours h ${rest.toString().padStart(2, '0')} min"
-            else -> "dans $rest min"
+            hours >= 24 -> str(R.string.player_alarm_until_days, hours / 24, hours % 24)
+            hours > 0 -> str(R.string.player_alarm_until_hours, hours, rest.toString().padStart(2, '0'))
+            else -> str(R.string.player_alarm_until_minutes, rest)
         }
     }
 }

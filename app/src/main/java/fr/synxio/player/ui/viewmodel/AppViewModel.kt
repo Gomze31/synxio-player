@@ -1,10 +1,16 @@
 package fr.synxio.player.ui.viewmodel
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.annotation.PluralsRes
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.core.prefs.Settings
 import fr.synxio.player.core.prefs.SettingsRepository
 import fr.synxio.player.data.media.DeleteOutcome
@@ -97,7 +103,15 @@ class AppViewModel @Inject constructor(
     private val diagnostics: fr.synxio.player.core.diag.Diagnostics,
     carDetector: fr.synxio.player.core.car.CarDetector,
     private val runSession: fr.synxio.player.playback.RunSession,
+    @ApplicationContext private val appContext: Context,
 ) : ViewModel() {
+
+    /** Texte dans la langue de l'app (et non celle du système). */
+    private fun str(@StringRes id: Int, vararg args: Any): String =
+        AppLocale.localized(appContext).getString(id, *args)
+
+    private fun qty(@PluralsRes id: Int, count: Int, vararg args: Any): String =
+        AppLocale.localized(appContext).resources.getQuantityString(id, count, *args)
 
     /** Voiture Bluetooth connectée, pour le mode voiture. */
     val carConnected: StateFlow<fr.synxio.player.core.car.CarDevice?> = carDetector.connected
@@ -211,7 +225,7 @@ class AppViewModel @Inject constructor(
                     )
                 )
             }
-            _messages.emit("Signet ajouté à ${positionMs.asDuration()}")
+            _messages.emit(str(R.string.player_msg_bookmark_added, positionMs.asDuration()))
         }
     }
 
@@ -226,7 +240,7 @@ class AppViewModel @Inject constructor(
     fun openBookmark(files: List<Song>, bookmark: fr.synxio.player.data.db.BookmarkEntity) {
         val file = files.firstOrNull { it.id == bookmark.songId } ?: files.firstOrNull { it.path == bookmark.songPath }
         if (file == null) {
-            viewModelScope.launch { _messages.emit("Le fichier de ce signet n'est plus dans le livre.") }
+            viewModelScope.launch { _messages.emit(str(R.string.player_msg_bookmark_file_missing)) }
             return
         }
         jumpInBook(files, file.id, bookmark.positionMs)
@@ -248,7 +262,7 @@ class AppViewModel @Inject constructor(
                     podcastProgressDao.deleteFor(songs.map { it.id })
                 }
             }
-            _messages.emit(if (played) "« $label » marqué comme lu" else "« $label » marqué comme non lu")
+            _messages.emit(str(if (played) R.string.player_msg_marked_played else R.string.player_msg_marked_unplayed, label))
         }
     }
 
@@ -262,7 +276,7 @@ class AppViewModel @Inject constructor(
         if (mix.isNotEmpty()) {
             player.play(mix, 0)
         } else {
-            viewModelScope.launch { _messages.emit("Pas assez de données pour générer cette radio.") }
+            viewModelScope.launch { _messages.emit(str(R.string.player_msg_radio_not_enough_data)) }
         }
     }
 
@@ -335,7 +349,7 @@ class AppViewModel @Inject constructor(
         player.pause()
         _miniPlayerHidden.value = true
         viewModelScope.launch {
-            _actionMessages.emit(ActionMessage("Lecture arrêtée", "Annuler") {
+            _actionMessages.emit(ActionMessage(str(R.string.player_msg_playback_stopped), str(R.string.common_action_cancel)) {
                 _miniPlayerHidden.value = false
                 if (wasPlaying) player.resume()
             })
@@ -415,8 +429,8 @@ class AppViewModel @Inject constructor(
                 _actionMessages.subscriptionCount.first { it > 0 }
                 _actionMessages.emit(
                     ActionMessage(
-                        text = "Synxio s'est arrêté brutalement la dernière fois.",
-                        actionLabel = "Exporter",
+                        text = str(R.string.player_msg_crash_detected),
+                        actionLabel = str(R.string.player_action_export),
                         onAction = { exportDiagnostic() },
                     )
                 )
@@ -542,7 +556,7 @@ class AppViewModel @Inject constructor(
     /** Scan complet explicite : relit toute la musique de l'appareil (pas seulement le différentiel). */
     fun rescan() = viewModelScope.launch {
         musicRepository.rescan()
-        _messages.emit("Bibliothèque actualisée")
+        _messages.emit(str(R.string.player_msg_library_refreshed))
     }
 
     // --- Lecture -------------------------------------------------------------------------
@@ -565,8 +579,7 @@ class AppViewModel @Inject constructor(
             songs
         }
         val removed = songs.size - pool.size
-        if (removed > 0) emit("$removed titre${if (removed > 1) "s" else ""} souvent zappé" +
-            "${if (removed > 1) "s" else ""} écarté${if (removed > 1) "s" else ""}")
+        if (removed > 0) emit(qty(R.plurals.player_msg_skipped_removed, removed, removed))
         player.shufflePlay(pool)
     }
     fun togglePlayPause() = player.togglePlayPause()
@@ -581,9 +594,9 @@ class AppViewModel @Inject constructor(
         player.cycleAbLoop()
         emit(
             when (playerState.value.loopState) {
-                AbLoopState.START_SET -> "Début de boucle posé — appuie à nouveau pour la fin"
-                AbLoopState.LOOPING -> "Boucle active"
-                AbLoopState.OFF -> "Boucle effacée"
+                AbLoopState.START_SET -> str(R.string.player_msg_loop_start_set)
+                AbLoopState.LOOPING -> str(R.string.player_msg_loop_active)
+                AbLoopState.OFF -> str(R.string.player_msg_loop_cleared)
             }
         )
     }
@@ -603,12 +616,18 @@ class AppViewModel @Inject constructor(
 
     fun playNext(songs: List<Song>) {
         player.playNext(songs)
-        emit("${songs.size.let { if (it == 1) "Titre ajouté" else "$it titres ajoutés" }} à la suite")
+        emit(
+            if (songs.size == 1) str(R.string.player_msg_play_next_one)
+            else qty(R.plurals.player_msg_play_next_count, songs.size, songs.size)
+        )
     }
 
     fun addToQueue(songs: List<Song>) {
         player.addToQueue(songs)
-        emit(if (songs.size == 1) "Ajouté à la file" else "${songs.size} titres ajoutés à la file")
+        emit(
+            if (songs.size == 1) str(R.string.player_msg_queue_added_one)
+            else qty(R.plurals.player_msg_queue_added_count, songs.size, songs.size)
+        )
     }
 
     /**
@@ -641,7 +660,7 @@ class AppViewModel @Inject constructor(
     fun saveQueueAsPlaylist(name: String) {
         val queue = player.state.value.queue
         if (queue.isEmpty()) {
-            emit("La file d'attente est vide")
+            emit(str(R.string.player_msg_queue_empty))
             return
         }
         createPlaylist(name, queue)
@@ -657,18 +676,18 @@ class AppViewModel @Inject constructor(
      */
     fun startRadio(seed: Song) = viewModelScope.launch {
         if (!similarityRepository.hasFingerprint(seed)) {
-            _messages.emit("Ce morceau n'a pas encore ete analyse")
+            _messages.emit(str(R.string.player_msg_radio_not_analysed))
             return@launch
         }
 
         val similar = similarityRepository.similarTo(seed, library.value.songs)
         if (similar.isEmpty()) {
-            _messages.emit("Analyse trop peu de morceaux pour trouver des voisins")
+            _messages.emit(str(R.string.player_msg_radio_no_neighbours))
             return@launch
         }
 
         player.play(listOf(seed) + similar, 0)
-        _messages.emit("Radio lancee : ${similar.size} titres proches")
+        _messages.emit(qty(R.plurals.player_msg_radio_started, similar.size, similar.size))
     }
 
     // --- Partage -------------------------------------------------------------------------
@@ -676,7 +695,7 @@ class AppViewModel @Inject constructor(
     fun shareSong(song: Song) = viewModelScope.launch {
         val intent = shareCardRepository.createShareIntent(song)
         if (intent != null) _shareIntents.emit(intent)
-        else _messages.emit("Impossible de générer la carte de partage")
+        else _messages.emit(str(R.string.player_msg_share_card_failed))
     }
 
     // --- Playlists intelligentes ----------------------------------------------------------
@@ -691,14 +710,14 @@ class AppViewModel @Inject constructor(
 
     fun deleteRulePlaylist(playlist: RulePlaylist) = viewModelScope.launch {
         rulePlaylistRepository.delete(playlist.id)
-        _messages.emit("Règle « ${playlist.name} » supprimée")
+        _messages.emit(str(R.string.player_msg_rule_deleted, playlist.name))
     }
 
     // --- Favoris -------------------------------------------------------------------------
 
     fun toggleFavorite(song: Song) = viewModelScope.launch {
         val added = musicRepository.toggleFavorite(song)
-        _messages.emit(if (added) "Ajouté aux favoris" else "Retiré des favoris")
+        _messages.emit(str(if (added) R.string.player_msg_favorite_added else R.string.player_msg_favorite_removed))
     }
 
     fun isFavorite(song: Song?): Boolean = song != null && song.id in favoriteIds.value
@@ -712,17 +731,17 @@ class AppViewModel @Inject constructor(
     fun sleepAtChapterEnd(delayMs: Long?) {
         if (delayMs == null) player.startSleepTimer(0L, finishCurrentTrack = true)
         else player.startSleepTimer(delayMs, finishCurrentTrack = false)
-        emit("Arrêt à la fin du chapitre")
+        emit(str(R.string.player_msg_sleep_chapter_end))
     }
 
     fun startSleepTimer(minutes: Int, finishTrack: Boolean, adaptive: Boolean = false) {
         player.startSleepTimer(minutes * 60_000L, finishTrack, adaptive)
-        emit(if (adaptive) "Veille adaptative, $minutes min au plus" else "Veille dans $minutes min")
+        emit(str(if (adaptive) R.string.player_msg_sleep_adaptive else R.string.player_msg_sleep_in, minutes))
     }
 
     fun cancelSleepTimer() {
         player.cancelSleepTimer()
-        emit("Minuterie annulée")
+        emit(str(R.string.player_msg_sleep_cancelled))
     }
 
     // --- Playlists -----------------------------------------------------------------------
@@ -731,7 +750,7 @@ class AppViewModel @Inject constructor(
         // Le nom réellement retenu : « Mix (2) » si « Mix » existait déjà.
         val unique = playlistRepository.uniqueName(name)
         playlistRepository.create(unique, songs)
-        _messages.emit("Playlist « $unique » créée")
+        _messages.emit(str(R.string.player_msg_playlist_created, unique))
     }
 
     /**
@@ -740,23 +759,33 @@ class AppViewModel @Inject constructor(
      */
     fun addToPlaylist(playlistId: Long, songs: List<Song>, skipExisting: Boolean = true): Job = viewModelScope.launch {
         if (songs.isEmpty()) return@launch
-        val name = playlists.value.firstOrNull { it.id == playlistId }?.name ?: "la playlist"
+        val name = playlists.value.firstOrNull { it.id == playlistId }?.name ?: str(R.string.player_playlist_fallback_name)
         val result = playlistRepository.addSongs(playlistId, songs, skipExisting)
         if (result.added == 0) {
             _actionMessages.emit(
                 ActionMessage(
-                    text = if (result.skipped == 1) "Déjà dans « $name »" else "Déjà tous dans « $name »",
-                    actionLabel = "Ajouter quand même",
+                    text = str(
+                        if (result.skipped == 1) R.string.player_msg_playlist_already_one
+                        else R.string.player_msg_playlist_already_all,
+                        name,
+                    ),
+                    actionLabel = str(R.string.player_action_add_anyway),
                 ) { addToPlaylist(playlistId, songs, skipExisting = false) }
             )
             return@launch
         }
         val text = buildString {
-            append(if (result.added == 1) "Ajouté à « $name »" else "${result.added} titres ajoutés à « $name »")
-            if (result.skipped > 0) append(" · ${result.skipped} déjà présent${if (result.skipped > 1) "s" else ""}")
+            append(
+                if (result.added == 1) str(R.string.player_msg_playlist_added_one, name)
+                else qty(R.plurals.player_msg_playlist_added_count, result.added, result.added, name)
+            )
+            if (result.skipped > 0) {
+                append(" · ")
+                append(qty(R.plurals.player_msg_playlist_skipped, result.skipped, result.skipped))
+            }
         }
         _actionMessages.emit(
-            ActionMessage(text, actionLabel = "Annuler") {
+            ActionMessage(text, actionLabel = str(R.string.common_action_cancel)) {
                 viewModelScope.launch { playlistRepository.undoAdd(playlistId, result) }
             }
         )
@@ -776,7 +805,7 @@ class AppViewModel @Inject constructor(
 
     fun deletePlaylist(playlist: Playlist) = viewModelScope.launch {
         playlistRepository.delete(playlist.id)
-        _messages.emit("Playlist « ${playlist.name} » supprimée")
+        _messages.emit(str(R.string.player_msg_playlist_deleted, playlist.name))
     }
 
     fun reorderPlaylist(playlistId: Long, songIds: List<Long>) = viewModelScope.launch {
@@ -787,14 +816,14 @@ class AppViewModel @Inject constructor(
 
     fun exportPlaylist(playlist: Playlist, target: Uri) = viewModelScope.launch {
         playlistRepository.exportM3u(playlist, target)
-            .onSuccess { _messages.emit("$it titres exportés") }
-            .onFailure { _messages.emit("Export impossible : ${it.message}") }
+            .onSuccess { _messages.emit(qty(R.plurals.player_msg_playlist_exported, it, it)) }
+            .onFailure { _messages.emit(str(R.string.player_msg_export_failed, it.message.orEmpty())) }
     }
 
     fun importPlaylist(source: Uri) = viewModelScope.launch {
-        playlistRepository.importM3u(source, "Playlist importée")
-            .onSuccess { _messages.emit("Playlist importée") }
-            .onFailure { _messages.emit("Import impossible : ${it.message}") }
+        playlistRepository.importM3u(source, str(R.string.player_msg_playlist_imported))
+            .onSuccess { _messages.emit(str(R.string.player_msg_playlist_imported)) }
+            .onFailure { _messages.emit(str(R.string.player_msg_import_failed, it.message.orEmpty())) }
     }
 
     // --- Réglages ------------------------------------------------------------------------
@@ -814,13 +843,13 @@ class AppViewModel @Inject constructor(
     fun toggleKaraoke() = viewModelScope.launch {
         val current = settings.value.karaokeEnabled
         settingsRepository.setKaraokeEnabled(!current)
-        _messages.emit(if (!current) "Mode Karaoké activé" else "Mode Karaoké désactivé")
+        _messages.emit(str(if (!current) R.string.player_msg_karaoke_on else R.string.player_msg_karaoke_off))
     }
 
     fun togglePartyMode() = viewModelScope.launch {
         val current = settings.value.partyEnabled
         settingsRepository.setPartyEnabled(!current)
-        _messages.emit(if (!current) "Mode Party activé" else "Mode Party désactivé")
+        _messages.emit(str(if (!current) R.string.player_msg_party_on else R.string.player_msg_party_off))
     }
 
     // --- Résolution pour les écrans de détail ---------------------------------------------
@@ -855,12 +884,12 @@ class AppViewModel @Inject constructor(
     fun refetchMetadata(songs: List<Song>, label: String) = viewModelScope.launch {
         if (songs.isEmpty()) return@launch
         val result = musicRepository.refetchMetadata(songs, label)
-        emit(refetchMessage(label, result))
+        emit(refetchMessage(AppLocale.localized(appContext), label, result))
     }
 
     fun reanalyseMetadata() {
         musicRepository.reanalyseMetadata()
-        emit("Analyse des tags et pochettes relancée")
+        emit(str(R.string.player_msg_reanalyse_started))
     }
 
     /** Morceaux en attente du consentement système pour leur suppression. */
@@ -878,7 +907,7 @@ class AppViewModel @Inject constructor(
     fun onDeleteConsentResult(granted: Boolean) = viewModelScope.launch {
         if (!granted) {
             pendingDeletion = emptyList()
-            emit("Suppression annulée")
+            emit(str(R.string.player_msg_delete_cancelled))
             return@launch
         }
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
@@ -896,7 +925,7 @@ class AppViewModel @Inject constructor(
             is DeleteOutcome.NeedsConsent -> _deleteIntentSenders.emit(outcome.intentSender)
             DeleteOutcome.Failed -> {
                 pendingDeletion = emptyList()
-                emit("Impossible de supprimer le fichier")
+                emit(str(R.string.player_msg_delete_failed))
             }
         }
     }
@@ -906,18 +935,21 @@ class AppViewModel @Inject constructor(
         pendingDeletion = emptyList()
         player.removeSongsFromQueue(deleted.mapTo(HashSet()) { it.id })
         musicRepository.refresh()
-        emit(if (deleted.size > 1) "${deleted.size} titres supprimés" else "Titre supprimé")
+        emit(
+            if (deleted.size > 1) qty(R.plurals.player_msg_deleted_count, deleted.size, deleted.size)
+            else str(R.string.player_msg_deleted_one)
+        )
     }
     
     fun trimSong(song: Song, startMs: Long, endMs: Long) = viewModelScope.launch {
-        emit("Découpage en cours...")
+        emit(str(R.string.player_msg_trim_running))
         val outPath = trimRepository.trimAudio(song, startMs, endMs)
         if (outPath != null) {
-            emit("Découpage terminé : $outPath")
+            emit(str(R.string.player_msg_trim_done, outPath))
             // Rescan library to find the new file
             rescan()
         } else {
-            emit("Échec du découpage")
+            emit(str(R.string.player_msg_trim_failed))
         }
     }
 
@@ -933,7 +965,7 @@ class AppViewModel @Inject constructor(
 
     fun downloadYoutube(url: String) = viewModelScope.launch {
         isDownloading.value = true
-        emit("Démarrage du téléchargement...")
+        emit(str(R.string.player_msg_download_starting))
         val result = try {
             downloadRepository.downloadAudio(url) { progress ->
                 downloadProgress.value = progress
@@ -947,7 +979,7 @@ class AppViewModel @Inject constructor(
             rescan()
         }.onFailure { error ->
             if (error is fr.synxio.player.data.repo.DownloadError.YtDlpOutdated) ytDlpOutdated.value = true
-            emit("Erreur de téléchargement : ${error.message}")
+            emit(str(R.string.player_msg_download_error, error.message.orEmpty()))
         }
     }
 
@@ -962,14 +994,14 @@ class AppViewModel @Inject constructor(
         when (result) {
             is fr.synxio.player.data.repo.ytdlp.YtDlpUpdater.Result.Updated -> {
                 ytDlpOutdated.value = false
-                emit("yt-dlp mis à jour et vérifié (${result.version})")
+                emit(str(R.string.player_msg_ytdlp_updated, result.version))
             }
-            fr.synxio.player.data.repo.ytdlp.YtDlpUpdater.Result.AlreadyUpToDate -> emit("yt-dlp est déjà à jour")
+            fr.synxio.player.data.repo.ytdlp.YtDlpUpdater.Result.AlreadyUpToDate -> emit(str(R.string.player_msg_ytdlp_up_to_date))
             is fr.synxio.player.data.repo.ytdlp.YtDlpUpdater.Result.Rejected ->
                 if (result.lost) {
-                    emit("Mise à jour refusée : ${result.reason}")
+                    emit(str(R.string.player_msg_ytdlp_rejected, result.reason))
                 } else {
-                    emit("Mise à jour refusée, version précédente conservée : ${result.reason}")
+                    emit(str(R.string.player_msg_ytdlp_rejected_kept, result.reason))
                 }
         }
         refreshYtDlpVersion()
@@ -986,16 +1018,26 @@ class AppViewModel @Inject constructor(
 }
 
 /** Bilan affiché après une récupération manuelle. */
-internal fun refetchMessage(label: String, result: fr.synxio.player.data.meta.RefetchResult): String {
-    if (result.total == 0) return "Titre introuvable dans la bibliothèque"
-    val online = if (result.onlineSkipped) " · recherche en ligne indisponible" else ""
+internal fun refetchMessage(
+    context: Context,
+    label: String,
+    result: fr.synxio.player.data.meta.RefetchResult,
+): String {
+    if (result.total == 0) return context.getString(R.string.player_refetch_not_found)
+    val online = if (result.onlineSkipped) " · " + context.getString(R.string.player_refetch_online_unavailable) else ""
     if (result.total == 1) {
-        val art = if (result.withArtwork > 0) "pochette trouvée" else "aucune pochette"
-        val artist = if (result.withArtist > 0) "artiste identifié" else "artiste toujours inconnu"
-        return "« $label » : $art, $artist$online"
+        val art = context.getString(
+            if (result.withArtwork > 0) R.string.player_refetch_artwork_found else R.string.player_refetch_artwork_none
+        )
+        val artist = context.getString(
+            if (result.withArtist > 0) R.string.player_refetch_artist_found else R.string.player_refetch_artist_unknown
+        )
+        return context.getString(R.string.player_refetch_single, label, art, artist) + online
     }
-    return "« $label » : ${result.withArtwork}/${result.total} pochettes, " +
-        "${result.withArtist}/${result.total} artistes$online"
+    return context.getString(
+        R.string.player_refetch_many,
+        label, result.withArtwork, result.total, result.withArtist, result.total,
+    ) + online
 }
 
 /** Message de snackbar avec un bouton d'action ; [onAction] n'est appelé que si on le touche. */
