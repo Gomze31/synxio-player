@@ -290,6 +290,12 @@ class PlayerConnection @Inject constructor(
                     val commands = pendingCommands.toList()
                     pendingCommands.clear()
                     commands.forEach { it() }
+                }.onFailure { e ->
+                    // Service injoignable (démarrage en arrière-plan refusé, processus tué) : les
+                    // commandes en attente ne doivent pas partir toutes ensemble plus tard,
+                    // à la prochaine ouverture de l'appli.
+                    android.util.Log.w("PlayerConnection", "Connexion au service de lecture impossible", e)
+                    pendingCommands.clear()
                 }
             },
             androidx.core.content.ContextCompat.getMainExecutor(context),

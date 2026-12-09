@@ -432,4 +432,6 @@
     </plurals>
     <string name="memory_unfinished_title">Finir %1$s</string>
     <string name="memory_unfinished_subtitle">%1$d titres sur %2$d écoutés</string>
+    <string name="alarm_fallback_channel_name">Réveils (sonnerie de secours)</string>
+    <string name="alarm_fallback_channel_description">Sonnerie du système quand aucun titre ne peut être lu</string>
 </resources>

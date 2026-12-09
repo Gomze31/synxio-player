@@ -29,6 +29,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
+import android.media.RingtoneManager
+import android.media.AudioAttributes
 
 /**
  * Fait sonner un réveil : lance la musique sur le flux alarme, avec montée du volume
@@ -79,7 +81,10 @@ class AlarmReceiver : BroadcastReceiver() {
         notify(context, alarm)
         val songs = songsFor(alarm)
         if (songs.isEmpty()) {
-            Log.w(TAG, "Réveil $alarmId : aucun titre à jouer")
+            // Bibliothèque vide ou illisible (permission retirée, carte SD absente) : le réveil
+            // sonne quand même, avec la sonnerie d'alarme du système, jouée par Android.
+            Log.w(TAG, "Réveil $alarmId : aucun titre à jouer, sonnerie du système")
+            notify(context, alarm, audible = true)
             return
         }
         withContext(Dispatchers.Main) { player.playAlarm(songs, alarm.rampSeconds) }
@@ -121,8 +126,27 @@ class AlarmReceiver : BroadcastReceiver() {
         return chosen.ifEmpty { music.withoutDisliked(library).shuffled().take(SHUFFLE_SIZE) }
     }
 
-    private fun notify(context: Context, alarm: AlarmEntity) {
+    private fun notify(context: Context, alarm: AlarmEntity, audible: Boolean = false) {
         val manager = context.getSystemService(NotificationManager::class.java)
+        if (audible && manager.getNotificationChannel(FALLBACK_CHANNEL_ID) == null) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    FALLBACK_CHANNEL_ID,
+                    AppLocale.localized(context).getString(R.string.alarm_fallback_channel_name),
+                    NotificationManager.IMPORTANCE_HIGH,
+                ).apply {
+                    description = AppLocale.localized(context).getString(R.string.alarm_fallback_channel_description)
+                    setSound(
+                        RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build(),
+                    )
+                    enableVibration(true)
+                }
+            )
+        }
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             manager.createNotificationChannel(
                 NotificationChannel(CHANNEL_ID, "Réveils", NotificationManager.IMPORTANCE_HIGH).apply {
@@ -136,7 +160,7 @@ class AlarmReceiver : BroadcastReceiver() {
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val notification = NotificationCompat.Builder(context, if (audible) FALLBACK_CHANNEL_ID else CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notif_alarm)
             .setContentTitle("Réveil · %02d:%02d".format(alarm.hour, alarm.minute))
             .setContentText(AppLocale.localized(context).getString(alarm.sourceKind.labelRes))
@@ -148,6 +172,8 @@ class AlarmReceiver : BroadcastReceiver() {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setTimeoutAfter(NOTIFICATION_TIMEOUT_MS)
             .build()
+            // La sonnerie de secours boucle jusqu'à « Arrêter » ou « Répéter ».
+            .apply { if (audible) flags = flags or android.app.Notification.FLAG_INSISTENT }
         runCatching { manager.notify(NOTIFICATION_ID, notification) }
             .onFailure { Log.w(TAG, "Notification de réveil refusée", it) }
     }
@@ -169,13 +195,14 @@ class AlarmReceiver : BroadcastReceiver() {
 
         private const val TAG = "AlarmReceiver"
         private const val CHANNEL_ID = "alarms"
+        private const val FALLBACK_CHANNEL_ID = "alarms_fallback"
         /** Retirée aussi par le service de lecture quand le réveil est mis en pause ailleurs. */
         const val NOTIFICATION_ID = 0x5A2
         private const val SNOOZE_MINUTES = 10
         private const val SHUFFLE_SIZE = 100
-        private const val LIBRARY_WAIT_MS = 20_000L
-        private const val MIX_WAIT_MS = 8_000L
-        private const val FAVORITES_WAIT_MS = 3_000L
+        private const val LIBRARY_WAIT_MS = 5_000L
+        private const val MIX_WAIT_MS = 2_000L
+        private const val FAVORITES_WAIT_MS = 1_500L
         private const val NOTIFICATION_TIMEOUT_MS = 30 * 60_000L
     }
 }

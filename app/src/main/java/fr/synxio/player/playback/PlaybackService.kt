@@ -329,6 +329,7 @@ class PlaybackService : MediaLibraryService() {
             .build()
 
         sleepTimer.setCallback(sleepTimerCallback)
+        player.stopAfterCurrent = { sleepTimer.shouldStopAtTrackEnd() }
 
         observeSettings()
         observeLibraryForQueueRestore()
@@ -498,6 +499,7 @@ class PlaybackService : MediaLibraryService() {
         finalizeCurrentTrack(skipped = false, finished = false)
         positionSaveJob?.cancel()
         sleepTimer.clearCallback(sleepTimerCallback)
+        sleepTimer.clearStillnessCallbacks()
         headsetCallback?.let { callback ->
             runCatching {
                 getSystemService(AudioManager::class.java)?.unregisterAudioDeviceCallback(callback)

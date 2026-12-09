@@ -422,4 +422,6 @@
     </plurals>
     <string name="memory_unfinished_title">Finish %1$s</string>
     <string name="memory_unfinished_subtitle">%1$d of %2$d songs played</string>
+    <string name="alarm_fallback_channel_name">Alarms (fallback ringtone)</string>
+    <string name="alarm_fallback_channel_description">System ringtone when no song can be played</string>
 </resources>

@@ -104,7 +104,11 @@ class BackupRepository @Inject constructor(
         runCatching {
             context.contentResolver.openOutputStream(uri)?.use { outputStream ->
                 // Collecter toutes les données
-                val playlists = playlistRepository.playlists.value
+                // Lues en base, pas dans le flux de l'écran : celui-ci démarre vide et ne garde que
+                // les titres présents dans la bibliothèque (carte SD retirée = playlist amputée).
+                val playlistDao = database.playlistDao()
+                val playlists = playlistDao.observePlaylists().first()
+                val entriesByPlaylist = playlistDao.observeAllEntries().first().groupBy { it.playlistId }
                 val favorites = favoriteDao.observeAll().first()
                 val stats = playStatDao.observeAll().first()
                 val history = playHistoryDao.observeAll().first()
@@ -123,13 +127,15 @@ class BackupRepository @Inject constructor(
                             name = playlist.name,
                             createdAt = playlist.createdAt,
                             updatedAt = playlist.updatedAt,
-                            songs = playlist.songs.mapIndexed { index, song ->
-                                BackupPlaylistSong(
-                                    songId = song.id,
-                                    songPath = song.path,
-                                    position = index
-                                )
-                            }
+                            songs = entriesByPlaylist[playlist.id].orEmpty()
+                                .sortedBy { it.position }
+                                .mapIndexed { index, entry ->
+                                    BackupPlaylistSong(
+                                        songId = entry.songId,
+                                        songPath = entry.songPath,
+                                        position = index
+                                    )
+                                }
                         )
                     },
                     favorites = favorites.map { favorite ->
@@ -202,7 +208,18 @@ class BackupRepository @Inject constructor(
                 val existingNames = database.playlistDao().observePlaylists().first()
                     .map { it.name }
                     .toMutableSet()
-                val songsById = musicRepository.library.value.songs.associateBy { it.id }
+                // Les ids MediaStore changent d'un téléphone à l'autre et après une réinstallation :
+                // le chemin fait foi, l'id ne sert que si le chemin est inconnu et ne désigne pas
+                // un autre fichier.
+                val restoreLibrary = musicRepository.library.value
+                val restoreSongs = restoreLibrary.songs + restoreLibrary.podcasts + restoreLibrary.audiobooks
+                val songsById = restoreSongs.associateBy { it.id }
+                val songsByPath = restoreSongs.associateBy { it.path }
+                fun resolveId(id: Long, path: String): Long? {
+                    songsByPath[path]?.let { return it.id }
+                    val atId = songsById[id]
+                    return if (atId == null || path.isBlank() || atId.path == path) id else null
+                }
 
                 // Base de données : tout ou rien. Une erreur au milieu de l'import
                 // n'y laisse pas de données à moitié restaurées.
@@ -212,8 +229,8 @@ class BackupRepository @Inject constructor(
                 backupData.playlists.forEach { backupPlaylist ->
                     if (!existingNames.add(backupPlaylist.name)) return@forEach
                     // Trouver les chansons correspondantes dans la bibliothèque
-                    val songs = backupPlaylist.songs.mapNotNull { backupSong ->
-                        songsById[backupSong.songId]
+                    val songs = backupPlaylist.songs.sortedBy { it.position }.mapNotNull { backupSong ->
+                        resolveId(backupSong.songId, backupSong.songPath)?.let(songsById::get)
                     }
                     playlistRepository.create(
                         name = backupPlaylist.name,
@@ -225,7 +242,7 @@ class BackupRepository @Inject constructor(
                 backupData.favorites.forEach { backupFavorite ->
                     favoriteDao.add(
                         FavoriteEntity(
-                            songId = backupFavorite.songId,
+                            songId = resolveId(backupFavorite.songId, backupFavorite.songPath) ?: return@forEach,
                             songPath = backupFavorite.songPath,
                             addedAt = backupFavorite.addedAt
                         )
@@ -236,7 +253,7 @@ class BackupRepository @Inject constructor(
                 backupData.stats.forEach { backupStat ->
                     playStatDao.upsert(
                         PlayStatEntity(
-                            songId = backupStat.songId,
+                            songId = resolveId(backupStat.songId, backupStat.songPath) ?: return@forEach,
                             songPath = backupStat.songPath,
                             playCount = backupStat.playCount,
                             skipCount = backupStat.skipCount,
@@ -250,7 +267,7 @@ class BackupRepository @Inject constructor(
                 backupData.history.forEach { backupHistory ->
                     playHistoryDao.add(
                         PlayHistoryEntity(
-                            songId = backupHistory.songId,
+                            songId = resolveId(backupHistory.songId, backupHistory.songPath) ?: return@forEach,
                             songPath = backupHistory.songPath,
                             playedAt = backupHistory.playedAt,
                             listenedMs = backupHistory.listenedMs,
@@ -263,7 +280,7 @@ class BackupRepository @Inject constructor(
                 backupData.ratings.forEach { backupRating ->
                     songRatingDao.put(
                         fr.synxio.player.data.db.SongRatingEntity(
-                            songId = backupRating.songId,
+                            songId = resolveId(backupRating.songId, backupRating.songPath) ?: return@forEach,
                             songPath = backupRating.songPath,
                             stars = backupRating.stars.coerceIn(1, 5),
                             updatedAt = backupRating.updatedAt,

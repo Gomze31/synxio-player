@@ -65,7 +65,14 @@ class PlaybackTileService : TileService() {
         val future = MediaController.Builder(this, token).buildAsync()
         controllerFuture = future
         future.addListener({
-            val c = controller ?: return@addListener
+            val c = controller
+            if (c == null) {
+                // Connexion échouée : on oublie ce futur et l'appui en attente, sinon la
+                // prochaine ouverture du panneau lançait une lecture que personne n'a demandée.
+                pendingToggle = false
+                if (controllerFuture === future) controllerFuture = null
+                return@addListener
+            }
             c.addListener(listener)
             if (pendingToggle) {
                 pendingToggle = false
@@ -81,6 +88,7 @@ class PlaybackTileService : TileService() {
             MediaController.releaseFuture(future)
         }
         controllerFuture = null
+        pendingToggle = false
     }
 
     /** Sans file chargée, `play()` déclenche la reprise de la file sauvegardée côté session. */

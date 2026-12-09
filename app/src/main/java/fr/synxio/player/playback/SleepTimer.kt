@@ -84,6 +84,12 @@ class SleepTimer(
         this.onResume = onResume
     }
 
+    /** Service détruit : ce singleton ne doit plus retenir ses lecteurs. */
+    fun clearStillnessCallbacks() {
+        onPause = null
+        onResume = null
+    }
+
     fun start(durationMs: Long, finishCurrentTrack: Boolean, adaptive: Boolean = false) {
         cancel()
         deadline = clock() + durationMs

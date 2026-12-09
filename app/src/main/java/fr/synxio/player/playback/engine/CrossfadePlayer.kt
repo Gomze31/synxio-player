@@ -70,6 +70,13 @@ class CrossfadePlayer(
 
     val gains = Gains()
 
+    /**
+     * Vrai quand la lecture doit s'arrêter à la fin du titre en cours (veille « finir le
+     * morceau ») : aucun fondu ne démarre alors, sinon le titre suivant s'entendrait pendant
+     * tout le chevauchement avant la pause.
+     */
+    var stopAfterCurrent: () -> Boolean = { false }
+
     /** Durée du fondu, 0 = désactivé (gapless natif). */
     var fadeMs: Int = 0
         set(value) {
@@ -157,6 +164,28 @@ class CrossfadePlayer(
     // --- Entrées ExoPlayer non couvertes par Player ----------------------------------
 
     fun setShuffleOrder(order: ShuffleOrder) = eachDeck { it.setShuffleOrder(order) }
+
+    /**
+     * Recopie l'ordre aléatoire de la platine active sur la réserve. Chaque platine tire le sien
+     * à chaque ajout, retrait ou déplacement : sans cela, après le prochain fondu, la file affichée
+     * et le titre suivant ne sont plus ceux annoncés.
+     */
+    private fun mirrorShuffleOrder() {
+        val a = active.player
+        if (!a.shuffleModeEnabled) return
+        val timeline = a.currentTimeline
+        val count = timeline.windowCount
+        if (count == 0) return
+        val order = IntArray(count)
+        var filled = 0
+        var index = timeline.getFirstWindowIndex(true)
+        while (index != C.INDEX_UNSET && filled < count) {
+            order[filled++] = index
+            index = timeline.getNextWindowIndex(index, Player.REPEAT_MODE_OFF, true)
+        }
+        if (filled != count) return
+        runCatching { reserve.player.setShuffleOrder(ShuffleOrder.DefaultShuffleOrder(order, kotlin.random.Random.nextLong())) }
+    }
 
     fun setSkipSilenceEnabled(enabled: Boolean) = eachDeck { it.skipSilenceEnabled = enabled }
 
@@ -285,6 +314,7 @@ class CrossfadePlayer(
 
     override fun handleSetShuffleModeEnabled(shuffleModeEnabled: Boolean): ListenableFuture<*> {
         eachDeck { it.shuffleModeEnabled = shuffleModeEnabled }
+        mirrorShuffleOrder()
         return done()
     }
 
@@ -335,6 +365,7 @@ class CrossfadePlayer(
         applyDecision(scheduler.queueChanged())
         val at = index.coerceIn(0, uids.size)
         eachDeck { it.addMediaItems(at, mediaItems) }
+        mirrorShuffleOrder()
         uids.addAll(at, List(mediaItems.size) { Any() })
         scheduleTick()
         return done()
@@ -345,6 +376,7 @@ class CrossfadePlayer(
         val from = fromIndex.coerceIn(0, uids.size)
         val to = toIndex.coerceIn(from, uids.size)
         eachDeck { it.moveMediaItems(from, to, newIndex) }
+        mirrorShuffleOrder()
         val moved = ArrayList(uids.subList(from, to))
         uids.subList(from, to).clear()
         uids.addAll(newIndex.coerceIn(0, uids.size), moved)
@@ -357,6 +389,7 @@ class CrossfadePlayer(
         val from = fromIndex.coerceIn(0, uids.size)
         val to = toIndex.coerceIn(from, uids.size)
         eachDeck { it.replaceMediaItems(from, to, mediaItems) }
+        mirrorShuffleOrder()
         uids.subList(from, to).clear()
         uids.addAll(from, List(mediaItems.size) { Any() })
         scheduleTick()
@@ -368,6 +401,7 @@ class CrossfadePlayer(
         val from = fromIndex.coerceIn(0, uids.size)
         val to = toIndex.coerceIn(from, uids.size)
         eachDeck { it.removeMediaItems(from, to) }
+        mirrorShuffleOrder()
         uids.subList(from, to).clear()
         scheduleTick()
         return done()
@@ -442,7 +476,8 @@ class CrossfadePlayer(
         val positionMs = a.currentPosition
         val timeline = a.currentTimeline
         val current = a.currentMediaItemIndex
-        val nextIndex = if (timeline.isEmpty || a.isCurrentMediaItemLive) null
+        val holdForStop = scheduler.phase == DualDeckScheduler.Phase.IDLE && stopAfterCurrent()
+        val nextIndex = if (timeline.isEmpty || a.isCurrentMediaItemLive || holdForStop) null
         else timeline.getNextWindowIndex(current, a.repeatMode, a.shuffleModeEnabled).takeIf { it != C.INDEX_UNSET }
         val config = DualDeckScheduler.Config(fadeMs, energyAligned)
         val currentTraits = a.currentMediaItem?.let(traitsFor)

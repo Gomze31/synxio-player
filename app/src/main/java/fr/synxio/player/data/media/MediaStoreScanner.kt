@@ -93,18 +93,23 @@ class MediaStoreScanner @Inject constructor(
         return ScanPage(songs, now)
     }
 
-    /** Ids présents dans MediaStore, pour détecter les suppressions. Une colonne : quelques ms. */
+    /**
+     * Ids présents dans MediaStore, pour détecter les suppressions. Une colonne : quelques ms.
+     *
+     * Lève une exception si MediaStore ne répond pas (fournisseur mort, permission retirée en
+     * cours de route, volume en démontage) : une liste vide prise pour « plus aucun titre »
+     * ferait vider le cache de la bibliothèque.
+     */
     fun currentIds(): LongArray {
         val ids = ArrayList<Long>(1024)
-        runCatching {
-            context.contentResolver.query(
-                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                arrayOf(MediaStore.Audio.Media._ID),
-                baseSelection(),
-                arrayOf(MIN_DURATION_MS.toString()),
-                null,
-            )?.use { c -> while (c.moveToNext()) ids += c.getLong(0) }
-        }.onFailure { Log.e(TAG, "Lecture des ids MediaStore impossible", it) }
+        val cursor = context.contentResolver.query(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+            arrayOf(MediaStore.Audio.Media._ID),
+            baseSelection(),
+            arrayOf(MIN_DURATION_MS.toString()),
+            null,
+        ) ?: error("MediaStore query returned null (ids)")
+        cursor.use { c -> while (c.moveToNext()) ids += c.getLong(0) }
         return ids.toLongArray()
     }
 
@@ -126,16 +131,20 @@ class MediaStoreScanner @Inject constructor(
         append(" AND ${MediaStore.Audio.Media.DURATION} >= ?")
     }
 
+    /**
+     * Lève une exception si la lecture échoue ou s'interrompt : une liste vide ou partielle
+     * remplacerait le cache par moins que la réalité. `LibrarySync` garde alors le cache tel quel.
+     */
     private fun readRows(selection: String, args: Array<String>): List<LibrarySongEntity> {
         val songs = ArrayList<LibrarySongEntity>(512)
-        runCatching {
-            context.contentResolver.query(
+        run {
+            (context.contentResolver.query(
                 MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                 projection,
                 selection,
                 args,
                 "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC",
-            )?.use { cursor ->
+            ) ?: error("MediaStore query returned null (rows)")).use { cursor ->
                 val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
                 val titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
                 val artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
@@ -215,7 +224,7 @@ class MediaStoreScanner @Inject constructor(
                     )
                 }
             }
-        }.onFailure { Log.e(TAG, "Scan MediaStore impossible", it) }
+        }
         return songs
     }
 

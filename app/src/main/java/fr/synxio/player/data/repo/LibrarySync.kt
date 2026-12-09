@@ -74,6 +74,11 @@ class LibrarySync @Inject constructor(
         }
         val page = scanner.scanSince(state.lastGeneration)
         val cachedIds = dao.ids()
+        // Un id présent dans MediaStore, absent du cache et absent des lignes modifiées : la
+        // génération ne l'a pas vu passer (carte SD, dont l'horloge est propre au volume).
+        // L'incrémental ne le rattraperait jamais ; on relit tout.
+        val known = cachedIds.toHashSet().apply { page.songs.forEach { add(it.id) } }
+        if (currentIds.any { it !in known }) return full(now)
         val plan = LibraryDiff.plan(cachedIds, page.songs.map { it.id }, currentIds.asList())
         val keep = plan.upserts.toHashSet()
         val upserts = page.songs.filter { it.id in keep }
