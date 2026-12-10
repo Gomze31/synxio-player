@@ -53,7 +53,9 @@
 - **📱 Widgets Écran d'Accueil** : Widgets modernes et interactifs (Style Glace / Vinyle) avec pochettes et contrôles en temps réel.
 - **🎮 Discord Rich Presence** : Partagez en temps réel le titre et l'artiste en cours d'écoute sur votre profil Discord.
 - **🪄 Magic Capsule / Dynamic Island** : Intégration native des contrôles d'îlot sur les smartphones compatibles (MagicOS, etc.).
-- **📊 Scrobbling Last.fm** : Synchronisation fluide de vos statistiques d'écoute sur Last.fm.
+- **📊 Scrobbling Last.fm et ListenBrainz** : Synchronisation de vos statistiques d'écoute, avec file d'attente hors ligne.
+- **🌍 Français et anglais** : Interface entièrement traduite, langue au choix dans les réglages.
+- **📱 Tablettes et paysage** : Rail de navigation, grilles adaptatives et lecteur en deux colonnes.
 
 ### 📚 Gestion Complète de la Bibliothèque
 - **Bibliothèque instantanée** : Cache local des titres et synchronisation différentielle avec MediaStore (`GENERATION_MODIFIED`) : la bibliothèque s'affiche dès l'ouverture, même avec des milliers de titres, et les ajouts apparaissent sans rescan.
@@ -162,7 +164,7 @@ fr.synxio.player
 
 - **Zéro Pistage** : Aucune donnée de navigation ni identifiant personnel n'est collecté.
 - **Zéro Publicité** : Une expérience purement dédiée à la musique.
-- **Connexion Réseau Minimale** : Les seules requêtes réseau sont optionnelles et transparentes (téléchargement de paroles via LRCLIB, scrobbling Last.fm si activé, webradios et recherche de mises à jour GitHub).
+- **Connexion Réseau Minimale** : Les seules requêtes réseau sont optionnelles et transparentes (téléchargement de paroles via LRCLIB, scrobbling Last.fm et ListenBrainz si activés, webradios et recherche de mises à jour GitHub).
 
 ---
 
