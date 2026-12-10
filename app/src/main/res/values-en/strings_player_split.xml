@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Two-column player: tabs of the side pane -->
+    <string name="player_split_tab_lyrics">Lyrics</string>
+    <string name="player_split_tab_queue">Queue</string>
+    <string name="player_split_tab_chapters">Chapters</string>
+</resources>

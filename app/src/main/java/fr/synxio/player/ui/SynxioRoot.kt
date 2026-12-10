@@ -178,6 +178,11 @@ import fr.synxio.player.ui.viewmodel.AppViewModel
 import fr.synxio.player.ui.viewmodel.UpdateViewModel
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.Lifecycle
+import androidx.compose.ui.platform.LocalConfiguration
+import fr.synxio.player.ui.components.SynxioNavRail
+import fr.synxio.player.ui.layout.LocalSynxioLayout
+import fr.synxio.player.ui.layout.NavPlacement
+import fr.synxio.player.ui.layout.WindowLayoutPolicy
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import fr.synxio.player.R
@@ -305,6 +310,14 @@ fun SynxioRoot(viewModel: AppViewModel, openPlayerRequest: Long, openDriveModeRe
     // Uniformes de l'aurore : remplis par le fond, lus par le verre réfracté et le canvas.
     val sceneUniforms = remember { SceneUniforms() }
 
+    // Mise en page décidée une fois, ici, depuis la taille de la fenêtre : les écrans la
+    // lisent par LocalSynxioLayout. La configuration suit la rotation, le pli et le
+    // multi-fenêtre (`configChanges` complet au manifeste).
+    val configuration = LocalConfiguration.current
+    val synxioLayout = remember(configuration.screenWidthDp, configuration.screenHeightDp) {
+        WindowLayoutPolicy(configuration.screenWidthDp, configuration.screenHeightDp)
+    }
+
     Box(Modifier.fillMaxSize()) {
         AmbientBackdrop(drifting = isPlaying, pulse = scenePulse, uniforms = sceneUniforms, shaders = viewModel.shaderSupport)
         CompositionLocalProvider(
@@ -312,6 +325,7 @@ fun SynxioRoot(viewModel: AppViewModel, openPlayerRequest: Long, openDriveModeRe
             LocalScenePulse provides scenePulse,
             LocalShaderSupport provides viewModel.shaderSupport,
             LocalSceneUniforms provides sceneUniforms,
+            LocalSynxioLayout provides synxioLayout,
         ) {
         if (permission.status.isGranted) {
             MainScaffold(viewModel, openPlayerRequest, openDriveModeRequest, openRunRequest, onSurfaceVisible = { surfaceVisible = it })
@@ -333,7 +347,9 @@ fun SynxioRoot(viewModel: AppViewModel, openPlayerRequest: Long, openDriveModeRe
 @Composable
 private fun MainScaffold(viewModel: AppViewModel, openPlayerRequest: Long, openDriveModeRequest: Long, openRunRequest: Long, onSurfaceVisible: (Boolean) -> Unit) {
     val navController = rememberNavController()
-    val showBottomBar = shouldShowBottomBar(navController)
+    val showNav = shouldShowNav(navController)
+    // Grand écran : la navigation quitte le bas pour un rail à gauche du contenu.
+    val navOnRail = LocalSynxioLayout.current.nav == NavPlacement.RAIL
     val snackbarHost = remember { SnackbarHostState() }
     val playerState by viewModel.playerState.collectAsStateWithLifecycle()
     val miniHidden by viewModel.miniPlayerHidden.collectAsStateWithLifecycle()
@@ -531,7 +547,18 @@ private fun MainScaffold(viewModel: AppViewModel, openPlayerRequest: Long, openD
     SharedTransitionLayout(Modifier.fillMaxSize()) {
     CompositionLocalProvider(LocalSharedTransitionScope provides this) {
     Box(Modifier.fillMaxSize()) {
+        // Le rail est le voisin de gauche du Scaffold, pas son contenu : le mini-lecteur et
+        // les messages restent ainsi dans la colonne de contenu, jamais sous le rail.
+        Row(Modifier.fillMaxSize()) {
+        if (navOnRail && showNav) {
+            val railEntry by navController.currentBackStackEntryAsState()
+            SynxioNavRail(
+                currentRoute = railEntry?.destination?.route,
+                onSelect = { navController.navigateToTopLevel(it.route) },
+            )
+        }
         Scaffold(
+            modifier = Modifier.weight(1f),
             containerColor = Color.Transparent,
             snackbarHost = { SnackbarHost(snackbarHost) { SynxioSnackbar(it) } },
             bottomBar = {
@@ -585,11 +612,12 @@ private fun MainScaffold(viewModel: AppViewModel, openPlayerRequest: Long, openD
                         }
                     }
 
-                    if (showBottomBar) {
+                    if (showNav && !navOnRail) {
                         // `NavigationBar` absorbe déjà l'encoche de navigation système.
                         BottomBar(navController)
                     } else {
-                        // Sans elle, plus rien n'absorbe cette encoche : le mini-lecteur
+                        // Sans elle (écran plein, ou navigation sur le rail), plus rien
+                        // n'absorbe cette encoche : le mini-lecteur
                         // descendait sous la barre système, qui interceptait la moitié
                         // basse de ses boutons. Ils paraissaient affichés mais ne
                         // répondaient qu'au tiers supérieur.
@@ -610,10 +638,11 @@ private fun MainScaffold(viewModel: AppViewModel, openPlayerRequest: Long, openD
                 // barre Material. Les écrans secondaires ont une TopAppBar qui absorbe déjà
                 // la barre d'état ; ajouter la marge du Scaffold la doublait.
                 modifier = Modifier.padding(
-                    top = if (showBottomBar) padding.calculateTopPadding() else 0.dp,
+                    top = if (showNav) padding.calculateTopPadding() else 0.dp,
                     bottom = padding.calculateBottomPadding(),
                 ),
             )
+        }
         }
 
         // Le lecteur suit [expansion] : il monte depuis le mini-lecteur et redescend vers
@@ -746,7 +775,7 @@ private fun Modifier.playerDismissGesture(
  * compenser l'encoche de navigation quand la barre est masquée.
  */
 @Composable
-private fun shouldShowBottomBar(navController: NavHostController): Boolean {
+private fun shouldShowNav(navController: NavHostController): Boolean {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val route = backStackEntry?.destination?.route ?: return true
 
@@ -846,7 +875,9 @@ private fun BottomBar(navController: NavHostController) {
                             if (currentRoute != destination.route) haptics.tap()
                             navController.navigateToTopLevel(destination.route)
                         },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
                     )
                 }
             }
@@ -854,12 +885,17 @@ private fun BottomBar(navController: NavHostController) {
     }
 }
 
+/**
+ * Une destination, commune à la barre basse et au rail des grands écrans (`SynxioNavRail`) :
+ * l'appelant fixe la taille. [showLabel] faux : icône seule, le nom reste lu par TalkBack.
+ */
 @Composable
-private fun NavItem(
+internal fun NavItem(
     destination: TopLevel,
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showLabel: Boolean = true,
 ) {
     val scheme = MaterialTheme.colorScheme
     val colors = SynxioTheme.colors
@@ -881,7 +917,6 @@ private fun NavItem(
     )
     Column(
         modifier = modifier
-            .fillMaxHeight()
             .clip(SynxioShape.pill)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -890,7 +925,7 @@ private fun NavItem(
         Box(Modifier.size(width = 56.dp, height = 32.dp), contentAlignment = Alignment.Center) {
             Icon(
                 destination.icon,
-                contentDescription = null,
+                contentDescription = if (showLabel) null else stringResource(destination.labelRes),
                 tint = iconTint,
                 modifier = Modifier
                     .size(22.dp)
@@ -900,8 +935,8 @@ private fun NavItem(
                     },
             )
         }
-        Spacer(Modifier.height(3.dp))
-        Text(
+        if (showLabel) Spacer(Modifier.height(3.dp))
+        if (showLabel) Text(
             text = stringResource(destination.labelRes),
             maxLines = 1,
             softWrap = false,

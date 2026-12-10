@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lecteur en deux colonnes : onglets du volet de droite -->
+    <string name="player_split_tab_lyrics">Paroles</string>
+    <string name="player_split_tab_queue">File</string>
+    <string name="player_split_tab_chapters">Chapitres</string>
+</resources>

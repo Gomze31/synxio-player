@@ -17,6 +17,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
+import fr.synxio.player.ui.layout.LocalSynxioLayout
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -126,6 +131,7 @@ fun RadiosScreen(viewModel: AppViewModel, modifier: Modifier = Modifier) {
     val keyboard = LocalSoftwareKeyboardController.current
     val listState = rememberLazyListState()
     val reduceMotion = LocalReduceMotion.current
+    val wide = LocalSynxioLayout.current.isWide
 
     val trimmedQuery = searchQuery.trim()
     val showFavorites = selectedCategory == RadioCategory.FAVORITES && trimmedQuery.isEmpty()
@@ -283,6 +289,52 @@ fun RadiosScreen(viewModel: AppViewModel, modifier: Modifier = Modifier) {
                     },
                     icon = Icons.Rounded.SearchOff,
                 )
+
+                // Grand écran : les stations en grille adaptative plutôt qu'en lignes étirées
+                // sur toute la largeur. Pas de volet de détail pour les radios.
+                wide -> {
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(StationMinCellWidth),
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = Space.sm,
+                            end = Space.sm,
+                            top = Space.xs,
+                            bottom = Space.bottomInset,
+                        ),
+                        horizontalArrangement = Arrangement.spacedBy(Space.sm),
+                    ) {
+                        gridItemsIndexed(
+                            displayed,
+                            key = { _, it -> it.stationUuid },
+                            contentType = { _, _ -> "station" },
+                        ) { index, station ->
+                            val isCurrent = currentSongTitle == station.name
+                            StationRow(
+                                station = station,
+                                isCurrent = isCurrent,
+                                isPlaying = isCurrent && isPlaying,
+                                isFavorite = station.stationUuid in favoriteIds,
+                                onPlay = { viewModel.playRadio(station) },
+                                onToggleFavorite = { viewModel.toggleRadioFavorite(station) },
+                                modifier = gridItemMotion(reduceMotion)
+                                    .enterCascade(index, "station-${station.stationUuid}"),
+                            )
+                        }
+                    }
+                    if (isLoading) {
+                        LinearProgressIndicator(
+                            color = SynxioTheme.colors.brandEnd,
+                            trackColor = Color.Transparent,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = Space.gutter)
+                                .clip(SynxioShape.pill)
+                                .align(Alignment.TopCenter)
+                                .semantics { contentDescription = refreshingDescription },
+                        )
+                    }
+                }
 
                 else -> {
                     LazyColumn(
@@ -493,6 +545,20 @@ private fun StationRow(
  * Les stations glissent en place quand la liste change (recherche, favori retiré).
  * Animations réduites : changement net.
  */
+private fun LazyGridItemScope.gridItemMotion(reduceMotion: Boolean): Modifier =
+    if (reduceMotion) {
+        Modifier.animateItem(fadeInSpec = null, placementSpec = null, fadeOutSpec = null)
+    } else {
+        Modifier.animateItem(
+            fadeInSpec = Motion.enter(Motion.SHORT),
+            placementSpec = Motion.spatial(),
+            fadeOutSpec = Motion.exit(),
+        )
+    }
+
+/** Largeur minimale d'une station dans la grille des grands écrans. */
+private val StationMinCellWidth = 320.dp
+
 private fun LazyItemScope.itemMotion(reduceMotion: Boolean): Modifier =
     if (reduceMotion) {
         Modifier.animateItem(fadeInSpec = null, placementSpec = null, fadeOutSpec = null)

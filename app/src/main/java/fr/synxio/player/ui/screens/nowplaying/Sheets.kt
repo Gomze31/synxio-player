@@ -417,6 +417,55 @@ fun QueueSheet(
     onToggleFlow: () -> Unit = {},
     onFlowArc: (FlowArc) -> Unit = {},
 ) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        dragHandle = { SheetHandle() },
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        QueuePane(
+            queue = queue,
+            currentIndex = currentIndex,
+            isPlaying = isPlaying,
+            onSelect = onSelect,
+            onRemove = onRemove,
+            onMove = onMove,
+            onClear = onClear,
+            onSaveAsPlaylist = onSaveAsPlaylist,
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
+            flowActive = flowActive,
+            flowArc = flowArc,
+            flowReason = flowReason,
+            onToggleFlow = onToggleFlow,
+            onFlowArc = onFlowArc,
+        )
+    }
+}
+
+/**
+ * Corps de la file d'attente, sans son contenant : la feuille l'enveloppe sur téléphone, le
+ * volet du lecteur en deux colonnes l'affiche tel quel.
+ *
+ * [fill] : la liste prend la hauteur restante (volet) au lieu de se borner à 520 dp (feuille).
+ */
+@Composable
+fun QueuePane(
+    queue: List<Song>,
+    currentIndex: Int,
+    isPlaying: Boolean,
+    onSelect: (Int) -> Unit,
+    onRemove: (Int) -> Unit,
+    onMove: (Int, Int) -> Unit,
+    onClear: () -> Unit,
+    onSaveAsPlaylist: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    fill: Boolean = false,
+    flowActive: Boolean = false,
+    flowArc: FlowArc = FlowArc.STEADY,
+    flowReason: UiText? = null,
+    onToggleFlow: () -> Unit = {},
+    onFlowArc: (FlowArc) -> Unit = {},
+) {
     val reduceMotion = LocalReduceMotion.current
     var naming by remember { mutableStateOf(false) }
     // Clés stables malgré les doublons (un même titre peut être deux fois dans la file) :
@@ -431,217 +480,210 @@ fun QueueSheet(
         }
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        dragHandle = { SheetHandle() },
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
+    Column(modifier) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = Space.xl, end = Space.md, top = Space.xs, bottom = Space.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.player_queue_eyebrow), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
+                SheetTitle(stringResource(R.string.player_queue_title))
+                Text(
+                    text = pluralStringResource(R.plurals.common_songs_count, queue.size, queue.size),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = TabularNums),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (queue.isNotEmpty()) {
+                GlassButton(
+                    text = stringResource(R.string.common_action_save),
+                    onClick = { naming = true },
+                    icon = Icons.AutoMirrored.Rounded.PlaylistAdd,
+                )
+                Spacer(Modifier.width(Space.xs))
+                GlassButton(text = stringResource(R.string.player_queue_clear), onClick = onClear, icon = Icons.Rounded.Close)
+            }
+        }
+
+        // Flow (6.0, étape 7) : réordonne ce qui suit le titre courant par tempo et
+        // tonalité. Appui = bascule (second appui : ordre d'avant), appui long = l'arc.
+        if (queue.size - currentIndex - 1 >= 2) {
+            var arcMenu by remember { mutableStateOf(false) }
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .padding(start = Space.xl, end = Space.md, top = Space.xs, bottom = Space.xs),
+                    .padding(start = Space.xl, end = Space.md, bottom = Space.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.player_queue_eyebrow), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
-                    SheetTitle(stringResource(R.string.player_queue_title))
                     Text(
-                        text = pluralStringResource(R.plurals.common_songs_count, queue.size, queue.size),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = TabularNums),
+                        text = if (flowActive) stringResource(R.string.player_queue_flow_arc, flowArc.label())
+                        else stringResource(R.string.player_action_flow),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(
+                        text = when {
+                            flowActive && flowReason != null ->
+                                stringResource(R.string.player_np_flow_reason, flowReason.resolve())
+                            flowActive -> stringResource(R.string.player_queue_flow_active)
+                            else -> stringResource(R.string.player_queue_flow_hint)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
                     )
                 }
-                if (queue.isNotEmpty()) {
+                Spacer(Modifier.width(Space.sm))
+                Box {
                     GlassButton(
-                        text = stringResource(R.string.common_action_save),
-                        onClick = { naming = true },
-                        icon = Icons.AutoMirrored.Rounded.PlaylistAdd,
+                        text = stringResource(if (flowActive) R.string.player_queue_flow_restore else R.string.player_action_flow),
+                        onClick = onToggleFlow,
+                        icon = if (flowActive) Icons.AutoMirrored.Rounded.Undo else Icons.Rounded.AutoAwesome,
+                        onLongClick = { arcMenu = true },
                     )
-                    Spacer(Modifier.width(Space.xs))
-                    GlassButton(text = stringResource(R.string.player_queue_clear), onClick = onClear, icon = Icons.Rounded.Close)
-                }
-            }
-
-            // Flow (6.0, étape 7) : réordonne ce qui suit le titre courant par tempo et
-            // tonalité. Appui = bascule (second appui : ordre d'avant), appui long = l'arc.
-            if (queue.size - currentIndex - 1 >= 2) {
-                var arcMenu by remember { mutableStateOf(false) }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(start = Space.xl, end = Space.md, bottom = Space.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = if (flowActive) stringResource(R.string.player_queue_flow_arc, flowArc.label())
-                            else stringResource(R.string.player_action_flow),
-                            style = MaterialTheme.typography.titleSmall,
-                        )
-                        Text(
-                            text = when {
-                                flowActive && flowReason != null ->
-                                    stringResource(R.string.player_np_flow_reason, flowReason.resolve())
-                                flowActive -> stringResource(R.string.player_queue_flow_active)
-                                else -> stringResource(R.string.player_queue_flow_hint)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 2,
-                        )
-                    }
-                    Spacer(Modifier.width(Space.sm))
-                    Box {
-                        GlassButton(
-                            text = stringResource(if (flowActive) R.string.player_queue_flow_restore else R.string.player_action_flow),
-                            onClick = onToggleFlow,
-                            icon = if (flowActive) Icons.AutoMirrored.Rounded.Undo else Icons.Rounded.AutoAwesome,
-                            onLongClick = { arcMenu = true },
-                        )
-                        DropdownMenu(expanded = arcMenu, onDismissRequest = { arcMenu = false }) {
-                            FlowArc.entries.forEach { arc ->
-                                DropdownMenuItem(
-                                    text = { Text(arc.label()) },
-                                    leadingIcon = if (flowActive && arc == flowArc) {
-                                        { Icon(Icons.Rounded.Check, contentDescription = null) }
-                                    } else null,
-                                    onClick = { arcMenu = false; onFlowArc(arc) },
-                                )
-                            }
+                    DropdownMenu(expanded = arcMenu, onDismissRequest = { arcMenu = false }) {
+                        FlowArc.entries.forEach { arc ->
+                            DropdownMenuItem(
+                                text = { Text(arc.label()) },
+                                leadingIcon = if (flowActive && arc == flowArc) {
+                                    { Icon(Icons.Rounded.Check, contentDescription = null) }
+                                } else null,
+                                onClick = { arcMenu = false; onFlowArc(arc) },
+                            )
                         }
                     }
                 }
             }
+        }
 
-            if (queue.isEmpty()) {
-                EmptyState(
-                    title = stringResource(R.string.player_queue_empty_title),
-                    subtitle = stringResource(R.string.player_queue_empty_subtitle),
-                    icon = Icons.AutoMirrored.Rounded.QueueMusic,
-                    modifier = Modifier.heightIn(max = 360.dp),
+        if (queue.isEmpty()) {
+            EmptyState(
+                title = stringResource(R.string.player_queue_empty_title),
+                subtitle = stringResource(R.string.player_queue_empty_subtitle),
+                icon = Icons.AutoMirrored.Rounded.QueueMusic,
+                modifier = Modifier.heightIn(max = 360.dp),
+            )
+        }
+
+        // Glisser-déposer par la poignée ; Monter/Descendre restent dans le menu pour
+        // le lecteur d'écran, qui ne sait pas faire glisser.
+        // Ouverte sur le titre en cours, pas sur le début d'une file de 300 titres.
+        val listState = rememberLazyListState(
+            initialFirstVisibleItemIndex = (currentIndex - 1).coerceIn(0, (queue.size - 1).coerceAtLeast(0)),
+        )
+        val keyed = remember(queue, keys) { keys.zip(queue) }
+        val reorder = fr.synxio.player.ui.components.rememberReorderState(
+            listState = listState,
+            source = keyed,
+            keyOf = { it.first },
+            onCommit = onMove,
+        )
+        LazyColumn(
+            state = listState,
+            modifier = if (fill) Modifier.weight(1f) else Modifier.heightIn(max = 520.dp),
+            contentPadding = PaddingValues(horizontal = Space.sm, vertical = Space.sm),
+        ) {
+            itemsIndexed(reorder.items, key = { _, item -> item.first }) { index, (key, song) ->
+                var menuOpen by remember { mutableStateOf(false) }
+                val dragged = reorder.draggingKey == key
+                // L'index affiché suit la copie locale : pendant un glissement, la ligne
+                // en cours de lecture se repère par sa clé, pas par sa position.
+                val isCurrentRow = keys.getOrNull(currentIndex) == key
+                // Balayer une ligne vers la gauche la retire de la file ; le fond rouge
+                // qui se dévoile dit ce qui va se passer avant qu'on lâche.
+                val dismiss = rememberSwipeToDismissBoxState(
+                    confirmValueChange = { value ->
+                        if (value == SwipeToDismissBoxValue.EndToStart) {
+                            keys.indexOf(key).takeIf { it >= 0 }?.let(onRemove)
+                            true
+                        } else false
+                    },
                 )
-            }
-
-            // Glisser-déposer par la poignée ; Monter/Descendre restent dans le menu pour
-            // le lecteur d'écran, qui ne sait pas faire glisser.
-            // Ouverte sur le titre en cours, pas sur le début d'une file de 300 titres.
-            val listState = rememberLazyListState(
-                initialFirstVisibleItemIndex = (currentIndex - 1).coerceIn(0, (queue.size - 1).coerceAtLeast(0)),
-            )
-            val keyed = remember(queue, keys) { keys.zip(queue) }
-            val reorder = fr.synxio.player.ui.components.rememberReorderState(
-                listState = listState,
-                source = keyed,
-                keyOf = { it.first },
-                onCommit = onMove,
-            )
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.heightIn(max = 520.dp),
-                contentPadding = PaddingValues(horizontal = Space.sm, vertical = Space.sm),
-            ) {
-                itemsIndexed(reorder.items, key = { _, item -> item.first }) { index, (key, song) ->
-                    var menuOpen by remember { mutableStateOf(false) }
-                    val dragged = reorder.draggingKey == key
-                    // L'index affiché suit la copie locale : pendant un glissement, la ligne
-                    // en cours de lecture se repère par sa clé, pas par sa position.
-                    val isCurrentRow = keys.getOrNull(currentIndex) == key
-                    // Balayer une ligne vers la gauche la retire de la file ; le fond rouge
-                    // qui se dévoile dit ce qui va se passer avant qu'on lâche.
-                    val dismiss = rememberSwipeToDismissBoxState(
-                        confirmValueChange = { value ->
-                            if (value == SwipeToDismissBoxValue.EndToStart) {
-                                keys.indexOf(key).takeIf { it >= 0 }?.let(onRemove)
-                                true
-                            } else false
-                        },
-                    )
-                    val lift by animateFloatAsState(if (dragged && !reduceMotion) 1.03f else 1f, Motion.spatial(), label = "queueLift")
-                    SwipeToDismissBox(
-                        state = dismiss,
-                        enableDismissFromStartToEnd = false,
-                        gesturesEnabled = !dragged,
-                        backgroundContent = {
-                            Box(
-                                Modifier
-                                    .fillMaxSize()
-                                    .clip(SynxioShape.artworkMd)
-                                    .background(MaterialTheme.colorScheme.errorContainer)
-                                    .padding(horizontal = Space.xl),
-                                contentAlignment = Alignment.CenterEnd,
-                            ) {
-                                Icon(
-                                    Icons.Rounded.Close,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                                )
-                            }
-                        },
-                        modifier = (if (reduceMotion || dragged) {
-                            Modifier.animateItem(fadeInSpec = null, placementSpec = null, fadeOutSpec = null)
-                        } else {
-                            Modifier.animateItem()
-                        }).reorderItem(reorder, key),
-                    ) {
-                    SongRow(
-                        song = song,
-                        onClick = { keys.indexOf(key).takeIf { it >= 0 }?.let(onSelect) },
-                        isCurrent = isCurrentRow,
-                        isPlaying = isPlaying,
-                        // La ligne saisie se soulève : verre dense et léger agrandissement.
-                        modifier = Modifier
-                            .graphicsLayer {
-                                scaleX = lift
-                                scaleY = lift
-                            }
-                            .then(
-                                if (dragged) Modifier.glass(SynxioShape.artworkMd, strength = 1f)
-                                else Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow, SynxioShape.artworkMd)
-                            ),
-                        trailing = {
+                val lift by animateFloatAsState(if (dragged && !reduceMotion) 1.03f else 1f, Motion.spatial(), label = "queueLift")
+                SwipeToDismissBox(
+                    state = dismiss,
+                    enableDismissFromStartToEnd = false,
+                    gesturesEnabled = !dragged,
+                    backgroundContent = {
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .clip(SynxioShape.artworkMd)
+                                .background(MaterialTheme.colorScheme.errorContainer)
+                                .padding(horizontal = Space.xl),
+                            contentAlignment = Alignment.CenterEnd,
+                        ) {
                             Icon(
-                                Icons.Rounded.DragHandle,
-                                contentDescription = stringResource(R.string.player_queue_move_item, song.title),
-                                tint = if (dragged) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .size(Space.touchTarget)
-                                    .reorderHandle(reorder, key)
-                                    .padding(12.dp),
+                                Icons.Rounded.Close,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
                             )
-                            Box {
-                                IconButton(
-                                    onClick = { menuOpen = true },
-                                    modifier = Modifier.size(Space.touchTarget),
-                                ) {
-                                    Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.player_queue_item_options, song.title))
-                                }
-                                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                                    if (index > 0) {
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.reorder_move_up)) },
-                                            leadingIcon = { Icon(Icons.Rounded.ArrowUpward, contentDescription = null) },
-                                            onClick = { menuOpen = false; onMove(index, index - 1) },
-                                        )
-                                    }
-                                    if (index < queue.lastIndex) {
-                                        DropdownMenuItem(
-                                            text = { Text(stringResource(R.string.reorder_move_down)) },
-                                            leadingIcon = { Icon(Icons.Rounded.ArrowDownward, contentDescription = null) },
-                                            onClick = { menuOpen = false; onMove(index, index + 1) },
-                                        )
-                                    }
+                        }
+                    },
+                    modifier = (if (reduceMotion || dragged) {
+                        Modifier.animateItem(fadeInSpec = null, placementSpec = null, fadeOutSpec = null)
+                    } else {
+                        Modifier.animateItem()
+                    }).reorderItem(reorder, key),
+                ) {
+                SongRow(
+                    song = song,
+                    onClick = { keys.indexOf(key).takeIf { it >= 0 }?.let(onSelect) },
+                    isCurrent = isCurrentRow,
+                    isPlaying = isPlaying,
+                    // La ligne saisie se soulève : verre dense et léger agrandissement.
+                    modifier = Modifier
+                        .graphicsLayer {
+                            scaleX = lift
+                            scaleY = lift
+                        }
+                        .then(
+                            if (dragged) Modifier.glass(SynxioShape.artworkMd, strength = 1f)
+                            else Modifier.background(MaterialTheme.colorScheme.surfaceContainerLow, SynxioShape.artworkMd)
+                        ),
+                    trailing = {
+                        Icon(
+                            Icons.Rounded.DragHandle,
+                            contentDescription = stringResource(R.string.player_queue_move_item, song.title),
+                            tint = if (dragged) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier
+                                .size(Space.touchTarget)
+                                .reorderHandle(reorder, key)
+                                .padding(12.dp),
+                        )
+                        Box {
+                            IconButton(
+                                onClick = { menuOpen = true },
+                                modifier = Modifier.size(Space.touchTarget),
+                            ) {
+                                Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.player_queue_item_options, song.title))
+                            }
+                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                if (index > 0) {
                                     DropdownMenuItem(
-                                        text = { Text(stringResource(R.string.player_queue_remove_item)) },
-                                        leadingIcon = { Icon(Icons.Rounded.Close, contentDescription = null) },
-                                        onClick = { menuOpen = false; onRemove(index) },
+                                        text = { Text(stringResource(R.string.reorder_move_up)) },
+                                        leadingIcon = { Icon(Icons.Rounded.ArrowUpward, contentDescription = null) },
+                                        onClick = { menuOpen = false; onMove(index, index - 1) },
                                     )
                                 }
+                                if (index < queue.lastIndex) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.reorder_move_down)) },
+                                        leadingIcon = { Icon(Icons.Rounded.ArrowDownward, contentDescription = null) },
+                                        onClick = { menuOpen = false; onMove(index, index + 1) },
+                                    )
+                                }
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.player_queue_remove_item)) },
+                                    leadingIcon = { Icon(Icons.Rounded.Close, contentDescription = null) },
+                                    onClick = { menuOpen = false; onRemove(index) },
+                                )
                             }
-                        },
-                    )
-                    }
+                        }
+                    },
+                )
                 }
             }
         }

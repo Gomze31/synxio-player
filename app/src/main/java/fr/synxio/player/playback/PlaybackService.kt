@@ -100,6 +100,7 @@ class PlaybackService : MediaLibraryService() {
     @Inject lateinit var pulseSource: fr.synxio.player.playback.pulse.PulseSource
     @Inject lateinit var sleepTimer: SleepTimer
     @Inject lateinit var scrobbler: LastFmScrobbler
+    @Inject lateinit var listenBrainz: fr.synxio.player.data.listenbrainz.ListenBrainzScrobbler
     @Inject lateinit var queueDao: QueueDao
     @Inject lateinit var deviceProfileDao: DeviceProfileDao
     @Inject lateinit var loudnessRepository: LoudnessRepository
@@ -579,7 +580,7 @@ class PlaybackService : MediaLibraryService() {
                 player.gains.volumeCap = if (s.maxVolumeLimit) s.maxVolumeValue else 1f
 
                 if (s.partyEnabled && partyServer == null) {
-                    partyServer = PartyServer.startOnFreePort(partyTexts())
+                    partyServer = PartyServer.startOnFreePort(partyTexts(), partyHost)
                     updatePartyServerState()
                 } else if (!s.partyEnabled && partyServer != null) {
                     partyServer?.stop()
@@ -902,6 +903,7 @@ class PlaybackService : MediaLibraryService() {
         if (song == null || ResumePolicy.tracksProgress(song) || !activePlayer.isPlaying || announcedSongId == song.id) return
         announcedSongId = song.id
         serviceScope.launch { scrobbler.updateNowPlaying(song) }
+        serviceScope.launch { listenBrainz.updateNowPlaying(song) }
         serviceScope.launch { discord.announce(song) }
     }
 
@@ -932,6 +934,7 @@ class PlaybackService : MediaLibraryService() {
             }
 
             if (scrobbler.qualifies(song, listened)) scrobbler.scrobble(song, startedAt)
+            if (listenBrainz.qualifies(song, listened)) listenBrainz.scrobble(song, startedAt)
         }
     }
 
@@ -1038,6 +1041,76 @@ class PlaybackService : MediaLibraryService() {
             playing = activePlayer.isPlaying,
             position = activePlayer.currentPosition.coerceAtLeast(0)
         )
+    }
+
+    /**
+     * Pont du jukebox Party. Les appels arrivent des fils HTTP du serveur : la bibliothèque
+     * se lit depuis n'importe quel fil, le lecteur seulement depuis le fil principal.
+     */
+    private val partyHost = object : PartyHost {
+        override fun search(query: String, limit: Int): List<PartyTrack> =
+            fr.synxio.player.data.repo.searchLibrary(musicRepository.library.value, query, limit)
+                .songs.map { it.toPartyTrack() }
+
+        override fun track(songId: Long): PartyTrack? = partySong(songId)?.toPartyTrack()
+
+        override fun upcoming(): List<Long>? = onMainForParty { upcomingSongIds() }
+
+        override fun enqueue(songId: Long): Boolean {
+            val song = partySong(songId) ?: return false
+            return onMainForParty {
+                activePlayer.addMediaItems(forActivePlayer(listOf(song.toMediaItem())))
+                true
+            } ?: false
+        }
+
+        override fun reorder(plan: (upcoming: List<Long>) -> List<PartyJukebox.Move>): Boolean = onMainForParty {
+            val p = activePlayer
+            // En aléatoire, l'ordre de lecture ne suit pas les positions de la file : on n'y touche pas.
+            if (p.shuffleModeEnabled || p.mediaItemCount == 0) {
+                false
+            } else {
+                val base = p.currentMediaItemIndex + 1
+                val moves = plan(upcomingSongIds())
+                moves.forEach { p.moveMediaItem(base + it.from, base + it.to) }
+                moves.isNotEmpty()
+            }
+        } ?: false
+    }
+
+    /** Morceau que les invités peuvent proposer : la musique, pas les podcasts ni les livres audio. */
+    private fun partySong(songId: Long): Song? =
+        musicRepository.songById(songId)?.takeUnless { it.isPodcast || it.isAudiobook }
+
+    /** Morceaux à venir dans l'ordre réel de lecture (aléatoire compris), sans le titre en cours. */
+    private fun upcomingSongIds(): List<Long> {
+        val p = activePlayer
+        val count = p.mediaItemCount
+        if (count == 0) return emptyList()
+        if (!p.shuffleModeEnabled) {
+            return (p.currentMediaItemIndex + 1 until count).map { p.getMediaItemAt(it).songId }
+        }
+        val timeline = p.currentTimeline
+        val ids = ArrayList<Long>()
+        var index = timeline.getNextWindowIndex(p.currentMediaItemIndex, Player.REPEAT_MODE_OFF, true)
+        while (index != C.INDEX_UNSET && ids.size < count) {
+            ids += p.getMediaItemAt(index).songId
+            index = timeline.getNextWindowIndex(index, Player.REPEAT_MODE_OFF, true)
+        }
+        return ids
+    }
+
+    /**
+     * Exécute [block] sur le fil principal depuis un fil HTTP et attend le résultat. Null si
+     * le fil principal ne répond pas à temps : l'invité reçoit une erreur, le service ne bloque pas.
+     */
+    private fun <T : Any> onMainForParty(block: () -> T): T? {
+        if (Looper.myLooper() == Looper.getMainLooper()) return block()
+        return runCatching {
+            runBlocking {
+                withTimeoutOrNull(PartyServer.HOST_TIMEOUT_MS) { withContext(Dispatchers.Main) { block() } }
+            }
+        }.getOrNull()
     }
 
     private inner class PlayerListener : Player.Listener {
@@ -1483,6 +1556,19 @@ class PlaybackService : MediaLibraryService() {
         live = text(R.string.playback_party_live),
         paused = text(R.string.playback_party_paused),
         footer = text(R.string.playback_party_footer),
+        queueTitle = text(R.string.party_web_queue_title),
+        queueEmpty = text(R.string.party_web_queue_empty),
+        searchHint = text(R.string.party_web_search_hint),
+        noResults = text(R.string.party_web_no_results),
+        add = text(R.string.party_web_add),
+        vote = text(R.string.party_web_vote),
+        added = text(R.string.party_web_added),
+        yours = text(R.string.party_web_yours),
+        locked = text(R.string.party_web_locked),
+        errorRate = text(R.string.party_web_error_rate),
+        errorPending = text(R.string.party_web_error_pending, PartyJukebox.MAX_PENDING),
+        errorQueued = text(R.string.party_web_error_queued),
+        errorGeneric = text(R.string.party_web_error_generic),
     )
 
     private fun notifyCar(name: String) {

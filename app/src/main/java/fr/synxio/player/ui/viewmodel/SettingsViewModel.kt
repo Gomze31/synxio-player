@@ -36,6 +36,7 @@ private const val TAG = "SettingsViewModel"
 class SettingsViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val scrobbler: LastFmScrobbler,
+    private val listenBrainz: fr.synxio.player.data.listenbrainz.ListenBrainzScrobbler,
     @ApplicationContext private val context: Context,
     private val artworkColorRepository: ArtworkColorRepository,
     private val loudness: LoudnessRepository,
@@ -257,6 +258,19 @@ class SettingsViewModel @Inject constructor(
     fun setAutoTranslateLyrics(value: Boolean) = update { settings.setAutoTranslateLyrics(value) }
     fun setOnlineMetadata(value: Boolean) = update { settings.setOnlineMetadata(value) }
     fun setScrobbleEnabled(value: Boolean) = update { settings.setScrobbleEnabled(value) }
+
+    /** Vrai quand ListenBrainz a refusé le jeton enregistré : l'écran invite à le remplacer. */
+    val listenBrainzTokenRejected: StateFlow<Boolean> = listenBrainz.tokenRejected
+
+    fun setListenBrainzEnabled(value: Boolean) = update { settings.setListenBrainzEnabled(value) }
+    fun setListenBrainzToken(value: String) = update { listenBrainz.setToken(value) }
+
+    fun checkListenBrainzToken(
+        token: String,
+        onResult: (fr.synxio.player.data.listenbrainz.ListenBrainzTokenCheck) -> Unit,
+    ) {
+        viewModelScope.launch { onResult(listenBrainz.validateToken(token)) }
+    }
 
     // ========================================================================
     // STOCKAGE

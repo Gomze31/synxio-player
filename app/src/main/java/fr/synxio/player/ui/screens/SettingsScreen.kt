@@ -210,6 +210,13 @@ import fr.synxio.player.ui.text.songsCount
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import fr.synxio.player.data.listenbrainz.ListenBrainzTokenCheck
 
 // Fonctions utilitaires pour convertir String en enum
 private fun String.toThemeColor(): ThemeColor = ThemeColor.entries.firstOrNull { it.value == this } ?: ThemeColor.DEFAULT
@@ -1101,7 +1108,17 @@ fun SettingsScreen(
                             }
                         }
 
-                        group(2, "discord", R.string.settings_group_discord_title) { DiscordSection(onMessage = viewModel::showMessage) }
+                        // Sans clé d'API à compiler : ListenBrainz est toujours proposé.
+                        group(2, "listenbrainz", R.string.listenbrainz_group_title) {
+                            ListenBrainzSection(
+                                enabled = settings.listenBrainzEnabled,
+                                token = settings.listenBrainzToken,
+                                settingsViewModel = settingsViewModel,
+                                onMessage = viewModel::showMessage,
+                            )
+                        }
+
+                        group(3, "discord", R.string.settings_group_discord_title) { DiscordSection(onMessage = viewModel::showMessage) }
                     }
 
                     // ================================================================
@@ -2810,6 +2827,158 @@ private fun DiscordSection(onMessage: (String) -> Unit) {
                     enabled = !invalid,
                     onClick = {
                         viewModel.setUrl(draft.trim())
+                        editing = false
+                    },
+                )
+            }
+        }
+    }
+}
+
+private const val LISTENBRAINZ_SETTINGS_URL = "https://listenbrainz.org/settings/"
+
+/**
+ * Scrobbling ListenBrainz : pas de connexion par mot de passe, l'utilisateur colle le jeton
+ * personnel de sa page de réglages. Le jeton n'est jamais affiché en clair.
+ */
+@Composable
+private fun ListenBrainzSection(
+    enabled: Boolean,
+    token: String,
+    settingsViewModel: SettingsViewModel,
+    onMessage: (String) -> Unit,
+) {
+    val rejected by settingsViewModel.listenBrainzTokenRejected.collectAsStateWithLifecycle()
+    val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
+    var editing by remember { mutableStateOf(false) }
+    var checking by remember { mutableStateOf(false) }
+
+    // Résolus ici : le verdict arrive hors composition.
+    val validMessage = stringResource(R.string.listenbrainz_check_valid)
+    val validNamedMessage = stringResource(R.string.listenbrainz_check_valid_named)
+    val invalidMessage = stringResource(R.string.listenbrainz_check_invalid)
+    val unreachableMessage = stringResource(R.string.listenbrainz_check_unreachable)
+
+    Column {
+        SwitchSetting(
+            title = stringResource(R.string.listenbrainz_scrobble_title),
+            subtitle = when {
+                token.isBlank() -> stringResource(R.string.listenbrainz_scrobble_hint)
+                rejected -> stringResource(R.string.listenbrainz_scrobble_rejected)
+                else -> stringResource(R.string.listenbrainz_scrobble_ready)
+            },
+            icon = Icons.Rounded.Headphones,
+            checked = enabled,
+            onCheckedChange = settingsViewModel::setListenBrainzEnabled,
+        )
+        GroupDivider()
+        ClickableSetting(
+            title = stringResource(R.string.listenbrainz_token_title),
+            subtitle = if (token.isBlank()) stringResource(R.string.listenbrainz_token_missing)
+            else stringResource(R.string.listenbrainz_token_saved),
+            icon = Icons.Rounded.Key,
+            onClick = { editing = true },
+        )
+
+        Reveal(visible = token.isNotBlank()) {
+            Column {
+                GroupDivider()
+                ClickableSetting(
+                    title = if (checking) stringResource(R.string.listenbrainz_check_running) else stringResource(R.string.listenbrainz_check_title),
+                    subtitle = stringResource(R.string.listenbrainz_check_subtitle),
+                    icon = Icons.Rounded.Check,
+                    onClick = {
+                        if (!checking) {
+                            checking = true
+                            settingsViewModel.checkListenBrainzToken(token) { verdict ->
+                                checking = false
+                                onMessage(
+                                    when (verdict) {
+                                        is ListenBrainzTokenCheck.Valid ->
+                                            if (verdict.userName.isBlank()) validMessage
+                                            else String.format(validNamedMessage, verdict.userName)
+                                        ListenBrainzTokenCheck.Invalid -> invalidMessage
+                                        ListenBrainzTokenCheck.Unreachable -> unreachableMessage
+                                    }
+                                )
+                            }
+                        }
+                    },
+                )
+            }
+        }
+
+        Text(
+            text = stringResource(R.string.listenbrainz_token_help),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .fillMaxWidth()
+                // Sans navigateur installé, openUri lève : le lien reste alors sans effet.
+                .clickable(role = Role.Button) { runCatching { uriHandler.openUri(LISTENBRAINZ_SETTINGS_URL) } }
+                .padding(start = RowStartIndent, end = Space.lg, top = Space.md, bottom = Space.md),
+        )
+    }
+
+    if (editing) {
+        var draft by remember { mutableStateOf(token) }
+        SynxioDialog(onDismiss = { editing = false }) {
+            Text(
+                stringResource(R.string.listenbrainz_token_title),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+            Spacer(Modifier.height(Space.md))
+            Text(
+                text = stringResource(R.string.listenbrainz_token_dialog_help),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(Space.lg))
+            OutlinedTextField(
+                value = draft,
+                onValueChange = { draft = it },
+                label = { Text(stringResource(R.string.listenbrainz_token_label)) },
+                singleLine = true,
+                // Masqué comme un mot de passe : le jeton donne accès en écriture au compte.
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                shape = SynxioShape.cardSm,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                ),
+                trailingIcon = {
+                    IconButton(onClick = {
+                        val clip = runCatching {
+                            (context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager)
+                                ?.primaryClip?.getItemAt(0)?.text?.toString()?.trim()
+                        }.getOrNull()
+                        if (!clip.isNullOrBlank()) draft = clip
+                    }) {
+                        Icon(Icons.Rounded.ContentPaste, contentDescription = stringResource(R.string.listenbrainz_token_paste))
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(Space.sm))
+            Text(
+                text = stringResource(R.string.listenbrainz_token_warning),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(Space.lg))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Space.sm, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = { editing = false }) { Text(stringResource(R.string.common_action_cancel)) }
+                BrandButton(
+                    text = stringResource(R.string.common_action_save),
+                    onClick = {
+                        settingsViewModel.setListenBrainzToken(draft.trim())
                         editing = false
                     },
                 )

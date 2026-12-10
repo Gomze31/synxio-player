@@ -43,6 +43,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.OpenInBrowser
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -107,7 +108,8 @@ private val QrSize = 232.dp
 private enum class PartyPhase { Off, Starting, Live }
 
 /**
- * Synxio Party : une page web locale qui diffuse le titre en cours aux invités du même Wi-Fi.
+ * Synxio Party : une page web locale qui montre le titre en cours aux invités du même Wi-Fi
+ * et leur ouvre le jukebox (recherche, ajout en fin de file, votes), sous le contrôle de l'hôte.
  *
  * L'adresse affichée vient exclusivement de [PartyServer.activeUrl] (adresse Wi-Fi + jeton
  * secret de la session) : on ne la reconstruit jamais ici, sinon on publierait une URL
@@ -475,5 +477,125 @@ private fun LivePane(
                 onClick = onOpen,
             )
         }
+
+        Spacer(Modifier.height(Space.xl))
+        JukeboxCard()
+    }
+}
+
+/**
+ * Réglages du jukebox : ce que les invités ont le droit de faire depuis la page web.
+ *
+ * L'état vit dans [PartyServer.controls] et non dans les préférences : il repart ouvert à
+ * chaque soirée, et le serveur le lit à chaque requête sans passer par le disque.
+ */
+@Composable
+private fun JukeboxCard() {
+    val scheme = MaterialTheme.colorScheme
+    val controls by PartyServer.controls.collectAsStateWithLifecycle()
+    // Le serveur ne pousse rien : on relit le compteur au rythme où les pages d'invités interrogent.
+    var guests by remember { mutableStateOf(PartyServer.connectedGuests()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            guests = PartyServer.connectedGuests()
+            delay(2_000)
+        }
+    }
+
+    GlassCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+        Column(Modifier.fillMaxWidth().padding(vertical = Space.sm)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = Space.lg, vertical = Space.sm)) {
+                Text(
+                    stringResource(R.string.party_jukebox_eyebrow),
+                    style = EyebrowTextStyle,
+                    color = scheme.primary,
+                )
+                Text(
+                    stringResource(R.string.party_jukebox_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Spacer(Modifier.height(Space.sm))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                ) {
+                    Icon(Icons.Rounded.Groups, contentDescription = null, tint = scheme.primary)
+                    Spacer(Modifier.width(Space.sm))
+                    Text(
+                        stringResource(R.string.party_guests_connected, guests),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
+            }
+            JukeboxSwitch(
+                title = stringResource(R.string.party_guests_add_title),
+                subtitle = stringResource(R.string.party_guests_add_subtitle),
+                checked = controls.guestsCanAdd,
+                // Sous verrou, les deux droits restent mémorisés mais ne s'appliquent plus.
+                enabled = !controls.locked,
+                onChange = { value -> PartyServer.updateControls { it.copy(guestsCanAdd = value) } },
+            )
+            JukeboxSwitch(
+                title = stringResource(R.string.party_guests_vote_title),
+                subtitle = stringResource(R.string.party_guests_vote_subtitle),
+                checked = controls.guestsCanVote,
+                enabled = !controls.locked,
+                onChange = { value -> PartyServer.updateControls { it.copy(guestsCanVote = value) } },
+            )
+            JukeboxSwitch(
+                title = stringResource(R.string.party_lock_title),
+                subtitle = stringResource(R.string.party_lock_subtitle),
+                checked = controls.locked,
+                enabled = true,
+                onChange = { value -> PartyServer.updateControls { it.copy(locked = value) } },
+            )
+        }
+    }
+}
+
+/** Ligne à interrupteur : toute la ligne est la cible, annoncée comme interrupteur. */
+@Composable
+private fun JukeboxSwitch(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    enabled: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = checked,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = onChange,
+            )
+            .heightIn(min = Space.touchTarget)
+            .padding(horizontal = Space.lg, vertical = Space.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                color = if (enabled) scheme.onSurface else scheme.onSurfaceVariant,
+            )
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = scheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(Space.md))
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            enabled = enabled,
+            colors = SwitchDefaults.colors(checkedTrackColor = scheme.primary),
+        )
     }
 }

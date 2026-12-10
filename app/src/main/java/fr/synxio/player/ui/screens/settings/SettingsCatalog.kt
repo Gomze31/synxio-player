@@ -106,6 +106,7 @@ object SettingsCatalog {
         SettingsSubMenu.LYRICS_AND_SOCIAL to listOf(
             SettingGroupDef("lyrics", R.string.settings_catalog_group_lyrics),
             SettingGroupDef("lastfm", R.string.settings_catalog_group_lastfm),
+            SettingGroupDef("listenbrainz", R.string.settings_catalog_listenbrainz_group),
             SettingGroupDef("discord", R.string.settings_catalog_group_discord),
         ),
         SettingsSubMenu.STATS_AND_HISTORY to listOf(
@@ -232,6 +233,9 @@ object SettingsCatalog {
         add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "lyrics", R.string.settings_catalog_lyrics_online, R.string.settings_catalog_lyrics_online_keywords))
         add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "lyrics", R.string.settings_catalog_lyrics_translate, R.string.settings_catalog_lyrics_translate_keywords))
         add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "lastfm", R.string.settings_catalog_lastfm_scrobbling, R.string.settings_catalog_lastfm_scrobbling_keywords))
+        add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "listenbrainz", R.string.settings_catalog_listenbrainz_scrobbling, R.string.settings_catalog_listenbrainz_scrobbling_keywords))
+        add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "listenbrainz", R.string.settings_catalog_listenbrainz_token, R.string.settings_catalog_listenbrainz_token_keywords))
+        add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "listenbrainz", R.string.settings_catalog_listenbrainz_check, R.string.settings_catalog_listenbrainz_check_keywords))
         add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "discord", R.string.settings_catalog_discord_presence, R.string.settings_catalog_discord_presence_keywords))
         add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "discord", R.string.settings_catalog_discord_announce, R.string.settings_catalog_discord_announce_keywords))
 

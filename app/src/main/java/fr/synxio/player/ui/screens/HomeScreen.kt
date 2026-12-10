@@ -54,6 +54,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.key
+import androidx.compose.ui.unit.Dp
+import fr.synxio.player.ui.layout.LocalSynxioLayout
+import fr.synxio.player.ui.layout.PaneCount
+import fr.synxio.player.ui.layout.adaptiveColumns
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -346,11 +352,13 @@ fun HomeScreen(
                     eyebrow = stringResource(R.string.home_mixes_eyebrow),
                     modifier = Modifier.enterCascade(index, "home-mixes"),
                 ) {
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = Space.gutter),
-                        horizontalArrangement = Arrangement.spacedBy(Space.md),
-                    ) {
-                        itemsIndexed(mixRow, key = { _, it -> it.key }) { i, mix ->
+                    CardShelf(
+                        items = mixRow,
+                        itemKey = { it.key },
+                        minCellWidth = SmartCardWidth,
+                        horizontalPadding = Space.gutter,
+                        spacing = Space.md,
+                    ) { i, mix, cell ->
                             MosaicCard(
                                 title = mix.title.resolve(),
                                 subtitle = mix.subtitle.resolve(),
@@ -359,11 +367,8 @@ fun HomeScreen(
                                 // Un mix est fait pour être écouté tel quel : le toucher
                                 // le lance, dans l'ordre composé.
                                 onClick = { viewModel.play(mix.songs) },
-                                modifier = Modifier
-                                    .animateItem()
-                                    .enterCascade(i, "mix-${mix.key}"),
+                                modifier = cell.enterCascade(i, "mix-${mix.key}"),
                             )
-                        }
                     }
                 }
             }
@@ -439,11 +444,13 @@ fun HomeScreen(
                     eyebrow = stringResource(R.string.home_memories_eyebrow),
                     modifier = Modifier.enterCascade(index, "home-memories"),
                 ) {
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = Space.gutter),
-                        horizontalArrangement = Arrangement.spacedBy(Space.md),
-                    ) {
-                        itemsIndexed(memories, key = { _, it -> it.key }) { i, memory ->
+                    CardShelf(
+                        items = memories,
+                        itemKey = { it.key },
+                        minCellWidth = SmartCardWidth,
+                        horizontalPadding = Space.gutter,
+                        spacing = Space.md,
+                    ) { i, memory, cell ->
                             val context = LocalContext.current
                             MosaicCard(
                                 title = memory.title.resolve(),
@@ -453,11 +460,8 @@ fun HomeScreen(
                                 onClick = { viewModel.play(memory.songs) },
                                 // Appui long : la carte devient une playlist, nommée comme elle.
                                 onLongClick = { viewModel.createPlaylist(memory.title.resolve(context), memory.songs) },
-                                modifier = Modifier
-                                    .animateItem()
-                                    .enterCascade(i, "memory-${memory.key}"),
+                                modifier = cell.enterCascade(i, "memory-${memory.key}"),
                             )
-                        }
                     }
                 }
             }
@@ -471,22 +475,21 @@ fun HomeScreen(
                     eyebrow = stringResource(R.string.home_smart_eyebrow),
                     modifier = Modifier.enterCascade(index, "home-smart"),
                 ) {
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = Space.gutter),
-                        horizontalArrangement = Arrangement.spacedBy(Space.md),
-                    ) {
-                        itemsIndexed(smartPlaylists, key = { _, it -> it.id.name }) { i, playlist ->
+                    CardShelf(
+                        items = smartPlaylists,
+                        itemKey = { it.id.name },
+                        minCellWidth = SmartCardWidth,
+                        horizontalPadding = Space.gutter,
+                        spacing = Space.md,
+                    ) { i, playlist, cell ->
                             SmartPlaylistCard(
                                 playlist = playlist,
                                 onClick = {
                                     if (onOpenSmartPlaylist != null) onOpenSmartPlaylist(playlist.id)
                                     else viewModel.play(playlist.songs)
                                 },
-                                modifier = Modifier
-                                    .animateItem()
-                                    .enterCascade(i, "smart-${playlist.id.name}"),
+                                modifier = cell.enterCascade(i, "smart-${playlist.id.name}"),
                             )
-                        }
                     }
                 }
             }
@@ -502,22 +505,23 @@ fun HomeScreen(
                     onAction = onSeeAll,
                     modifier = Modifier.enterCascade(index, "home-albums"),
                 ) {
-                    LazyRow(
+                    CardShelf(
+                        items = recentAlbums,
+                        itemKey = { it.id },
+                        minCellWidth = AlbumCardWidth,
                         // AlbumCard porte déjà Space.sm de marge interne : gutter = md + sm.
-                        contentPadding = PaddingValues(horizontal = Space.md),
-                    ) {
-                        itemsIndexed(recentAlbums, key = { _, it -> it.id }) { i, album ->
+                        horizontalPadding = Space.md,
+                        spacing = 0.dp,
+                    ) { i, album, cell ->
                             // La pochette de la carte voyage jusqu'à l'en-tête de l'album
                             // (élément partagé posé par AlbumCard).
                             AlbumCard(
                                 album = album,
                                 onClick = { onOpenAlbum(album.id) },
-                                modifier = Modifier
-                                    .animateItem()
+                                modifier = cell
                                     .enterCascade(i, album.id)
                                     .width(AlbumCardWidth),
                             )
-                        }
                     }
                 }
             }
@@ -533,17 +537,20 @@ fun HomeScreen(
                     onAction = onSeeAll,
                     modifier = Modifier.enterCascade(index, "home-artists"),
                 ) {
-                    LazyRow(contentPadding = PaddingValues(horizontal = Space.md)) {
-                        itemsIndexed(topArtists, key = { _, it -> it.name }) { i, artist ->
+                    CardShelf(
+                        items = topArtists,
+                        itemKey = { it.name },
+                        minCellWidth = ArtistCardWidth,
+                        horizontalPadding = Space.md,
+                        spacing = 0.dp,
+                    ) { i, artist, cell ->
                             ArtistCard(
                                 artist = artist,
                                 onClick = { onOpenArtist(artist.name) },
-                                modifier = Modifier
-                                    .animateItem()
+                                modifier = cell
                                     .enterCascade(i, "artist-${artist.name}")
                                     .width(ArtistCardWidth),
                             )
-                        }
                     }
                 }
             }
@@ -844,21 +851,71 @@ private fun SongCarousel(
     onClick: (Song) -> Unit,
     ranked: Boolean = false,
 ) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = Space.gutter),
-        horizontalArrangement = Arrangement.spacedBy(Space.md),
+    CardShelf(
+        items = songs,
+        itemKey = { it.id },
+        minCellWidth = SongCardWidth,
+        horizontalPadding = Space.gutter,
+        spacing = Space.md,
+    ) { index, song, cell ->
+        SongCard(
+            song = song,
+            isCurrent = song.id == currentSongId,
+            isPlaying = song.id == currentSongId && isPlaying,
+            rank = if (ranked) index + 1 else null,
+            onClick = { onClick(song) },
+            modifier = cell.enterCascade(index, song.id),
+        )
+    }
+}
+
+/**
+ * Rangée de cartes de l'accueil. Téléphone et fenêtres moyennes : le carrousel horizontal
+ * d'origine. À partir de 840 dp : une grille adaptative, les cartes s'élargissent pour
+ * remplir la ligne (une largeur posée après [Modifier.weight] ne s'applique plus).
+ *
+ * Grille non paresseuse : elle vit dans un élément du `LazyColumn` de l'accueil, où une
+ * `LazyVerticalGrid` imbriquée n'aurait pas de hauteur bornée. Les rangées sont courtes
+ * (20 cartes au plus).
+ */
+@Composable
+private fun <T> CardShelf(
+    items: List<T>,
+    itemKey: (T) -> Any,
+    minCellWidth: Dp,
+    horizontalPadding: Dp,
+    spacing: Dp,
+    card: @Composable (index: Int, item: T, cell: Modifier) -> Unit,
+) {
+    if (LocalSynxioLayout.current.panes != PaneCount.TWO) {
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = horizontalPadding),
+            horizontalArrangement = Arrangement.spacedBy(spacing),
+        ) {
+            itemsIndexed(items, key = { _, it -> itemKey(it) }) { index, item ->
+                card(index, item, Modifier.animateItem())
+            }
+        }
+        return
+    }
+    BoxWithConstraints(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = horizontalPadding)
     ) {
-        itemsIndexed(songs, key = { _, it -> it.id }) { index, song ->
-            SongCard(
-                song = song,
-                isCurrent = song.id == currentSongId,
-                isPlaying = song.id == currentSongId && isPlaying,
-                rank = if (ranked) index + 1 else null,
-                onClick = { onClick(song) },
-                modifier = Modifier
-                    .animateItem()
-                    .enterCascade(index, song.id),
-            )
+        val columns = adaptiveColumns(maxWidth.value, minCellWidth.value, spacing.value)
+        Column(verticalArrangement = Arrangement.spacedBy(spacing)) {
+            items.chunked(columns).forEachIndexed { rowIndex, rowItems ->
+                Row(horizontalArrangement = Arrangement.spacedBy(spacing)) {
+                    rowItems.forEachIndexed { i, item ->
+                        key(itemKey(item)) {
+                            card(rowIndex * columns + i, item, Modifier.weight(1f))
+                        }
+                    }
+                    // Dernière ligne incomplète : les cartes gardent la largeur des autres.
+                    repeat(columns - rowItems.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
         }
     }
 }

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <!-- Party screen: jukebox settings -->
+    <string name="party_jukebox_eyebrow">JUKEBOX</string>
+    <string name="party_jukebox_title">Your guests join in</string>
+    <string name="party_guests_connected">Guests connected: %1$d</string>
+    <string name="party_guests_add_title">Adding tracks</string>
+    <string name="party_guests_add_subtitle">Guests search your library and add tracks to the end of the queue.</string>
+    <string name="party_guests_vote_title">Votes</string>
+    <string name="party_guests_vote_subtitle">A track with more votes moves ahead of the others, never ahead of the current track.</string>
+    <string name="party_lock_title">Lock the page</string>
+    <string name="party_lock_subtitle">Guests still see the music, but can no longer add or vote.</string>
+
+    <!-- Web page served to guests -->
+    <string name="party_web_queue_title">Up next</string>
+    <string name="party_web_queue_empty">Nothing queued yet</string>
+    <string name="party_web_search_hint">Title, artist or album</string>
+    <string name="party_web_no_results">No results</string>
+    <string name="party_web_add">Add to queue</string>
+    <string name="party_web_vote">Vote for this track</string>
+    <string name="party_web_added">Added to the queue</string>
+    <string name="party_web_yours">Your pick</string>
+    <string name="party_web_locked">The host locked the party</string>
+    <string name="party_web_error_rate">Wait a few seconds before adding another track</string>
+    <string name="party_web_error_pending">You already have %1$d tracks waiting</string>
+    <string name="party_web_error_queued">This track is already in the queue</string>
+    <string name="party_web_error_generic">That didn’t work, try again</string>
+</resources>

@@ -161,6 +161,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.coerceIn
+import fr.synxio.player.ui.layout.LocalSynxioLayout
 
 /**
  * Lecteur plein écran « Lumen ».
@@ -217,8 +226,42 @@ fun NowPlayingScreen(
         fr.synxio.player.data.model.bookChapters(bookFiles, embeddedChapters)
     }
 
-    LaunchedEffect(song?.id, showLyrics) {
-        if (showLyrics) lyricsViewModel.load(song)
+    // Deux colonnes (tablette, téléphone couché) : paroles, file et chapitres vivent dans un
+    // volet à droite au lieu des feuilles. En une colonne, rien ne change.
+    val split = LocalSynxioLayout.current.playerSplit
+    val isBook = bookFiles.isNotEmpty()
+    var chosenSideTab by rememberSaveable { mutableStateOf<PlayerSideTab?>(null) }
+    // Un choix « Chapitres » ne vaut plus dès que le titre n'est pas un livre.
+    val savedSideTab = chosenSideTab?.takeIf { it != PlayerSideTab.CHAPTERS || isBook }
+    // Rien de choisi : un livre ouvre sur ses chapitres ; sinon on cherche les paroles, et
+    // l'effet ci-dessous bascule sur la file s'il n'y en a pas.
+    val sideTab = savedSideTab ?: if (isBook) PlayerSideTab.CHAPTERS else PlayerSideTab.LYRICS
+    val lyricsVisible = if (split) sideTab == PlayerSideTab.LYRICS else showLyrics
+    val openLyrics: () -> Unit = {
+        if (split) chosenSideTab = PlayerSideTab.LYRICS else showLyrics = !showLyrics
+    }
+    val openQueue: () -> Unit = {
+        if (split) chosenSideTab = PlayerSideTab.QUEUE else showQueue = true
+    }
+
+    LaunchedEffect(song?.id, lyricsVisible) {
+        if (lyricsVisible) lyricsViewModel.load(song)
+    }
+    // L'ouverture est décidée une fois les paroles cherchées, puis mémorisée : le volet ne
+    // saute pas d'un onglet à l'autre à chaque changement de piste.
+    LaunchedEffect(split, savedSideTab, isBook, song?.id, lyricsState.songId, lyricsState.loading) {
+        if (split && savedSideTab == null && !isBook && song != null &&
+            lyricsState.songId == song.id && !lyricsState.loading
+        ) {
+            chosenSideTab = if (lyricsState.lyrics.lines.isEmpty()) PlayerSideTab.QUEUE else PlayerSideTab.LYRICS
+        }
+    }
+    // Passage en deux colonnes en cours de route : ce qui était ouvert rejoint le volet.
+    LaunchedEffect(split) {
+        if (split) {
+            if (showLyrics) { chosenSideTab = PlayerSideTab.LYRICS; showLyrics = false }
+            showQueue = false
+        }
     }
 
     // « Garder l'écran allumé » : réglage enregistré mais jamais appliqué jusqu'ici.
@@ -242,39 +285,56 @@ fun NowPlayingScreen(
             .fillMaxSize()
             .background(background)
     ) {
-        // Fond : la pochette, très floutée et agrandie pour couvrir tout l'écran.
-        if (song != null) {
-            BlurredArtworkBackdrop(
-                model = song.artworkUri,
-                placeholderSeed = song.artworkUri,
-                enabled = settings.blurBackground,
-                drifting = state.isPlaying && !reduceMotion,
-            )
-        }
-        // Voile de lisibilité, puis un projecteur de la couleur du morceau derrière la
-        // pochette : c'est lui qui donne la profondeur de la scène.
+        // En deux colonnes, seul l'habillage Immersif étend la scène aux deux colonnes ; Vinyle,
+        // Carte et Minimal la gardent à gauche, le volet se pose sur le fond uni.
+        val sceneLeftOnly = split && settings.nowPlayingSkin != NowPlayingSkin.IMMERSIVE
         Box(
-            Modifier
-                .fillMaxSize()
-                .drawBehind {
-                    drawRect(
-                        Brush.verticalGradient(
-                            0f to background.copy(alpha = 0.30f),
-                            0.5f to background.copy(alpha = 0.58f),
-                            1f to background.copy(alpha = 0.94f),
-                        )
-                    )
-                    if (glow) {
+            if (sceneLeftOnly) Modifier.fillMaxHeight().fillMaxWidth(0.5f).clipToBounds()
+            else Modifier.fillMaxSize()
+        ) {
+            // Fond : la pochette, très floutée et agrandie pour couvrir tout l'écran.
+            if (song != null) {
+                BlurredArtworkBackdrop(
+                    model = song.artworkUri,
+                    placeholderSeed = song.artworkUri,
+                    enabled = settings.blurBackground,
+                    drifting = state.isPlaying && !reduceMotion,
+                )
+            }
+            // Voile de lisibilité, puis un projecteur de la couleur du morceau derrière la
+            // pochette : c'est lui qui donne la profondeur de la scène.
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .drawBehind {
                         drawRect(
-                            Brush.radialGradient(
-                                colors = listOf(halo.copy(alpha = 0.34f), Color.Transparent),
-                                center = Offset(size.width / 2f, size.height * 0.36f),
-                                radius = size.width * 0.9f,
+                            Brush.verticalGradient(
+                                0f to background.copy(alpha = 0.30f),
+                                0.5f to background.copy(alpha = 0.58f),
+                                1f to background.copy(alpha = 0.94f),
                             )
                         )
+                        if (glow) {
+                            drawRect(
+                                Brush.radialGradient(
+                                    colors = listOf(halo.copy(alpha = 0.34f), Color.Transparent),
+                                    center = Offset(size.width / 2f, size.height * 0.36f),
+                                    radius = size.width * 0.9f,
+                                )
+                            )
+                        }
+                        if (sceneLeftOnly) {
+                            // La scène se fond dans le fond uni au lieu de s'arrêter net au milieu.
+                            val stops = if (layoutDirection == LayoutDirection.Rtl) {
+                                arrayOf(0f to background, 0.22f to Color.Transparent)
+                            } else {
+                                arrayOf(0.78f to Color.Transparent, 1f to background)
+                            }
+                            drawRect(Brush.horizontalGradient(*stops))
+                        }
                     }
-                }
-        )
+            )
+        }
 
         if (settings.showVisualizer && !reduceMotion) {
             // Collecté ici seulement : sans visualiseur à l'écran, l'analyse reste éteinte.
@@ -297,194 +357,286 @@ fun NowPlayingScreen(
             return@Box
         }
 
-        Column(
-            Modifier
-                .fillMaxSize()
-                .systemBarsPadding()
-                .padding(bottom = Space.sm),
-        ) {
-            TopRow(
-                context = song.displayAlbum,
-                position = if (state.queue.size > 1 && state.queueIndex >= 0) {
-                    "${state.queueIndex + 1} / ${state.queue.size}"
-                } else null,
-                onCollapse = onCollapse,
-                onMenu = { showMenu = true },
-            )
+        // La colonne du lecteur est la même en une et en deux colonnes ; seuls son cadre et la
+        // hauteur de la scène changent ([stageHeight] nul : la scène prend la place restante).
+        val playerColumn: @Composable (Modifier, Dp?) -> Unit = { columnModifier, stageHeight ->
+            Column(columnModifier) {
+                TopRow(
+                    context = song.displayAlbum,
+                    position = if (state.queue.size > 1 && state.queueIndex >= 0) {
+                        "${state.queueIndex + 1} / ${state.queue.size}"
+                    } else null,
+                    onCollapse = onCollapse,
+                    onMenu = { showMenu = true },
+                )
 
-            // Pochette ou paroles : l'une cède la place à l'autre par un fondu avec un
-            // léger recul, au lieu d'un remplacement sec.
-            AnimatedContent(
-                targetState = showLyrics,
-                transitionSpec = {
-                    if (reduceMotion) {
-                        fadeIn(Motion.enter(Motion.SHORT)) togetherWith fadeOut(Motion.exit())
+                // Pochette ou paroles : l'une cède la place à l'autre par un fondu avec un
+                // léger recul, au lieu d'un remplacement sec.
+                AnimatedContent(
+                    // En deux colonnes les paroles sont dans le volet : la pochette reste en scène.
+                    targetState = showLyrics && !split,
+                    transitionSpec = {
+                        if (reduceMotion) {
+                            fadeIn(Motion.enter(Motion.SHORT)) togetherWith fadeOut(Motion.exit())
+                        } else {
+                            (fadeIn(Motion.enter()) + scaleIn(Motion.enter(), initialScale = 0.94f)) togetherWith
+                                (fadeOut(Motion.exit()) + scaleOut(Motion.exit(), targetScale = 0.96f))
+                        }
+                    },
+                    modifier = (if (stageHeight != null) Modifier.height(stageHeight) else Modifier.weight(1f))
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                    label = "npStage",
+                ) { lyrics ->
+                    if (lyrics) {
+                        LyricsStage(
+                            position = viewModel.position,
+                            lyricsState = lyricsState,
+                            onSeek = viewModel::seekTo,
+                            onTranslate = { lyricsViewModel.translateTo(it) },
+                            onRevertTranslation = lyricsViewModel::revertTranslation,
+                            onNudgeOffset = lyricsViewModel::nudgeOffset,
+                            onResetOffset = lyricsViewModel::resetOffset,
+                            modifier = Modifier.fillMaxSize().padding(horizontal = Space.xl),
+                        )
                     } else {
-                        (fadeIn(Motion.enter()) + scaleIn(Motion.enter(), initialScale = 0.94f)) togetherWith
-                            (fadeOut(Motion.exit()) + scaleOut(Motion.exit(), targetScale = 0.96f))
+                        ArtworkStage(
+                            skin = settings.nowPlayingSkin,
+                            queue = state.queue,
+                            queueIndex = state.queueIndex,
+                            isPlaying = state.isPlaying,
+                            canvasAnimated = settings.canvasAnimated,
+                            onPageChanged = viewModel::skipToQueueIndex,
+                        )
                     }
-                },
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-                label = "npStage",
-            ) { lyrics ->
-                if (lyrics) {
-                    LyricsStage(
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 26.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Spacer(Modifier.height(Space.lg))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        // Changement de piste : le nouveau titre monte, l'ancien s'efface vers
+                        // le haut — le même sens que le défilement d'une file.
+                        AnimatedContent(
+                            targetState = song,
+                            contentKey = { it.id },
+                            transitionSpec = {
+                                if (reduceMotion) {
+                                    fadeIn(Motion.enter(Motion.SHORT)) togetherWith fadeOut(Motion.exit())
+                                } else {
+                                    (slideInVertically(Motion.spatial()) { it / 2 } + fadeIn(Motion.enter())) togetherWith
+                                        (slideOutVertically(Motion.spatial()) { -it / 2 } + fadeOut(Motion.exit()))
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                            label = "npTitle",
+                        ) { current ->
+                            Column {
+                                // Titre : album, artiste : page artiste.
+                                MarqueeText(
+                                    text = current.title,
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    animate = state.isPlaying,
+                                    modifier = Modifier.clickable(onClickLabel = stringResource(R.string.player_np_open_album)) {
+                                        onCollapse(); onOpenAlbum(current.albumId)
+                                    },
+                                )
+                                Spacer(modifier = Modifier.height(Space.xxs))
+                                Text(
+                                    text = current.displayArtist,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = scheme.onSurface.copy(alpha = 0.72f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.clickable(onClickLabel = stringResource(R.string.player_np_open_artist)) {
+                                        onCollapse(); onOpenArtist(current.displayArtist)
+                                    },
+                                )
+                            }
+                        }
+
+                        HeartButton(
+                            isFavorite = song.id in favorites,
+                            onToggle = { haptics.confirm(); viewModel.toggleFavorite(song) },
+                        )
+                    }
+
+                    // Livre audio seulement : ailleurs, rien ne collecte la position ici.
+                    if (bookFiles.isNotEmpty()) {
+                        BookControls(
+                            viewModel = viewModel,
+                            song = song,
+                            bookFiles = bookFiles,
+                            embeddedChapters = embeddedChapters,
+                            chapterList = chapterList,
+                            // Deux colonnes : la liste est déjà là, dans le volet.
+                            onShowChapters = if (split) {
+                                { chosenSideTab = PlayerSideTab.CHAPTERS }
+                            } else null,
+                        )
+                    }
+
+                    // Hors flux et radios : la note est attachée à un titre de la bibliothèque.
+                    if (song.id > 0) {
+                        fr.synxio.player.ui.components.StarRating(
+                            rating = rating,
+                            onRate = viewModel::rateCurrent,
+                            modifier = Modifier.fillMaxWidth().offset(x = (-9).dp),
+                        )
+                    } else {
+                        Spacer(Modifier.height(Space.lg))
+                    }
+
+                    SeekBar(
                         position = viewModel.position,
-                        lyricsState = lyricsState,
+                        fallbackDurationMs = song.durationMs,
                         onSeek = viewModel::seekTo,
-                        onTranslate = { lyricsViewModel.translateTo(it) },
-                        onRevertTranslation = lyricsViewModel::revertTranslation,
-                        onNudgeOffset = lyricsViewModel::nudgeOffset,
-                        onResetOffset = lyricsViewModel::resetOffset,
-                        modifier = Modifier.fillMaxSize().padding(horizontal = Space.xl),
                     )
-                } else {
-                    ArtworkStage(
-                        skin = settings.nowPlayingSkin,
-                        queue = state.queue,
-                        queueIndex = state.queueIndex,
+
+                    Spacer(Modifier.height(Space.sm))
+
+                    MainControls(
                         isPlaying = state.isPlaying,
-                        canvasAnimated = settings.canvasAnimated,
-                        onPageChanged = viewModel::skipToQueueIndex,
+                        isBuffering = state.isBuffering,
+                        shuffle = state.shuffleEnabled,
+                        repeatMode = state.repeatMode,
+                        hasNext = state.hasNext,
+                        onShuffle = viewModel::toggleShuffle,
+                        onRepeat = viewModel::cycleRepeat,
+                        onPrevious = viewModel::previous,
+                        onPlayPause = { haptics.tap(); viewModel.togglePlayPause() },
+                        onNext = viewModel::next,
                     )
+
+                    Spacer(Modifier.height(Space.lg))
+
+                    ActionBar(
+                        lyricsShown = lyricsVisible,
+                        sleepTimerActive = sleepTimer.active,
+                        sleepRemainingMs = sleepTimer.remainingMs,
+                        queueCount = (state.queue.size - state.queueIndex - 1).coerceAtLeast(0),
+                        onLyrics = openLyrics,
+                        onQueue = openQueue,
+                        onSleepTimer = { showSleepTimer = true },
+                        onEqualizer = onOpenEqualizer,
+                    )
+
+                    // Flow (6.0, étape 7) : pourquoi le titre suivant vient là.
+                    if (state.flowActive && state.flowReason != null) {
+                        Spacer(Modifier.height(Space.xs))
+                        Text(
+                            text = stringResource(R.string.player_np_flow_reason, state.flowReason.resolveOrEmpty()),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            maxLines = 2,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = Space.xl),
+                        )
+                    }
+
+                    AudioOutputPill(output = audioOutput, buds = buds)
                 }
             }
+        }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 26.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+        if (!split) {
+            playerColumn(
+                Modifier
+                    .fillMaxSize()
+                    .systemBarsPadding()
+                    .padding(bottom = Space.sm),
+                null,
+            )
+        } else {
+            val sideTabs = remember(isBook) {
+                buildList {
+                    add(PlayerSideTab.LYRICS)
+                    add(PlayerSideTab.QUEUE)
+                    if (isBook) add(PlayerSideTab.CHAPTERS)
+                }
+            }
+            Row(
+                Modifier
+                    .fillMaxSize()
+                    .systemBarsPadding()
+                    // Téléphone couché : l'encoche est sur un côté, elle mordrait une colonne.
+                    .displayCutoutPadding()
+                    .padding(bottom = Space.sm),
             ) {
-                Spacer(Modifier.height(Space.lg))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // Changement de piste : le nouveau titre monte, l'ancien s'efface vers
-                    // le haut — le même sens que le défilement d'une file.
-                    AnimatedContent(
-                        targetState = song,
-                        contentKey = { it.id },
-                        transitionSpec = {
-                            if (reduceMotion) {
-                                fadeIn(Motion.enter(Motion.SHORT)) togetherWith fadeOut(Motion.exit())
-                            } else {
-                                (slideInVertically(Motion.spatial()) { it / 2 } + fadeIn(Motion.enter())) togetherWith
-                                    (slideOutVertically(Motion.spatial()) { -it / 2 } + fadeOut(Motion.exit()))
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                        label = "npTitle",
-                    ) { current ->
-                        Column {
-                            // Titre : album, artiste : page artiste.
-                            MarqueeText(
-                                text = current.title,
-                                style = MaterialTheme.typography.headlineMedium,
-                                animate = state.isPlaying,
-                                modifier = Modifier.clickable(onClickLabel = stringResource(R.string.player_np_open_album)) {
-                                    onCollapse(); onOpenAlbum(current.albumId)
-                                },
-                            )
-                            Spacer(modifier = Modifier.height(Space.xxs))
-                            Text(
-                                text = current.displayArtist,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = scheme.onSurface.copy(alpha = 0.72f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.clickable(onClickLabel = stringResource(R.string.player_np_open_artist)) {
-                                    onCollapse(); onOpenArtist(current.displayArtist)
-                                },
-                            )
-                        }
-                    }
-
-                    HeartButton(
-                        isFavorite = song.id in favorites,
-                        onToggle = { haptics.confirm(); viewModel.toggleFavorite(song) },
+                BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
+                    // Trop peu de hauteur pour tout montrer (téléphone couché) : la colonne
+                    // défile et la scène prend une hauteur fixe, plutôt que d'écraser les commandes.
+                    val short = maxHeight < SplitScrollBelow
+                    playerColumn(
+                        if (short) Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                        else Modifier.fillMaxSize(),
+                        if (short) (maxHeight * 0.42f).coerceIn(120.dp, 320.dp) else null,
                     )
                 }
-
-                // Livre audio seulement : ailleurs, rien ne collecte la position ici.
-                if (bookFiles.isNotEmpty()) {
-                    BookControls(
-                        viewModel = viewModel,
-                        song = song,
-                        bookFiles = bookFiles,
-                        embeddedChapters = embeddedChapters,
-                        chapterList = chapterList,
-                    )
-                }
-
-                // Hors flux et radios : la note est attachée à un titre de la bibliothèque.
-                if (song.id > 0) {
-                    fr.synxio.player.ui.components.StarRating(
-                        rating = rating,
-                        onRate = viewModel::rateCurrent,
-                        modifier = Modifier.fillMaxWidth().offset(x = (-9).dp),
-                    )
-                } else {
-                    Spacer(Modifier.height(Space.lg))
-                }
-
-                SeekBar(
-                    position = viewModel.position,
-                    fallbackDurationMs = song.durationMs,
-                    onSeek = viewModel::seekTo,
+                PlayerSidePane(
+                    tabs = sideTabs,
+                    selected = sideTab,
+                    onSelect = { chosenSideTab = it },
+                    immersive = settings.nowPlayingSkin == NowPlayingSkin.IMMERSIVE,
+                    lyrics = {
+                        LyricsStage(
+                            position = viewModel.position,
+                            lyricsState = lyricsState,
+                            onSeek = viewModel::seekTo,
+                            onTranslate = { lyricsViewModel.translateTo(it) },
+                            onRevertTranslation = lyricsViewModel::revertTranslation,
+                            onNudgeOffset = lyricsViewModel::nudgeOffset,
+                            onResetOffset = lyricsViewModel::resetOffset,
+                            modifier = Modifier.fillMaxSize().padding(horizontal = Space.lg),
+                        )
+                    },
+                    queue = {
+                        QueuePane(
+                            queue = state.queue,
+                            currentIndex = state.queueIndex,
+                            isPlaying = state.isPlaying,
+                            onSelect = viewModel::skipToQueueIndex,
+                            onRemove = viewModel::removeFromQueue,
+                            onMove = viewModel::moveInQueue,
+                            onClear = { viewModel.clearQueue() },
+                            onSaveAsPlaylist = viewModel::saveQueueAsPlaylist,
+                            modifier = Modifier.fillMaxSize(),
+                            fill = true,
+                            flowActive = state.flowActive,
+                            flowArc = state.flowArc,
+                            flowReason = state.flowReason,
+                            onToggleFlow = viewModel::toggleFlow,
+                            onFlowArc = viewModel::setFlowArc,
+                        )
+                    },
+                    chapters = {
+                        BookChaptersStage(
+                            viewModel = viewModel,
+                            song = song,
+                            bookFiles = bookFiles,
+                            embeddedChapters = embeddedChapters,
+                            chapterList = chapterList,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .padding(start = Space.xs, top = Space.sm, end = Space.lg),
                 )
-
-                Spacer(Modifier.height(Space.sm))
-
-                MainControls(
-                    isPlaying = state.isPlaying,
-                    isBuffering = state.isBuffering,
-                    shuffle = state.shuffleEnabled,
-                    repeatMode = state.repeatMode,
-                    hasNext = state.hasNext,
-                    onShuffle = viewModel::toggleShuffle,
-                    onRepeat = viewModel::cycleRepeat,
-                    onPrevious = viewModel::previous,
-                    onPlayPause = { haptics.tap(); viewModel.togglePlayPause() },
-                    onNext = viewModel::next,
-                )
-
-                Spacer(Modifier.height(Space.lg))
-
-                ActionBar(
-                    lyricsShown = showLyrics,
-                    sleepTimerActive = sleepTimer.active,
-                    sleepRemainingMs = sleepTimer.remainingMs,
-                    queueCount = (state.queue.size - state.queueIndex - 1).coerceAtLeast(0),
-                    onLyrics = { showLyrics = !showLyrics },
-                    onQueue = { showQueue = true },
-                    onSleepTimer = { showSleepTimer = true },
-                    onEqualizer = onOpenEqualizer,
-                )
-
-                // Flow (6.0, étape 7) : pourquoi le titre suivant vient là.
-                if (state.flowActive && state.flowReason != null) {
-                    Spacer(Modifier.height(Space.xs))
-                    Text(
-                        text = stringResource(R.string.player_np_flow_reason, state.flowReason.resolveOrEmpty()),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                        maxLines = 2,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.xl),
-                    )
-                }
-
-                AudioOutputPill(output = audioOutput, buds = buds)
             }
         }
     }
 
-    if (showQueue) {
+    // La feuille ne s'ouvre qu'en une colonne : en deux, la file est dans le volet.
+    if (showQueue && !split) {
         QueueSheet(
             queue = state.queue,
             currentIndex = state.queueIndex,
@@ -537,13 +689,16 @@ fun NowPlayingScreen(
             onOpenAlbum = { onOpenAlbum(song.albumId) },
             onOpenArtist = { onOpenArtist(song.displayArtist) },
             onEditTags = { onEditTags(song.id) },
-            onRefreshLyrics = { lyricsViewModel.load(song, force = true); showLyrics = true },
+            onRefreshLyrics = {
+                lyricsViewModel.load(song, force = true)
+                if (split) chosenSideTab = PlayerSideTab.LYRICS else showLyrics = true
+            },
             onShare = { viewModel.shareSong(song) },
             onAddToPlaylist = { playlistSong = song },
             onOpenDriveMode = onOpenDriveMode,
             onOpenPartyMode = onOpenPartyMode,
-            onShowLyrics = { showLyrics = !showLyrics },
-            onShowQueue = { showQueue = true },
+            onShowLyrics = openLyrics,
+            onShowQueue = openQueue,
             onShowSleepTimer = { showSleepTimer = true },
             onShowSpeed = { showSpeed = true },
             onOpenEqualizer = onOpenEqualizer,
@@ -1295,10 +1450,14 @@ private fun BookControls(
     bookFiles: List<Song>,
     embeddedChapters: Map<Long, List<fr.synxio.player.data.media.Chapter>>,
     chapterList: List<fr.synxio.player.data.model.BookChapter>,
+    /** Non nul : la liste des chapitres est affichée ailleurs (volet), on y renvoie au lieu d'ouvrir la feuille. */
+    onShowChapters: (() -> Unit)? = null,
 ) {
     val haptics = LocalSynxioHaptics.current
     val current by viewModel.position.collectAsStateWithLifecycle()
-    var showChapters by remember { mutableStateOf(false) }
+    var showChaptersSheet by remember { mutableStateOf(false) }
+    val showChapters = showChaptersSheet && onShowChapters == null
+    val openChapters: () -> Unit = onShowChapters ?: { showChaptersSheet = true }
     // Position figée au toucher du bouton signet : la lecture continue pendant la saisie.
     var bookmarkAt by remember { mutableStateOf<Long?>(null) }
     val book = remember(bookFiles, embeddedChapters, song.id, current.positionMs) {
@@ -1314,7 +1473,7 @@ private fun BookControls(
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClickLabel = stringResource(R.string.player_book_show_chapters)) { showChapters = true }
+            .clickable(onClickLabel = stringResource(R.string.player_book_show_chapters)) { openChapters() }
             .padding(vertical = Space.xxs),
     )
     Row(
@@ -1327,7 +1486,7 @@ private fun BookControls(
         }) {
             Icon(Icons.Rounded.SkipPrevious, contentDescription = stringResource(R.string.player_book_previous_chapter), tint = muted)
         }
-        IconButton(onClick = { showChapters = true }) {
+        IconButton(onClick = openChapters) {
             Icon(Icons.AutoMirrored.Rounded.List, contentDescription = stringResource(R.string.player_book_chapter_list), tint = muted)
         }
         val next = chapterList.nextAfter(book)
@@ -1357,10 +1516,10 @@ private fun BookControls(
             chapters = chapterList,
             currentIndex = book.chapterIndex,
             onSelect = { chapter ->
-                showChapters = false
+                showChaptersSheet = false
                 viewModel.jumpInBook(bookFiles, chapter.songId, chapter.startInFileMs)
             },
-            onDismiss = { showChapters = false },
+            onDismiss = { showChaptersSheet = false },
         )
     }
 }
@@ -1402,5 +1561,33 @@ private fun BookSleepTimerSheet(
                 viewModel.sleepAtChapterEnd(delay)
             }
         },
+    )
+}
+
+/** Hauteur de colonne sous laquelle le lecteur en deux colonnes défile au lieu de tasser ses commandes. */
+private val SplitScrollBelow = 620.dp
+
+/**
+ * Chapitres du livre dans le volet du lecteur en deux colonnes. La position n'est collectée
+ * qu'ici, pour repérer le chapitre en cours : le reste du volet ne se recompose pas au tic.
+ */
+@Composable
+private fun BookChaptersStage(
+    viewModel: AppViewModel,
+    song: Song,
+    bookFiles: List<Song>,
+    embeddedChapters: Map<Long, List<fr.synxio.player.data.media.Chapter>>,
+    chapterList: List<fr.synxio.player.data.model.BookChapter>,
+    modifier: Modifier = Modifier,
+) {
+    val current by viewModel.position.collectAsStateWithLifecycle()
+    val book = remember(bookFiles, embeddedChapters, song.id, current.positionMs) {
+        fr.synxio.player.data.model.BookProgress.live(bookFiles, song.id, current.positionMs, embeddedChapters)
+    }
+    PlayerChaptersPane(
+        chapters = chapterList,
+        currentIndex = book?.chapterIndex ?: -1,
+        onSelect = { chapter -> viewModel.jumpInBook(bookFiles, chapter.songId, chapter.startInFileMs) },
+        modifier = modifier,
     )
 }

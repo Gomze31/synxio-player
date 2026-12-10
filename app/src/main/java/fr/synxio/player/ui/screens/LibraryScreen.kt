@@ -146,6 +146,9 @@ import fr.synxio.player.ui.components.SongRow
 import fr.synxio.player.ui.components.enterCascade
 import fr.synxio.player.ui.components.pressBounce
 import fr.synxio.player.ui.components.shimmer
+import fr.synxio.player.ui.layout.LocalSynxioLayout
+import fr.synxio.player.ui.layout.albumMinCellDp
+import fr.synxio.player.ui.layout.contentWidth
 import fr.synxio.player.ui.theme.EyebrowTextStyle
 import fr.synxio.player.ui.theme.LocalGlowEffects
 import fr.synxio.player.ui.theme.LocalReduceMotion
@@ -655,8 +658,10 @@ private fun MoodGrid(
         (context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager)
             ?.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR) != null
     }
+    // Grand écran : deux colonnes donneraient des cartes démesurées.
+    val wide = LocalSynxioLayout.current.isWide
     LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+        columns = if (wide) GridCells.Adaptive(180.dp) else GridCells.Fixed(2),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             start = Space.gutter,
@@ -831,7 +836,7 @@ private fun PodcastsTab(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().contentWidth(),
         contentPadding = PaddingValues(start = Space.sm, end = Space.sm, top = Space.xs, bottom = Space.bottomInset),
     ) {
         itemsIndexed(podcasts, key = { _, it -> it.id }, contentType = { _, _ -> "song" }) { index, song ->
@@ -926,7 +931,7 @@ private fun SongsTab(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().contentWidth(),
         contentPadding = PaddingValues(start = Space.sm, end = Space.sm, top = Space.xs, bottom = Space.bottomInset),
     ) {
         if (selectionMode) {
@@ -1197,8 +1202,11 @@ private fun AlbumsTab(viewModel: AppViewModel, onOpenAlbum: (Long) -> Unit) {
 
     // AlbumCard porte déjà sa propre marge interne : gouttière de grille + marge de carte
     // retombent sur la marge latérale d'écran.
+    // Grand écran : le réglage « colonnes » devient une taille de carte, la grille gagne des
+    // colonnes au lieu de grossir les pochettes. Téléphone : le réglage tel quel.
+    val wide = LocalSynxioLayout.current.isWide
     LazyVerticalGrid(
-        columns = GridCells.Fixed(columns),
+        columns = if (wide) GridCells.Adaptive(albumMinCellDp(columns).dp) else GridCells.Fixed(columns),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Space.md, end = Space.md, top = Space.xs, bottom = Space.bottomInset),
     ) {
@@ -1250,8 +1258,10 @@ private fun ArtistsTab(viewModel: AppViewModel, onOpenArtist: (String) -> Unit) 
         return
     }
 
+    // Grand écran : portraits à la taille du téléphone, en plus grand nombre par ligne.
+    val wide = LocalSynxioLayout.current.isWide
     LazyVerticalGrid(
-        columns = GridCells.Fixed(3),
+        columns = if (wide) GridCells.Adaptive(132.dp) else GridCells.Fixed(3),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Space.md, end = Space.md, top = Space.xs, bottom = Space.bottomInset),
     ) {
@@ -1300,7 +1310,7 @@ private fun GenresTab(viewModel: AppViewModel, onOpenGenre: (String) -> Unit) {
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().contentWidth(),
         contentPadding = PaddingValues(start = Space.sm, end = Space.sm, top = Space.sm, bottom = Space.bottomInset),
     ) {
         itemsIndexed(library.genres, key = { _, it -> it.name }) { index, genre ->
@@ -1340,7 +1350,7 @@ private fun FoldersTab(viewModel: AppViewModel, onOpenFolder: (String) -> Unit) 
     BackHandler(enabled = !atRoot) { goUp() }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().contentWidth(),
         contentPadding = PaddingValues(start = Space.sm, end = Space.sm, top = Space.sm, bottom = Space.bottomInset),
     ) {
         if (!atRoot) {

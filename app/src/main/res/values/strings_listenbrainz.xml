@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ListenBrainz: settings block -->
+    <string name="listenbrainz_group_title">ListenBrainz</string>
+    <string name="listenbrainz_scrobble_title">Scrobbling ListenBrainz</string>
+    <string name="listenbrainz_scrobble_hint">Ajoute ton jeton pour envoyer tes écoutes</string>
+    <string name="listenbrainz_scrobble_ready">Tes écoutes sont envoyées à ListenBrainz</string>
+    <string name="listenbrainz_scrobble_rejected">Jeton refusé : remplace-le pour reprendre l\'envoi</string>
+    <string name="listenbrainz_token_title">Jeton ListenBrainz</string>
+    <string name="listenbrainz_token_missing">Aucun jeton enregistré</string>
+    <string name="listenbrainz_token_saved">Jeton enregistré</string>
+    <string name="listenbrainz_token_help">Ton jeton se trouve sur listenbrainz.org/settings, rubrique « User token ». Touche ici pour ouvrir la page.</string>
+    <string name="listenbrainz_token_dialog_help">Colle le jeton utilisateur de ton compte ListenBrainz. Laisse le champ vide pour le retirer.</string>
+    <string name="listenbrainz_token_label">Jeton utilisateur</string>
+    <string name="listenbrainz_token_paste">Coller</string>
+    <string name="listenbrainz_token_warning">Le jeton est chiffré sur cet appareil et n\'est pas inclus dans les sauvegardes.</string>
+    <string name="listenbrainz_check_title">Vérifier le jeton</string>
+    <string name="listenbrainz_check_subtitle">Interroge ListenBrainz avec le jeton enregistré</string>
+    <string name="listenbrainz_check_running">Vérification…</string>
+    <string name="listenbrainz_check_valid">Jeton valide</string>
+    <string name="listenbrainz_check_valid_named">Jeton valide, compte %s</string>
+    <string name="listenbrainz_check_invalid">Jeton refusé par ListenBrainz</string>
+    <string name="listenbrainz_check_unreachable">ListenBrainz ne répond pas, réessaie plus tard</string>
+
+    <!-- Settings catalogue: ListenBrainz -->
+    <string name="settings_catalog_listenbrainz_group">ListenBrainz</string>
+    <string name="settings_catalog_listenbrainz_scrobbling">Scrobbling ListenBrainz</string>
+    <string name="settings_catalog_listenbrainz_scrobbling_keywords">listenbrainz, scrobble, écoutes, musicbrainz</string>
+    <string name="settings_catalog_listenbrainz_token">Jeton ListenBrainz</string>
+    <string name="settings_catalog_listenbrainz_token_keywords">listenbrainz, jeton, token, compte</string>
+    <string name="settings_catalog_listenbrainz_check">Vérifier le jeton</string>
+    <string name="settings_catalog_listenbrainz_check_keywords">listenbrainz, jeton, token, vérifier, tester</string>
+</resources>

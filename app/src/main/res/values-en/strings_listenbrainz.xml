@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ListenBrainz: settings block -->
+    <string name="listenbrainz_group_title">ListenBrainz</string>
+    <string name="listenbrainz_scrobble_title">ListenBrainz scrobbling</string>
+    <string name="listenbrainz_scrobble_hint">Add your token to send your plays</string>
+    <string name="listenbrainz_scrobble_ready">Your plays are sent to ListenBrainz</string>
+    <string name="listenbrainz_scrobble_rejected">Token rejected: replace it to resume sending</string>
+    <string name="listenbrainz_token_title">ListenBrainz token</string>
+    <string name="listenbrainz_token_missing">No token saved</string>
+    <string name="listenbrainz_token_saved">Token saved</string>
+    <string name="listenbrainz_token_help">Your token is on listenbrainz.org/settings, under “User token”. Tap here to open the page.</string>
+    <string name="listenbrainz_token_dialog_help">Paste the user token of your ListenBrainz account. Leave the field empty to remove it.</string>
+    <string name="listenbrainz_token_label">User token</string>
+    <string name="listenbrainz_token_paste">Paste</string>
+    <string name="listenbrainz_token_warning">The token is encrypted on this device and is not included in backups.</string>
+    <string name="listenbrainz_check_title">Check token</string>
+    <string name="listenbrainz_check_subtitle">Asks ListenBrainz about the saved token</string>
+    <string name="listenbrainz_check_running">Checking…</string>
+    <string name="listenbrainz_check_valid">Token valid</string>
+    <string name="listenbrainz_check_valid_named">Token valid, account %s</string>
+    <string name="listenbrainz_check_invalid">Token rejected by ListenBrainz</string>
+    <string name="listenbrainz_check_unreachable">ListenBrainz is not responding, try again later</string>
+
+    <!-- Settings catalogue: ListenBrainz -->
+    <string name="settings_catalog_listenbrainz_group">ListenBrainz</string>
+    <string name="settings_catalog_listenbrainz_scrobbling">ListenBrainz scrobbling</string>
+    <string name="settings_catalog_listenbrainz_scrobbling_keywords">listenbrainz, scrobble, plays, listens, musicbrainz</string>
+    <string name="settings_catalog_listenbrainz_token">ListenBrainz token</string>
+    <string name="settings_catalog_listenbrainz_token_keywords">listenbrainz, token, account</string>
+    <string name="settings_catalog_listenbrainz_check">Check token</string>
+    <string name="settings_catalog_listenbrainz_check_keywords">listenbrainz, token, check, test</string>
+</resources>

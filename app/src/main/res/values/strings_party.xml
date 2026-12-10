@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Écran Party : réglages du jukebox -->
+    <string name="party_jukebox_eyebrow">JUKEBOX</string>
+    <string name="party_jukebox_title">Tes invités participent</string>
+    <string name="party_guests_connected">Invités connectés : %1$d</string>
+    <string name="party_guests_add_title">Ajout de titres</string>
+    <string name="party_guests_add_subtitle">Les invités cherchent dans ta bibliothèque et ajoutent à la fin de la file.</string>
+    <string name="party_guests_vote_title">Votes</string>
+    <string name="party_guests_vote_subtitle">Un titre plus voté passe devant les autres, jamais devant le titre en cours.</string>
+    <string name="party_lock_title">Verrouiller la page</string>
+    <string name="party_lock_subtitle">Les invités voient toujours la musique, sans pouvoir ajouter ni voter.</string>
+
+    <!-- Page web servie aux invités -->
+    <string name="party_web_queue_title">À suivre</string>
+    <string name="party_web_queue_empty">Rien à suivre pour l’instant</string>
+    <string name="party_web_search_hint">Titre, artiste ou album</string>
+    <string name="party_web_no_results">Aucun résultat</string>
+    <string name="party_web_add">Ajouter à la file</string>
+    <string name="party_web_vote">Voter pour ce titre</string>
+    <string name="party_web_added">Ajouté à la file</string>
+    <string name="party_web_yours">Ton ajout</string>
+    <string name="party_web_locked">L’hôte a verrouillé la soirée</string>
+    <string name="party_web_error_rate">Patiente quelques secondes avant un nouvel ajout</string>
+    <string name="party_web_error_pending">Tu as déjà %1$d titres en attente</string>
+    <string name="party_web_error_queued">Ce titre est déjà dans la file</string>
+    <string name="party_web_error_generic">Action impossible pour le moment</string>
+</resources>

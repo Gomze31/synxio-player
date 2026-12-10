@@ -30,6 +30,7 @@ class SecretStore @Inject constructor(
     enum class Key(val prefName: String) {
         DISCORD_WEBHOOK_URL("discord_webhook_url"),
         LASTFM_SESSION("lastfm_session"),
+        LISTENBRAINZ_TOKEN("listenbrainz_token"),
     }
 
     private val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

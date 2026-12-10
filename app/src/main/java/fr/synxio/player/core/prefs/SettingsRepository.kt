@@ -164,6 +164,9 @@ data class Settings(
     val scrobbleEnabled: Boolean = false,
     val lastFmSessionKey: String = "",
     val lastFmUsername: String = "",
+    /** ListenBrainz : jeton personnel collé par l'utilisateur, gardé dans le Keystore. */
+    val listenBrainzEnabled: Boolean = false,
+    val listenBrainzToken: String = "",
 
     val equalizerEnabled: Boolean = false,
     val equalizerPreset: Int = -1,
@@ -320,6 +323,7 @@ class SettingsRepository @Inject constructor(
         val SCROBBLE = booleanPreferencesKey("scrobble")
         val LASTFM_SESSION = stringPreferencesKey("lastfm_session")
         val LASTFM_USER = stringPreferencesKey("lastfm_user")
+        val LISTENBRAINZ_ENABLED = booleanPreferencesKey("listenbrainz_enabled")
 
         val EQ_ENABLED = booleanPreferencesKey("eq_enabled")
         val EQ_PRESET = intPreferencesKey("eq_preset")
@@ -461,6 +465,8 @@ class SettingsRepository @Inject constructor(
                 scrobbleEnabled = p[Keys.SCROBBLE] ?: false,
                 lastFmSessionKey = secretStore.get(SecretStore.Key.LASTFM_SESSION).orEmpty(),
                 lastFmUsername = p[Keys.LASTFM_USER].orEmpty(),
+                listenBrainzEnabled = p[Keys.LISTENBRAINZ_ENABLED] ?: false,
+                listenBrainzToken = secretStore.get(SecretStore.Key.LISTENBRAINZ_TOKEN).orEmpty(),
 
                 equalizerEnabled = p[Keys.EQ_ENABLED] ?: false,
                 equalizerPreset = p[Keys.EQ_PRESET] ?: -1,
@@ -592,6 +598,11 @@ class SettingsRepository @Inject constructor(
         if (!putSecret(SecretStore.Key.LASTFM_SESSION, sessionKey)) return
         put(Keys.LASTFM_USER, username)
     }
+
+    suspend fun setListenBrainzEnabled(value: Boolean) = put(Keys.LISTENBRAINZ_ENABLED, value)
+    /** Jeton ListenBrainz dans le Keystore ; vide l'efface. `false` si le Keystore refuse. */
+    suspend fun setListenBrainzToken(value: String): Boolean =
+        putSecret(SecretStore.Key.LISTENBRAINZ_TOKEN, value.trim())
 
     suspend fun setEqualizerEnabled(value: Boolean) = put(Keys.EQ_ENABLED, value)
     suspend fun setEqualizerPreset(value: Int) = put(Keys.EQ_PRESET, value)
@@ -739,8 +750,10 @@ class SettingsRepository @Inject constructor(
                 val legacy = when (key) {
                     SecretStore.Key.DISCORD_WEBHOOK_URL -> Keys.DISCORD_WEBHOOK_URL
                     SecretStore.Key.LASTFM_SESSION -> Keys.LASTFM_SESSION
+                    // Né dans le Keystore : aucune ancienne copie en clair à effacer.
+                    SecretStore.Key.LISTENBRAINZ_TOKEN -> null
                 }
-                context.dataStore.edit { it.remove(legacy) }
+                if (legacy != null) context.dataStore.edit { it.remove(legacy) }
                 true
             }
         }
