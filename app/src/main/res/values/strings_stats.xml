@@ -2,29 +2,22 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
     <!-- Statistiques -->
     <string name="stats_title">Statistiques</string>
-    <string name="stats_action_back">Retour</string>
     <string name="stats_recap_action">Ton récap</string>
     <string name="stats_empty_title">Pas encore de statistiques</string>
     <string name="stats_empty_subtitle">Écoute quelques titres : tes artistes, albums et habitudes d\'écoute apparaîtront ici.</string>
     <string name="stats_period_empty">Rien d\'écouté sur cette période. Choisis une période plus longue.</string>
     <string name="stats_tab_summary">Résumé</string>
     <string name="stats_tab_insights">Insights</string>
-    <string name="stats_podium_eyebrow">Podium</string>
     <string name="stats_top_artists_title">Artistes les plus écoutés</string>
     <string name="stats_top_albums_title">Albums les plus écoutés</string>
     <string name="stats_genres_title">Genres</string>
-    <string name="stats_genres_eyebrow">Tes couleurs</string>
     <string name="stats_genres_summary">Genres les plus écoutés : %s</string>
     <string name="stats_recent_title">Écoutés récemment</string>
-    <string name="stats_recent_eyebrow">Dernières écoutes</string>
     <string name="stats_most_played_title">Les plus joués</string>
-    <string name="stats_most_played_eyebrow">Classement</string>
     <string name="stats_weekday_title">Lectures par jour de la semaine</string>
-    <string name="stats_weekday_eyebrow">Tes habitudes</string>
     <string name="stats_weekday_summary">Lectures par jour : %s</string>
     <string name="stats_weekday_summary_busiest">Lectures par jour : %1$s. Jour le plus actif : %2$s</string>
     <string name="stats_coverage_title">Bibliothèque explorée</string>
-    <string name="stats_coverage_eyebrow">Couverture</string>
     <string name="stats_coverage_description">%1$d titres écoutés sur %2$d, soit %3$d %%. %4$d jamais écoutés.</string>
     <string name="stats_coverage_played">écoutés</string>
     <string name="stats_coverage_unplayed">jamais écoutés</string>
@@ -45,13 +38,11 @@
     <string name="stats_insights_empty_title">Écoute quelques jours…</string>
     <string name="stats_insights_empty_subtitle">Tes séries, tes heures d\'écoute et ton tempo apparaîtront ici au fil des jours.</string>
     <string name="stats_insights_heatmap_title">Une année d\'écoute</string>
-    <string name="stats_insights_heatmap_eyebrow">Jour après jour</string>
     <string name="stats_insights_heatmap_description">%s d\'écoute sur l\'année.</string>
     <string name="stats_insights_heatmap_description_best">%1$s d\'écoute sur l\'année. Jour le plus écouté : %2$s, %3$s.</string>
     <string name="stats_insights_heatmap_less">moins</string>
     <string name="stats_insights_heatmap_more">plus</string>
     <string name="stats_insights_clock_title">Tes heures</string>
-    <string name="stats_insights_clock_eyebrow">Horloge</string>
     <string name="stats_insights_clock_description">Heure de pointe : %1$d h, %2$s. Tu écoutes surtout %3$s.</string>
     <string name="stats_insights_clock_none_description">Pas encore d\'écoute.</string>
     <string name="stats_insights_clock_peak">Pointe à %d h</string>
@@ -63,7 +54,6 @@
     <string name="stats_insights_daypart_evening">le soir</string>
     <string name="stats_insights_daypart_night">la nuit</string>
     <string name="stats_insights_month_title">Ce mois-ci</string>
-    <string name="stats_insights_month_eyebrow">Mois contre mois</string>
     <string name="stats_insights_month_nothing">Rien d\'écouté ces deux mois-ci.</string>
     <string name="stats_insights_month_all_new">Rien d\'écouté en %s : tout est nouveau.</string>
     <string name="stats_insights_month_more">+%1$s par rapport à %2$s.</string>
@@ -72,7 +62,6 @@
     <string name="stats_insights_month_summary">%1$s : %2$s, %3$s</string>
     <string name="stats_insights_month_summary_artist">%1$s : %2$s, %3$s, artiste numéro un %4$s</string>
     <string name="stats_insights_tempo_title">Ton tempo</string>
-    <string name="stats_insights_tempo_eyebrow">30 derniers jours</string>
     <string name="stats_insights_tempo_no_analysis">Analyse le son de ta bibliothèque dans les Réglages pour voir ton tempo et ton énergie.</string>
     <string name="stats_insights_tempo_same">comme le mois dernier</string>
     <string name="stats_insights_tempo_faster">plus rapide que le mois dernier (+%d BPM)</string>
@@ -82,7 +71,6 @@
     <string name="stats_insights_tempo_description">%1$s Énergie moyenne %2$d %%. %3$s.</string>
     <string name="stats_insights_tempo_energy">Énergie</string>
     <string name="stats_insights_firsts_title">Premières fois</string>
-    <string name="stats_insights_firsts_eyebrow">Découvertes qui ont pris</string>
     <plurals name="stats_insights_listens_count">
         <item quantity="one">%d écoute</item>
         <item quantity="many">%d d\'écoutes</item>
@@ -155,19 +143,16 @@
     <!-- Historique -->
     <string name="stats_history_title">Historique</string>
     <string name="stats_history_clear_action">Effacer l\'historique</string>
+    <string name="stats_history_cleared">Historique effacé</string>
     <string name="stats_history_empty_title">Aucune écoute enregistrée</string>
     <string name="stats_history_empty_subtitle">Les titres que tu écoutes apparaîtront ici, jour par jour.</string>
     <string name="stats_history_period_empty">Aucune écoute sur cette période.</string>
-    <string name="stats_history_clear_title">Effacer l\'historique ?</string>
-    <string name="stats_history_clear_message">Toutes les écoutes enregistrées seront supprimées. Tes statistiques de lecture ne sont pas touchées. Cette action est irréversible.</string>
-    <string name="stats_history_clear_confirm">Effacer</string>
     <plurals name="stats_history_listens_label" tools:ignore="ImpliedQuantity">
         <item quantity="one">écoute</item>
         <item quantity="many">écoutes</item>
         <item quantity="other">écoutes</item>
     </plurals>
     <string name="stats_history_week_summary">Écoutes des sept derniers jours : %s</string>
-    <string name="stats_history_play_next">Lire ensuite</string>
 
     <!-- Webradios -->
     <string name="stats_radios_category_france">France</string>

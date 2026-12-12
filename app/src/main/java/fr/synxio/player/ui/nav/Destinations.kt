@@ -13,7 +13,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import fr.synxio.player.R
 import fr.synxio.player.data.repo.SmartPlaylistId
-import fr.synxio.player.ui.screens.StatsTab
+import fr.synxio.player.ui.screens.listening.StatsTab
 
 /**
  * Les quatre destinations principales (spec 7.0, §2.1), dans la barre basse sous 600 dp et

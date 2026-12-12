@@ -28,7 +28,6 @@ import fr.synxio.player.ui.screens.AlarmsScreen
 import fr.synxio.player.ui.screens.BackupScreen
 import fr.synxio.player.ui.screens.DuplicatesScreen
 import fr.synxio.player.ui.screens.EqualizerScreen
-import fr.synxio.player.ui.screens.HistoryScreen
 import fr.synxio.player.ui.screens.detail.AlbumDetailRoute
 import fr.synxio.player.ui.screens.detail.ArtistDetailRoute
 import fr.synxio.player.ui.screens.detail.PlaylistDetailRoute
@@ -36,17 +35,18 @@ import fr.synxio.player.ui.screens.home.HomeRoute
 import fr.synxio.player.ui.screens.library.LibraryRoute
 import fr.synxio.player.ui.screens.library.RadiosRoute
 import fr.synxio.player.ui.screens.NaturalPlaylistScreen
-import fr.synxio.player.ui.screens.RecapScreen
-import fr.synxio.player.ui.screens.RecentsScreen
 import fr.synxio.player.ui.screens.RepairScreen
 import fr.synxio.player.ui.screens.search.AdvancedSearchRoute
 import fr.synxio.player.ui.screens.search.SearchRoute
-import fr.synxio.player.ui.screens.StatsScreen
 import fr.synxio.player.ui.screens.settings.SettingsHubRoute
 import fr.synxio.player.ui.screens.settings.SettingsNavigation
 import fr.synxio.player.ui.screens.settings.SettingsPage
 import fr.synxio.player.ui.screens.settings.SettingsPageRoute
-import fr.synxio.player.ui.screens.StatsTab
+import fr.synxio.player.ui.screens.listening.HistoryRoute
+import fr.synxio.player.ui.screens.listening.RecapRoute
+import fr.synxio.player.ui.screens.listening.RecentsRoute
+import fr.synxio.player.ui.screens.listening.StatsRoute
+import fr.synxio.player.ui.screens.listening.StatsTab
 import fr.synxio.player.ui.screens.TagEditorScreen
 import fr.synxio.player.ui.theme.LocalReduceMotion
 import fr.synxio.player.ui.theme.Motion
@@ -240,7 +240,7 @@ internal fun AppNavHost(
         }
 
         screen(Routes.RECENTS) {
-            RecentsScreen(
+            RecentsRoute(
                 viewModel = viewModel,
                 onBack = { navController.back() },
                 onEditTags = { navController.go(Routes.tags(it)) },
@@ -294,16 +294,17 @@ internal fun AppNavHost(
             val initialTab = entry.arguments?.getString("tab")
                 ?.let { name -> StatsTab.entries.firstOrNull { it.name == name } }
                 ?: StatsTab.SUMMARY
-            StatsScreen(
+            StatsRoute(
                 viewModel = viewModel,
                 initialTab = initialTab,
                 onBack = { navController.back() },
                 onOpenArtist = { navController.go(Routes.artist(it)) },
                 onOpenAlbum = { navController.go(Routes.album(it)) },
+                onOpenRecap = { navController.go(Routes.RECAP) },
+                onEditTags = { navController.go(Routes.tags(it)) },
                 // On reste sur l'écran : le mini-lecteur apparaît et l'on peut continuer à
                 // parcourir. Le renvoyer en arrière coupait l'utilisateur dans son élan.
                 onPlaySong = { songs, index -> viewModel.play(songs, index) },
-                onOpenRecap = { navController.go(Routes.RECAP) },
             )
         }
 
@@ -312,18 +313,19 @@ internal fun AppNavHost(
         }
 
         screen(Routes.RECAP) {
-            RecapScreen(
+            RecapRoute(
                 onBack = { navController.back() },
                 onPlay = { viewModel.play(it) },
             )
         }
 
         screen(Routes.HISTORY) {
-            HistoryScreen(
+            HistoryRoute(
                 viewModel = viewModel,
                 onBack = { navController.back() },
                 onOpenArtist = { navController.go(Routes.artist(it)) },
                 onOpenAlbum = { navController.go(Routes.album(it)) },
+                onEditTags = { navController.go(Routes.tags(it)) },
                 // On reste sur l'écran : le mini-lecteur apparaît et l'on peut continuer à
                 // parcourir. Le renvoyer en arrière coupait l'utilisateur dans son élan.
                 onPlaySong = { songs, index -> viewModel.play(songs, index) }

@@ -141,6 +141,17 @@ class HistoryViewModel @Inject constructor(
     }
 
     /**
+     * Efface tout l'historique et remet à l'appelant de quoi le rétablir : [onCleared] reçoit la
+     * fonction « Annuler », qui remet les écoutes avec leur identifiant d'origine.
+     */
+    fun clearWithUndo(onCleared: (restore: () -> Unit) -> Unit) = viewModelScope.launch {
+        val snapshot = historyRepository.snapshot()
+        if (snapshot.isEmpty()) return@launch
+        historyRepository.clear()
+        onCleared { historyRepository.restore(snapshot) }
+    }
+
+    /**
      * Compte le nombre total d'entrées dans l'historique.
      */
     val historyCount: StateFlow<Int> = historyRepository.history

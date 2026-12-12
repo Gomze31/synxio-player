@@ -95,7 +95,7 @@ class ShareCardRepository @Inject constructor(
 
         val card = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(card)
-        drawBackground(canvas, accent)
+        drawFlatBackground(canvas, accent)
 
         val x = MARGIN.toFloat()
         var y = MARGIN + 40f
@@ -193,6 +193,14 @@ class ShareCardRepository @Inject constructor(
             )
         }
         canvas.drawRect(0f, 0f, WIDTH.toFloat(), HEIGHT.toFloat(), paint)
+    }
+
+    /**
+     * Aplat de la couleur de pochette assombrie, sans dégradé : l'image de partage du récap suit
+     * l'identité Calme (une seule teinte, la typographie porte le reste).
+     */
+    private fun drawFlatBackground(canvas: Canvas, accent: Int) {
+        canvas.drawColor(darken(accent, 0.16f))
     }
 
     /** Dessine la pochette carrée arrondie et retourne l'ordonnée de son bas. */

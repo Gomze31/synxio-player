@@ -50,7 +50,6 @@
     <!-- Recently added -->
     <string name="library_recents_title">Recently added</string>
     <string name="library_recents_shuffle_description">Shuffle recently added</string>
-    <string name="library_recents_loading">Loading recently added</string>
     <string name="library_recents_empty_title">Nothing recent</string>
     <string name="library_recents_empty_subtitle">No songs were added to your device in the last six months.</string>
     <string name="library_recents_count">%1$s in six months</string>

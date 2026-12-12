@@ -2,29 +2,22 @@
 <resources>
     <!-- Stats -->
     <string name="stats_title">Stats</string>
-    <string name="stats_action_back">Back</string>
     <string name="stats_recap_action">Your recap</string>
     <string name="stats_empty_title">No stats yet</string>
     <string name="stats_empty_subtitle">Play a few songs: your artists, albums and listening habits will show up here.</string>
     <string name="stats_period_empty">Nothing played in this period. Pick a longer one.</string>
     <string name="stats_tab_summary">Summary</string>
     <string name="stats_tab_insights">Insights</string>
-    <string name="stats_podium_eyebrow">Podium</string>
     <string name="stats_top_artists_title">Most played artists</string>
     <string name="stats_top_albums_title">Most played albums</string>
     <string name="stats_genres_title">Genres</string>
-    <string name="stats_genres_eyebrow">Your colors</string>
     <string name="stats_genres_summary">Most played genres: %s</string>
     <string name="stats_recent_title">Recently played</string>
-    <string name="stats_recent_eyebrow">Latest plays</string>
     <string name="stats_most_played_title">Most played</string>
-    <string name="stats_most_played_eyebrow">Ranking</string>
     <string name="stats_weekday_title">Plays by day of the week</string>
-    <string name="stats_weekday_eyebrow">Your habits</string>
     <string name="stats_weekday_summary">Plays per day: %s</string>
     <string name="stats_weekday_summary_busiest">Plays per day: %1$s. Busiest day: %2$s</string>
     <string name="stats_coverage_title">Library explored</string>
-    <string name="stats_coverage_eyebrow">Coverage</string>
     <string name="stats_coverage_description">%1$d songs played out of %2$d, that\'s %3$d%%. %4$d never played.</string>
     <string name="stats_coverage_played">played</string>
     <string name="stats_coverage_unplayed">never played</string>
@@ -43,13 +36,11 @@
     <string name="stats_insights_empty_title">Listen for a few days…</string>
     <string name="stats_insights_empty_subtitle">Your streaks, listening hours and tempo will show up here as the days go by.</string>
     <string name="stats_insights_heatmap_title">A year of listening</string>
-    <string name="stats_insights_heatmap_eyebrow">Day after day</string>
     <string name="stats_insights_heatmap_description">%s of listening over the year.</string>
     <string name="stats_insights_heatmap_description_best">%1$s of listening over the year. Most played day: %2$s, %3$s.</string>
     <string name="stats_insights_heatmap_less">less</string>
     <string name="stats_insights_heatmap_more">more</string>
     <string name="stats_insights_clock_title">Your hours</string>
-    <string name="stats_insights_clock_eyebrow">Clock</string>
     <string name="stats_insights_clock_description">Peak hour: %1$d:00, %2$s. You mostly listen %3$s.</string>
     <string name="stats_insights_clock_none_description">No listening yet.</string>
     <string name="stats_insights_clock_peak">Peak at %d:00</string>
@@ -61,7 +52,6 @@
     <string name="stats_insights_daypart_evening">in the evening</string>
     <string name="stats_insights_daypart_night">at night</string>
     <string name="stats_insights_month_title">This month</string>
-    <string name="stats_insights_month_eyebrow">Month over month</string>
     <string name="stats_insights_month_nothing">Nothing played these two months.</string>
     <string name="stats_insights_month_all_new">Nothing played in %s: it\'s all new.</string>
     <string name="stats_insights_month_more">+%1$s compared to %2$s.</string>
@@ -70,7 +60,6 @@
     <string name="stats_insights_month_summary">%1$s: %2$s, %3$s</string>
     <string name="stats_insights_month_summary_artist">%1$s: %2$s, %3$s, top artist %4$s</string>
     <string name="stats_insights_tempo_title">Your tempo</string>
-    <string name="stats_insights_tempo_eyebrow">Last 30 days</string>
     <string name="stats_insights_tempo_no_analysis">Analyze your library\'s sound in Settings to see your tempo and energy.</string>
     <string name="stats_insights_tempo_same">same as last month</string>
     <string name="stats_insights_tempo_faster">faster than last month (+%d BPM)</string>
@@ -80,7 +69,6 @@
     <string name="stats_insights_tempo_description">%1$s Average energy %2$d%%. %3$s.</string>
     <string name="stats_insights_tempo_energy">Energy</string>
     <string name="stats_insights_firsts_title">First times</string>
-    <string name="stats_insights_firsts_eyebrow">Discoveries that stuck</string>
     <plurals name="stats_insights_listens_count">
         <item quantity="one">%d play</item>
         <item quantity="other">%d plays</item>
@@ -146,18 +134,15 @@
     <!-- History -->
     <string name="stats_history_title">History</string>
     <string name="stats_history_clear_action">Clear history</string>
+    <string name="stats_history_cleared">History cleared</string>
     <string name="stats_history_empty_title">No plays recorded</string>
     <string name="stats_history_empty_subtitle">The songs you play will show up here, day by day.</string>
     <string name="stats_history_period_empty">No plays in this period.</string>
-    <string name="stats_history_clear_title">Clear history?</string>
-    <string name="stats_history_clear_message">All recorded plays will be deleted. Your play stats aren\'t affected. This can\'t be undone.</string>
-    <string name="stats_history_clear_confirm">Clear</string>
     <plurals name="stats_history_listens_label">
         <item quantity="one">play</item>
         <item quantity="other">plays</item>
     </plurals>
     <string name="stats_history_week_summary">Plays over the last seven days: %s</string>
-    <string name="stats_history_play_next">Play next</string>
 
     <!-- Web radios -->
     <string name="stats_radios_category_france">France</string>

@@ -924,6 +924,13 @@ class AppViewModel @Inject constructor(
      */
     fun showMessage(text: String) = emit(text)
 
+    /** Message avec « Annuler » pour un écran qui a agi sur des données et peut les remettre. */
+    fun showUndo(text: String, onUndo: () -> Unit) {
+        viewModelScope.launch {
+            _actionMessages.emit(ActionMessage(text, str(R.string.common_action_cancel), onUndo))
+        }
+    }
+
     // --- Métadonnées -----------------------------------------------------------------
 
     val metadataProgress: StateFlow<fr.synxio.player.data.meta.EnrichProgress> = musicRepository.metadataProgress

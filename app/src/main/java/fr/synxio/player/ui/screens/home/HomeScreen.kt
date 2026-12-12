@@ -55,7 +55,7 @@ import fr.synxio.player.ui.design.PlayButtonSize
 import fr.synxio.player.ui.design.PrimaryButton
 import fr.synxio.player.ui.design.SectionHeader
 import fr.synxio.player.ui.design.TrackRow
-import fr.synxio.player.ui.screens.formatMinutes
+import fr.synxio.player.ui.screens.listening.formatMinutes
 import fr.synxio.player.ui.text.resolve
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Space
