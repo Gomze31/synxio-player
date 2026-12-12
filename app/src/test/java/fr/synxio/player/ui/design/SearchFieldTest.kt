@@ -12,7 +12,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
@@ -67,7 +70,8 @@ class SearchFieldTest {
     @Test
     fun toucher_le_conteneur_donne_le_focus_au_champ() {
         rule.setCalm { SearchField("", {}, placeholder = "Titre, artiste", label = "Chercher") }
-        rule.onNodeWithText("Titre, artiste").performClick()
+        // Dans la marge de gauche (sous la loupe) : le champ de texte n'y reçoit pas le geste.
+        rule.onRoot().performTouchInput { click(Offset(46.dp.toPx(), centerY)) }
         rule.onNode(hasSetTextAction()).assertIsFocused()
     }
 

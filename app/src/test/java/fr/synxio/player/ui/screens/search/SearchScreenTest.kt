@@ -230,4 +230,21 @@ class SearchScreenTest {
         rule.waitForIdle()
         rule.onNodeWithText("Genre 1").assertIsDisplayed()
     }
+
+    @Test
+    fun la_position_restauree_n_est_pas_remise_en_haut_a_la_recomposition() {
+        val genres = (1..14).map { Genre("Genre $it", songs) }
+        val state = SearchState(query = "g", results = SearchResults(genres = genres))
+        val tester = androidx.compose.ui.test.junit4.StateRestorationTester(rule)
+        tester.setContent {
+            fr.synxio.player.ui.theme.calm.CalmTheme(fr.synxio.player.ui.theme.calm.CalmThemeMode.LIGHT, null, true) {
+                SearchScreen(state, SearchActions())
+            }
+        }
+        scrollTo(hasText("Genre 14"))
+        // Même requête, même filtre : l'écran est recréé (retour d'un album) avec sa position.
+        tester.emulateSavedInstanceStateRestore()
+        rule.waitForIdle()
+        rule.onNodeWithText("Genre 14").assertIsDisplayed()
+    }
 }
