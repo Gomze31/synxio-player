@@ -34,6 +34,7 @@
     <string name="player_more_title">Options d\'écoute</string>
     <string name="player_menu_rating">Note</string>
     <string name="player_queue_removed">« %1$s » retiré de la file</string>
+    <string name="player_queue_cleared">File vidée</string>
     <string name="player_queue_flow_choose_arc">Choisir l\'arc du Flow</string>
     <string name="player_sleep_duration">Durée</string>
     <string name="player_speed_pitch">Tonalité</string>

@@ -25,7 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -102,9 +104,12 @@ private fun LyricsBody(lyrics: LyricsUiState, position: () -> PlayerPosition, ac
     val reduceMotion = CalmTheme.reduceMotion
     val text = lyrics.lyrics
     val listState = rememberLazyListState()
-    // Le décalage déplace la lecture des paroles, pas celle de l'audio.
-    val adjusted = lyrics.adjustedPosition(position().positionMs)
-    val activeIndex = remember(adjusted, text) { text.indexAt(adjusted) }
+    // Le décalage déplace la lecture des paroles, pas celle de l'audio. La position est lue dans
+    // un état dérivé : le panneau ne se recompose que lorsque la ligne active change.
+    val latestPosition by rememberUpdatedState(position)
+    val offsetMs = lyrics.offsetMs
+    val adjusted: () -> Long = remember(offsetMs) { { latestPosition().positionMs + offsetMs } }
+    val activeIndex by remember(text, adjusted) { derivedStateOf { text.indexAt(adjusted()) } }
     LaunchedEffect(activeIndex, reduceMotion) {
         if (activeIndex >= 0) {
             if (reduceMotion) listState.scrollToItem(activeIndex, scrollOffset = -LeadPx)
@@ -123,7 +128,7 @@ private fun LyricsBody(lyrics: LyricsUiState, position: () -> PlayerPosition, ac
                     line = line,
                     active = index == activeIndex,
                     synced = text.synced,
-                    sungChars = if (index == activeIndex) line.sungChars(adjusted) else -1,
+                    adjusted = adjusted,
                     // Symétrique du décalage : on retombe sur l'instant réel du morceau.
                     onClick = { line.timeMs?.let { actions.onSeek(it - lyrics.offsetMs) } },
                 )
@@ -183,7 +188,7 @@ private fun OffsetBar(label: String, aligned: Boolean, onNudge: (Long) -> Unit, 
 }
 
 @Composable
-private fun LyricRow(line: LyricLine, active: Boolean, synced: Boolean, sungChars: Int, onClick: () -> Unit) {
+private fun LyricRow(line: LyricLine, active: Boolean, synced: Boolean, adjusted: () -> Long, onClick: () -> Unit) {
     val c = CalmTheme.colors
     val reduceMotion = CalmTheme.reduceMotion
     val color by animateColorAsState(
@@ -195,7 +200,12 @@ private fun LyricRow(line: LyricLine, active: Boolean, synced: Boolean, sungChar
         animationSpec = if (reduceMotion) snap() else tween(CalmMotion.STANDARD, easing = CalmMotion.Fade),
         label = "lyricColor",
     )
-    val wordByWord = active && synced && sungChars >= 0 && line.text.isNotBlank()
+    // Mot à mot : seule la ligne active suit la position, au caractère près.
+    val wordByWord = active && synced && line.words.isNotEmpty() && line.text.isNotBlank()
+    val sungChars = if (wordByWord) {
+        val sung by remember(line, adjusted) { derivedStateOf { line.sungChars(adjusted()) } }
+        sung
+    } else -1
     val content = remember(line.text, wordByWord, sungChars, c.accent, c.inkFaint) {
         if (!wordByWord) AnnotatedString(line.text.ifBlank { "♪" })
         else buildAnnotatedString {

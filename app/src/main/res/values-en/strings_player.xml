@@ -34,6 +34,7 @@
     <string name="player_more_title">Listening options</string>
     <string name="player_menu_rating">Rating</string>
     <string name="player_queue_removed">“%1$s” removed from the queue</string>
+    <string name="player_queue_cleared">Queue cleared</string>
     <string name="player_queue_flow_choose_arc">Choose the Flow arc</string>
     <string name="player_sleep_duration">Duration</string>
     <string name="player_speed_pitch">Pitch</string>

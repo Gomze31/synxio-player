@@ -606,24 +606,39 @@ class AppViewModel @Inject constructor(
     fun skipToQueueIndex(index: Int) = player.skipTo(index)
     /**
      * Retire le titre [index] de la file et propose « Annuler » (spec 7.0 §3) : l'annulation le
-     * remet à la même place.
+     * remet à sa place si la file n'a pas bougé entre-temps, sinon à la fin ([QueueRemoval]).
      */
     fun removeFromQueueWithUndo(index: Int) {
-        val song = playerState.value.queue.getOrNull(index) ?: return
+        val removal = fr.synxio.player.playback.QueueRemoval.of(playerState.value.queue, index) ?: return
         player.removeFromQueue(index)
         viewModelScope.launch {
             _actionMessages.emit(
-                ActionMessage(str(R.string.player_queue_removed, song.title), str(R.string.common_action_cancel)) {
-                    player.insertInQueue(index, song)
+                ActionMessage(str(R.string.player_queue_removed, removal.song.title), str(R.string.common_action_cancel)) {
+                    player.insertInQueue(removal.reinsertIndex(playerState.value.queue), removal.song)
                 }
             )
         }
     }
+
     fun moveInQueue(from: Int, to: Int) = player.moveInQueue(from, to)
     /** Flow (étape 7) : bascule l'enchaînement par tempo et tonalité sur ce qui suit le titre courant. */
     fun toggleFlow() = player.toggleFlow()
     fun setFlowArc(arc: fr.synxio.player.data.model.FlowArc) = player.toggleFlow(arc)
-    fun clearQueue() = player.clearQueue()
+    /** Vide la file et propose « Annuler », qui la rétablit telle quelle (titre en cours et position). */
+    fun clearQueueWithUndo() {
+        val state = playerState.value
+        val snapshot = fr.synxio.player.playback.QueueSnapshot.of(
+            state.queue, state.queueIndex, position.value.positionMs, state.isPlaying,
+        ) ?: return
+        player.clearQueue()
+        viewModelScope.launch {
+            _actionMessages.emit(
+                ActionMessage(str(R.string.player_queue_cleared), str(R.string.common_action_cancel)) {
+                    player.restoreQueue(snapshot)
+                }
+            )
+        }
+    }
 
     fun playNext(songs: List<Song>) {
         player.playNext(songs)

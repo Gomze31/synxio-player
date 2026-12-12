@@ -716,6 +716,16 @@ class PlayerConnection @Inject constructor(
 
     fun clearQueue() { controller?.clearMediaItems() }
 
+    /** Rétablit une file vidée ([QueueSnapshot]) : mêmes titres, même titre en cours, même position. */
+    fun restoreQueue(snapshot: QueueSnapshot) {
+        whenConnected {
+            val c = controller ?: return@whenConnected
+            c.setMediaItems(snapshot.songs.toMediaItems(), snapshot.index, snapshot.positionMs)
+            c.prepare()
+            if (snapshot.playing) c.play()
+        }
+    }
+
     /**
      * Flow (6.0, étape 7) : réordonne les titres **après** le courant par tempo, tonalité et
      * énergie ([FlowEngine]).

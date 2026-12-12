@@ -156,7 +156,7 @@ fun PlayerRoute(
             onSleepTimer = { showSleepTimer = true },
             onRemoveFromQueue = viewModel::removeFromQueueWithUndo,
             onMoveInQueue = viewModel::moveInQueue,
-            onClearQueue = { viewModel.clearQueue() },
+            onClearQueue = viewModel::clearQueueWithUndo,
             onSaveQueue = { namingQueue = true },
             onToggleFlow = viewModel::toggleFlow,
             onFlowArc = viewModel::setFlowArc,

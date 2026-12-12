@@ -1,10 +1,20 @@
 package fr.synxio.player.ui.screens.player
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import fr.synxio.player.data.model.UiText
+import fr.synxio.player.data.model.bookChapters
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -235,6 +245,58 @@ class PlayerScreenTest {
     fun minuterie_active_montre_le_temps_restant() {
         render(playing.copy(sleepRemainingMs = 600_000))
         rule.onNodeWithText("10:00").assertIsDisplayed()
+    }
+
+    /** Livre audio et raison du Flow : le plus haut bloc de commandes possible. */
+    private fun renderTall(fontScale: Float) {
+        val files = queue.map { it.copy(isAudiobook = true) }
+        val state = playing.copy(
+            song = files[0],
+            queue = files,
+            book = PlayerBook(files, emptyMap(), bookChapters(files)),
+            flowActive = true,
+            flowReason = UiText.Raw("127 \u2192 129 BPM \u00B7 8A \u2192 9A, voisines \u00B7 \u00E9nergie +0,1"),
+        )
+        rule.setCalm {
+            val base = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(base.density, fontScale)) {
+                PlayerScreen(state, PlayerActions(), position = { PlayerPosition(positionMs = 10_000, durationMs = 180_000) })
+            }
+        }
+    }
+
+    private fun commandesAtteignables() {
+        rule.onNodeWithContentDescription(str(R.string.design_play)).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(str(R.string.player_action_more)).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(str(R.string.player_np_chip_timer)).performScrollTo().assertIsDisplayed()
+        // La pochette garde sa hauteur minimale au lieu de disparaître.
+        rule.onNodeWithTag(PlayerTags.ARTWORK).performScrollTo()
+        // Marges verticales de la pochette (2 × 16 dp) retirées.
+        rule.onNodeWithTag(PlayerTags.ARTWORK).assertHeightIsAtLeast(MinPanel - 32.dp)
+    }
+
+    @Test
+    @Config(qualifiers = "w359dp-h640dp")
+    fun petit_ecran_police_1_3_commandes_atteignables() {
+        renderTall(1.3f)
+        commandesAtteignables()
+    }
+
+    @Test
+    @Config(qualifiers = "w359dp-h640dp")
+    fun petit_ecran_police_2_commandes_atteignables() {
+        renderTall(2f)
+        commandesAtteignables()
+    }
+
+    @Test
+    fun ecran_courant_rien_ne_defile() {
+        render(playing)
+        val scrollsVertically = SemanticsMatcher("défile verticalement") { node ->
+            val range = node.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)
+            range != null && range.maxValue() > 0f
+        }
+        rule.onAllNodes(scrollsVertically).assertCountEquals(0)
     }
 
     @Test

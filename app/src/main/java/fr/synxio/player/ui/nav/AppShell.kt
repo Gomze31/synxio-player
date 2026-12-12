@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.HorizontalDivider
@@ -444,9 +445,10 @@ internal fun MainShell(
                     onClose = { closePlayer() },
                 )
                 if (fullyExpanded) {
+                    // Sous l'en-tête du lecteur (56 dp) : jamais sur les commandes ni le bouton lecture.
                     SnackbarHost(
                         snackbarHost,
-                        Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp),
+                        Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 56.dp),
                     ) { SynxioSnackbar(it) }
                 }
             },

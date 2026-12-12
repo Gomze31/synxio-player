@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.List
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
@@ -88,7 +89,10 @@ internal fun TrackInfo(song: Song, isFavorite: Boolean, actions: PlayerActions) 
                 color = c.ink,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.clickable(onClickLabel = stringResource(R.string.player_np_open_album), onClick = actions.onOpenAlbum),
+                modifier = Modifier
+                    .clickable(role = Role.Button, onClickLabel = stringResource(R.string.player_np_open_album), onClick = actions.onOpenAlbum)
+                    .heightIn(min = Space.touchTarget)
+                    .wrapContentHeight(Alignment.CenterVertically),
             )
             Text(
                 song.displayArtist,
@@ -97,8 +101,9 @@ internal fun TrackInfo(song: Song, isFavorite: Boolean, actions: PlayerActions) 
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
-                    .clickable(onClickLabel = stringResource(R.string.player_np_open_artist), onClick = actions.onOpenArtist)
-                    .padding(vertical = Space.xs),
+                    .clickable(role = Role.Button, onClickLabel = stringResource(R.string.player_np_open_artist), onClick = actions.onOpenArtist)
+                    .heightIn(min = Space.touchTarget)
+                    .wrapContentHeight(Alignment.CenterVertically),
             )
         }
         val favoriteState = stringResource(if (isFavorite) R.string.favorite_state_on else R.string.favorite_state_off)

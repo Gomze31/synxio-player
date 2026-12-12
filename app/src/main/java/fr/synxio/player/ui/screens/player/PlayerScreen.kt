@@ -26,8 +26,14 @@ import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -73,11 +79,29 @@ fun PlayerScreen(
         } else if (state.wide) {
             WideLayout(state, song, actions, position)
         } else {
-            Column(Modifier.fillMaxSize().systemBarsPadding().padding(bottom = Space.s)) {
-                PlayerHeader(state, actions)
-                PanelHost(state, song, actions, position, Modifier.weight(1f).fillMaxWidth())
-                ControlsBlock(state, song, actions, position)
-            }
+            NarrowLayout(state, song, actions, position)
+        }
+    }
+}
+
+/**
+ * Une colonne. La pochette (ou le panneau) prend la hauteur que laissent l'en-tête et les
+ * commandes, mesurés. S'il en reste moins que [MinPanel] (petit écran, grande police, livre
+ * audio, raison du Flow), la colonne défile et le panneau garde [MinPanel] : les commandes
+ * restent toujours atteignables. Sinon rien ne défile, et le balayage de fermeture reste libre.
+ */
+@Composable
+private fun NarrowLayout(state: PlayerState, song: Song, actions: PlayerActions, position: () -> PlayerPosition) {
+    BoxWithConstraints(Modifier.fillMaxSize().systemBarsPadding().padding(bottom = Space.s)) {
+        val density = LocalDensity.current
+        var headerPx by remember { mutableIntStateOf(0) }
+        var controlsPx by remember { mutableIntStateOf(0) }
+        val free = maxHeight - with(density) { (headerPx + controlsPx).toDp() }
+        val scrolls = free < MinPanel
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState(), enabled = scrolls)) {
+            Box(Modifier.onSizeChanged { headerPx = it.height }) { PlayerHeader(state, actions) }
+            PanelHost(state, song, actions, position, Modifier.height(free.coerceAtLeast(MinPanel)).fillMaxWidth())
+            ControlsBlock(state, song, actions, position, Modifier.onSizeChanged { controlsPx = it.height })
         }
     }
 }
@@ -157,8 +181,14 @@ private fun PanelHost(
 
 /** Titre, livre audio, curseur, commandes, raison du Flow et rangée basse. */
 @Composable
-private fun ControlsBlock(state: PlayerState, song: Song, actions: PlayerActions, position: () -> PlayerPosition) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = Space.screen)) {
+private fun ControlsBlock(
+    state: PlayerState,
+    song: Song,
+    actions: PlayerActions,
+    position: () -> PlayerPosition,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.fillMaxWidth().padding(horizontal = Space.screen)) {
         Spacer(Modifier.height(Space.s))
         TrackInfo(song, state.isFavorite, actions)
         state.book?.let { BookControls(it, song, position, actions) }
@@ -231,3 +261,6 @@ private fun SideTab(label: String, selected: Boolean, onClick: () -> Unit) {
 
 /** Hauteur sous laquelle la colonne de gauche défile au lieu de tasser ses commandes. */
 private val ScrollBelow = 620.dp
+
+/** Hauteur minimale de la pochette ou du panneau en une colonne. */
+internal val MinPanel = 200.dp
