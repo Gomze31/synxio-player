@@ -5,4 +5,5 @@ fr/synxio/player/data/meta/TrackMetadata.kt=4
 fr/synxio/player/playback/AudioOutput.kt=1
 fr/synxio/player/playback/PartyServer.kt=2
 fr/synxio/player/playback/VoiceInterpreter.kt=19
+fr/synxio/player/ui/theme/calm/CalmType.kt=1
 fr/synxio/player/widget/WidgetUi.kt=1

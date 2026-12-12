@@ -1,0 +1,37 @@
+package fr.synxio.player.ui.theme.calm
+
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * Mouvement fonctionnel : rien ne bouge sans action de l'utilisateur ou changement d'état.
+ * « Réduire les animations » : tout devient fondu de 120 ms au plus (voir [effective]).
+ */
+object CalmMotion {
+    /** Pression, changement d'état. */
+    const val QUICK = 120
+
+    /** Apparition, onglet. */
+    const val STANDARD = 220
+
+    /** Ouverture du lecteur. */
+    const val EMPHASIS = 320
+
+    /** Fondu de la couleur d'accent au changement de piste. */
+    const val ACCENT_FADE = 400
+
+    /** Courbe de l'espace (déplacement, taille). */
+    val Spatial: Easing = FastOutSlowInEasing
+
+    /** Courbe de l'opacité. */
+    val Fade: Easing = LinearEasing
+
+    /** Durée de sortie : 70 % de celle d'entrée. */
+    fun exit(enterMillis: Int): Int = (enterMillis * 0.7f).roundToInt()
+
+    /** Durée à utiliser : plafonnée à [QUICK] quand [reduceMotion]. */
+    fun effective(millis: Int, reduceMotion: Boolean): Int = if (reduceMotion) min(millis, QUICK) else millis
+}
