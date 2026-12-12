@@ -90,7 +90,7 @@ fun PlayerRoute(
     var playlistSong by remember { mutableStateOf<Song?>(null) }
     var bookmark by remember { mutableStateOf<Pair<Song, Long>?>(null) }
 
-    val artwork = fr.synxio.player.ui.theme.LocalArtworkColors.current
+    val artwork = fr.synxio.player.ui.theme.calm.LocalArtworkPalette.current
     val state = PlayerState(
         song = song,
         isPlaying = player.isPlaying,

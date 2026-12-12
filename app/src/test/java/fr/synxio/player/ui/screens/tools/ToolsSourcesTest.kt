@@ -8,10 +8,8 @@ import java.io.File
 /**
  * Garde-fou de la tâche 6.3 : les outils et les modes vivent dans `ui/screens/tools` et
  * `ui/screens/modes` (découpe : `src/github/…/screens/tools`), ne passent plus que par
- * `ui/design` et `ui/theme/calm`, et aucun fichier ne dépasse ~600 lignes.
- *
- * Seule exception aux imports `ui.theme` : le thème de l'app lui-même ([ALLOWED_THEME]), que
- * les modes Voiture et Course appliquent en sombre forcé (il ne dessine rien de Lumen).
+ * `ui/design` et `ui/theme/calm`, et aucun fichier ne dépasse ~600 lignes. Aucune exception :
+ * les modes Voiture et Course imposent le sombre par `CalmTheme(CalmThemeMode.DARK, …)` (6.4).
  */
 class ToolsSourcesTest {
 
@@ -98,10 +96,8 @@ class ToolsSourcesTest {
             "main" to "screens/modes/RulePlaylistEditorScreen.kt",
         )
 
-        const val ALLOWED_THEME = "SynxioAppTheme|LocalArtworkColors"
-
         val FORBIDDEN = listOf(
-            Regex("""import fr\.synxio\.player\.ui\.theme\.(?!calm\.)(?!($ALLOWED_THEME)$)"""),
+            Regex("""import fr\.synxio\.player\.ui\.theme\.(?!calm\.)"""),
             Regex("""import fr\.synxio\.player\.ui\.components\.(Lumen|AudioVisualizer|SynxioSnackbar|EmptyState|Artwork\b|SongRow)"""),
             Regex("""\bMaterialTheme\b"""),
             Regex("""\b(BrandButton|GlassButton|BrandProgressBar|BrandPlayButton|GlassCard|SheetHandle|SkeletonSongRow|LumenChip)\b"""),

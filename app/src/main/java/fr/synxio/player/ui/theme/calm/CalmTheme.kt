@@ -5,6 +5,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -37,7 +38,7 @@ object CalmTheme {
  * Thème Calme. [accentSeed] null : accent par défaut de la palette (vermillon) ; sinon la graine est
  * ramenée à un contraste >= 3:1 sur le fond ([AccentResolver.resolve]). Le changement d'accent est
  * fondu sur [CalmMotion.ACCENT_FADE], coupé si [reduceMotion]. Fournit aussi un `MaterialTheme`
- * dérivé pour les composants Material encore présents.
+ * dérivé pour les composants Material encore présents, et l'encre comme couleur de contenu par défaut.
  */
 @Composable
 fun CalmTheme(
@@ -69,6 +70,7 @@ fun CalmTheme(
         LocalCalmColors provides colors,
         LocalCalmType provides type,
         LocalReduceMotion provides reduceMotion,
+        LocalContentColor provides colors.ink,
     ) {
         MaterialTheme(
             colorScheme = materialColors,

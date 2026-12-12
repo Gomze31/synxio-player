@@ -17,16 +17,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import fr.synxio.player.ui.theme.LocalReduceMotion
-import fr.synxio.player.ui.theme.Motion
-import fr.synxio.player.ui.theme.SynxioShape
+import fr.synxio.player.ui.theme.calm.CalmMotion
+import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Radii
 import kotlinx.coroutines.delay
 
 /**
@@ -204,17 +205,18 @@ fun Modifier.reorderHandle(state: ReorderState<*>, key: Any): Modifier {
 
 /**
  * À poser sur chaque ligne : la ligne tenue suit le doigt, passe au-dessus des autres et
- * se soulève (léger agrandissement, ombre portée) comme une carte qu'on prend en main.
+ * se lève sur un fond `surfaceRaised` (Calme : l'élévation se lit au ton, sans ombre portée).
  *
- * Au lâcher, elle ne saute pas à sa place : elle s'y pose en ressort depuis l'endroit où
- * le doigt l'a laissée, et redescend. Animations réduites : levée et pose instantanées.
+ * Au lâcher, elle ne saute pas à sa place : elle s'y pose depuis l'endroit où le doigt l'a
+ * laissée. Animations réduites : levée et pose instantanées.
  */
 fun Modifier.reorderItem(state: ReorderState<*>, key: Any): Modifier = composed {
-    val reduce = LocalReduceMotion.current
+    val reduce = CalmTheme.reduceMotion
+    val raised = CalmTheme.colors.surfaceRaised
     val dragged = state.draggingKey == key
     val lift by animateFloatAsState(
         targetValue = if (dragged) 1f else 0f,
-        animationSpec = if (reduce) snap() else Motion.spatialBouncy(),
+        animationSpec = if (reduce) snap() else CalmMotion.fade(CalmMotion.QUICK),
         label = "reorderLift",
     )
     // Décalage résiduel au lâcher, relu au dessin : pas d'état, pas de recomposition.
@@ -223,7 +225,7 @@ fun Modifier.reorderItem(state: ReorderState<*>, key: Any): Modifier = composed 
     LaunchedEffect(dragged) {
         if (!dragged && residual[0] != 0f && !reduce) {
             settle.snapTo(residual[0])
-            settle.animateTo(0f, Motion.spatial())
+            settle.animateTo(0f, CalmMotion.spatial(CalmMotion.STANDARD))
         }
         residual[0] = 0f
     }
@@ -236,17 +238,10 @@ fun Modifier.reorderItem(state: ReorderState<*>, key: Any): Modifier = composed 
                 settle.isRunning -> settle.value
                 else -> residual[0]
             }
-            val s = 1f + LIFT_SCALE * lift
-            scaleX = s
-            scaleY = s
-            shadowElevation = LIFT_ELEVATION.toPx() * lift
-            shape = SynxioShape.artworkMd
-            clip = false
+        }
+        .drawBehind {
+            if (lift > 0f) {
+                drawRoundRect(raised.copy(alpha = raised.alpha * lift), cornerRadius = CornerRadius(Radii.medium.toPx()))
+            }
         }
 }
-
-/** Agrandissement de la ligne tenue : perceptible, sans masquer les voisines. */
-private const val LIFT_SCALE = 0.035f
-
-/** Ombre de la ligne tenue : elle flotte au-dessus de la liste. */
-private val LIFT_ELEVATION = 16.dp

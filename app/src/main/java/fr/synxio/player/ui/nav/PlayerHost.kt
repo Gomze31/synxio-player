@@ -18,7 +18,7 @@ import fr.synxio.player.ui.components.LocalPlayerAnimatedScope
 import fr.synxio.player.ui.components.PlayerSheetState
 import fr.synxio.player.ui.haptics.SynxioHaptics
 import fr.synxio.player.ui.screens.player.PlayerRoute
-import fr.synxio.player.ui.theme.Motion
+import fr.synxio.player.ui.theme.calm.CalmMotion
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -94,7 +94,7 @@ private fun Modifier.playerDismissGesture(
     haptics: SynxioHaptics,
     reduceMotion: Boolean,
 ): Modifier = if (sheet == null) this else pointerInput(sheet, reduceMotion, haptics) {
-    val spec: AnimationSpec<Float> = if (reduceMotion) Motion.standard(Motion.SHORT) else Motion.spatial()
+    val spec: AnimationSpec<Float> = CalmMotion.spatial(CalmMotion.EMPHASIS, reduceMotion)
     val tracker = VelocityTracker()
     var allowed = false
     var start = 1f

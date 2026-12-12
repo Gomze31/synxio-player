@@ -15,8 +15,6 @@ import fr.synxio.player.data.model.EqCurve
 import kotlinx.coroutines.flow.map
 import fr.synxio.player.playback.EqualizerCapabilities
 import fr.synxio.player.playback.EqualizerController
-import fr.synxio.player.playback.pulse.AudioPulse
-import fr.synxio.player.playback.pulse.PulseSource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +26,6 @@ import javax.inject.Inject
 @HiltViewModel
 class EqualizerViewModel @Inject constructor(
     private val controller: EqualizerController,
-    pulseSource: PulseSource,
     private val settingsRepository: SettingsRepository,
     private val deviceProfileDao: DeviceProfileDao,
     @ApplicationContext private val context: Context,
@@ -42,8 +39,6 @@ class EqualizerViewModel @Inject constructor(
 
     private val _bandLevels = MutableStateFlow(controller.currentBandLevels())
     val bandLevels: StateFlow<List<Short>> = _bandLevels.asStateFlow()
-
-    val pulse: StateFlow<AudioPulse> = pulseSource.pulse
 
     init {
         refresh()

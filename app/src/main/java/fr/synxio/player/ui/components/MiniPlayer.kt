@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -52,9 +53,9 @@ import fr.synxio.player.ui.design.IconAction
 import fr.synxio.player.ui.design.PlayButton
 import fr.synxio.player.ui.design.PlayButtonSize
 import fr.synxio.player.ui.haptics.LocalSynxioHaptics
-import fr.synxio.player.ui.theme.SynxioShape
 import fr.synxio.player.ui.theme.calm.CalmMotion
 import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.Space
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -232,7 +233,7 @@ fun MiniPlayer(
                     Artwork(
                         model = current.artworkUri,
                         size = 40.dp,
-                        modifier = Modifier.sharedPlayerElement(SharedKeys.playerArt(current.id), SynxioShape.artworkSm),
+                        modifier = Modifier.sharedPlayerElement(SharedKeys.playerArt(current.id), RoundedCornerShape(Radii.small)),
                     )
                     Spacer(Modifier.width(Space.m))
                     Column(Modifier.weight(1f)) {

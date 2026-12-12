@@ -11,7 +11,7 @@ import javax.inject.Singleton
  * Cache persistant des couleurs de pochettes (table `artwork_colors`).
  *
  * L'extraction à la volée qui vivait ici n'avait plus d'appelant : les couleurs de
- * l'interface viennent de `ui/theme/ArtworkColors.kt` (décodage 128 px via Coil), celles
+ * l'interface viennent de `ui/theme/calm/ArtworkColors.kt` (décodage 128 px via Coil), celles
  * des widgets de `WidgetArtRenderer`, celles des cartes de partage de
  * `ShareCardRepository`, toutes sur des bitmaps sous-échantillonnés (`ArtBitmaps`). La
  * table est conservée : les couleurs persistantes par titre reviennent avec l'étape 5

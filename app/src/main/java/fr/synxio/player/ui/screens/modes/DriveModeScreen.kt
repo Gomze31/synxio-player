@@ -70,10 +70,10 @@ import fr.synxio.player.ui.design.EmptyState
 import fr.synxio.player.ui.design.PlayButton
 import fr.synxio.player.ui.design.PlayButtonSize
 import fr.synxio.player.ui.haptics.LocalSynxioHaptics
-import fr.synxio.player.ui.theme.LocalArtworkColors
-import fr.synxio.player.ui.theme.SynxioAppTheme
 import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.CalmSystemBars
 import fr.synxio.player.ui.theme.calm.CalmThemeMode
+import fr.synxio.player.ui.theme.calm.rememberAccentSeed
 import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.viewmodel.AppViewModel
@@ -290,14 +290,13 @@ fun DriveModeRoute(viewModel: AppViewModel, onExit: () -> Unit) {
             }
         }
     }
-    SynxioAppTheme(
-        themeMode = CalmThemeMode.DARK,
-        accentSource = settings.accentSource,
-        artworkColors = LocalArtworkColors.current,
-        accentFixed = settings.accentFixed,
-        reduceAnimations = settings.reduceAnimations,
-        textScale = 1f,
+    // Sombre imposé (lisible au volant / en plein effort), même accent que l'app.
+    CalmTheme(
+        mode = CalmThemeMode.DARK,
+        accentSeed = rememberAccentSeed(settings.accentSource, settings.accentFixed, dark = true),
+        reduceMotion = CalmTheme.reduceMotion,
     ) {
+        CalmSystemBars(dark = true)
         val haptics = LocalSynxioHaptics.current
         val context = LocalContext.current
         val player by viewModel.playerState.collectAsStateWithLifecycle()

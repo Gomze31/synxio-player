@@ -4,11 +4,9 @@ import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import fr.synxio.player.R
@@ -22,7 +20,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import fr.synxio.player.store.StoreScreens.storeDestinations
-import fr.synxio.player.ui.components.LocalNavAnimatedScope
 import fr.synxio.player.ui.screens.modes.AlarmsRoute
 import fr.synxio.player.ui.screens.modes.DriveModeRoute
 import fr.synxio.player.ui.screens.modes.NaturalPlaylistRoute
@@ -51,24 +48,18 @@ import fr.synxio.player.ui.screens.tools.DuplicatesRoute
 import fr.synxio.player.ui.screens.tools.EqualizerRoute
 import fr.synxio.player.ui.screens.tools.RepairRoute
 import fr.synxio.player.ui.screens.tools.TagEditorRoute
-import fr.synxio.player.ui.theme.LocalReduceMotion
-import fr.synxio.player.ui.theme.Motion
+import fr.synxio.player.ui.theme.calm.CalmMotion
+import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.screens.you.YouEntry
 import fr.synxio.player.ui.screens.you.YouRoute
 import fr.synxio.player.ui.viewmodel.AppViewModel
 
-/**
- * `composable` qui fournit aussi sa portée d'animation aux éléments partagés
- * ([LocalNavAnimatedScope]) : une pochette posée avec `sharedNavElement` voyage alors
- * d'un écran à l'autre sans que l'écran ait à connaître la navigation.
- */
+/** Destination du graphe (alias court de `composable`, utilisé par toutes les routes). */
 internal fun NavGraphBuilder.screen(
     route: String,
     arguments: List<NamedNavArgument> = emptyList(),
     content: @Composable AnimatedContentScope.(NavBackStackEntry) -> Unit,
-) = composable(route = route, arguments = arguments) { entry ->
-    CompositionLocalProvider(LocalNavAnimatedScope provides this) { content(entry) }
-}
+) = composable(route = route, arguments = arguments, content = content)
 
 @Composable
 internal fun AppNavHost(
@@ -77,45 +68,48 @@ internal fun AppNavHost(
     onOpenPlayer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val reduceMotion = LocalReduceMotion.current
+    val reduceMotion = CalmTheme.reduceMotion
     val topLevelRoutes = remember { TopLevel.entries.map { it.route }.toSet() }
     fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch() =
         initialState.destination.route in topLevelRoutes && targetState.destination.route in topLevelRoutes
 
-    // Deux gestes de navigation, deux mouvements :
-    //  - entre onglets, un fondu enchaîné (« fade through ») : pas de direction, ce sont
-    //    des lieux voisins ;
-    //  - vers un détail, un glissement court sur l'axe horizontal (« shared axis ») qui
-    //    dit « j'avance », et l'inverse au retour.
-    // Le défaut de Navigation était un fondu de 700 ms, deux fois plus lent que le reste.
+    // Deux gestes de navigation, deux mouvements (Calme, sans rebond) :
+    //  - entre onglets, un fondu : pas de direction, ce sont des lieux voisins ;
+    //  - vers un détail, un glissement court sur l'axe horizontal qui dit « j'avance », et
+    //    l'inverse au retour. Sorties à 70 % de l'entrée.
+    // « Réduire les animations » : un fondu bref, rien ne glisse.
+    val enter = CalmMotion.STANDARD
+    val exit = CalmMotion.exit(CalmMotion.STANDARD)
     NavHost(
         navController = navController,
         startDestination = TopLevel.HOME.route,
         modifier = modifier,
         enterTransition = {
             when {
-                reduceMotion -> fadeIn(Motion.enter(Motion.SHORT))
-                isTabSwitch() -> fadeIn(Motion.enter()) + scaleIn(Motion.enter(), initialScale = 0.97f)
-                else -> fadeIn(Motion.enter()) + slideInHorizontally(Motion.enter()) { it / 10 }
+                reduceMotion -> fadeIn(CalmMotion.fade(CalmMotion.QUICK))
+                isTabSwitch() -> fadeIn(CalmMotion.fade(enter))
+                else -> fadeIn(CalmMotion.fade(enter)) + slideInHorizontally(CalmMotion.spatial(enter)) { it / 10 }
             }
         },
         exitTransition = {
             when {
-                reduceMotion || isTabSwitch() -> fadeOut(Motion.exit())
-                else -> fadeOut(Motion.exit()) + slideOutHorizontally(Motion.exit(Motion.MEDIUM)) { -it / 20 }
+                reduceMotion -> fadeOut(CalmMotion.fade(CalmMotion.exit(CalmMotion.QUICK)))
+                isTabSwitch() -> fadeOut(CalmMotion.fade(exit))
+                else -> fadeOut(CalmMotion.fade(exit)) + slideOutHorizontally(CalmMotion.spatial(exit)) { -it / 20 }
             }
         },
         popEnterTransition = {
             when {
-                reduceMotion -> fadeIn(Motion.enter(Motion.SHORT))
-                isTabSwitch() -> fadeIn(Motion.enter())
-                else -> fadeIn(Motion.enter()) + slideInHorizontally(Motion.enter()) { -it / 20 }
+                reduceMotion -> fadeIn(CalmMotion.fade(CalmMotion.QUICK))
+                isTabSwitch() -> fadeIn(CalmMotion.fade(enter))
+                else -> fadeIn(CalmMotion.fade(enter)) + slideInHorizontally(CalmMotion.spatial(enter)) { -it / 20 }
             }
         },
         popExitTransition = {
             when {
-                reduceMotion || isTabSwitch() -> fadeOut(Motion.exit())
-                else -> fadeOut(Motion.exit()) + slideOutHorizontally(Motion.exit(Motion.MEDIUM)) { it / 10 }
+                reduceMotion -> fadeOut(CalmMotion.fade(CalmMotion.exit(CalmMotion.QUICK)))
+                isTabSwitch() -> fadeOut(CalmMotion.fade(exit))
+                else -> fadeOut(CalmMotion.fade(exit)) + slideOutHorizontally(CalmMotion.spatial(exit)) { it / 10 }
             }
         },
     ) {

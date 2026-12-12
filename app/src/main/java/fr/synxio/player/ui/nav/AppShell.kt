@@ -51,7 +51,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -73,12 +72,11 @@ import fr.synxio.player.ui.components.LocalSharedTransitionScope
 import fr.synxio.player.ui.components.MetadataProgressPill
 import fr.synxio.player.ui.components.MiniPlayer
 import fr.synxio.player.ui.components.PlayerSheetState
-import fr.synxio.player.ui.components.SynxioSnackbar
 import fr.synxio.player.ui.haptics.LocalSynxioHaptics
 import fr.synxio.player.ui.haptics.rememberSynxioHaptics
 import fr.synxio.player.ui.layout.WindowLayoutPolicy
-import fr.synxio.player.ui.theme.LocalReduceMotion
-import fr.synxio.player.ui.theme.Motion
+import fr.synxio.player.ui.design.CalmSnackbar
+import fr.synxio.player.ui.theme.calm.CalmMotion
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.CancellationException
@@ -240,7 +238,6 @@ internal fun MainShell(
     openPlayerRequest: Long,
     openDriveModeRequest: Long,
     openRunRequest: Long,
-    onSurfaceVisible: (Boolean) -> Unit,
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -256,8 +253,14 @@ internal fun MainShell(
         viewModel.settings.map { it.hapticsEnabled }.distinctUntilChanged()
     }.collectAsStateWithLifecycle(initialValue = true)
     val metadataProgress by viewModel.metadataProgress.collectAsStateWithLifecycle()
-    val reduceMotion = LocalReduceMotion.current
+    val reduceMotion = CalmTheme.reduceMotion
     val haptics = rememberSynxioHaptics(hapticsEnabled)
+    // Pastille et mini-lecteur montent depuis le bas ; simple fondu bref si « Réduire les animations ».
+    val barEnter = if (reduceMotion) fadeIn(CalmMotion.fade(CalmMotion.QUICK)) else
+        slideInVertically(CalmMotion.spatial(CalmMotion.STANDARD)) { it / 2 } + fadeIn(CalmMotion.fade(CalmMotion.STANDARD))
+    val barExit = if (reduceMotion) fadeOut(CalmMotion.fade(CalmMotion.exit(CalmMotion.QUICK))) else
+        slideOutVertically(CalmMotion.spatial(CalmMotion.exit(CalmMotion.STANDARD))) { it / 2 } +
+            fadeOut(CalmMotion.fade(CalmMotion.exit(CalmMotion.STANDARD)))
 
     // 0 = mini-lecteur, 1 = plein écran. Un seul état continu : le doigt, le retour
     // prédictif et le tap y écrivent tous, l'affichage ne fait que le lire.
@@ -266,14 +269,6 @@ internal fun MainShell(
     val expansion = remember { Animatable(0f).apply { updateBounds(0f, 1f) } }
     val expanded by remember { derivedStateOf { expansion.value > 0f } }
     val fullyExpanded by remember { derivedStateOf { expansion.value >= 1f } }
-    // snapshotFlow : lire `expansion.value` ici en composition recomposerait la coquille
-    // à chaque image pendant le geste.
-    val hasSong = playerState.currentSong != null
-    LaunchedEffect(miniHidden, hasSong) {
-        snapshotFlow { expansion.value > 0f }
-            .distinctUntilChanged()
-            .collect { open -> onSurfaceVisible(open || (!miniHidden && hasSong)) }
-    }
     val scope = rememberCoroutineScope()
     // La fenêtre peut ne pas être mesurée à la première composition : sans hauteur
     // positive, pas de suivi au doigt (les gestes se replient sur l'ouverture simple).
@@ -282,7 +277,7 @@ internal fun MainShell(
         if (screenHeightPx > 0f) PlayerSheetState(screenHeightPx) else null
     }
     fun playerSpec(): AnimationSpec<Float> =
-        if (reduceMotion) Motion.standard(Motion.SHORT) else Motion.spatial()
+        CalmMotion.spatial(CalmMotion.EMPHASIS, reduceMotion)
     fun openPlayer() { scope.launch { expansion.animateTo(1f, playerSpec()) } }
     fun closePlayer() { scope.launch { expansion.animateTo(0f, playerSpec()) } }
     // Seuil d'ouverture déjà signalé pendant le balayage vers le haut en cours.
@@ -381,21 +376,21 @@ internal fun MainShell(
             showNav = showNav,
             // Lecteur ouvert : les messages (dont « Annuler » après un retrait de la file) passent
             // au-dessus de lui ; sinon ils resteraient cachés dessous jusqu'à sa fermeture.
-            snackbarHost = { if (!fullyExpanded) SnackbarHost(snackbarHost) { SynxioSnackbar(it) } },
+            snackbarHost = { if (!fullyExpanded) SnackbarHost(snackbarHost) { CalmSnackbar(it) } },
             bottomAccessory = {
                 // Seules les récupérations demandées à la main s'affichent ici : la passe
                 // automatique de la bibliothèque reste discrète, visible dans les réglages.
                 AnimatedVisibility(
                     visible = metadataProgress.manual && !fullyExpanded,
-                    enter = slideInVertically(Motion.enter()) { it / 2 } + fadeIn(Motion.enter()),
-                    exit = slideOutVertically(Motion.exit()) { it / 2 } + fadeOut(Motion.exit()),
+                    enter = barEnter,
+                    exit = barExit,
                 ) {
                     MetadataProgressPill(metadataProgress)
                 }
                 AnimatedVisibility(
                     visible = playerState.currentSong != null && !fullyExpanded && !miniHidden,
-                    enter = slideInVertically(Motion.enter()) { it / 2 } + fadeIn(Motion.enter()),
-                    exit = slideOutVertically(Motion.exit()) { it / 2 } + fadeOut(Motion.exit()),
+                    enter = barEnter,
+                    exit = barExit,
                 ) {
                     CompositionLocalProvider(LocalPlayerAnimatedScope provides this) {
                         MiniPlayer(
@@ -449,7 +444,7 @@ internal fun MainShell(
                     SnackbarHost(
                         snackbarHost,
                         Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 56.dp),
-                    ) { SynxioSnackbar(it) }
+                    ) { CalmSnackbar(it) }
                 }
             },
         ) { padding ->

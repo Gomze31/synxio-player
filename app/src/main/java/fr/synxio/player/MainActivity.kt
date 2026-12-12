@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,7 +37,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -49,11 +47,11 @@ import dagger.hilt.android.AndroidEntryPoint
 import fr.synxio.player.data.model.TextSize
 import fr.synxio.player.playback.PlayerConnection
 import fr.synxio.player.ui.SynxioRoot
-import fr.synxio.player.ui.theme.LocalReduceMotion
-import fr.synxio.player.ui.theme.Motion
-import fr.synxio.player.ui.theme.Space
-import fr.synxio.player.ui.theme.SynxioAppTheme
-import fr.synxio.player.ui.theme.rememberArtworkColors
+import fr.synxio.player.ui.theme.calm.CalmMotion
+import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Space
+import fr.synxio.player.ui.theme.calm.SynxioCalmTheme
+import fr.synxio.player.ui.theme.calm.rememberArtworkColors
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -157,7 +155,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            SynxioAppTheme(
+            SynxioCalmTheme(
                 themeMode = settings.themeMode,
                 accentSource = settings.accentSource,
                 accentFixed = settings.accentFixed,
@@ -169,12 +167,12 @@ class MainActivity : AppCompatActivity() {
                     showSplash -> Stage.SPLASH
                     else -> Stage.APP
                 }
-                val reduce = LocalReduceMotion.current
+                val reduce = CalmTheme.reduceMotion
                 AnimatedContent(
                     targetState = stage,
                     transitionSpec = {
-                        fadeIn(Motion.enter(if (reduce) Motion.SHORT else Motion.LONG)) togetherWith
-                            fadeOut(Motion.exit())
+                        fadeIn(CalmMotion.fade(CalmMotion.EMPHASIS, reduce)) togetherWith
+                            fadeOut(CalmMotion.fade(CalmMotion.exit(CalmMotion.EMPHASIS), reduce))
                     },
                     label = "stage",
                 ) { target ->
@@ -231,81 +229,61 @@ class MainActivity : AppCompatActivity() {
 }
 
 /**
- * Splash Synxio : le logo se pose, le nom de l'app monte et apparaît.
+ * Splash Synxio : le logo, teinté de l'accent, se pose en fondu, puis le nom de l'app monte
+ * de quelques dp. Fond uni, ni halo ni dégradé ; « Réduire les animations » : tout est affiché
+ * d'emblée.
  *
  * Pas d'indicateur de chargement : le splash disparaît dès que la bibliothèque est
  * prête, un spinner ne ferait qu'annoncer une attente.
  */
 @Composable
 fun SplashScreenContent() {
-    val reduce = LocalReduceMotion.current
+    val reduce = CalmTheme.reduceMotion
+    val colors = CalmTheme.colors
     val logo = remember { Animatable(if (reduce) 1f else 0f) }
     val title = remember { Animatable(if (reduce) 1f else 0f) }
 
     LaunchedEffect(Unit) {
         if (reduce) return@LaunchedEffect
-        launch { logo.animateTo(1f, Motion.enter(Motion.LONG)) }
-        delay(160)
-        title.animateTo(1f, Motion.enter(Motion.LONG))
+        launch { logo.animateTo(1f, CalmMotion.spatial(CalmMotion.EMPHASIS)) }
+        delay(CalmMotion.QUICK.toLong())
+        title.animateTo(1f, CalmMotion.spatial(CalmMotion.EMPHASIS))
     }
 
-    val colors = fr.synxio.player.ui.theme.SynxioTheme.colors
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().background(colors.background),
         contentAlignment = Alignment.Center,
     ) {
-        // Même scène que l'app : l'aurore Lumen, puis un halo de signature qui s'ouvre
-        // derrière le logo comme une lumière qu'on allume.
-        fr.synxio.player.ui.theme.AmbientBackdrop()
-        Box(
-            Modifier
-                .size(320.dp)
-                .graphicsLayer {
-                    val s = 0.6f + 0.4f * logo.value
-                    scaleX = s
-                    scaleY = s
-                    alpha = logo.value
-                }
-                .background(
-                    androidx.compose.ui.graphics.Brush.radialGradient(
-                        listOf(colors.brandEnd.copy(alpha = 0.32f), androidx.compose.ui.graphics.Color.Transparent)
-                    )
-                )
-        )
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Space.md),
+            verticalArrangement = Arrangement.spacedBy(Space.m),
         ) {
             Image(
                 painter = painterResource(R.drawable.ic_launcher_foreground),
                 contentDescription = null,
+                colorFilter = ColorFilter.tint(colors.accent),
                 modifier = Modifier
                     .size(132.dp)
                     .graphicsLayer {
-                        val s = 0.86f + 0.14f * logo.value
+                        val s = 0.92f + 0.08f * logo.value
                         scaleX = s
                         scaleY = s
                         alpha = logo.value
-                        // Calque séparé : le dégradé ne colore que les pixels du logo.
-                        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
-                    }
-                    .drawWithContent {
-                        drawContent()
-                        drawRect(colors.brandBrush, blendMode = androidx.compose.ui.graphics.BlendMode.SrcIn)
                     },
             )
             Text(
                 text = "Synxio",
-                style = MaterialTheme.typography.displayMedium.copy(brush = colors.brandBrushHorizontal),
+                style = CalmTheme.type.display,
+                color = colors.ink,
                 modifier = Modifier.graphicsLayer {
                     alpha = title.value
-                    translationY = (1f - title.value) * 14.dp.toPx()
+                    translationY = (1f - title.value) * 8.dp.toPx()
                 },
             )
             Text(
                 text = "MUSIC",
-                style = fr.synxio.player.ui.theme.EyebrowTextStyle,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                style = CalmTheme.type.overline,
+                color = colors.inkMuted,
                 modifier = Modifier.graphicsLayer { alpha = title.value },
             )
         }
