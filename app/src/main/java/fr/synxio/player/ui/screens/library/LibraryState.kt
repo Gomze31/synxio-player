@@ -12,6 +12,7 @@ import fr.synxio.player.data.model.EpisodeState
 import fr.synxio.player.data.model.FolderNode
 import fr.synxio.player.data.model.Genre
 import fr.synxio.player.data.model.LibraryTab
+import fr.synxio.player.data.model.libraryChipKey
 import fr.synxio.player.data.model.Playlist
 import fr.synxio.player.data.model.Song
 import fr.synxio.player.data.model.SongSort
@@ -39,22 +40,13 @@ enum class LibraryChip(@StringRes val labelRes: Int) {
     companion object {
         /**
          * Puce mémorisée ([key], clé `library_last_chip`) ; avant tout choix, l'onglet par défaut
-         * des Réglages.
+         * des Réglages. Choisir cet onglet dans les Réglages réécrit la clé (voir
+         * `SettingsRepository.applyDefaultTab`).
          */
         fun restore(key: String?, defaultTab: LibraryTab): LibraryChip =
             entries.firstOrNull { it.name == key } ?: fromTab(defaultTab)
 
-        fun fromTab(tab: LibraryTab): LibraryChip = when (tab) {
-            LibraryTab.SONGS -> SONGS
-            LibraryTab.ALBUMS -> ALBUMS
-            LibraryTab.ARTISTS -> ARTISTS
-            LibraryTab.GENRES -> GENRES
-            LibraryTab.FOLDERS -> FOLDERS
-            // Podcasts et Ambiances ont rejoint Livres audio et Radios.
-            LibraryTab.PODCASTS -> AUDIOBOOKS
-            LibraryTab.RADIOS -> RADIOS
-            LibraryTab.PLAYLISTS -> PLAYLISTS
-        }
+        fun fromTab(tab: LibraryTab): LibraryChip = valueOf(tab.libraryChipKey)
     }
 }
 

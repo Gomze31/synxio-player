@@ -22,6 +22,8 @@ import fr.synxio.player.data.model.AccentSource
 import fr.synxio.player.data.model.AlbumSort
 import fr.synxio.player.data.model.ArtistSort
 import fr.synxio.player.data.model.LibraryTab
+import fr.synxio.player.data.model.libraryChipKey
+import androidx.datastore.preferences.core.MutablePreferences
 import fr.synxio.player.data.model.NowPlayingSkin
 import fr.synxio.player.data.model.PlaylistSort
 import fr.synxio.player.data.model.SongSort
@@ -564,7 +566,9 @@ class SettingsRepository @Inject constructor(
     suspend fun setRememberQueue(value: Boolean) = put(Keys.REMEMBER_QUEUE, value)
 
     suspend fun setMinDurationSec(value: Int) = put(Keys.MIN_DURATION, value)
-    suspend fun setDefaultTab(value: LibraryTab) = put(Keys.DEFAULT_TAB, value.name)
+    suspend fun setDefaultTab(value: LibraryTab) {
+        context.dataStore.edit { applyDefaultTab(it, value) }
+    }
     suspend fun setSongSort(sort: SongSort, descending: Boolean) {
         context.dataStore.edit {
             it[Keys.SONG_SORT] = sort.name
@@ -770,6 +774,17 @@ class SettingsRepository @Inject constructor(
 
     private suspend fun <T> put(key: Preferences.Key<T>, value: T) {
         context.dataStore.edit { it[key] = value }
+    }
+
+    companion object {
+        /**
+         * Onglet par défaut choisi dans les Réglages : il devient aussi la puce mémorisée de la
+         * Bibliothèque, sinon le dernier choix de puce l'emporterait pour toujours.
+         */
+        internal fun applyDefaultTab(prefs: MutablePreferences, tab: LibraryTab) {
+            prefs[Keys.DEFAULT_TAB] = tab.name
+            prefs[Keys.LIBRARY_LAST_CHIP] = tab.libraryChipKey
+        }
     }
 }
 

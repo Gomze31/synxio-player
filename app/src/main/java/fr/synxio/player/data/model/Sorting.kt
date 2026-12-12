@@ -65,3 +65,19 @@ enum class LibraryTab {
     RADIOS,
     PLAYLISTS
 }
+
+/**
+ * Puce de la Bibliothèque (nom de `LibraryChip`) qui correspond à l'onglet : depuis la 7.0,
+ * Podcasts vit dans Livres audio et les Ambiances dans Radios.
+ */
+val LibraryTab.libraryChipKey: String
+    get() = when (this) {
+        LibraryTab.SONGS -> "SONGS"
+        LibraryTab.ALBUMS -> "ALBUMS"
+        LibraryTab.ARTISTS -> "ARTISTS"
+        LibraryTab.GENRES -> "GENRES"
+        LibraryTab.FOLDERS -> "FOLDERS"
+        LibraryTab.PODCASTS -> "AUDIOBOOKS"
+        LibraryTab.RADIOS -> "RADIOS"
+        LibraryTab.PLAYLISTS -> "PLAYLISTS"
+    }

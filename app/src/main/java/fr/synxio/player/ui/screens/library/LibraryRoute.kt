@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -118,6 +119,17 @@ fun LibraryRoute(
 
     val noFavorites = stringResource(R.string.library_favorites_empty_message)
     val renamed = stringResource(R.string.library_playlist_renamed)
+    // Les actions sont mémorisées une fois : elles lisent la navigation la plus récente.
+    val onOpenAlbumNow by rememberUpdatedState(onOpenAlbum)
+    val onOpenArtistNow by rememberUpdatedState(onOpenArtist)
+    val onOpenGenreNow by rememberUpdatedState(onOpenGenre)
+    val onOpenFolderNow by rememberUpdatedState(onOpenFolder)
+    val onOpenPlaylistNow by rememberUpdatedState(onOpenPlaylist)
+    val onOpenSmartPlaylistNow by rememberUpdatedState(onOpenSmartPlaylist)
+    val onOpenRulePlaylistNow by rememberUpdatedState(onOpenRulePlaylist)
+    val onCreateRulePlaylistNow by rememberUpdatedState(onCreateRulePlaylist)
+    val onEditRulePlaylistNow by rememberUpdatedState(onEditRulePlaylist)
+    val onDescribePlaylistNow by rememberUpdatedState(onDescribePlaylist)
     val actions = remember(viewModel, noFavorites, renamed) {
         LibraryActions(
             onChip = {
@@ -139,16 +151,16 @@ fun LibraryRoute(
             onAddToPlaylist = { pickerSongs = it },
             onToggleFavorites = { it.forEach(viewModel::toggleFavorite) },
             onDeleteSongs = { viewModel.deleteSongs(it) },
-            onOpenAlbum = onOpenAlbum,
-            onOpenArtist = onOpenArtist,
-            onOpenGenre = onOpenGenre,
-            onOpenFolder = onOpenFolder,
-            onOpenPlaylist = onOpenPlaylist,
-            onOpenSmartPlaylist = onOpenSmartPlaylist,
-            onOpenRulePlaylist = onOpenRulePlaylist,
-            onCreateRulePlaylist = onCreateRulePlaylist,
-            onEditRulePlaylist = onEditRulePlaylist,
-            onDescribePlaylist = onDescribePlaylist,
+            onOpenAlbum = { onOpenAlbumNow(it) },
+            onOpenArtist = { onOpenArtistNow(it) },
+            onOpenGenre = { onOpenGenreNow(it) },
+            onOpenFolder = { onOpenFolderNow(it) },
+            onOpenPlaylist = { onOpenPlaylistNow(it) },
+            onOpenSmartPlaylist = { onOpenSmartPlaylistNow(it) },
+            onOpenRulePlaylist = { onOpenRulePlaylistNow(it) },
+            onCreateRulePlaylist = { onCreateRulePlaylistNow() },
+            onEditRulePlaylist = { onEditRulePlaylistNow(it) },
+            onDescribePlaylist = { onDescribePlaylistNow() },
             onPlayFavorites = {
                 val current = viewModel.favoriteSongs.value
                 if (current.isEmpty()) viewModel.showMessage(noFavorites) else viewModel.play(current)
