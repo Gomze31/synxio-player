@@ -28,7 +28,8 @@ dépôt, en PowerShell (`& .\gradlew.bat ... --console=plain`).
 - [ ] Construire l'AAB signé : `& .\gradlew.bat :app:bundlePlayRelease --console=plain`
   → `app/build/outputs/bundle/playRelease/app-play-release.aab`.
 - [ ] Vérification locale sans clé (AAB **non signé**, impossible à envoyer) :
-  `& .\gradlew.bat :app:bundlePlayRelease -Psynxio.unsigned=true --console=plain`.
+  `& .\gradlew.bat bundlePlayRelease "-Psynxio.unsigned=true" --console=plain` (guillemets obligatoires :
+  sans eux, PowerShell coupe l'argument au point).
 - [ ] Vérifier le bundle (bundletool ou Android Studio › Analyze APK) : taille, absence de `youtubedl-android`
   et de son FFmpeg (réservés à la saveur github), permissions = tableau § 1 de `PERMISSIONS.md`.
 - [ ] Récupérer `mapping.txt` du build `playRelease` et le conserver (désobfuscation des rapports Play).
