@@ -64,4 +64,12 @@ class RowsTest {
         rule.onNodeWithText("Réglages").assertHeightIsAtLeast(48.dp).performClick()
         assertEquals(1, clicks)
     }
+
+    @Test
+    fun trackRow_leading_remplace_la_pochette() {
+        rule.setCalm {
+            TrackRow("Piste", "Art", onClick = {}, artworkModel = null, leading = { androidx.compose.material3.Text("07") })
+        }
+        rule.onNodeWithText("07").assertIsDisplayed()
+    }
 }

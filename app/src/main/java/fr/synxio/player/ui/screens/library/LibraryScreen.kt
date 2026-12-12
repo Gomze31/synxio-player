@@ -34,6 +34,7 @@ import fr.synxio.player.ui.design.DestinationHeader
 import fr.synxio.player.ui.design.IconAction
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Space
+import fr.synxio.player.ui.design.NameSheet
 
 /**
  * Bibliothèque Calme : un en-tête (tri et affichage, « + » nouvelle playlist), la rangée de
@@ -76,7 +77,7 @@ fun LibraryScreen(
         LibrarySortSheet(state, actions, onDismiss = { showSort = false })
     }
     if (creating) {
-        PlaylistNameSheet(
+        NameSheet(
             title = stringResource(R.string.playlist_sheet_new_title),
             confirmLabel = stringResource(R.string.common_action_create),
             initialName = "",

@@ -80,4 +80,35 @@ class HeadersTest {
         rule.setCalm { SectionHeader("Récents") }
         rule.onNodeWithText(str(R.string.design_see_all)).assertDoesNotExistCompat()
     }
+    @Test
+    fun detailHeader_affiche_la_meta_et_rend_le_sous_titre_cliquable() {
+        var opened = 0
+        rule.setCalm {
+            DetailHeader(
+                title = "Album X", subtitle = "Artiste Y", artworkModel = null,
+                onPlay = {}, onShuffle = {}, onMore = {},
+                meta = "2001 · 12 titres",
+                onSubtitleClick = { opened++ },
+                subtitleClickLabel = "Voir l'artiste",
+            )
+        }
+        rule.onNodeWithText("2001 · 12 titres").assertIsDisplayed()
+        rule.onNodeWithText("Artiste Y").assertHeightIsAtLeast(48.dp).performClick()
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun detailHeader_libelle_de_lecture_personnalise_et_mosaique() {
+        var played = 0
+        rule.setCalm {
+            DetailHeader(
+                title = "Livre", subtitle = null, artworkModel = listOf("a", "b", "c", "d"),
+                onPlay = { played++ }, onShuffle = {}, onMore = {},
+                playLabel = "Reprendre",
+            )
+        }
+        rule.onNodeWithText("Reprendre").performClick()
+        assertEquals(1, played)
+        rule.onNodeWithText(str(R.string.design_play)).assertDoesNotExistCompat()
+    }
 }

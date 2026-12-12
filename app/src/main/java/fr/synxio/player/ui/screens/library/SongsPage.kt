@@ -49,6 +49,7 @@ import fr.synxio.player.ui.design.TrackRow
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.theme.calm.tabular
+import fr.synxio.player.ui.design.ConfirmSheet
 
 /**
  * Page Titres : lecture / aléatoire, puis tous les titres triés. Un appui long ouvre la

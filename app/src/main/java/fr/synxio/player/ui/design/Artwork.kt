@@ -2,6 +2,8 @@ package fr.synxio.player.ui.design
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -19,6 +21,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Radii
@@ -60,6 +63,36 @@ fun Artwork(
                 onError = { loaded = false },
                 modifier = Modifier.size(size),
             )
+        }
+    }
+}
+
+/**
+ * Mosaïque 2×2 (playlists, genres, playlists à règles) dans un carré [size]. Moins de deux
+ * pochettes : une pochette simple. Les cases manquantes reprennent les premières.
+ */
+@Composable
+fun ArtworkMosaic(
+    models: List<Any?>,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    radius: Dp = Radii.small,
+    contentDescription: String? = null,
+) {
+    if (models.size < 2) {
+        Artwork(models.firstOrNull(), size, modifier, radius, contentDescription)
+        return
+    }
+    val described = if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier
+    val cell = size / 2
+    Column(modifier.size(size).then(described).clip(RoundedCornerShape(radius))) {
+        Row {
+            Artwork(models[0], cell, radius = 0.dp)
+            Artwork(models[1], cell, radius = 0.dp)
+        }
+        Row {
+            Artwork(models.getOrNull(2) ?: models[0], cell, radius = 0.dp)
+            Artwork(models.getOrNull(3) ?: models[1], cell, radius = 0.dp)
         }
     }
 }

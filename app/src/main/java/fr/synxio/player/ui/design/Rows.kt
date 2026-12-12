@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,7 +33,8 @@ import fr.synxio.player.ui.theme.calm.tabular
 /**
  * Ligne de piste : pochette 48 dp, titre, sous-titre, durée ou [trailing] (menu). État « en
  * cours » : titre en accent + `stateDescription` pour les lecteurs d'écran. [onLongClick] :
- * appui long facultatif (sélection multiple).
+ * appui long facultatif (sélection multiple). [leading] remplace la pochette (numéro de piste d'un
+ * album, où la même pochette répétée n'apprend rien).
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -46,6 +48,7 @@ fun TrackRow(
     duration: String? = null,
     trailing: (@Composable () -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
 ) {
     val c = CalmTheme.colors
     val nowPlaying = stringResource(R.string.design_now_playing)
@@ -62,7 +65,11 @@ fun TrackRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
-        Artwork(artworkModel, 48.dp)
+        if (leading != null) {
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { leading() }
+        } else {
+            Artwork(artworkModel, 48.dp)
+        }
         Column(Modifier.weight(1f)) {
             Text(
                 title,

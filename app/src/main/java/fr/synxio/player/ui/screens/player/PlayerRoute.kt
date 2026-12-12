@@ -29,12 +29,12 @@ import fr.synxio.player.ui.components.AddBookmarkDialog
 import fr.synxio.player.ui.components.AddToPlaylistHost
 import fr.synxio.player.ui.haptics.LocalSynxioHaptics
 import fr.synxio.player.ui.layout.LocalSynxioLayout
-import fr.synxio.player.ui.screens.library.PlaylistNameSheet
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import fr.synxio.player.ui.viewmodel.LyricsViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import fr.synxio.player.ui.design.NameSheet
 
 /**
  * Point d'entrée du lecteur plein écran : collecte le ViewModel existant (et celui des paroles),
@@ -226,7 +226,7 @@ fun PlayerRoute(
     }
     if (namingQueue) {
         val today = remember { SimpleDateFormat("dd/MM", Locale.getDefault()).format(Date()) }
-        PlaylistNameSheet(
+        NameSheet(
             title = stringResource(R.string.player_queue_save_title),
             confirmLabel = stringResource(R.string.common_action_create),
             initialName = stringResource(R.string.player_queue_default_name, today),

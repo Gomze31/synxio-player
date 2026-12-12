@@ -29,6 +29,10 @@ import fr.synxio.player.ui.text.resolve
 import fr.synxio.player.ui.text.songsCount
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Space
+import fr.synxio.player.ui.design.NameSheet
+import fr.synxio.player.ui.design.ConfirmSheet
+import fr.synxio.player.ui.design.OptionsSheet
+import fr.synxio.player.ui.design.SheetOption
 
 /**
  * Page Playlists, en trois familles dans un ordre stable : les playlists de l'utilisateur
@@ -133,7 +137,7 @@ internal fun PlaylistsPage(state: LibraryState, actions: LibraryActions, modifie
         )
     }
     renaming?.let { playlist ->
-        PlaylistNameSheet(
+        NameSheet(
             title = stringResource(R.string.library_playlist_rename_title),
             confirmLabel = stringResource(R.string.library_playlist_rename),
             initialName = playlist.name,

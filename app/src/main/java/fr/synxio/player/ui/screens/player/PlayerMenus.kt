@@ -1,14 +1,11 @@
 package fr.synxio.player.ui.screens.player
 
 import android.os.Build
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -26,7 +23,6 @@ import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RingVolume
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,10 +32,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.R
@@ -51,11 +45,12 @@ import fr.synxio.player.ui.components.StarRating
 import fr.synxio.player.ui.design.Artwork
 import fr.synxio.player.ui.design.CalmSheet
 import fr.synxio.player.ui.design.CalmTextButton
-import fr.synxio.player.ui.screens.library.ConfirmSheet
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Space
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import fr.synxio.player.ui.design.ConfirmSheet
+import fr.synxio.player.ui.design.MenuRow
 
 /** Actions du menu du titre (en-tête du lecteur). Chaque action ferme la feuille. */
 internal class PlayerSongMenuActions(
@@ -207,31 +202,3 @@ internal fun PlayerMoreSheet(
 
 private fun trimRatio(value: Float): String =
     if (value == value.toInt().toFloat()) value.toInt().toString() else value.toString()
-
-/** Ligne d'action de feuille : 56 dp, icône et libellé, en `danger` si destructrice. */
-@Composable
-private fun MenuRow(
-    icon: ImageVector,
-    label: String,
-    subtitle: String? = null,
-    destructive: Boolean = false,
-    onClick: () -> Unit,
-) {
-    val c = CalmTheme.colors
-    val ink = if (destructive) c.danger else c.ink
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = 56.dp)
-            .padding(horizontal = Space.screen, vertical = Space.s),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space.l),
-    ) {
-        Icon(icon, contentDescription = null, tint = if (destructive) c.danger else c.inkMuted, modifier = Modifier.size(24.dp))
-        Column(Modifier.weight(1f)) {
-            Text(label, style = CalmTheme.type.body, color = ink)
-            if (subtitle != null) Text(subtitle, style = CalmTheme.type.caption, color = c.inkMuted, maxLines = 2)
-        }
-    }
-}
