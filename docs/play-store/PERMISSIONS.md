@@ -31,9 +31,11 @@ Retirées de la saveur play (`app/src/play/AndroidManifest.xml`) : `REQUEST_INST
 
 Images : sans `READ_MEDIA_IMAGES`, les images (pochettes) se choisissent avec le sélecteur de photos du système.
 
-Bloc `<queries>` conservé dans la saveur play : paquets `com.discord` (inutilisé en play : le statut Discord
-est coupé par `StoreFeatures.DISCORD_RPC = false`) et `com.samsung.android.app.watchmanager` (raccourci vers les
-réglages des Galaxy Buds). Visibilité de paquets nommés seulement, pas `QUERY_ALL_PACKAGES`.
+Bloc `<queries>` : la saveur play retire `com.discord` et l'intention `IDiscordRpcService`
+(`tools:node="remove"`, Discord Rich Presence coupée par `StoreFeatures.DISCORD_RPC = false`) ; il reste
+`com.samsung.android.app.watchmanager` (raccourci vers les réglages des Galaxy Buds). Visibilité de paquets
+nommés seulement, pas `QUERY_ALL_PACKAGES`. `PlayManifestPermissionsTest` vérifie le retrait dans le manifeste
+fusionné.
 
 Services exportés : `PlaybackService` (Android Auto, Assistant, Media3), `PlaybackTileService` (tuile des
 Réglages rapides, protégé par `BIND_QUICK_SETTINGS_TILE`), `WearCommandService` (Wearable Data Layer, chemin

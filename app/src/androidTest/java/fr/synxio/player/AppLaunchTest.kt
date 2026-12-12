@@ -4,6 +4,7 @@ import android.Manifest
 import android.os.Build
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -15,7 +16,6 @@ import androidx.test.rule.GrantPermissionRule
 import fr.synxio.player.ui.nav.AppShellTags
 import fr.synxio.player.ui.nav.TopLevel
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,8 +25,8 @@ import org.junit.runner.RunWith
  * de navigation s'affiche, puis chacune des quatre destinations s'ouvre.
  *
  * L'autorisation de lire l'audio est accordée avant le lancement : l'écran attendu est donc la
- * coquille (Accueil). Si le système la refuse quand même, la Bienvenue est acceptée au premier test
- * et le second est ignoré.
+ * coquille (Accueil). Si le système la refuse quand même, le second test échoue (la Bienvenue
+ * n'est tolérée que par le premier).
  *
  * Se lance avec `connectedGithubDebugAndroidTest` (un appareil autorisé en ADB est requis).
  */
@@ -51,17 +51,27 @@ class AppLaunchTest {
     @Test
     fun les_quatre_destinations_s_ouvrent_l_une_apres_l_autre() {
         waitForFirstScreen()
-        assumeTrue("Bienvenue affichée : autorisation audio non accordée", shellIsShown())
+        // Permission accordée par la règle : la Bienvenue ici est un échec, pas un cas à ignorer.
+        assertTrue("Bienvenue affichée malgré l'autorisation audio accordée", shellIsShown())
 
-        // Parcours dans l'ordre, puis retour à l'Accueil : chaque clic sélectionne sa destination.
+        val nav = hasAnyAncestor(hasTestTag(AppShellTags.BAR) or hasTestTag(AppShellTags.RAIL))
+        // Parcours dans l'ordre, puis retour à l'Accueil : chaque clic sélectionne sa destination
+        // et affiche un élément propre à son écran (hors barre de navigation).
         (TopLevel.entries + TopLevel.HOME).forEach { destination ->
             val label = compose.activity.getString(destination.labelRes)
-            val item = compose.onNode(
-                hasText(label) and hasAnyAncestor(hasTestTag(AppShellTags.BAR) or hasTestTag(AppShellTags.RAIL)),
-            )
+            val item = compose.onNode(hasText(label) and nav)
             item.performClick()
             compose.waitForIdle()
             item.assertIsSelected()
+            val own = when (destination) {
+                TopLevel.HOME -> hasContentDescription(compose.activity.getString(R.string.nav_settings))
+                TopLevel.LIBRARY -> hasText(compose.activity.getString(R.string.library_header_title)) and !nav
+                TopLevel.SEARCH -> hasText(compose.activity.getString(R.string.home_search_title)) and !nav
+                TopLevel.YOU -> hasText(label) and !nav
+            }
+            compose.waitUntil(timeoutMillis = 5_000L) {
+                compose.onAllNodes(own).fetchSemanticsNodes().isNotEmpty()
+            }
         }
     }
 

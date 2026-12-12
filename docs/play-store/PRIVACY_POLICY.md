@@ -32,15 +32,15 @@ jeton ni mot de passe.
 
 ### Ce qui peut sortir de l'appareil
 
-L'application n'envoie des données que pour les fonctions ci-dessous. Chaque requête utilise une adresse
-`https://`. Les services contactés sont des tiers ; ils appliquent leur propre politique de confidentialité.
+L'application n'envoie des données que pour les fonctions ci-dessous. Les adresses des services d'API ci-dessous
+sont en `https://`. Le flux audio et le logo d'une webradio viennent du serveur de la station, qui peut utiliser `http://`. Les services contactés sont des tiers ; ils appliquent leur propre politique de confidentialité.
 
 | Fonction | Service contacté | Données envoyées | Par défaut |
 |---|---|---|---|
 | Paroles en ligne | LRCLIB (`lrclib.net`) | artiste, titre, album, durée du morceau | **activé** (Réglages › Paroles) |
 | Informations en ligne sur les titres mal identifiés | MusicBrainz (`musicbrainz.org`) et Cover Art Archive (`coverartarchive.org`) | titre, artiste, durée | **activé** (Réglages › Bibliothèque) ; les analyses automatiques ne se font que sur réseau non facturé à l'usage |
 | Recherche dans l'éditeur de tags | Deezer (`api.deezer.com`) | le texte que vous tapez | à la demande |
-| Webradios | annuaire radio-browser (`*.api.radio-browser.info`) et le serveur de la station choisie | vos recherches de stations ; le flux audio est demandé à la station (adresse IP visible par elle) | à la demande |
+| Webradios | annuaire radio-browser (`*.api.radio-browser.info`) et le serveur de la station choisie | vos recherches de stations ; le flux audio, et le logo des stations favorites seulement, sont demandés au serveur de la station (adresse IP visible par elle) | à la demande |
 | Scrobbling Last.fm | Last.fm (`ws.audioscrobbler.com`) | identifiant et mot de passe Last.fm (envoyés une seule fois, à la connexion ; le mot de passe n'est pas conservé), puis artiste, titre, album et heure d'écoute | **désactivé** |
 | Scrobbling ListenBrainz | ListenBrainz (`api.listenbrainz.org`) | votre jeton, puis artiste, titre, album et heure d'écoute | **désactivé** |
 | Publication dans un salon Discord | l'adresse de webhook que vous avez saisie (Discord) | titre, artiste, album, année et format du morceau en cours | **désactivé** |
@@ -60,10 +60,13 @@ Fonctions sur votre réseau local (aucun serveur du développeur) :
 
 ### Autorisations
 
-Chaque autorisation est décrite dans `PERMISSIONS.md` : accès aux fichiers audio, notifications, alarmes
-exactes (réveils musicaux), reconnaissance d'activité (mode Course, podomètre uniquement, sans localisation),
-Bluetooth (batterie des écouteurs), modification des réglages système (sonnerie). Aucune autorisation de
-localisation, de contacts, de micro ou d'appareil photo n'est demandée.
+Lecture des fichiers audio (fonction principale) ; notifications et services de premier plan (lecture, analyse
+locale de la bibliothèque) ; alarmes exactes, accordées par vous dans les réglages Android (réveils musicaux) et
+démarrage du téléphone (reprogrammer les réveils) ; reconnaissance d'activité (mode Course, podomètre
+uniquement, sans localisation) ; Bluetooth (batterie des écouteurs, facultative) ; modification des réglages
+système (définir une sonnerie, sur votre demande) ; accès réseau ; maintien du processeur éveillé et réglages
+audio (lecture, égaliseur). Aucune autorisation de localisation, de contacts, de micro, d'appareil photo ni
+d'accès à vos photos n'est demandée.
 
 ### Publicité, suivi, enfants
 
@@ -80,6 +83,7 @@ ListenBrainz ou Discord se gèrent auprès de ces services.
 ### Modifications et contact
 
 Cette politique suit les versions de l'application ; toute évolution est datée dans ce fichier.
+Version 7.0.0 — `[date]`.
 Contact : `[adresse e-mail de contact]`.
 
 ---
@@ -107,7 +111,8 @@ a file where you choose; it contains no token or password.
 
 ### What may leave your device
 
-The app sends data only for the features below. Every request uses an `https://` address. The services
+The app sends data only for the features below. The API addresses of the services below use
+`https://`. A web radio's stream and logo come from the station's own server, which may use `http://`. The services
 contacted are third parties with their own privacy policies.
 
 | Feature | Service contacted | Data sent | Default |
@@ -115,7 +120,7 @@ contacted are third parties with their own privacy policies.
 | Online lyrics | LRCLIB (`lrclib.net`) | artist, title, album, track duration | **on** (Settings › Lyrics) |
 | Online info for poorly tagged tracks | MusicBrainz (`musicbrainz.org`) and Cover Art Archive (`coverartarchive.org`) | title, artist, duration | **on** (Settings › Library); automatic background lookups run on unmetered networks only |
 | Tag editor search | Deezer (`api.deezer.com`) | the text you type | on request |
-| Web radio | radio-browser directory (`*.api.radio-browser.info`) and the chosen station's server | your station searches; the stream is requested from the station (it sees your IP address) | on request |
+| Web radio | radio-browser directory (`*.api.radio-browser.info`) and the chosen station's server | your station searches; the stream, and the logo of favourite stations only, are requested from the station's server (it sees your IP address) | on request |
 | Last.fm scrobbling | Last.fm (`ws.audioscrobbler.com`) | Last.fm username and password (sent once, at sign-in; the password is not kept), then artist, title, album and play time | **off** |
 | ListenBrainz scrobbling | ListenBrainz (`api.listenbrainz.org`) | your token, then artist, title, album and play time | **off** |
 | Discord channel posts | the webhook address you entered (Discord) | title, artist, album, year and format of the current track | **off** |
@@ -135,10 +140,12 @@ Features on your local network (no developer server):
 
 ### Permissions
 
-Each permission is described in `PERMISSIONS.md`: access to audio files, notifications, exact alarms (music
-alarm clock), activity recognition (Run mode, step detector only, no location), Bluetooth (earbuds battery),
-system-settings write access (ringtone). The app asks for no location, contacts, microphone or camera
-permission.
+Reading audio files (main function); notifications and foreground services (playback, local library analysis);
+exact alarms, granted by you in Android settings (music alarm clock) and phone start-up (to reschedule alarms);
+activity recognition (Run mode, step detector only, no location); Bluetooth (earbuds battery, optional);
+system-settings write access (set a ringtone, on your request); network access; keeping the processor awake and
+audio settings (playback, equalizer). The app asks for no location, contacts, microphone, camera or photo
+access permission.
 
 ### Ads, tracking, children
 
@@ -153,4 +160,5 @@ Data sent to Last.fm, ListenBrainz or Discord is managed with those services.
 
 ### Changes and contact
 
-This policy follows the app's versions; every change is dated in this file. Contact: `[contact e-mail]`.
+This policy follows the app's versions; every change is dated in this file.
+Version 7.0.0 — `[date]`. Contact: `[contact e-mail]`.

@@ -45,6 +45,16 @@ class PlayManifestPermissionsTest {
         assertTrue("SystemForegroundService sans dataSync : $types", "dataSync" in types)
     }
 
+    @Test
+    fun `la visibilite du client Discord est retiree du manifeste fusionne play`() {
+        val manifest = findMergedManifest()
+        val doc = parse(manifest)
+        val packages = elements(doc, "package").map { it.getAttributeNS(ANDROID_NS, "name") }
+        assertTrue("com.discord encore visible : $packages", "com.discord" !in packages)
+        val actions = elements(doc, "action").map { it.getAttributeNS(ANDROID_NS, "name") }
+        assertTrue("IDiscordRpcService encore déclaré", "com.discord.socialsdk.rpc.IDiscordRpcService" !in actions)
+    }
+
     private fun parse(manifest: File) = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
         .newDocumentBuilder().parse(manifest)
 

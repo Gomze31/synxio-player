@@ -28,7 +28,9 @@
         <domain includeSubdomains="true">last.fm</domain>
         <domain includeSubdomains="true">lrclib.net</domain>
         <domain includeSubdomains="true">deezer.com</domain>
-        <domain includeSubdomains="true">itunes.apple.com</domain>
+        <domain includeSubdomains="true">musicbrainz.org</domain>
+        <domain includeSubdomains="true">coverartarchive.org</domain>
+        <domain includeSubdomains="true">listenbrainz.org</domain>
         <domain includeSubdomains="true">radio-browser.info</domain>
         <domain includeSubdomains="true">youtube.com</domain>
         <domain includeSubdomains="true">youtu.be</domain>
