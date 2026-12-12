@@ -9,10 +9,13 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.R
 import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.alarm.AlarmScheduler
+import fr.synxio.player.alarm.AlarmUndo
 import fr.synxio.player.data.db.AlarmDao
 import fr.synxio.player.data.db.AlarmEntity
 import fr.synxio.player.data.model.Playlist
 import fr.synxio.player.data.repo.PlaylistRepository
+import fr.synxio.player.di.ApplicationScope
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,7 +31,10 @@ class AlarmsViewModel @Inject constructor(
     private val scheduler: AlarmScheduler,
     playlistRepository: PlaylistRepository,
     @ApplicationContext private val appContext: Context,
+    @ApplicationScope appScope: CoroutineScope,
 ) : ViewModel() {
+
+    private val undo = AlarmUndo(dao, scheduler::schedule, appScope)
 
     private fun str(@StringRes id: Int, vararg args: Any): String =
         AppLocale.localized(appContext).getString(id, *args)
@@ -62,11 +68,11 @@ class AlarmsViewModel @Inject constructor(
         dao.delete(alarm.id)
     }
 
-    /** Annule une suppression : le réveil revient avec son identifiant, reprogrammé s'il était actif. */
-    fun restore(alarm: AlarmEntity) = viewModelScope.launch {
-        dao.upsert(alarm)
-        if (alarm.enabled) scheduler.schedule(alarm)
-    }
+    /**
+     * Annule une suppression : le réveil revient avec son identifiant, reprogrammé s'il était actif.
+     * Dans le scope de l'application ([AlarmUndo]) : « Annuler » reste valable après avoir quitté l'écran.
+     */
+    fun restore(alarm: AlarmEntity) = undo.restore(alarm)
 
     /** Faux si les réveils ne peuvent sonner qu'approximativement (autorisation refusée). */
     fun canScheduleExact(): Boolean = scheduler.canScheduleExact()
