@@ -18,8 +18,7 @@ val keystoreProperties = Properties().apply {
 val releaseKeyPresent = keystoreProperties.getProperty("storeFile")
     ?.let { rootProject.file(it).exists() } == true
 // Échappatoire explicite : un build release non signé, seulement si la clé est absente.
-// Le module wear garde son échec explicite : lancer avec --configure-on-demand, par ex.
-// `gradlew :app:bundlePlayRelease -Psynxio.unsigned=true --configure-on-demand`.
+// Le module wear applique la même règle, par ex. `gradlew bundlePlayRelease -Psynxio.unsigned=true`.
 val unsignedAllowed = !releaseKeyPresent && providers.gradleProperty("synxio.unsigned").orNull == "true"
 
 android {

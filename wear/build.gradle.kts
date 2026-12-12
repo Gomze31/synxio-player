@@ -13,6 +13,11 @@ val keystoreProperties = Properties().apply {
     val file = rootProject.file("keystore.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
+val releaseKeyPresent = keystoreProperties.getProperty("storeFile")
+    ?.let { rootProject.file(it).exists() } == true
+// Même échappatoire que le téléphone : -Psynxio.unsigned=true sans clé = release non signé,
+// pour vérification locale uniquement (jamais publiable). Sans effet si la clé existe.
+val unsignedAllowed = !releaseKeyPresent && providers.gradleProperty("synxio.unsigned").orNull == "true"
 
 android {
     namespace = "fr.synxio.player.watch"
@@ -41,7 +46,7 @@ android {
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
-            } else if (releaseRequested) {
+            } else if (releaseRequested && !unsignedAllowed) {
                 throw GradleException(
                     "Clé de release absente : créer keystore.properties à la racine " +
                         "(voir docs/KEY_ROTATION.md)."
@@ -59,7 +64,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = if (unsignedAllowed) null else signingConfigs.getByName("release")
         }
     }
 
