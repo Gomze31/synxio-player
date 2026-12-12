@@ -6,6 +6,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.BuildConfig
 import fr.synxio.player.core.prefs.SettingsRepository
 import fr.synxio.player.data.model.Song
+import fr.synxio.player.store.StoreFeatures
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -63,8 +64,9 @@ class DiscordPresenceRepository @Inject constructor(
 
     val isConfigured: Boolean get() = BuildConfig.DISCORD_APPLICATION_ID.isNotBlank()
 
-    /** Publie le morceau en cours. Sans effet si l'option est désactivée. */
-    suspend fun update(song: Song, positionMs: Long, isPlaying: Boolean) =
+    /** Publie le morceau en cours. Sans effet si l'option est désactivée, ou en saveur play. */
+    suspend fun update(song: Song, positionMs: Long, isPlaying: Boolean) {
+        if (!StoreFeatures.DISCORD_RPC) return
         withContext(Dispatchers.IO) {
             if (!settings.settings.first().discordPresenceEnabled) return@withContext
             if (!isConfigured) {
@@ -77,21 +79,28 @@ class DiscordPresenceRepository @Inject constructor(
                 publish(rpc, activityFor(song, positionMs, isPlaying))
             }
         }
+    }
 
     /** Efface le statut : arrêt de la lecture, ou désactivation de l'option. */
-    suspend fun clear() = withContext(Dispatchers.IO) {
-        mutex.withLock {
-            client?.takeIf { it.isReady }?.let { publish(it, null) }
+    suspend fun clear() {
+        if (!StoreFeatures.DISCORD_RPC) return
+        withContext(Dispatchers.IO) {
+            mutex.withLock {
+                client?.takeIf { it.isReady }?.let { publish(it, null) }
+            }
         }
     }
 
     /** Ferme la liaison. Appelé quand le service de lecture s'arrête. */
-    suspend fun disconnect() = withContext(Dispatchers.IO) {
-        mutex.withLock {
-            client?.takeIf { it.isReady }?.let { publish(it, null) }
-            client?.disconnect()
-            client = null
-            _status.value = PresenceStatus.IDLE
+    suspend fun disconnect() {
+        if (!StoreFeatures.DISCORD_RPC) return
+        withContext(Dispatchers.IO) {
+            mutex.withLock {
+                client?.takeIf { it.isReady }?.let { publish(it, null) }
+                client?.disconnect()
+                client = null
+                _status.value = PresenceStatus.IDLE
+            }
         }
     }
 

@@ -174,7 +174,11 @@ class TrackAnalysisWorker @AssistedInject constructor(
             .setSilent(true)
             .addAction(0, localized.getString(R.string.playback_action_stop), cancel)
             .build()
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        // API 35+ : mediaProcessing, le type prévu pour le traitement local de fichiers
+        // médias (l'analyse décode l'audio). Il n'existe pas avant : dataSync en dessous.
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            ForegroundInfo(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ForegroundInfo(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
             ForegroundInfo(NOTIFICATION_ID, notification)

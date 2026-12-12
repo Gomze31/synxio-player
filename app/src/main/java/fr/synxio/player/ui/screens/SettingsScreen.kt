@@ -200,6 +200,7 @@ import fr.synxio.player.ui.theme.isDarkSurface
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import fr.synxio.player.ui.viewmodel.DiscordViewModel
 import fr.synxio.player.ui.viewmodel.SettingsViewModel
+import fr.synxio.player.store.StoreFeatures
 import fr.synxio.player.store.StoreScreens
 import fr.synxio.player.ui.text.label
 import fr.synxio.player.ui.text.hintRes
@@ -409,7 +410,9 @@ fun SettingsScreen(
     // Android 13+ cache les images aux applications sans l'autorisation « Photos » : sans
     // elle, cover.jpg et folder.jpg sont invisibles pour la cascade de pochettes.
     val context = androidx.compose.ui.platform.LocalContext.current
-    fun imagesDenied() = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+    // Saveur play : pas de READ_MEDIA_IMAGES (politique photos), l'option n'existe pas.
+    fun imagesDenied() = StoreFeatures.BROAD_IMAGE_ACCESS &&
+        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
         context.checkSelfPermission(android.Manifest.permission.READ_MEDIA_IMAGES) !=
         android.content.pm.PackageManager.PERMISSION_GRANTED
     var needsImagePermission by remember { mutableStateOf(imagesDenied()) }
@@ -2661,14 +2664,17 @@ private fun DiscordSection(onMessage: (String) -> Unit) {
     }
 
     Column {
-        SwitchSetting(
-            title = stringResource(R.string.settings_discord_presence_title),
-            subtitle = state.presenceSubtitle,
-            icon = Icons.Rounded.Person,
-            checked = state.presenceEnabled,
-            onCheckedChange = viewModel::setPresenceEnabled,
-        )
-        GroupDivider()
+        // Statut d'activité (passerelle du client Discord) : absent de la saveur play.
+        if (state.presenceAvailable) {
+            SwitchSetting(
+                title = stringResource(R.string.settings_discord_presence_title),
+                subtitle = state.presenceSubtitle,
+                icon = Icons.Rounded.Person,
+                checked = state.presenceEnabled,
+                onCheckedChange = viewModel::setPresenceEnabled,
+            )
+            GroupDivider()
+        }
         SwitchSetting(
             title = stringResource(R.string.settings_discord_announce_title),
             subtitle = stringResource(R.string.settings_discord_announce_subtitle),

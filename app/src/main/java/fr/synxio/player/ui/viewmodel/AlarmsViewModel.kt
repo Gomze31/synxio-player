@@ -62,6 +62,9 @@ class AlarmsViewModel @Inject constructor(
         dao.delete(alarm.id)
     }
 
+    /** Faux si les réveils ne peuvent sonner qu'approximativement (autorisation refusée). */
+    fun canScheduleExact(): Boolean = scheduler.canScheduleExact()
+
     /** Fait sonner le réveil dans une minute, pour l'essayer sans attendre demain matin. */
     fun tryNow(alarm: AlarmEntity) {
         scheduler.snooze(alarm.id, minutes = 1)

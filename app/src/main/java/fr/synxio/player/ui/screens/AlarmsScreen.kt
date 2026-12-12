@@ -4,6 +4,12 @@ import fr.synxio.player.ui.text.resolve
 import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.R
 import androidx.compose.ui.res.stringResource
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -101,6 +107,13 @@ fun AlarmsScreen(onBack: () -> Unit) {
         viewModel.messages.collect { snackbar.showSnackbar(it) }
     }
 
+    // L'autorisation se règle dans les paramètres système : relue à chaque retour à l'écran.
+    var exactAllowed by remember { mutableStateOf(viewModel.canScheduleExact()) }
+    LifecycleResumeEffect(Unit) {
+        exactAllowed = viewModel.canScheduleExact()
+        onPauseOrDispose { }
+    }
+
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         containerColor = Color.Transparent,
@@ -126,7 +139,13 @@ fun AlarmsScreen(onBack: () -> Unit) {
                     .padding(Space.lg),
                 contentAlignment = Alignment.Center,
             ) {
-                BrandButton(text = stringResource(R.string.player_alarms_new), onClick = { editing = NEW_ALARM }, icon = Icons.Rounded.Add)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Space.md),
+                ) {
+                    if (!exactAllowed) ExactAlarmBanner()
+                    BrandButton(text = stringResource(R.string.player_alarms_new), onClick = { editing = NEW_ALARM }, icon = Icons.Rounded.Add)
+                }
             }
         },
     ) { padding ->
@@ -359,4 +378,39 @@ private fun Label(text: String) {
     Spacer(Modifier.height(Space.xl))
     Text(text.uppercase(), style = EyebrowTextStyle, color = MaterialTheme.colorScheme.primary)
     Spacer(Modifier.height(Space.sm))
+}
+
+/**
+ * Réveils approximatifs : l'autorisation « Alarmes et rappels » est refusée (saveur play).
+ * Le bouton ouvre le réglage système de l'application ; Android 12+ seulement, seul cas où
+ * la bannière peut apparaître.
+ */
+@Composable
+private fun ExactAlarmBanner() {
+    val context = LocalContext.current
+    GlassCard(modifier = Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+            Text(
+                text = stringResource(R.string.player_alarms_inexact_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(
+                onClick = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        runCatching {
+                            context.startActivity(
+                                Intent(
+                                    Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                    Uri.fromParts("package", context.packageName, null),
+                                )
+                            )
+                        }
+                    }
+                },
+            ) {
+                Text(stringResource(R.string.player_alarms_inexact_action))
+            }
+        }
+    }
 }

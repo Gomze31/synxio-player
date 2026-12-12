@@ -10,6 +10,7 @@ import fr.synxio.player.R
 import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.core.prefs.SettingsRepository
 import fr.synxio.player.data.discord.DiscordPresenceRepository
+import fr.synxio.player.store.StoreFeatures
 import fr.synxio.player.data.discord.PresenceStatus
 import fr.synxio.player.data.repo.DiscordRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +28,8 @@ data class DiscordUiState(
     val presenceEnabled: Boolean = false,
     val presenceConfigured: Boolean = false,
     val presenceStatus: PresenceStatus = PresenceStatus.IDLE,
+    /** Statut d'activité proposé dans cette saveur (absent en play ; le webhook reste). */
+    val presenceAvailable: Boolean = StoreFeatures.DISCORD_RPC,
     /** Résout un id de ressource dans la langue de l'app ; fourni par le ViewModel. */
     private val strings: ((Int) -> String)? = null,
 ) {

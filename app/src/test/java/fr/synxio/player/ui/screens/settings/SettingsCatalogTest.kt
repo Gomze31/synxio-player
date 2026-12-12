@@ -84,6 +84,10 @@ class SettingsCatalogTest {
     fun `les reglages absents de la saveur sont hors de la recherche`() {
         val titles = entries.map { it.title }.toSet()
         assertEquals(StoreFeatures.SELF_UPDATE, "Rechercher une mise à jour" in titles)
+        assertEquals(StoreFeatures.DISCORD_RPC, "Statut d'activité Discord" in titles)
+        assertEquals(StoreFeatures.BROAD_IMAGE_ACCESS, "Lire les images des dossiers" in titles)
+        // Le webhook n'a rien de propre à une saveur.
+        assertTrue("Annoncer sur Discord" in titles)
     }
 
     @Test

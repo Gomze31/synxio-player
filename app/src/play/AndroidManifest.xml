@@ -11,4 +11,21 @@
         android:name="android.permission.REQUEST_INSTALL_PACKAGES"
         tools:node="remove" />
 
+    <!--
+        Réveils : USE_EXACT_ALARM est réservée aux applis dont le réveil est la fonction
+        principale. SCHEDULE_EXACT_ALARM (sans la borne maxSdkVersion du manifeste principal)
+        laisse l'utilisateur accorder les alarmes exactes ; sans elles, repli inexact.
+    -->
+    <uses-permission
+        android:name="android.permission.USE_EXACT_ALARM"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        tools:node="replace" />
+
+    <!-- Politique photos et vidéos : les images passent par le sélecteur système. -->
+    <uses-permission
+        android:name="android.permission.READ_MEDIA_IMAGES"
+        tools:node="remove" />
+
 </manifest>

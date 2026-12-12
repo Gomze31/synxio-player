@@ -58,8 +58,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
-    <!-- Analyses de la bibliothèque (WorkManager) : notification de progression au-delà de 50 titres -->
+    <!-- Analyses de la bibliothèque (WorkManager) : notification de progression au-delà de 50 titres.
+         API 35+ : type mediaProcessing (traitement local de médias), dataSync en dessous. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
 
     <!--
         « Définir comme sonnerie » : RingtoneManager.setActualDefaultRingtoneUri exige
@@ -279,6 +281,9 @@
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <!-- Alarmes exactes accordées après coup (saveur play) : les réveils
+                     programmés en approximatif repassent en exact. -->
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
 
@@ -304,7 +309,7 @@
         </provider>
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"
-            android:foregroundServiceType="dataSync"
+            android:foregroundServiceType="dataSync|mediaProcessing"
             tools:node="merge" />
 
     </application>

@@ -231,7 +231,7 @@ object SettingsCatalog {
         add(d(SettingsSubMenu.LIBRARY, "tools", R.string.settings_catalog_delete_duplicates, R.string.settings_catalog_delete_duplicates_keywords))
         add(d(SettingsSubMenu.LIBRARY, "tools", R.string.settings_catalog_advanced_search, R.string.settings_catalog_advanced_search_keywords))
         add(d(SettingsSubMenu.LIBRARY, "metadata", R.string.settings_catalog_complete_online, R.string.settings_catalog_complete_online_keywords))
-        add(d(SettingsSubMenu.LIBRARY, "metadata", R.string.settings_catalog_folder_images, R.string.settings_catalog_folder_images_keywords))
+        add(d(SettingsSubMenu.LIBRARY, "metadata", R.string.settings_catalog_folder_images, R.string.settings_catalog_folder_images_keywords, available = StoreFeatures.BROAD_IMAGE_ACCESS))
         add(d(SettingsSubMenu.LIBRARY, "metadata", R.string.settings_catalog_reanalyze_all, R.string.settings_catalog_reanalyze_all_keywords))
 
         add(d(SettingsSubMenu.EQUALIZER, "eq", R.string.settings_catalog_open_equalizer, R.string.settings_catalog_open_equalizer_keywords))
@@ -242,7 +242,7 @@ object SettingsCatalog {
         add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "listenbrainz", R.string.settings_catalog_listenbrainz_scrobbling, R.string.settings_catalog_listenbrainz_scrobbling_keywords))
         add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "listenbrainz", R.string.settings_catalog_listenbrainz_token, R.string.settings_catalog_listenbrainz_token_keywords))
         add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "listenbrainz", R.string.settings_catalog_listenbrainz_check, R.string.settings_catalog_listenbrainz_check_keywords))
-        add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "discord", R.string.settings_catalog_discord_presence, R.string.settings_catalog_discord_presence_keywords))
+        add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "discord", R.string.settings_catalog_discord_presence, R.string.settings_catalog_discord_presence_keywords, available = StoreFeatures.DISCORD_RPC))
         add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "discord", R.string.settings_catalog_discord_announce, R.string.settings_catalog_discord_announce_keywords))
 
         add(d(SettingsSubMenu.STATS_AND_HISTORY, "stats", R.string.settings_catalog_my_stats, R.string.settings_catalog_my_stats_keywords))
