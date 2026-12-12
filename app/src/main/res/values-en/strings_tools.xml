@@ -26,7 +26,6 @@
     <string name="tools_backup_group_about">Good to know</string>
     <string name="tools_backup_action_restore">Restore</string>
     <string name="tools_backup_action_import">Import</string>
-    <string name="tools_backup_action_export">Export</string>
     <string name="tools_backup_playlist_export_title">Export a playlist (M3U8)</string>
     <string name="tools_backup_playlist_export_empty">Create a playlist first</string>
     <string name="tools_backup_playlist_export_description">Works with VLC, Poweramp, foobar2000…</string>
@@ -44,7 +43,6 @@
     <string name="tools_backup_m3u_dialog_body">Songs are looked up in your library; missing ones are skipped.</string>
     <string name="tools_backup_m3u_name_label">Playlist name</string>
     <string name="tools_backup_busy">Operation in progress</string>
-    <string name="tools_backup_hero_eyebrow">FULL EXPORT</string>
     <string name="tools_backup_hero_title">Your whole Synxio in one file</string>
     <string name="tools_backup_hero_body">Playlists, favorites, history, stats and settings in a JSON file you can keep anywhere.</string>
     <string name="tools_backup_export_all">Export all data</string>
@@ -246,8 +244,6 @@
     <string name="tools_tageditor_error_number_slash">Enter a number (e.g. 3 or 3/12).</string>
     <string name="tools_tageditor_error_form">Fix the fields in red before saving.</string>
     <string name="tools_tageditor_artwork_description">File artwork</string>
-    <string name="tools_tageditor_loading">Loading</string>
-    <string name="tools_tageditor_matches_eyebrow">ONLINE</string>
     <string name="tools_tageditor_matches_title">Matches found</string>
     <string name="tools_tageditor_matches_with_artwork">Import the artwork too</string>
     <string name="tools_tageditor_matches_refine">Refine the search</string>
@@ -276,9 +272,6 @@
     <!-- Audio trimming -->
     <string name="tools_trim_title">Trim audio</string>
     <string name="tools_trim_total_duration">Total length: %1$s</string>
-    <string name="tools_trim_selection_eyebrow">SELECTED CLIP</string>
-    <string name="tools_trim_start_eyebrow">START</string>
-    <string name="tools_trim_end_eyebrow">END</string>
     <string name="tools_trim_start_earlier">Start one second earlier</string>
     <string name="tools_trim_start_later">Start one second later</string>
     <string name="tools_trim_end_earlier">End one second earlier</string>
@@ -318,4 +311,7 @@
     </plurals>
     <string name="tools_repair_failures_title">Failures (%d)</string>
     <string name="tools_repair_backup_delete_body">The original copies will be erased: this session can no longer be undone.</string>
+    <string name="tools_trim_selection_label">Selected clip</string>
+    <string name="tools_trim_start_label">Start</string>
+    <string name="tools_trim_end_label">End</string>
 </resources>

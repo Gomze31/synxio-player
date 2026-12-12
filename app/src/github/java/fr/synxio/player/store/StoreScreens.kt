@@ -18,7 +18,7 @@ import fr.synxio.player.ui.nav.Routes
 import fr.synxio.player.ui.components.LocalNavAnimatedScope
 import fr.synxio.player.ui.screens.DownloadScreen
 import fr.synxio.player.ui.screens.StartupUpdateDialogs
-import fr.synxio.player.ui.screens.TrimScreen
+import fr.synxio.player.ui.screens.tools.TrimScreen
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import fr.synxio.player.ui.viewmodel.DownloadViewModel
 import fr.synxio.player.ui.viewmodel.TrimViewModel

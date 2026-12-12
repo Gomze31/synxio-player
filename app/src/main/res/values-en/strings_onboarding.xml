@@ -8,14 +8,11 @@
     <string name="welcome_permanently_denied_body">Access is blocked. Open the system settings, then Permissions &gt; Music and audio, so Synxio can read your library.</string>
     <string name="welcome_open_settings">Open system settings</string>
 
-    <string name="onboarding_action_back">Back</string>
 
 
     <!-- About -->
-    <string name="onboarding_about_hero_eyebrow">LOCAL MUSIC PLAYER</string>
     <string name="onboarding_about_version">Version %s</string>
     <string name="onboarding_about_tagline">Your music, on your phone, with no account and no ads.</string>
-    <string name="onboarding_about_open">Open</string>
     <string name="onboarding_about_group_essentials">The essentials</string>
     <string name="onboarding_about_privacy_title">Your data stays with you</string>
     <string name="onboarding_about_privacy_text">Library, playlists, favorites and stats are stored only on your device.</string>
@@ -43,4 +40,6 @@
     <string name="onboarding_about_clear_message">The log and crash reports will be deleted.</string>
     <string name="onboarding_about_clear_action">Clear</string>
     <string name="onboarding_about_clear_row_text">Delete the log and reports</string>
+    <string name="onboarding_about_license_title">License</string>
+    <string name="onboarding_about_license_text">Code under the MIT license; open-source libraries keep their own licenses</string>
 </resources>

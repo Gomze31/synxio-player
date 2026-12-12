@@ -39,25 +39,29 @@ private fun SettingTexts(title: String, subtitle: String?, enabled: Boolean, mod
     }
 }
 
-/** Ligne de réglage de base : titre, sous-titre, [trailing]. Cliquable si [onClick]. */
+/**
+ * Ligne de réglage de base : titre, sous-titre, [trailing]. Cliquable si [onClick] ; éteinte
+ * (titre atténué, action annoncée indisponible) si [enabled] est faux.
+ */
 @Composable
 fun SettingRow(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
+    enabled: Boolean = true,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier
             .fillMaxWidth()
-            .let { if (onClick != null) it.clickable(role = Role.Button, onClick = onClick) else it }
+            .let { if (onClick != null) it.clickable(enabled = enabled, role = Role.Button, onClick = onClick) else it }
             .heightIn(min = 56.dp)
             .padding(horizontal = Space.screen, vertical = Space.s),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.l),
     ) {
-        SettingTexts(title, subtitle, enabled = true, modifier = Modifier.weight(1f))
+        SettingTexts(title, subtitle, enabled = enabled, modifier = Modifier.weight(1f))
         trailing?.invoke()
     }
 }

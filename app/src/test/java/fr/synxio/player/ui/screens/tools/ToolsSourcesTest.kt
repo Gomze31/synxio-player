@@ -77,12 +77,17 @@ class ToolsSourcesTest {
     private companion object {
         val OLD_SCREENS = listOf(
             "EqualizerScreen", "RepairScreen", "DuplicatesScreen",
+            "TagEditorScreen", "AboutScreen", "BackupScreen", "TrimScreen",
         )
 
         val NEW_SCREENS = listOf(
             "main" to "screens/tools/EqualizerScreen.kt",
             "main" to "screens/tools/RepairScreen.kt",
             "main" to "screens/tools/DuplicatesScreen.kt",
+            "main" to "screens/tools/TagEditorScreen.kt",
+            "main" to "screens/tools/AboutScreen.kt",
+            "main" to "screens/tools/BackupScreen.kt",
+            "github" to "screens/tools/TrimScreen.kt",
         )
 
         const val ALLOWED_THEME = "SynxioAppTheme|LocalArtworkColors"

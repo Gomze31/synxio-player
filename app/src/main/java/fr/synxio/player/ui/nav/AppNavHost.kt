@@ -23,9 +23,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import fr.synxio.player.store.StoreScreens.storeDestinations
 import fr.synxio.player.ui.components.LocalNavAnimatedScope
-import fr.synxio.player.ui.screens.AboutScreen
 import fr.synxio.player.ui.screens.AlarmsScreen
-import fr.synxio.player.ui.screens.BackupScreen
 import fr.synxio.player.ui.screens.detail.AlbumDetailRoute
 import fr.synxio.player.ui.screens.detail.ArtistDetailRoute
 import fr.synxio.player.ui.screens.detail.PlaylistDetailRoute
@@ -44,10 +42,12 @@ import fr.synxio.player.ui.screens.listening.RecapRoute
 import fr.synxio.player.ui.screens.listening.RecentsRoute
 import fr.synxio.player.ui.screens.listening.StatsRoute
 import fr.synxio.player.ui.screens.listening.StatsTab
-import fr.synxio.player.ui.screens.TagEditorScreen
+import fr.synxio.player.ui.screens.tools.AboutRoute
+import fr.synxio.player.ui.screens.tools.BackupRoute
 import fr.synxio.player.ui.screens.tools.DuplicatesRoute
 import fr.synxio.player.ui.screens.tools.EqualizerRoute
 import fr.synxio.player.ui.screens.tools.RepairRoute
+import fr.synxio.player.ui.screens.tools.TagEditorRoute
 import fr.synxio.player.ui.theme.LocalReduceMotion
 import fr.synxio.player.ui.theme.Motion
 import fr.synxio.player.ui.screens.you.YouEntry
@@ -270,7 +270,7 @@ internal fun AppNavHost(
 
         screen(Routes.TAGS) { entry ->
             val songId = entry.arguments?.getString("songId")?.toLongOrNull() ?: -1L
-            TagEditorScreen(
+            TagEditorRoute(
                 songId = songId,
                 onBack = { navController.back() },
                 onMessage = viewModel::showMessage,
@@ -333,16 +333,14 @@ internal fun AppNavHost(
         }
 
         screen(Routes.BACKUP) {
-            BackupScreen(
+            BackupRoute(
                 viewModel = viewModel,
                 onBack = { navController.back() }
             )
         }
 
         screen(Routes.ABOUT) {
-            AboutScreen(
-                onBack = { navController.back() }
-            )
+            AboutRoute(onBack = { navController.back() })
         }
 
         screen(Routes.ADVANCED_SEARCH) {

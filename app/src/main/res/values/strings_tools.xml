@@ -27,7 +27,6 @@
     <string name="tools_backup_group_about">Bon à savoir</string>
     <string name="tools_backup_action_restore">Restaurer</string>
     <string name="tools_backup_action_import">Importer</string>
-    <string name="tools_backup_action_export">Exporter</string>
     <string name="tools_backup_playlist_export_title">Exporter une playlist (M3U8)</string>
     <string name="tools_backup_playlist_export_empty">Crée d\'abord une playlist</string>
     <string name="tools_backup_playlist_export_description">Lisible par VLC, Poweramp, foobar2000…</string>
@@ -45,7 +44,6 @@
     <string name="tools_backup_m3u_dialog_body">Les titres seront cherchés dans ta bibliothèque ; ceux qui manquent seront ignorés.</string>
     <string name="tools_backup_m3u_name_label">Nom de la playlist</string>
     <string name="tools_backup_busy">Opération en cours</string>
-    <string name="tools_backup_hero_eyebrow">EXPORT COMPLET</string>
     <string name="tools_backup_hero_title">Tout ton Synxio dans un fichier</string>
     <string name="tools_backup_hero_body">Playlists, favoris, historique, statistiques et réglages dans un fichier JSON, à garder où tu veux.</string>
     <string name="tools_backup_export_all">Exporter toutes les données</string>
@@ -256,8 +254,6 @@
     <string name="tools_tageditor_error_number_slash">Nombre attendu (ex. 3 ou 3/12).</string>
     <string name="tools_tageditor_error_form">Corrige les champs en rouge avant d\'enregistrer.</string>
     <string name="tools_tageditor_artwork_description">Pochette du fichier</string>
-    <string name="tools_tageditor_loading">Chargement</string>
-    <string name="tools_tageditor_matches_eyebrow">EN LIGNE</string>
     <string name="tools_tageditor_matches_title">Correspondances trouvées</string>
     <string name="tools_tageditor_matches_with_artwork">Importer aussi la pochette</string>
     <string name="tools_tageditor_matches_refine">Affiner la recherche</string>
@@ -286,9 +282,6 @@
     <!-- Découpage audio -->
     <string name="tools_trim_title">Découpage audio</string>
     <string name="tools_trim_total_duration">Durée totale : %1$s</string>
-    <string name="tools_trim_selection_eyebrow">EXTRAIT SÉLECTIONNÉ</string>
-    <string name="tools_trim_start_eyebrow">DÉBUT</string>
-    <string name="tools_trim_end_eyebrow">FIN</string>
     <string name="tools_trim_start_earlier">Début une seconde plus tôt</string>
     <string name="tools_trim_start_later">Début une seconde plus tard</string>
     <string name="tools_trim_end_earlier">Fin une seconde plus tôt</string>
@@ -330,4 +323,7 @@
     </plurals>
     <string name="tools_repair_failures_title">Échecs (%d)</string>
     <string name="tools_repair_backup_delete_body">Les copies des originaux seront effacées : cette séance ne pourra plus être annulée.</string>
+    <string name="tools_trim_selection_label">Extrait sélectionné</string>
+    <string name="tools_trim_start_label">Début</string>
+    <string name="tools_trim_end_label">Fin</string>
 </resources>
