@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Écran Party : réglages du jukebox -->
-    <string name="party_jukebox_eyebrow">JUKEBOX</string>
     <string name="party_jukebox_title">Tes invités participent</string>
     <string name="party_guests_connected">Invités connectés : %1$d</string>
     <string name="party_guests_add_title">Ajout de titres</string>

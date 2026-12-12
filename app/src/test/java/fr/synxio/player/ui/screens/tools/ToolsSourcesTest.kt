@@ -78,6 +78,8 @@ class ToolsSourcesTest {
         val OLD_SCREENS = listOf(
             "EqualizerScreen", "RepairScreen", "DuplicatesScreen",
             "TagEditorScreen", "AboutScreen", "BackupScreen", "TrimScreen",
+            "AlarmsScreen", "DriveModeScreen", "RunScreen", "PartyScreen",
+            "NaturalPlaylistScreen", "RulePlaylistEditorScreen",
         )
 
         val NEW_SCREENS = listOf(
@@ -88,6 +90,12 @@ class ToolsSourcesTest {
             "main" to "screens/tools/AboutScreen.kt",
             "main" to "screens/tools/BackupScreen.kt",
             "github" to "screens/tools/TrimScreen.kt",
+            "main" to "screens/modes/AlarmsScreen.kt",
+            "main" to "screens/modes/DriveModeScreen.kt",
+            "main" to "screens/modes/RunScreen.kt",
+            "main" to "screens/modes/PartyScreen.kt",
+            "main" to "screens/modes/NaturalPlaylistScreen.kt",
+            "main" to "screens/modes/RulePlaylistEditorScreen.kt",
         )
 
         const val ALLOWED_THEME = "SynxioAppTheme|LocalArtworkColors"

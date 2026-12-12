@@ -62,6 +62,12 @@ class AlarmsViewModel @Inject constructor(
         dao.delete(alarm.id)
     }
 
+    /** Annule une suppression : le réveil revient avec son identifiant, reprogrammé s'il était actif. */
+    fun restore(alarm: AlarmEntity) = viewModelScope.launch {
+        dao.upsert(alarm)
+        if (alarm.enabled) scheduler.schedule(alarm)
+    }
+
     /** Faux si les réveils ne peuvent sonner qu'approximativement (autorisation refusée). */
     fun canScheduleExact(): Boolean = scheduler.canScheduleExact()
 

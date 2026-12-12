@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <!-- Party screen: jukebox settings -->
-    <string name="party_jukebox_eyebrow">JUKEBOX</string>
     <string name="party_jukebox_title">Your guests join in</string>
     <string name="party_guests_connected">Guests connected: %1$d</string>
     <string name="party_guests_add_title">Adding tracks</string>

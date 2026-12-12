@@ -5,7 +5,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
-import fr.synxio.player.ui.screens.RulePlaylistEditorScreen
+import fr.synxio.player.ui.screens.modes.RulePlaylistEditorRoute
 import fr.synxio.player.ui.screens.detail.DetailNav
 import fr.synxio.player.ui.screens.detail.FolderDetailRoute
 import fr.synxio.player.ui.screens.detail.GenreDetailRoute
@@ -64,7 +64,7 @@ internal fun NavGraphBuilder.libraryDetailDestinations(navController: NavHostCon
     ) { entry ->
         val id = entry.arguments?.getLong("ruleId") ?: -1L
         val draft = remember(entry) { Routes.decodeRuleDraft(entry.arguments?.getString("draft")) }
-        RulePlaylistEditorScreen(
+        RulePlaylistEditorRoute(
             ruleId = id,
             onBack = { navController.back() },
             draft = draft,

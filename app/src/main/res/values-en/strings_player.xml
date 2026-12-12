@@ -3,7 +3,6 @@
     <!-- Shared player actions -->
     <string name="player_action_add_anyway">Add anyway</string>
     <string name="player_action_apply">Apply</string>
-    <string name="player_action_back">Back</string>
     <string name="player_action_export">Export</string>
     <string name="player_action_flow">Flow</string>
     <string name="player_action_later">Later</string>
@@ -14,7 +13,6 @@
     <string name="player_state_on_f">on</string>
     <string name="player_state_off_f">off</string>
     <string name="player_nothing_playing">Nothing playing</string>
-    <string name="player_up_next_eyebrow">UP NEXT</string>
 
     <!-- Full-screen player -->
     <string name="player_np_open_album">Open album</string>
@@ -149,12 +147,9 @@
     <string name="player_eq_loudness">Volume gain</string>
 
     <!-- Tempo run -->
-    <string name="player_run_eyebrow">TEMPO RUN</string>
     <string name="player_run_title">To the beat of your steps</string>
-    <string name="player_run_back">Back, the run keeps going</string>
     <string name="player_run_no_sensor_long">No step counter on this device: pick your cadence below.</string>
     <string name="player_run_stop">Stop</string>
-    <string name="player_run_cadence_eyebrow">CADENCE</string>
     <string name="player_run_cadence_spoken">%d steps per minute</string>
     <string name="player_run_cadence_unknown">Cadence unknown</string>
     <string name="player_run_cadence_unit">steps / min</string>
@@ -167,7 +162,6 @@
     <string name="player_run_permission_body">Synxio reads the phone\'s step counter to follow your cadence: no location, nothing is recorded. Without this permission, set your cadence by hand.</string>
     <string name="player_run_permission_denied">Permission denied: turn on “Physical activity” in the app\'s settings.</string>
     <string name="player_run_permission_allow">Allow</string>
-    <string name="player_run_target_eyebrow">TARGET</string>
     <string name="player_run_bpm">%d BPM</string>
     <string name="player_run_bpm_unknown">Unknown BPM</string>
     <string name="player_run_target_waiting">waiting</string>
@@ -175,16 +169,13 @@
     <string name="player_run_target_choose">Pick a cadence below</string>
     <string name="player_run_target_following">Follows your cadence when it\'s steady</string>
     <string name="player_run_target_pending">Will lock onto your cadence once it\'s steady</string>
-    <string name="player_run_lock_eyebrow">LOCK AT</string>
     <string name="player_run_my_cadence">My cadence (%d)</string>
-    <string name="player_run_now_eyebrow">NOW PLAYING</string>
     <string name="player_run_now_empty">Nothing playing: the run will start a song as soon as a target is known.</string>
     <string name="player_run_next_pending">As soon as the target is known.</string>
     <string name="player_run_next_no_match">No song at this tempo in your analyzed library: the queue carries on as usual.</string>
     <string name="player_run_next_searching">Looking for a song…</string>
 
     <!-- Car mode -->
-    <string name="player_drive_eyebrow">CAR MODE</string>
     <string name="player_drive_title">On the road</string>
     <string name="player_drive_exit">Exit car mode</string>
     <string name="player_drive_empty_title">Nothing playing</string>
@@ -194,7 +185,6 @@
     <string name="player_drive_progress">Song progress</string>
 
     <!-- Synxio Party -->
-    <string name="player_party_eyebrow">PARTY</string>
     <string name="player_party_headline">Your music, on every phone</string>
     <string name="player_party_intro">Share what\'s playing with your friends on the same Wi-Fi network, with no app to install on their side.</string>
     <string name="player_party_enable">Turn on Synxio Party</string>
@@ -329,4 +319,12 @@
     <string name="player_refetch_artist_unknown">artist still unknown</string>
     <string name="player_refetch_single">“%1$s”: %2$s, %3$s</string>
     <string name="player_refetch_many">“%1$s”: %2$d/%3$d artworks, %4$d/%5$d artists</string>
+    <!-- 6.3: Calm modes -->
+    <string name="player_up_next">Up next</string>
+    <string name="player_run_cadence_label">Cadence</string>
+    <string name="player_run_target_label">Target</string>
+    <string name="player_run_lock_label">Lock to</string>
+    <string name="player_run_now_label">Now playing</string>
+    <string name="player_party_title">Synxio Party</string>
+    <string name="player_alarm_msg_deleted">Alarm deleted</string>
 </resources>

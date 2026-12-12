@@ -23,14 +23,17 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import fr.synxio.player.store.StoreScreens.storeDestinations
 import fr.synxio.player.ui.components.LocalNavAnimatedScope
-import fr.synxio.player.ui.screens.AlarmsScreen
+import fr.synxio.player.ui.screens.modes.AlarmsRoute
+import fr.synxio.player.ui.screens.modes.DriveModeRoute
+import fr.synxio.player.ui.screens.modes.NaturalPlaylistRoute
+import fr.synxio.player.ui.screens.modes.PartyRoute
+import fr.synxio.player.ui.screens.modes.RunRoute
 import fr.synxio.player.ui.screens.detail.AlbumDetailRoute
 import fr.synxio.player.ui.screens.detail.ArtistDetailRoute
 import fr.synxio.player.ui.screens.detail.PlaylistDetailRoute
 import fr.synxio.player.ui.screens.home.HomeRoute
 import fr.synxio.player.ui.screens.library.LibraryRoute
 import fr.synxio.player.ui.screens.library.RadiosRoute
-import fr.synxio.player.ui.screens.NaturalPlaylistScreen
 import fr.synxio.player.ui.screens.search.AdvancedSearchRoute
 import fr.synxio.player.ui.screens.search.SearchRoute
 import fr.synxio.player.ui.screens.settings.SettingsHubRoute
@@ -148,7 +151,7 @@ internal fun AppNavHost(
         }
 
         screen(Routes.NATURAL) {
-            NaturalPlaylistScreen(
+            NaturalPlaylistRoute(
                 viewModel = viewModel,
                 onBack = { navController.back() },
                 onSave = { name, rules -> navController.go(Routes.ruleEditorDraft(name, rules)) },
@@ -248,21 +251,21 @@ internal fun AppNavHost(
         }
 
         screen(Routes.DRIVE_MODE) {
-            fr.synxio.player.ui.screens.DriveModeScreen(
+            DriveModeRoute(
                 viewModel = viewModel,
                 onExit = { navController.back() }
             )
         }
 
         screen(Routes.RUN_MODE) {
-            fr.synxio.player.ui.screens.RunScreen(
+            RunRoute(
                 viewModel = viewModel,
                 onExit = { navController.back() }
             )
         }
 
         screen(Routes.PARTY_MODE) {
-            fr.synxio.player.ui.screens.PartyScreen(
+            PartyRoute(
                 viewModel = viewModel,
                 onBack = { navController.back() }
             )
@@ -309,7 +312,7 @@ internal fun AppNavHost(
         }
 
         screen(Routes.ALARMS) {
-            AlarmsScreen(onBack = { navController.back() })
+            AlarmsRoute(appViewModel = viewModel, onBack = { navController.back() })
         }
 
         screen(Routes.RECAP) {
