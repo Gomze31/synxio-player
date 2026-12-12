@@ -3,7 +3,7 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Onde sonore stylisée « S » de Synxio, du braise au magenta (signature Lumen) -->
+    <!-- Onde sonore stylisée « S » de Synxio, du braise au magenta (icône héritée de la 5.x/6.x, non redessinée en 7.0) -->
     <group android:translateX="27" android:translateY="27">
         <path
             android:pathData="M6,20 L6,34"

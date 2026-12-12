@@ -11,7 +11,7 @@
 **Un lecteur de musique moderne, fluide et élégant pour Android.**  
 *Sans publicité, sans pistage, sans compte : vos fichiers locaux et vos webradios préférées sublimés.*
 
-[📥 Télécharger l'APK](https://github.com/Gomze31/synxio-player/releases/latest) • [✨ Fonctionnalités](#-fonctionnalités) • [📱 Captures](#-aperçu) • [🚀 Démarrage](#-démarrage--compilation) • [🔒 Vie Privée](#-vie-privée--sécurité)
+[📥 Télécharger l'APK](https://github.com/Gomze31/synxio-player/releases/latest) • [✨ Fonctionnalités](#-fonctionnalités) • [📦 Deux distributions](#-deux-distributions) • [🚀 Démarrage](#-démarrage--compilation) • [🔒 Vie Privée](#-vie-privée--sécurité)
 
 ---
 
@@ -19,7 +19,9 @@
 
 ## 🌟 Pourquoi Synxio Player ?
 
-**Synxio Player** a été pensé pour offrir l'expérience d'écoute locale ultime sur Android. Conçu avec **Jetpack Compose** et propulsé par le moteur haute performance **Media3 (ExoPlayer)**, il combine une interface Material 3 réactive, des couleurs dynamiques adaptées à chaque pochette d'album et un ensemble complet d'outils pour audiophiles et mélomanes.
+**Synxio Player** a été pensé pour offrir l'expérience d'écoute locale ultime sur Android. Conçu avec **Jetpack Compose** et propulsé par le moteur haute performance **Media3 (ExoPlayer)**, il combine l'interface sobre **« Calme »** (la pochette est la seule image forte, un seul accent de couleur tiré de la pochette en cours) et un ensemble complet d'outils pour audiophiles et mélomanes.
+
+**Nouveautés de la 7.0** : interface refondue sur un seul système de design (quatre destinations : Accueil, Bibliothèque, Recherche, Toi ; Réglages en sept pages), saveur dédiée au Play Store, effets lumineux, skins et visualiseur supprimés. Voir les [notes de version](docs/release-notes/v7.0.0.md) et le [système de design](docs/DESIGN_CALME.md).
 
 ---
 
@@ -40,19 +42,17 @@
 - **Playlists décrites en français** : « une heure de rock calme des années 90 » devient une playlist (chips de ce qui est compris, lecture directe ou en Flow, enregistrement en playlist à règles) ; même analyseur pour Android Auto et l'Assistant.
 - **Insights** : Heatmap de l'année en minutes écoutées, série de jours, horloge des heures, mois contre mois, tempo moyen et « premières fois ».
 
-### 🎨 Design Moderne & Personnalisation
-- **Thèmes Dynamiques Material You** : Couleurs de l'interface extraites en direct de la pochette d'album via *Palette*.
-- **Styles de Lecteur Multiples** :
-  - *Immersif* : Grand visuel avec arrière-plan flouté artistique.
-  - *Vinyle* : Disque vinyle rétro en rotation pendant la lecture.
-  - *Carte & Minimaliste* : Pour une navigation épurée.
-- **Mode Sombre & Vrai Noir AMOLED** : Optimisé pour économiser la batterie sur les écrans OLED.
+### 🎨 Interface « Calme » & Personnalisation
+- **Un seul accent** : tiré de la pochette en cours (*Palette*), de Material You (Android 12+) ou choisi parmi huit teintes ; vermillon Synxio par défaut, contraste vérifié.
+- **Thèmes** : clair, sombre et **Noir AMOLED** (économie de batterie sur OLED), ou suivi du système.
+- **Lecteur sobre** : pochette en grand, fond teinté par la pochette (sans flou, réglable), paroles et file dans le lecteur, deux colonnes sur tablette et en paysage.
+- **« Réduire les animations »** : réglage ou animation système coupée, tout devient un fondu bref.
+- **Police Instrument Sans**, cibles tactiles de 48 dp minimum, français et anglais.
 
 ### 🚗 Connectivité & Intégrations
 - **🚗 Android Auto & Google Assistant** : Arborescence complète (Albums, Artistes, Playlists, Favoris) et contrôle vocal au volant.
-- **📱 Widgets Écran d'Accueil** : Widgets modernes et interactifs (Style Glace / Vinyle) avec pochettes et contrôles en temps réel.
-- **🎮 Discord Rich Presence** : Partagez en temps réel le titre et l'artiste en cours d'écoute sur votre profil Discord.
-- **🪄 Magic Capsule / Dynamic Island** : Intégration native des contrôles d'îlot sur les smartphones compatibles (MagicOS, etc.).
+- **📱 Widgets Écran d'Accueil** : deux widgets interactifs dans la même identité Calme, avec pochette et contrôles.
+- **🎮 Discord** : publication du titre en cours dans un salon par webhook (toutes distributions) ; *Rich Presence* sur votre profil par le client Discord installé (distribution GitHub seulement).
 - **📊 Scrobbling Last.fm et ListenBrainz** : Synchronisation de vos statistiques d'écoute, avec file d'attente hors ligne.
 - **🌍 Français et anglais** : Interface entièrement traduite, langue au choix dans les réglages.
 - **📱 Tablettes et paysage** : Rail de navigation, grilles adaptatives et lecteur en deux colonnes.
@@ -65,6 +65,22 @@
 - **Paroles Synchronisées (.LRC)** : Affichage automatique des paroles (fichiers `.lrc` locaux ou via l'API [LRCLIB](https://lrclib.net)).
 - **Playlists Intelligentes & Export M3U8** : Créez, triez, dupliquez et exportez vos listes d'écoute facilement.
 - **Webradios Intégrées** : Écoutez vos flux radio en direct directement depuis l'application.
+
+---
+
+## 📦 Deux distributions
+
+Une seule base de code, deux « saveurs » Gradle (dimension `store`), même `applicationId` :
+
+| | `github` (APK, distribution directe) | `play` (Google Play Store) |
+|---|---|---|
+| Mises à jour depuis les releases GitHub (`REQUEST_INSTALL_PACKAGES`) | oui | non (le Store s'en charge) |
+| Téléchargement audio (yt-dlp) et Découpe | oui | non |
+| Discord Rich Presence | oui (webhook aussi) | non (webhook seulement) |
+| Alarme exacte des réveils | `USE_EXACT_ALARM` | `SCHEDULE_EXACT_ALARM`, à accorder dans les réglages Android, repli approximatif |
+| Autorisation d'images (`READ_MEDIA_IMAGES`) | oui, facultative | non (sélecteur d'images du système) |
+
+Les documents de publication (politique de confidentialité, sécurité des données, fiches, permissions, liste de publication) sont dans [`docs/play-store/`](docs/play-store/). Rien n'est publié sur le Play Store à ce jour.
 
 ---
 
@@ -120,12 +136,23 @@ git clone https://github.com/Gomze31/synxio-player.git
 # 2. Accéder au dossier du projet
 cd synxio-player
 
-# 3. Compiler l'APK de développement
-./gradlew assembleDebug
+# 3. Compiler l'APK de développement (saveur github, complète)
+./gradlew assembleGithubDebug
 
 # 4. Installer sur un appareil connecté (ADB USB / Wi-Fi)
-./gradlew installDebug
+./gradlew installGithubDebug
+
+# Saveur Play Store : APK de développement
+./gradlew assemblePlayDebug
+
+# Saveur Play Store : bundle (AAB) non signé, pour vérification locale seulement
+./gradlew bundlePlayRelease -Psynxio.unsigned=true
+
+# Tests JVM des deux saveurs
+./gradlew testGithubDebugUnitTest testPlayDebugUnitTest
 ```
+
+Sans `keystore.properties`, un build *release* échoue explicitement ; `-Psynxio.unsigned=true` autorise un AAB non signé (impossible à publier). Le test de lancement instrumenté (`app/src/androidTest`) se lance avec `./gradlew connectedGithubDebugAndroidTest` sur un appareil autorisé en ADB.
 
 ---
 
@@ -150,10 +177,13 @@ fr.synxio.player
 │   ├── MediaLibraryTree    # Arborescence multimédia pour Android Auto
 │   ├── EqualizerController # Effets audio et égalisation
 │   └── SleepTimer          # Minuterie de sommeil programmable
+├── store/            # StoreFeatures / StoreScreens : une version par saveur (src/github, src/play)
 ├── ui/
-│   ├── theme/        # Système de design Material 3 & Palette
-│   ├── components/   # Composants Jetpack Compose réutilisables
-│   ├── screens/      # Écrans (Bibliothèque, Playlists, Égaliseur, Radios, etc.)
+│   ├── theme/calm/   # Jetons « Calme » : couleurs, typographie, mouvement, accent
+│   ├── design/       # Composants partagés (lignes, cartes, puces, boutons, feuilles…)
+│   ├── nav/          # Coquille de navigation (4 destinations, barre ou rail)
+│   ├── components/   # Composants applicatifs (mini-lecteur, menu de titre…)
+│   ├── screens/      # Écrans (Accueil, Bibliothèque, Recherche, Toi, Lecteur, Réglages…)
 │   └── viewmodel/    # State Holders (AppViewModel, PlayerViewModel)
 └── widget/           # Widgets d'écran d'accueil Glance
 ```
@@ -162,9 +192,11 @@ fr.synxio.player
 
 ## 🔒 Vie Privée & Sécurité
 
-- **Zéro Pistage** : Aucune donnée de navigation ni identifiant personnel n'est collecté.
-- **Zéro Publicité** : Une expérience purement dédiée à la musique.
-- **Connexion Réseau Minimale** : Les seules requêtes réseau sont optionnelles et transparentes (téléchargement de paroles via LRCLIB, scrobbling Last.fm et ListenBrainz si activés, webradios et recherche de mises à jour GitHub).
+- **Zéro compte, zéro pistage** : aucune mesure d'audience, aucun rapport de plantage, aucun identifiant publicitaire.
+- **Zéro publicité**.
+- **Connexion réseau minimale et désactivable** : paroles en ligne (LRCLIB) et informations de titres mal identifiés (MusicBrainz, Cover Art Archive) sont activées par défaut et se coupent dans les Réglages ; recherche Deezer dans l'éditeur de tags et webradios (annuaire radio-browser) à la demande ; scrobbling Last.fm et ListenBrainz et webhook Discord désactivés par défaut ; recherche de mises à jour GitHub dans la distribution GitHub seulement.
+- Bibliothèque, historique et réglages restent sur l'appareil ; jetons et clés sont chiffrés par le Keystore Android.
+- Détails : [politique de confidentialité](docs/play-store/PRIVACY_POLICY.md) et [permissions](docs/play-store/PERMISSIONS.md).
 
 ---
 

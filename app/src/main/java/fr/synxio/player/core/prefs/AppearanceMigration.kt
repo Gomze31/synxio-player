@@ -13,7 +13,7 @@ import kotlin.math.min
  * @param accentSource clé `accent_source` : `ARTWORK`, `MATERIAL_YOU`, `FIXED` (7.0) ou `WALLPAPER`,
  *   `SYNXIO`, `CUSTOM` (avant).
  * @param accentFixed clé `accent_fixed` (7.0) : indice dans les huit teintes fixes.
- * @param themePreset ancienne clé `theme_preset` (presets Lumen), lue seulement pour la migration.
+ * @param themePreset ancienne clé `theme_preset` (presets de l'ancienne identité 5.x/6.x), lue seulement pour la migration.
  * @param primaryColor ancienne clé `primary_color` (couleur personnalisée `#RRGGBB`).
  * @param blurBackground ancienne clé `blur_background` (flou du lecteur).
  * @param playerTint clé `player_tint` (7.0) : fond du lecteur teinté par la pochette.
@@ -72,7 +72,7 @@ object AppearanceMigration {
     /** Saturation sous laquelle une couleur est lue comme un gris. */
     private const val GREY_SATURATION = 0.2f
 
-    /** Accent des presets Lumen → teinte fixe la plus proche (lue sur la palette, à l'œil). */
+    /** Accent des anciens presets (5.x/6.x) → teinte fixe la plus proche (lue sur la palette, à l'œil). */
     private val PRESET_ACCENT = mapOf(
         "SYNXIO" to 0, "BRAISE" to 0, "CARBONE" to 1, "OR" to 1, "FORET" to 2,
         "NUIT" to 3, "IRIS" to 5, "ROSE" to 6, "NOIR" to GRAPHITE,

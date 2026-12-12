@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Encre Lumen : le fond de la scène, visible avant le premier rendu Compose. -->
+    <!-- Fond sombre de l'écran de démarrage, visible avant le premier rendu Compose (valeur héritée de l'ancienne identité 5.x/6.x, non reprise par le thème Calme). -->
     <color name="splash_background">#0C0A10</color>
     <color name="ic_launcher_background">#0C0A10</color>
 </resources>
