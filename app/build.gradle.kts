@@ -134,6 +134,8 @@ android {
     testOptions {
         // Log.w dans WearBridge : les stubs android.jar lèvent sinon « Stub! » en test JVM.
         unitTests.isReturnDefaultValues = true
+        // Robolectric : ressources et manifeste Android disponibles pour les tests UI JVM.
+        unitTests.isIncludeAndroidResources = true
     }
 
     lint {
@@ -169,6 +171,13 @@ tasks.withType<Test>().matching { it.name.startsWith("testPlay") }.configureEach
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
     arg("room.incremental", "true")
+}
+
+// Robolectric (mode graphique natif) ne sait pas relire un jar situé dans un chemin contenant un espace
+// (ex. C:\Users\Prénom Nom\.m2). Sur ces machines, définir -Psynxio.robolectricDir=<dossier sans espace>
+// contenant les android-all-instrumented-*.jar : Robolectric y lit ses jars hors ligne.
+tasks.withType<Test>().configureEach {
+    (findProperty("synxio.robolectricDir") as String?)?.let { systemProperty("robolectric.dependency.dir", it) }
 }
 
 dependencies {
@@ -255,6 +264,12 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    // Tests UI sur la JVM : Robolectric + Compose UI test.
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
     // Tests de migration Room sur la JVM : vraie base SQLite, schémas exportés relus en JSON.
     testImplementation("org.xerial:sqlite-jdbc:3.46.1.3")
 }
