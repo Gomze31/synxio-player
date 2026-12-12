@@ -34,6 +34,18 @@ class ChipsTest {
     }
 
     @Test
+    fun chip_expose_son_role() {
+        rule.setCalm {
+            CalmChip("Un", selected = false, onClick = {})
+            CalmChip("Multi", selected = false, onClick = {}, role = androidx.compose.ui.semantics.Role.Checkbox)
+        }
+        assertEquals(androidx.compose.ui.semantics.Role.RadioButton,
+            rule.onNodeWithText("Un").fetchSemanticsNode().config[SemanticsProperties.Role])
+        assertEquals(androidx.compose.ui.semantics.Role.Checkbox,
+            rule.onNodeWithText("Multi").fetchSemanticsNode().config[SemanticsProperties.Role])
+    }
+
+    @Test
     fun chipRow_affiche_ses_puces() {
         rule.setCalm {
             ChipRow {

@@ -29,7 +29,7 @@ import fr.synxio.player.ui.theme.calm.Space
 
 /**
  * Puce de filtre ou de choix. Sélection = fond `ink`, texte `background`. La zone tactile fait
- * 48 dp, la puce visible 36 dp.
+ * 48 dp, la puce visible 36 dp. [role] : RadioButton (choix unique, défaut) ou Checkbox (multiple).
  */
 @Composable
 fun CalmChip(
@@ -37,6 +37,7 @@ fun CalmChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    role: Role = Role.RadioButton,
 ) {
     val c = CalmTheme.colors
     val shape = RoundedCornerShape(Radii.small)
@@ -44,7 +45,7 @@ fun CalmChip(
         modifier
             .heightIn(min = Space.touchTarget)
             .clip(shape)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(role = role, onClick = onClick)
             .semantics { this.selected = selected },
         contentAlignment = Alignment.Center,
     ) {

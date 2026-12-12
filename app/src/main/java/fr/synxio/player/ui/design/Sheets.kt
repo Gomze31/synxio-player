@@ -15,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -41,7 +40,7 @@ fun CalmSheet(
         containerColor = c.surfaceRaised,
         contentColor = c.ink,
         tonalElevation = 0.dp,
-        scrimColor = Color.Black.copy(alpha = 0.4f),
+        scrimColor = if (c.isDark) c.background.copy(alpha = 0.7f) else c.ink.copy(alpha = 0.32f),
         dragHandle = {
             Box(
                 Modifier

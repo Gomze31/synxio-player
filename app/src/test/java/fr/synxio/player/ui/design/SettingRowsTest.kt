@@ -59,6 +59,14 @@ class SettingRowsTest {
     }
 
     @Test
+    fun sliderRow_expose_label_et_valeur_aux_lecteurs_d_ecran() {
+        rule.setCalm { SliderRow("Volume", value = 0.2f, onValueChange = {}, valueLabel = "20 %") }
+        val cfg = rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)).fetchSemanticsNode().config
+        assertEquals(listOf("Volume"), cfg[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription])
+        assertEquals("20 %", cfg[androidx.compose.ui.semantics.SemanticsProperties.StateDescription])
+    }
+
+    @Test
     fun choiceRow_affiche_la_valeur_choisie_et_clique() {
         var clicks = 0
         rule.setCalm { ChoiceRow("Langue", selectedLabel = "Français", onClick = { clicks++ }) }

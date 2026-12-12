@@ -27,6 +27,14 @@ class ProgressTest {
     }
 
     @Test
+    fun progressSlider_a_un_libelle_par_defaut_et_une_valeur_lisible() {
+        rule.setCalm { ProgressSlider(value = 0.5f, onValueChange = {}, valueDescription = "1:00 sur 2:00") }
+        val cfg = rule.onNodeWithContentDescription(str(fr.synxio.player.R.string.design_progress))
+            .fetchSemanticsNode().config
+        assertEquals("1:00 sur 2:00", cfg[SemanticsProperties.StateDescription])
+    }
+
+    @Test
     fun progressSlider_relaie_les_deplacements() {
         var value = 0f
         rule.setCalm { ProgressSlider(value = value, onValueChange = { value = it }, contentDescription = "Position") }

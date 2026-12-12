@@ -11,4 +11,5 @@
     <string name="design_now_playing">En cours de lecture</string>
     <string name="design_loading">Chargement</string>
     <string name="design_error_title">Une erreur est survenue</string>
+    <string name="design_progress">Position de lecture</string>
 </resources>

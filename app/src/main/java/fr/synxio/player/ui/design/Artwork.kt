@@ -8,6 +8,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +38,7 @@ fun Artwork(
 ) {
     val colors = CalmTheme.colors
     val shape = RoundedCornerShape(radius)
+    var loaded by remember(model) { mutableStateOf(false) }
     val described = if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier
     Box(
         modifier
@@ -43,12 +48,16 @@ fun Artwork(
             .background(colors.surfaceSunken),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = colors.inkFaint, modifier = Modifier.size(size * 0.4f))
+        if (!loaded) {
+            Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = colors.inkFaint, modifier = Modifier.size(size * 0.4f))
+        }
         if (model != null) {
             AsyncImage(
                 model = model,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                onSuccess = { loaded = true },
+                onError = { loaded = false },
                 modifier = Modifier.size(size),
             )
         }

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -41,7 +40,7 @@ private fun CenteredState(
 ) {
     val c = CalmTheme.colors
     Column(
-        modifier.fillMaxSize().padding(horizontal = Space.xxl, vertical = Space.xl),
+        modifier.fillMaxWidth().padding(horizontal = Space.xxl, vertical = Space.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Space.s, Alignment.CenterVertically),
     ) {
