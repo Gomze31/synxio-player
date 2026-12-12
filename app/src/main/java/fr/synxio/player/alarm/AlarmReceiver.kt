@@ -1,14 +1,17 @@
 package fr.synxio.player.alarm
 
 import fr.synxio.player.core.util.AppLocale
+import android.app.ActivityManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import dagger.hilt.android.AndroidEntryPoint
 import fr.synxio.player.MainActivity
 import fr.synxio.player.R
@@ -36,6 +39,11 @@ import android.media.AudioAttributes
  * Fait sonner un réveil : lance la musique sur le flux alarme, avec montée du volume
  * (voir `PlaybackService.enterAlarmMode`), affiche la notification
  * « Arrêter / Répéter », puis programme la prochaine occurrence.
+ *
+ * Alarme approximative (saveur play sans « Alarmes et rappels ») et appli en arrière-plan : le
+ * service de lecture n'a pas le droit de démarrer ([chooseAlarmRing]). La notification sonne
+ * alors avec l'alarme du système, en boucle, et propose « Lancer la musique » : ce toucher, lui,
+ * autorise le démarrage.
  */
 @AndroidEntryPoint
 class AlarmReceiver : BroadcastReceiver() {
@@ -54,7 +62,16 @@ class AlarmReceiver : BroadcastReceiver() {
         scope.launch {
             try {
                 when (intent.action) {
-                    ACTION_FIRE -> fire(context, alarmId, snooze = intent.getBooleanExtra(EXTRA_SNOOZE, false))
+                    ACTION_FIRE -> fire(
+                        context, alarmId,
+                        snooze = intent.getBooleanExtra(EXTRA_SNOOZE, false),
+                        // Intention d'avant 7.0 (sans le mode) : l'autorisation actuelle en décide.
+                        firedExact = intent.getBooleanExtra(
+                            EXTRA_EXACT,
+                            chooseAlarmMode(Build.VERSION.SDK_INT, scheduler.canScheduleExact()) == AlarmMode.EXACT,
+                        ),
+                    )
+                    ACTION_PLAY_MUSIC -> playMusic(context, alarmId)
                     ACTION_STOP -> stop(context)
                     ACTION_SNOOZE -> {
                         stop(context)
@@ -69,7 +86,7 @@ class AlarmReceiver : BroadcastReceiver() {
         }
     }
 
-    private suspend fun fire(context: Context, alarmId: Long, snooze: Boolean) {
+    private suspend fun fire(context: Context, alarmId: Long, snooze: Boolean, firedExact: Boolean) {
         val alarm = dao.get(alarmId) ?: return
         // Une répétition reste due même si le réveil a été coupé entre-temps : l'utilisateur
         // l'a demandée explicitement depuis la notification.
@@ -78,6 +95,12 @@ class AlarmReceiver : BroadcastReceiver() {
             if (alarm.days == 0) dao.setEnabled(alarm.id, false) else scheduler.schedule(alarm)
         }
 
+        val notificationsAllowed = NotificationManagerCompat.from(context).areNotificationsEnabled()
+        if (chooseAlarmRing(firedExact, appInForeground(), notificationsAllowed) == AlarmRing.SYSTEM_SOUND) {
+            Log.i(TAG, "Réveil $alarmId approximatif, appli en arrière-plan : sonnerie du système")
+            notify(context, alarm, audible = true, offerMusic = true)
+            return
+        }
         notify(context, alarm)
         val songs = songsFor(alarm)
         if (songs.isEmpty()) {
@@ -88,6 +111,27 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
         withContext(Dispatchers.Main) { player.playAlarm(songs, alarm.rampSeconds) }
+    }
+
+    /**
+     * « Lancer la musique » sur la sonnerie du système : le toucher d'une action de notification
+     * autorise le service de lecture à démarrer. Sans titre à jouer, la sonnerie continue.
+     */
+    private suspend fun playMusic(context: Context, alarmId: Long) {
+        val alarm = dao.get(alarmId) ?: return
+        val songs = songsFor(alarm)
+        if (songs.isEmpty()) return
+        // Coupe la sonnerie qui boucle, puis la notification habituelle « Arrêter / Répéter ».
+        context.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
+        notify(context, alarm)
+        withContext(Dispatchers.Main) { player.playAlarm(songs, alarm.rampSeconds) }
+    }
+
+    /** Activité visible ou service de lecture déjà au premier plan : la musique peut démarrer. */
+    private fun appInForeground(): Boolean {
+        val info = ActivityManager.RunningAppProcessInfo()
+        ActivityManager.getMyMemoryState(info)
+        return info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND_SERVICE
     }
 
     /** La pause suffit : le service quitte alors le mode alarme et rend le flux musique. */
@@ -126,7 +170,7 @@ class AlarmReceiver : BroadcastReceiver() {
         return chosen.ifEmpty { music.withoutDisliked(library).shuffled().take(SHUFFLE_SIZE) }
     }
 
-    private fun notify(context: Context, alarm: AlarmEntity, audible: Boolean = false) {
+    private fun notify(context: Context, alarm: AlarmEntity, audible: Boolean = false, offerMusic: Boolean = false) {
         val manager = context.getSystemService(NotificationManager::class.java)
         val localized = AppLocale.localized(context)
         if (audible && manager.getNotificationChannel(FALLBACK_CHANNEL_ID) == null) {
@@ -178,6 +222,11 @@ class AlarmReceiver : BroadcastReceiver() {
                 localized.getString(R.string.playback_alarm_action_snooze, SNOOZE_MINUTES),
                 action(context, ACTION_SNOOZE, alarm.id),
             )
+            .apply {
+                if (offerMusic) {
+                    addAction(0, localized.getString(R.string.playback_alarm_action_music), action(context, ACTION_PLAY_MUSIC, alarm.id))
+                }
+            }
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -201,8 +250,11 @@ class AlarmReceiver : BroadcastReceiver() {
         const val ACTION_FIRE = "fr.synxio.player.alarm.FIRE"
         const val ACTION_STOP = "fr.synxio.player.alarm.STOP"
         const val ACTION_SNOOZE = "fr.synxio.player.alarm.SNOOZE"
+        const val ACTION_PLAY_MUSIC = "fr.synxio.player.alarm.PLAY_MUSIC"
         const val EXTRA_ALARM_ID = "alarmId"
         const val EXTRA_SNOOZE = "snooze"
+        /** Vrai si l'alarme a été programmée exacte (`setAlarmClock`) : voir [chooseAlarmRing]. */
+        const val EXTRA_EXACT = "exact"
 
         private const val TAG = "AlarmReceiver"
         private const val CHANNEL_ID = "alarms"

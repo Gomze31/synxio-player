@@ -329,7 +329,8 @@ private fun AlarmEditorSheet(
 
 /**
  * Route des réveils : messages relayés à la barre de l'app, suppression annulable (le réveil
- * revient avec son identifiant et sa programmation), autorisation des réveils exacts relue au retour.
+ * revient avec son identifiant et sa programmation), autorisation des réveils exacts relue au retour
+ * et réveils reprogrammés selon elle.
  */
 @Composable
 fun AlarmsRoute(appViewModel: AppViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -340,6 +341,7 @@ fun AlarmsRoute(appViewModel: AppViewModel, onBack: () -> Unit, modifier: Modifi
     var exactAllowed by remember { mutableStateOf(viewModel.canScheduleExact()) }
     LifecycleResumeEffect(Unit) {
         exactAllowed = viewModel.canScheduleExact()
+        viewModel.onScreenResumed()
         onPauseOrDispose { }
     }
     LaunchedEffect(Unit) { viewModel.messages.collect { appViewModel.showMessage(it) } }

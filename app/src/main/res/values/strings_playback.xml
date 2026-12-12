@@ -9,6 +9,7 @@
     <string name="playback_alarm_channel_description">Affichée quand un réveil en musique sonne</string>
     <string name="playback_alarm_notification_title">Réveil · %1$s</string>
     <string name="playback_alarm_action_snooze">Répéter dans %d min</string>
+    <string name="playback_alarm_action_music">Lancer la musique</string>
     <string name="playback_alarm_days_once">Une fois</string>
     <string name="playback_alarm_days_every_day">Tous les jours</string>
     <string name="playback_alarm_days_weekdays">En semaine</string>

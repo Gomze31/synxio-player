@@ -11,6 +11,7 @@ import coil3.memory.MemoryCache
 import coil3.request.crossfade
 import okio.Path.Companion.toOkioPath
 import dagger.hilt.android.HiltAndroidApp
+import fr.synxio.player.alarm.AlarmResync
 import fr.synxio.player.core.diag.Diagnostics
 import javax.inject.Inject
 
@@ -24,6 +25,7 @@ class SynxioApp : Application(), SingletonImageLoader.Factory, Configuration.Pro
 
     @Inject lateinit var diagnostics: Diagnostics
     @Inject lateinit var workerFactory: HiltWorkerFactory
+    @Inject lateinit var alarmResync: AlarmResync
 
     /** WorkManager à la demande (l'initialiseur du manifeste est retiré) : les Workers sont injectés par Hilt. */
     override val workManagerConfiguration: Configuration
@@ -41,6 +43,9 @@ class SynxioApp : Application(), SingletonImageLoader.Factory, Configuration.Pro
             runCatching { filesDir.resolve("voice").deleteRecursively() }
                 .onFailure { diagnostics.log("SynxioApp", Diagnostics.Level.W, "Suppression du modèle vocal impossible", it) }
         }.start()
+        // Autorisation « Alarmes et rappels » retirée : Android a arrêté l'appli et effacé ses
+        // réveils exacts sans prévenir. Reprogrammés ici, hors du thread principal.
+        alarmResync.onAppStart()
     }
 
     /**

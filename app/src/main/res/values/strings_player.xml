@@ -208,7 +208,7 @@
     <string name="player_alarms_edit">Modifier le réveil</string>
     <string name="player_alarms_empty_title">Aucun réveil</string>
     <string name="player_alarms_empty_subtitle">Réveille-toi avec tes favoris, ton mix du jour ou une playlist, avec un volume qui monte doucement.</string>
-    <string name="player_alarms_inexact_body">Réveils approximatifs : sans l\'autorisation des alarmes exactes, un réveil peut sonner avec quelques minutes de retard.</string>
+    <string name="player_alarms_inexact_body">Réveils approximatifs : sans l\'autorisation « Alarmes et rappels », un réveil peut sonner avec quelques minutes de retard, et appli fermée il sonne avec l\'alarme du système : « Lancer la musique », dans la notification, lance votre musique.</string>
     <string name="player_alarms_inexact_action">Autoriser les réveils exacts</string>
     <string name="player_alarms_rings">Sonne %s</string>
     <string name="player_alarms_source_playlist">Playlist « %s »</string>

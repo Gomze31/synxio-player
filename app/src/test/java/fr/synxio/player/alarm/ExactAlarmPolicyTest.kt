@@ -26,3 +26,32 @@ class ExactAlarmPolicyTest {
         assertEquals(AlarmMode.EXACT, chooseAlarmMode(sdk = 31, canScheduleExact = true))
     }
 }
+
+class AlarmRingPolicyTest {
+
+    @Test
+    fun `alarme exacte - la musique se lance depuis l arriere-plan`() {
+        assertEquals(AlarmRing.MUSIC, chooseAlarmRing(firedExact = true, appInForeground = false))
+    }
+
+    @Test
+    fun `alarme approximative appli fermee - sonnerie du systeme, musique au toucher`() {
+        assertEquals(AlarmRing.SYSTEM_SOUND, chooseAlarmRing(firedExact = false, appInForeground = false))
+    }
+
+    @Test
+    fun `alarme approximative appli au premier plan - la musique peut se lancer`() {
+        assertEquals(AlarmRing.MUSIC, chooseAlarmRing(firedExact = false, appInForeground = true))
+    }
+}
+
+class AlarmRingWithoutNotificationsTest {
+
+    @Test
+    fun `notifications refusees - on tente la musique plutot qu une sonnerie invisible`() {
+        assertEquals(
+            AlarmRing.MUSIC,
+            chooseAlarmRing(firedExact = false, appInForeground = false, notificationsAllowed = false),
+        )
+    }
+}

@@ -17,3 +17,28 @@ enum class AlarmMode {
  */
 fun chooseAlarmMode(sdk: Int, canScheduleExact: Boolean): AlarmMode =
     if (sdk < 31 || canScheduleExact) AlarmMode.EXACT else AlarmMode.INEXACT
+
+/** Ce qui sonne quand un réveil se déclenche. */
+enum class AlarmRing {
+    /** La musique du réveil, lancée par le service de lecture. */
+    MUSIC,
+
+    /**
+     * La sonnerie d'alarme du système, en notification prioritaire qui boucle jusqu'à
+     * « Arrêter », « Répéter » ou « Lancer la musique » : ce toucher autorise le service de
+     * lecture à démarrer, ce que l'arrière-plan n'a pas le droit de faire.
+     */
+    SYSTEM_SOUND,
+}
+
+/**
+ * Depuis Android 12, un service au premier plan (la lecture) ne démarre depuis l'arrière-plan
+ * qu'avec une exemption : une alarme exacte (`setAlarmClock`) en donne une, une alarme
+ * approximative (`setAndAllowWhileIdle`, saveur play sans « Alarmes et rappels ») non. Sans
+ * elle, lancer la musique risquerait un réveil muet : on fait sonner le système, sauf si l'appli
+ * est déjà au premier plan (activité visible ou lecture en cours), où le démarrage est permis.
+ * Notifications refusées, la sonnerie de secours ne serait ni vue ni entendue : on tente alors
+ * quand même la musique, plutôt que rien.
+ */
+fun chooseAlarmRing(firedExact: Boolean, appInForeground: Boolean, notificationsAllowed: Boolean = true): AlarmRing =
+    if (firedExact || appInForeground || !notificationsAllowed) AlarmRing.MUSIC else AlarmRing.SYSTEM_SOUND

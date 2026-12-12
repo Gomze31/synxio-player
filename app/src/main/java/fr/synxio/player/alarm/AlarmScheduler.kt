@@ -22,7 +22,8 @@ import javax.inject.Singleton
  * vrai réveil (icône dans la barre d'état, sortie du mode Doze, droit de lancer la lecture
  * depuis l'arrière-plan au moment où elle sonne). Sans l'autorisation des alarmes exactes
  * (saveur play, tant que l'utilisateur ne l'a pas accordée), repli sur une alarme
- * approximative : voir [chooseAlarmMode].
+ * approximative : voir [chooseAlarmMode] ; elle ne donne pas ce droit, le réveil sonne alors
+ * avec la sonnerie du système ([chooseAlarmRing]).
  */
 @Singleton
 class AlarmScheduler @Inject constructor(
@@ -66,29 +67,38 @@ class AlarmScheduler @Inject constructor(
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val fire = fireIntent(alarmId, snooze)
         if (chooseAlarmMode(Build.VERSION.SDK_INT, canScheduleExact()) == AlarmMode.INEXACT) {
-            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, fire)
-            return
+            return setInexact(alarmId, triggerAt, snooze)
         }
         runCatching {
-            manager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, show), fire)
+            manager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, show), fireIntent(alarmId, snooze, exact = true))
         }.onFailure {
             // Permission d'alarme exacte retirée par l'utilisateur : on garde une alarme
             // approximative plutôt que de ne pas réveiller du tout.
             Log.w(TAG, "Alarme exacte refusée, repli sur une alarme approximative", it)
-            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, fire)
+            setInexact(alarmId, triggerAt, snooze)
         }
     }
 
-    private fun fireIntent(alarmId: Long, snooze: Boolean): PendingIntent = PendingIntent.getBroadcast(
+    /** Alarme approximative, marquée comme telle : le récepteur fera sonner le système ([chooseAlarmRing]). */
+    private fun setInexact(alarmId: Long, triggerAt: Long, snooze: Boolean) {
+        manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, fireIntent(alarmId, snooze, exact = false))
+    }
+
+    /**
+     * [exact] voyage avec l'intention : au déclenchement, seul le mode de programmation dit si la
+     * musique a le droit de démarrer depuis l'arrière-plan. Il ne compte pas pour l'identité de
+     * l'intention (annuler la retrouve quel que soit le mode), FLAG_UPDATE_CURRENT le met à jour.
+     */
+    private fun fireIntent(alarmId: Long, snooze: Boolean, exact: Boolean = true): PendingIntent = PendingIntent.getBroadcast(
         context,
         // Un code par réveil (et par répétition) : sinon chaque programmation écraserait la précédente.
         (alarmId * 2 + if (snooze) 1 else 0).toInt(),
         Intent(context, AlarmReceiver::class.java)
             .setAction(AlarmReceiver.ACTION_FIRE)
             .putExtra(AlarmReceiver.EXTRA_ALARM_ID, alarmId)
-            .putExtra(AlarmReceiver.EXTRA_SNOOZE, snooze),
+            .putExtra(AlarmReceiver.EXTRA_SNOOZE, snooze)
+            .putExtra(AlarmReceiver.EXTRA_EXACT, exact),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 

@@ -8,6 +8,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.R
 import fr.synxio.player.core.util.AppLocale
+import fr.synxio.player.alarm.AlarmResync
 import fr.synxio.player.alarm.AlarmScheduler
 import fr.synxio.player.alarm.AlarmUndo
 import fr.synxio.player.data.db.AlarmDao
@@ -29,6 +30,7 @@ import javax.inject.Inject
 class AlarmsViewModel @Inject constructor(
     private val dao: AlarmDao,
     private val scheduler: AlarmScheduler,
+    private val resync: AlarmResync,
     playlistRepository: PlaylistRepository,
     @ApplicationContext private val appContext: Context,
     @ApplicationScope appScope: CoroutineScope,
@@ -73,6 +75,14 @@ class AlarmsViewModel @Inject constructor(
      * Dans le scope de l'application ([AlarmUndo]) : « Annuler » reste valable après avoir quitté l'écran.
      */
     fun restore(alarm: AlarmEntity) = undo.restore(alarm)
+
+    /**
+     * Retour sur l'écran : l'autorisation « Alarmes et rappels » a pu être accordée ou retirée
+     * dans les réglages ; tous les réveils sont reprogrammés dans le mode qu'elle permet.
+     */
+    fun onScreenResumed() {
+        resync.resync()
+    }
 
     /** Faux si les réveils ne peuvent sonner qu'approximativement (autorisation refusée). */
     fun canScheduleExact(): Boolean = scheduler.canScheduleExact()

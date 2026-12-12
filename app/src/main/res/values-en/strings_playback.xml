@@ -9,6 +9,7 @@
     <string name="playback_alarm_channel_description">Shown when a music alarm goes off</string>
     <string name="playback_alarm_notification_title">Alarm · %1$s</string>
     <string name="playback_alarm_action_snooze">Snooze for %d min</string>
+    <string name="playback_alarm_action_music">Play music</string>
     <string name="playback_alarm_days_once">Once</string>
     <string name="playback_alarm_days_every_day">Every day</string>
     <string name="playback_alarm_days_weekdays">Weekdays</string>

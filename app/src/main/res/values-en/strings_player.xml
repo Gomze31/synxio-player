@@ -207,7 +207,7 @@
     <string name="player_alarms_edit">Edit alarm</string>
     <string name="player_alarms_empty_title">No alarms</string>
     <string name="player_alarms_empty_subtitle">Wake up to your favorites, your daily mix or a playlist, with a volume that rises gently.</string>
-    <string name="player_alarms_inexact_body">Approximate alarms: without exact alarm access, an alarm may ring a few minutes late.</string>
+    <string name="player_alarms_inexact_body">Approximate alarms: without “Alarms &amp; reminders” access, an alarm may ring a few minutes late, and with the app closed it rings with the system alarm sound: tap “Play music” in the notification to start your music.</string>
     <string name="player_alarms_inexact_action">Allow exact alarms</string>
     <string name="player_alarms_rings">Rings %s</string>
     <string name="player_alarms_source_playlist">Playlist “%s”</string>
