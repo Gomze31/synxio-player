@@ -37,6 +37,8 @@ class LegacyBridgeTest {
     fun graine_d_accent_selon_la_source() {
         assertEquals(art.seed, LegacyThemeMapping.accentSeed(AccentSource.ARTWORK, art, null, ""))
         assertNull(LegacyThemeMapping.accentSeed(AccentSource.ARTWORK, ArtworkColors(), null, ""))
+        // Pochette terne : pas de graine, donc vermillon ; jamais de repli sur la couleur dominante.
+        assertNull(LegacyThemeMapping.accentSeed(AccentSource.ARTWORK, ArtworkColors(seed = null, dominant = Color(0xFF113355)), null, ""))
         assertEquals(Color.Green, LegacyThemeMapping.accentSeed(AccentSource.WALLPAPER, art, Color.Green, ""))
         assertNull(LegacyThemeMapping.accentSeed(AccentSource.WALLPAPER, art, null, ""))
         assertNull(LegacyThemeMapping.accentSeed(AccentSource.SYNXIO, art, Color.Green, "#FF0000"))

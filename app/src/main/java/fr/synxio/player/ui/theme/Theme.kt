@@ -62,7 +62,7 @@ object LegacyThemeMapping {
      */
     fun accentSeed(source: AccentSource, artwork: ArtworkColors, wallpaper: Color?, customHex: String?): Color? =
         when (source) {
-            AccentSource.ARTWORK -> artwork.seed ?: artwork.dominant
+            AccentSource.ARTWORK -> artwork.seed
             AccentSource.WALLPAPER -> wallpaper
             AccentSource.SYNXIO -> null
             AccentSource.CUSTOM -> customHex?.toColorOrNull()
