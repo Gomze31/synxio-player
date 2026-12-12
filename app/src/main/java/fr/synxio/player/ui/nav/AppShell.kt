@@ -51,6 +51,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -377,7 +378,9 @@ internal fun MainShell(
             selected = selectedTab,
             onSelect = { navController.selectTopLevel(it, selectedTab) },
             showNav = showNav,
-            snackbarHost = { SnackbarHost(snackbarHost) { SynxioSnackbar(it) } },
+            // Lecteur ouvert : les messages (dont « Annuler » après un retrait de la file) passent
+            // au-dessus de lui ; sinon ils resteraient cachés dessous jusqu'à sa fermeture.
+            snackbarHost = { if (!fullyExpanded) SnackbarHost(snackbarHost) { SynxioSnackbar(it) } },
             bottomAccessory = {
                 // Seules les récupérations demandées à la main s'affichent ici : la passe
                 // automatique de la bibliothèque reste discrète, visible dans les réglages.
@@ -440,6 +443,12 @@ internal fun MainShell(
                     reduceMotion = reduceMotion,
                     onClose = { closePlayer() },
                 )
+                if (fullyExpanded) {
+                    SnackbarHost(
+                        snackbarHost,
+                        Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 72.dp),
+                    ) { SynxioSnackbar(it) }
+                }
             },
         ) { padding ->
             AppNavHost(

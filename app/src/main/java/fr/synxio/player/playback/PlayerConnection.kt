@@ -693,6 +693,12 @@ class PlayerConnection @Inject constructor(
         if (index in 0 until c.mediaItemCount) c.removeMediaItem(index)
     }
 
+    /** Remet [song] dans la file à [index] (annulation d'un retrait), borné à la taille de la file. */
+    fun insertInQueue(index: Int, song: Song) {
+        val c = controller ?: return
+        c.addMediaItems(index.coerceIn(0, c.mediaItemCount), listOf(song).toMediaItems())
+    }
+
     /** Retire de la file tous les éléments de ces morceaux (fichiers supprimés). */
     fun removeSongsFromQueue(songIds: Set<Long>) {
         val c = controller ?: return

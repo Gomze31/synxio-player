@@ -604,7 +604,21 @@ class AppViewModel @Inject constructor(
     fun toggleShuffle() = player.toggleShuffle()
     fun cycleRepeat() = player.cycleRepeat()
     fun skipToQueueIndex(index: Int) = player.skipTo(index)
-    fun removeFromQueue(index: Int) = player.removeFromQueue(index)
+    /**
+     * Retire le titre [index] de la file et propose « Annuler » (spec 7.0 §3) : l'annulation le
+     * remet à la même place.
+     */
+    fun removeFromQueueWithUndo(index: Int) {
+        val song = playerState.value.queue.getOrNull(index) ?: return
+        player.removeFromQueue(index)
+        viewModelScope.launch {
+            _actionMessages.emit(
+                ActionMessage(str(R.string.player_queue_removed, song.title), str(R.string.common_action_cancel)) {
+                    player.insertInQueue(index, song)
+                }
+            )
+        }
+    }
     fun moveInQueue(from: Int, to: Int) = player.moveInQueue(from, to)
     /** Flow (étape 7) : bascule l'enchaînement par tempo et tonalité sur ce qui suit le titre courant. */
     fun toggleFlow() = player.toggleFlow()

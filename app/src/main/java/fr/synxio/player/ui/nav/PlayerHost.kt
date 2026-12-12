@@ -17,7 +17,7 @@ import androidx.navigation.NavHostController
 import fr.synxio.player.ui.components.LocalPlayerAnimatedScope
 import fr.synxio.player.ui.components.PlayerSheetState
 import fr.synxio.player.ui.haptics.SynxioHaptics
-import fr.synxio.player.ui.screens.nowplaying.NowPlayingScreen
+import fr.synxio.player.ui.screens.player.PlayerRoute
 import fr.synxio.player.ui.theme.Motion
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -53,7 +53,7 @@ internal fun PlayerHost(
         exit = ExitTransition.None,
     ) {
         CompositionLocalProvider(LocalPlayerAnimatedScope provides this) {
-            NowPlayingScreen(
+            PlayerRoute(
                 viewModel = viewModel,
                 onCollapse = onClose,
                 onOpenAlbum = { id -> leaveTo(Routes.album(id)) },

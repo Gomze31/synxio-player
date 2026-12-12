@@ -1,0 +1,277 @@
+package fr.synxio.player.ui.screens.player
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DragHandle
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import fr.synxio.player.R
+import fr.synxio.player.data.model.FlowArc
+import fr.synxio.player.data.model.Song
+import fr.synxio.player.ui.components.reorderHandle
+import fr.synxio.player.ui.components.reorderItem
+import fr.synxio.player.ui.components.rememberReorderState
+import fr.synxio.player.ui.design.CalmTextButton
+import fr.synxio.player.ui.design.EmptyState
+import fr.synxio.player.ui.design.IconAction
+import fr.synxio.player.ui.design.SecondaryButton
+import fr.synxio.player.ui.design.TrackRow
+import fr.synxio.player.ui.text.label
+import fr.synxio.player.ui.text.resolve
+import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Space
+import fr.synxio.player.ui.theme.calm.tabular
+
+/**
+ * File d'attente dans la feuille du lecteur. Glisser la poignée déplace une ligne ; balayer
+ * une ligne vers la gauche la retire ; le menu de chaque ligne offre Monter, Descendre et
+ * Retirer pour qui ne peut pas glisser (lecteur d'écran). La liste s'ouvre sur le titre en cours.
+ */
+@Composable
+internal fun QueuePanel(state: PlayerState, actions: PlayerActions, modifier: Modifier = Modifier) {
+    val c = CalmTheme.colors
+    val queue = state.queue
+    Column(modifier.fillMaxSize().testTag(PlayerTags.QUEUE)) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = Space.screen, end = Space.s),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.player_queue_title),
+                    style = CalmTheme.type.title,
+                    color = c.ink,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(
+                    pluralStringResource(R.plurals.common_songs_count, queue.size, queue.size),
+                    style = CalmTheme.type.caption.tabular(),
+                    color = c.inkMuted,
+                )
+            }
+            if (queue.isNotEmpty()) {
+                IconAction(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.player_queue_save_title), actions.onSaveQueue)
+                CalmTextButton(stringResource(R.string.player_queue_clear), actions.onClearQueue)
+            }
+        }
+        if (queue.size - state.queueIndex - 1 >= 2) FlowRow(state, actions)
+        if (queue.isEmpty()) {
+            EmptyState(
+                title = stringResource(R.string.player_queue_empty_title),
+                message = stringResource(R.string.player_queue_empty_subtitle),
+                icon = Icons.AutoMirrored.Rounded.QueueMusic,
+                modifier = Modifier.weight(1f),
+            )
+        } else {
+            QueueList(state, actions, Modifier.weight(1f))
+        }
+    }
+}
+
+/**
+ * Flow : réordonne ce qui suit le titre en cours par tempo et tonalité. Le bouton bascule
+ * (second toucher : l'ordre d'avant) ; l'icône voisine choisit l'arc.
+ */
+@Composable
+private fun FlowRow(state: PlayerState, actions: PlayerActions) {
+    val c = CalmTheme.colors
+    var arcMenu by remember { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth().padding(start = Space.screen, end = Space.s, bottom = Space.s),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.xs),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                if (state.flowActive) stringResource(R.string.player_queue_flow_arc, state.flowArc.label())
+                else stringResource(R.string.player_action_flow),
+                style = CalmTheme.type.label,
+                color = c.ink,
+            )
+            Text(
+                when {
+                    state.flowActive && state.flowReason != null ->
+                        stringResource(R.string.player_np_flow_reason, state.flowReason.resolve())
+                    state.flowActive -> stringResource(R.string.player_queue_flow_active)
+                    else -> stringResource(R.string.player_queue_flow_hint)
+                },
+                style = CalmTheme.type.caption,
+                color = c.inkMuted,
+                maxLines = 2,
+            )
+        }
+        SecondaryButton(
+            stringResource(if (state.flowActive) R.string.player_queue_flow_restore else R.string.player_action_flow),
+            actions.onToggleFlow,
+        )
+        Box {
+            IconAction(Icons.Rounded.Tune, stringResource(R.string.player_queue_flow_choose_arc), { arcMenu = true })
+            DropdownMenu(expanded = arcMenu, onDismissRequest = { arcMenu = false }, containerColor = c.surfaceRaised) {
+                FlowArc.entries.forEach { arc ->
+                    DropdownMenuItem(
+                        text = { Text(arc.label(), style = CalmTheme.type.body) },
+                        leadingIcon = if (state.flowActive && arc == state.flowArc) {
+                            { Icon(Icons.Rounded.Check, contentDescription = null) }
+                        } else null,
+                        onClick = { arcMenu = false; actions.onFlowArc(arc) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QueueList(state: PlayerState, actions: PlayerActions, modifier: Modifier) {
+    val c = CalmTheme.colors
+    val reduceMotion = CalmTheme.reduceMotion
+    val queue = state.queue
+    // Clés stables malgré les doublons (« id#rang d'apparition ») : un index changerait à chaque
+    // déplacement et la ligne ne serait plus suivie.
+    val keys = remember(queue) { queueKeys(queue) }
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = (state.queueIndex - 1).coerceIn(0, (queue.size - 1).coerceAtLeast(0)),
+    )
+    val keyed = remember(queue, keys) { keys.zip(queue) }
+    val reorder = rememberReorderState(listState = listState, source = keyed, keyOf = { it.first }, onCommit = actions.onMoveInQueue)
+    LazyColumn(state = listState, modifier = modifier.fillMaxWidth()) {
+        itemsIndexed(reorder.items, key = { _, item -> item.first }) { index, (key, song) ->
+            val dragged = reorder.draggingKey == key
+            val dismiss = rememberSwipeToDismissBoxState(
+                confirmValueChange = { value ->
+                    if (value == SwipeToDismissBoxValue.EndToStart) {
+                        keys.indexOf(key).takeIf { it >= 0 }?.let(actions.onRemoveFromQueue)
+                        true
+                    } else false
+                },
+            )
+            SwipeToDismissBox(
+                state = dismiss,
+                enableDismissFromStartToEnd = false,
+                gesturesEnabled = !dragged,
+                backgroundContent = {
+                    Box(
+                        Modifier.fillMaxSize().background(c.surfaceSunken).padding(horizontal = Space.xl),
+                        contentAlignment = Alignment.CenterEnd,
+                    ) { Icon(Icons.Rounded.Close, contentDescription = null, tint = c.danger) }
+                },
+                modifier = (if (reduceMotion || dragged) {
+                    Modifier.animateItem(fadeInSpec = null, placementSpec = null, fadeOutSpec = null)
+                } else {
+                    Modifier.animateItem()
+                }).reorderItem(reorder, key),
+            ) {
+                QueueRow(
+                    song = song,
+                    index = index,
+                    lastIndex = queue.lastIndex,
+                    isCurrent = keys.getOrNull(state.queueIndex) == key,
+                    dragged = dragged,
+                    handle = Modifier.reorderHandle(reorder, key),
+                    onClick = { keys.indexOf(key).takeIf { it >= 0 }?.let(actions.onSkipTo) },
+                    onMove = actions.onMoveInQueue,
+                    onRemove = actions.onRemoveFromQueue,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun QueueRow(
+    song: Song,
+    index: Int,
+    lastIndex: Int,
+    isCurrent: Boolean,
+    dragged: Boolean,
+    handle: Modifier,
+    onClick: () -> Unit,
+    onMove: (Int, Int) -> Unit,
+    onRemove: (Int) -> Unit,
+) {
+    val c = CalmTheme.colors
+    var menuOpen by remember { mutableStateOf(false) }
+    TrackRow(
+        title = song.title,
+        subtitle = song.displayArtist,
+        onClick = onClick,
+        artworkModel = song.artworkUri,
+        isCurrent = isCurrent,
+        modifier = Modifier.background(if (dragged) c.surfaceRaised else c.background),
+        trailing = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Rounded.DragHandle,
+                    contentDescription = stringResource(R.string.player_queue_move_item, song.title),
+                    tint = if (dragged) c.accent else c.inkMuted,
+                    modifier = Modifier.size(Space.touchTarget).then(handle).padding(Space.m),
+                )
+                Box {
+                    IconAction(Icons.Rounded.MoreVert, stringResource(R.string.player_queue_item_options, song.title), { menuOpen = true })
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = c.surfaceRaised) {
+                        if (index > 0) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.reorder_move_up), style = CalmTheme.type.body) },
+                                onClick = { menuOpen = false; onMove(index, index - 1) },
+                            )
+                        }
+                        if (index < lastIndex) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.reorder_move_down), style = CalmTheme.type.body) },
+                                onClick = { menuOpen = false; onMove(index, index + 1) },
+                            )
+                        }
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.player_queue_remove_item), style = CalmTheme.type.body) },
+                            onClick = { menuOpen = false; onRemove(index) },
+                        )
+                    }
+                }
+            }
+        },
+    )
+}
+
+/** Clé de chaque ligne : « id#rang », stable même quand un titre figure deux fois dans la file. */
+internal fun queueKeys(queue: List<Song>): List<String> {
+    val seen = HashMap<Long, Int>()
+    return queue.map { song ->
+        val n = seen.getOrDefault(song.id, 0)
+        seen[song.id] = n + 1
+        "${song.id}#$n"
+    }
+}

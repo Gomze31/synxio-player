@@ -28,6 +28,15 @@
     <string name="player_np_chip_queue">File</string>
     <string name="player_np_chip_queue_count">File · %d</string>
     <string name="player_np_chip_timer">Minuteur</string>
+    <string name="player_from">Depuis : %1$s</string>
+    <string name="player_action_output">Sortie</string>
+    <string name="player_action_more">Plus</string>
+    <string name="player_more_title">Options d\'écoute</string>
+    <string name="player_menu_rating">Note</string>
+    <string name="player_queue_removed">« %1$s » retiré de la file</string>
+    <string name="player_queue_flow_choose_arc">Choisir l\'arc du Flow</string>
+    <string name="player_sleep_duration">Durée</string>
+    <string name="player_speed_pitch">Tonalité</string>
     <string name="player_output_switch">Changer de sortie audio</string>
     <string name="player_output_playing_on">Lecture sur %s</string>
     <string name="player_output_battery_spoken">, batterie %d %%</string>
@@ -64,7 +73,6 @@
     <string name="player_lyrics_play_from_line">Lire à partir de cette ligne</string>
 
     <!-- File d'attente -->
-    <string name="player_queue_eyebrow">À SUIVRE</string>
     <string name="player_queue_title">File d\'attente</string>
     <string name="player_queue_clear">Vider</string>
     <string name="player_queue_flow_arc">Flow · %s</string>
@@ -78,7 +86,6 @@
     <string name="player_queue_remove_item">Retirer de la file</string>
     <string name="player_queue_default_name">File du %s</string>
     <string name="player_queue_save_title">Enregistrer la file</string>
-    <string name="player_queue_save_name">Nom de la playlist</string>
 
     <!-- Minuterie de veille -->
     <string name="player_sleep_title">Minuterie de veille</string>

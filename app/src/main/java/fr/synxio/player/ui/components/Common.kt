@@ -189,30 +189,6 @@ fun SectionHeader(
 }
 
 /**
- * Texte qui défile tout seul s'il est trop long — indispensable pour les titres.
- * Le défilement est une animation ambiante : il s'arrête (ellipse) quand les animations
- * sont réduites.
- */
-@Composable
-fun MarqueeText(
-    text: String,
-    modifier: Modifier = Modifier,
-    style: TextStyle = MaterialTheme.typography.titleMedium,
-    color: Color = Color.Unspecified,
-    animate: Boolean = true,
-) {
-    val scroll = animate && !LocalReduceMotion.current
-    Text(
-        text = text,
-        style = style,
-        color = color,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = if (scroll) modifier.basicMarquee(iterations = Int.MAX_VALUE) else modifier,
-    )
-}
-
-/**
  * État vide (ou introuvable, ou erreur) commun à tous les écrans : icône dans un disque
  * de verre cerclé de la signature Lumen, posé sur un halo, titre, explication et action
  * optionnelle. L'ensemble se pose en douceur à l'apparition. Un seul composant pour que

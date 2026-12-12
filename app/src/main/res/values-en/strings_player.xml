@@ -28,6 +28,15 @@
     <string name="player_np_chip_queue">Queue</string>
     <string name="player_np_chip_queue_count">Queue · %d</string>
     <string name="player_np_chip_timer">Timer</string>
+    <string name="player_from">From %1$s</string>
+    <string name="player_action_output">Output</string>
+    <string name="player_action_more">More</string>
+    <string name="player_more_title">Listening options</string>
+    <string name="player_menu_rating">Rating</string>
+    <string name="player_queue_removed">“%1$s” removed from the queue</string>
+    <string name="player_queue_flow_choose_arc">Choose the Flow arc</string>
+    <string name="player_sleep_duration">Duration</string>
+    <string name="player_speed_pitch">Pitch</string>
     <string name="player_output_switch">Change audio output</string>
     <string name="player_output_playing_on">Playing on %s</string>
     <string name="player_output_battery_spoken">, battery %d%%</string>
@@ -64,7 +73,6 @@
     <string name="player_lyrics_play_from_line">Play from this line</string>
 
     <!-- Queue -->
-    <string name="player_queue_eyebrow">UP NEXT</string>
     <string name="player_queue_title">Queue</string>
     <string name="player_queue_clear">Clear</string>
     <string name="player_queue_flow_arc">Flow · %s</string>
@@ -78,7 +86,6 @@
     <string name="player_queue_remove_item">Remove from queue</string>
     <string name="player_queue_default_name">Queue from %s</string>
     <string name="player_queue_save_title">Save queue</string>
-    <string name="player_queue_save_name">Playlist name</string>
 
     <!-- Sleep timer -->
     <string name="player_sleep_title">Sleep timer</string>
