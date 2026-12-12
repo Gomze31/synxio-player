@@ -39,6 +39,7 @@ android {
         versionCode = providers.gradleProperty("synxio.versionCode").get().toInt()
         versionName = providers.gradleProperty("synxio.versionName").get()
         vectorDrawables.useSupportLibrary = true
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Le dépôt devient public, l'app peut donc chercher ses mises à jour ici directement
         buildConfigField("String", "UPDATE_REPO", "\"Gomze31/synxio-player\"")
@@ -270,6 +271,12 @@ dependencies {
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    // Test instrumenté (app/src/androidTest) : lancement de MainActivity sur appareil.
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     // Tests de migration Room sur la JVM : vraie base SQLite, schémas exportés relus en JSON.
     testImplementation("org.xerial:sqlite-jdbc:3.46.1.3")
 }
