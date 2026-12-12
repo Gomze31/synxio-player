@@ -72,5 +72,13 @@ data class QueueSnapshot(
         fun of(queue: List<Song>, index: Int, positionMs: Long, playing: Boolean, items: List<MediaItem> = emptyList()): QueueSnapshot? =
             if (queue.isEmpty()) null
             else QueueSnapshot(queue, index.coerceIn(queue.indices), positionMs.coerceAtLeast(0L), playing, items)
+
+        /**
+         * Vidage effectué : [cleared] est ce que le lecteur a retiré, nul s'il n'a rien vidé
+         * (lecteur déconnecté). Sans vidage, pas d'« Annuler » : rétablir une file restée en place
+         * la doublerait.
+         */
+        fun afterClear(queue: List<Song>, index: Int, positionMs: Long, playing: Boolean, cleared: List<MediaItem>?): QueueSnapshot? =
+            cleared?.let { of(queue, index, positionMs, playing, items = it) }
     }
 }

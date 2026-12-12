@@ -173,37 +173,7 @@ class AlarmReceiver : BroadcastReceiver() {
     private fun notify(context: Context, alarm: AlarmEntity, audible: Boolean = false, offerMusic: Boolean = false) {
         val manager = context.getSystemService(NotificationManager::class.java)
         val localized = AppLocale.localized(context)
-        if (audible && manager.getNotificationChannel(FALLBACK_CHANNEL_ID) == null) {
-            manager.createNotificationChannel(
-                NotificationChannel(
-                    FALLBACK_CHANNEL_ID,
-                    AppLocale.localized(context).getString(R.string.alarm_fallback_channel_name),
-                    NotificationManager.IMPORTANCE_HIGH,
-                ).apply {
-                    description = AppLocale.localized(context).getString(R.string.alarm_fallback_channel_description)
-                    setSound(
-                        RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_ALARM)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .build(),
-                    )
-                    enableVibration(true)
-                }
-            )
-        }
-        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-            manager.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_ID,
-                    localized.getString(R.string.playback_alarm_channel_name),
-                    NotificationManager.IMPORTANCE_HIGH,
-                ).apply {
-                    description = localized.getString(R.string.playback_alarm_channel_description)
-                    setSound(null, null)
-                }
-            )
-        }
+        ensureChannels(context, audible)
         val open = PendingIntent.getActivity(
             context, 0,
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -256,9 +226,49 @@ class AlarmReceiver : BroadcastReceiver() {
         /** Vrai si l'alarme a été programmée exacte (`setAlarmClock`) : voir [chooseAlarmRing]. */
         const val EXTRA_EXACT = "exact"
 
+        /**
+         * Crée les canaux de réveil, ou rafraîchit leur nom et leur description s'ils existent déjà
+         * (changement de langue, texte modifié par une mise à jour). Android ne garde de l'appel que
+         * le nom et la description pour un canal existant : le son et l'importance choisis par
+         * l'utilisateur ne bougent pas.
+         */
+        internal fun ensureChannels(context: Context, audible: Boolean) {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            val localized = AppLocale.localized(context)
+            if (audible) {
+                manager.createNotificationChannel(
+                    NotificationChannel(
+                        FALLBACK_CHANNEL_ID,
+                        localized.getString(R.string.alarm_fallback_channel_name),
+                        NotificationManager.IMPORTANCE_HIGH,
+                    ).apply {
+                        description = localized.getString(R.string.alarm_fallback_channel_description)
+                        setSound(
+                            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+                            AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_ALARM)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                .build(),
+                        )
+                        enableVibration(true)
+                    }
+                )
+            }
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL_ID,
+                    localized.getString(R.string.playback_alarm_channel_name),
+                    NotificationManager.IMPORTANCE_HIGH,
+                ).apply {
+                    description = localized.getString(R.string.playback_alarm_channel_description)
+                    setSound(null, null)
+                }
+            )
+        }
+
         private const val TAG = "AlarmReceiver"
-        private const val CHANNEL_ID = "alarms"
-        private const val FALLBACK_CHANNEL_ID = "alarms_fallback"
+        internal const val CHANNEL_ID = "alarms"
+        internal const val FALLBACK_CHANNEL_ID = "alarms_fallback"
         /** Retirée aussi par le service de lecture quand le réveil est mis en pause ailleurs. */
         const val NOTIFICATION_ID = 0x5A2
         private const val SNOOZE_MINUTES = 10

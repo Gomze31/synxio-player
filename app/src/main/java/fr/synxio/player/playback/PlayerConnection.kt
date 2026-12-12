@@ -718,9 +718,12 @@ class PlayerConnection @Inject constructor(
         }
     }
 
-    /** Vide la file ; rend ses éléments tels que le lecteur les avait (webradios et fichiers externes compris). */
-    fun clearQueue(): List<MediaItem> {
-        val c = controller ?: return emptyList()
+    /**
+     * Vide la file ; rend ses éléments tels que le lecteur les avait (webradios et fichiers externes
+     * compris). Nul sans lecteur connecté : rien n'a été vidé, il n'y a rien à annuler.
+     */
+    fun clearQueue(): List<MediaItem>? {
+        val c = controller ?: return null
         val items = queueItems(c)
         c.clearMediaItems()
         return items

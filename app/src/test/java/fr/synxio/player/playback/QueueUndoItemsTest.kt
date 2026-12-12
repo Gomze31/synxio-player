@@ -6,6 +6,7 @@ import androidx.media3.common.MediaMetadata
 import fr.synxio.player.data.model.RadioStation
 import fr.synxio.player.song
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -74,5 +75,22 @@ class QueueUndoItemsTest {
         assertEquals(listOf("3"), snapshot.itemsToRestore(emptyList()).map { it.mediaId })
         val removal = QueueRemoval.of(listOf(song(id = 3)), 0)!!
         assertEquals(song(id = 3).uri, removal.itemToRestore().localConfiguration?.uri)
+    }
+
+    @Test
+    fun sans_vidage_du_lecteur_pas_d_annulation() {
+        // Lecteur déconnecté : la file est restée en place, la rétablir la doublerait.
+        assertNull(QueueSnapshot.afterClear(listOf(song(id = 1)), 0, 0L, false, cleared = null))
+    }
+
+    @Test
+    fun apres_vidage_l_annulation_remet_les_elements_retires() {
+        val cleared = listOf(radio, song(id = 2).toMediaItem())
+        val songs = cleared.map { it.toSynthesizedSong(unknown) }
+
+        val snapshot = QueueSnapshot.afterClear(songs, 1, 5_000L, true, cleared = cleared)!!
+
+        assertEquals(uris(cleared), uris(snapshot.itemsToRestore(emptyList())))
+        assertEquals(1, snapshot.index)
     }
 }

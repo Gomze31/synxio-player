@@ -631,9 +631,11 @@ class AppViewModel @Inject constructor(
     /** Vide la file et propose « Annuler », qui la rétablit telle quelle (titre en cours et position). */
     fun clearQueueWithUndo() {
         val state = playerState.value
-        val snapshot = fr.synxio.player.playback.QueueSnapshot.of(
+        if (state.queue.isEmpty()) return
+        val snapshot = fr.synxio.player.playback.QueueSnapshot.afterClear(
             state.queue, state.queueIndex, position.value.positionMs, state.isPlaying,
-        )?.let { it.copy(items = player.clearQueue()) } ?: return
+            cleared = player.clearQueue(),
+        ) ?: return
         viewModelScope.launch {
             _actionMessages.emit(
                 ActionMessage(str(R.string.player_queue_cleared), str(R.string.common_action_cancel)) {
