@@ -1,0 +1,71 @@
+{
+    "exportedAt": 1793000000000,
+    "playlists": [
+        {
+            "id": 3,
+            "name": "Matin",
+            "createdAt": 1790000000000,
+            "updatedAt": 1791000000000,
+            "songs": [
+                {
+                    "songId": 101,
+                    "songPath": "/storage/emulated/0/Music/a.mp3",
+                    "position": 0
+                },
+                {
+                    "songId": 102,
+                    "songPath": "/storage/emulated/0/Music/b.mp3",
+                    "position": 1
+                }
+            ]
+        }
+    ],
+    "favorites": [
+        {
+            "songId": 101,
+            "songPath": "/storage/emulated/0/Music/a.mp3",
+            "addedAt": 1790500000000
+        }
+    ],
+    "stats": [
+        {
+            "songId": 102,
+            "songPath": "/storage/emulated/0/Music/b.mp3",
+            "playCount": 12,
+            "skipCount": 1,
+            "lastPlayedAt": 1792000000000,
+            "totalListenedMs": 2400000
+        }
+    ],
+    "history": [
+        {
+            "songId": 102,
+            "songPath": "/storage/emulated/0/Music/b.mp3",
+            "playedAt": 1792000000000,
+            "listenedMs": 200000
+        }
+    ],
+    "settings": {
+        "themeMode": "AMOLED",
+        "accentSource": "CUSTOM",
+        "nowPlayingSkin": "VINYL",
+        "primaryColor": "#2196F3",
+        "secondaryColor": "#FF4081"
+    },
+    "ratings": [
+        {
+            "songId": 101,
+            "songPath": "/storage/emulated/0/Music/a.mp3",
+            "stars": 5,
+            "updatedAt": 1791500000000
+        }
+    ],
+    "positions": [
+        {
+            "songId": 205,
+            "songPath": "/storage/emulated/0/Audiobooks/livre.m4b",
+            "positionMs": 3600000,
+            "lastPlayedSec": 1792000000
+        }
+    ]
+}

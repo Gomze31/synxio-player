@@ -29,7 +29,11 @@ la saveur play et échoue si `REQUEST_INSTALL_PACKAGES`, `USE_EXACT_ALARM` ou `R
 Retirées de la saveur play (`app/src/play/AndroidManifest.xml`) : `REQUEST_INSTALL_PACKAGES`, `USE_EXACT_ALARM`,
 `READ_MEDIA_IMAGES`.
 
-Images : sans `READ_MEDIA_IMAGES`, les images (pochettes) se choisissent avec le sélecteur de photos du système.
+Images : sans `READ_MEDIA_IMAGES`, il n'y a pas de sélecteur de photos de remplacement. L'option des réglages qui
+autorise la lecture des pochettes posées dans les dossiers (`cover.jpg`, `folder.jpg`) n'apparaît pas en play
+(`StoreFeatures.BROAD_IMAGE_ACCESS`, `SettingsRoutes`) ; sur Android 13+, ces images restent invisibles pour la
+cascade de pochettes. Les pochettes intégrées aux fichiers, celles de MediaStore et celles trouvées en ligne
+s'affichent normalement.
 
 Bloc `<queries>` : la saveur play retire `com.discord` et l'intention `IDiscordRpcService`
 (`tools:node="remove"`, Discord Rich Presence coupée par `StoreFeatures.DISCORD_RPC = false`) ; il reste
@@ -54,7 +58,8 @@ Mêmes permissions que ci-dessus, avec ces différences :
 | `READ_MEDIA_IMAGES` | oui (facultative) | images de pochette posées dans les dossiers |
 
 Fonctions propres à la saveur github, absentes de play : téléchargement audio (yt-dlp), découpe d'un titre,
-mises à jour GitHub, Discord Rich Presence (client Discord installé).
+pochettes posées dans les dossiers (`cover.jpg`, `folder.jpg`, Android 13+), mises à jour GitHub, Discord Rich
+Presence (client Discord installé).
 
 ## 3. Contrôle
 

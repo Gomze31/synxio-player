@@ -110,11 +110,31 @@ class BackupRepository @Inject constructor(
             }
             return out.toByteArray()
         }
-    }
 
-    private val json = Json {
-        prettyPrint = true
-        ignoreUnknownKeys = true
+        private val json = Json {
+            prettyPrint = true
+            ignoreUnknownKeys = true
+        }
+
+        /** Relit une sauvegarde, celles des versions précédentes comprises (clés retirées ignorées). */
+        fun decode(text: String): BackupData = json.decodeFromString<BackupData>(text)
+
+        fun encode(data: BackupData): String = json.encodeToString(data)
+
+        /**
+         * Apparence 7.0 d'après les réglages d'une sauvegarde : une sauvegarde d'avant la 7.0
+         * (AMOLED, couleur personnalisée, skin du lecteur…) passe par la même conversion que les
+         * préférences ([AppearanceMigration]).
+         */
+        fun appearanceOf(settings: BackupSettings): Appearance = AppearanceMigration.migrate(
+            StoredAppearance(
+                themeMode = settings.themeMode,
+                accentSource = settings.accentSource,
+                accentFixed = settings.accentFixed,
+                primaryColor = settings.primaryColor,
+                playerTint = settings.playerTint,
+            ),
+        )
     }
 
     /**
@@ -206,7 +226,7 @@ class BackupRepository @Inject constructor(
                 )
 
                 // Écrire dans le fichier
-                val jsonString = json.encodeToString(backupData)
+                val jsonString = encode(backupData)
                 outputStream.bufferedWriter().use { writer ->
                     writer.write(jsonString)
                 }
@@ -223,7 +243,7 @@ class BackupRepository @Inject constructor(
                 // Taille plafonnée : un fichier énorme ne doit pas saturer la mémoire.
                 val jsonString = readBackupText(uri)
 
-                val backupData = json.decodeFromString<BackupData>(jsonString)
+                val backupData = decode(jsonString)
 
                 // Noms déjà présents, lus avant la transaction : une playlist du même nom
                 // n'est pas recréée lors d'un second import du même fichier.
@@ -325,21 +345,7 @@ class BackupRepository @Inject constructor(
                 } // fin de la transaction
 
                 // Restaurer les réglages
-                backupData.settings?.let { backupSettings ->
-                    // Apparence : une sauvegarde d'avant la 7.0 (AMOLED, couleur personnalisée…)
-                    // passe par la même conversion que les préférences.
-                    settingsRepository.setAppearance(
-                        AppearanceMigration.migrate(
-                            StoredAppearance(
-                                themeMode = backupSettings.themeMode,
-                                accentSource = backupSettings.accentSource,
-                                accentFixed = backupSettings.accentFixed,
-                                primaryColor = backupSettings.primaryColor,
-                                playerTint = backupSettings.playerTint,
-                            ),
-                        ),
-                    )
-                }
+                backupData.settings?.let { settingsRepository.setAppearance(appearanceOf(it)) }
             }
             Unit
         }
@@ -358,7 +364,7 @@ class BackupRepository @Inject constructor(
      */
     suspend fun isValidBackupFile(uri: Uri): Boolean = withContext(Dispatchers.IO) {
         runCatching {
-            val backupData = json.decodeFromString<BackupData>(readBackupText(uri))
+            val backupData = decode(readBackupText(uri))
             // Vérifier que le fichier contient les champs attendus
             backupData.version == 1
         }.getOrDefault(false)
@@ -370,7 +376,7 @@ class BackupRepository @Inject constructor(
     suspend fun getBackupInfo(uri: Uri): Result<BackupInfo> = withContext(Dispatchers.IO) {
         runCatching {
             run {
-                val backupData = json.decodeFromString<BackupData>(readBackupText(uri))
+                val backupData = decode(readBackupText(uri))
 
                 // Compter les éléments
                 val playlistCount = backupData.playlists.size

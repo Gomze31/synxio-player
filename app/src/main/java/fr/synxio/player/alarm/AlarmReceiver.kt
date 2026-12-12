@@ -278,6 +278,8 @@ class AlarmBootReceiver : BroadcastReceiver() {
     @Inject @ApplicationScope lateinit var scope: CoroutineScope
 
     override fun onReceive(context: Context, intent: Intent) {
+        // Récepteur exporté : n'importe quelle appli peut lui envoyer une intention explicite.
+        if (!shouldReschedule(intent.action)) return
         val pending = goAsync()
         scope.launch {
             try {
@@ -286,5 +288,18 @@ class AlarmBootReceiver : BroadcastReceiver() {
                 pending.finish()
             }
         }
+    }
+
+    companion object {
+        /** Les actions du filtre déclaré dans le manifeste (`AlarmBootReceiverTest` les compare). */
+        val RESCHEDULE_ACTIONS = setOf(
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED",
+        )
+
+        fun shouldReschedule(action: String?): Boolean = action in RESCHEDULE_ACTIONS
     }
 }

@@ -520,8 +520,6 @@ class SettingsRepository @Inject constructor(
         default: E,
     ): E = this[key]?.let { name -> runCatching { enumValueOf<E>(name) }.getOrNull() } ?: default
 
-    /** Valeurs d'apparence brutes, anciennes clés comprises, pour [AppearanceMigration]. */
-
     suspend fun setThemeMode(value: CalmThemeMode) = editAppearance { it.copy(themeMode = value) }
     suspend fun setAccentSource(value: AccentSource) = editAppearance { it.copy(accentSource = value) }
 
