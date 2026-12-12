@@ -39,7 +39,8 @@ data class CalmColors(
 )
 
 object CalmPalettes {
-    private val VermillonClair = Color(0xFFD9482B)
+    /** Vermillon Synxio, clair : spec #D9482B ajusté pour le contraste (blanc dessus >= 4,5:1). */
+    val VermillonClair = Color(0xFFD54326)
     private val VermillonSombre = Color(0xFFFF7452)
 
     val Light = CalmColors(

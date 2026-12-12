@@ -13,10 +13,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-private val LocalCalmColors = staticCompositionLocalOf { CalmPalettes.Light }
+// Non statique : la valeur change à chaque image pendant le fondu d'accent, seuls les lecteurs recomposent.
+private val LocalCalmColors = compositionLocalOf { CalmPalettes.Light }
 private val LocalCalmType = staticCompositionLocalOf { CalmTypography.create() }
 private val LocalReduceMotion = staticCompositionLocalOf { false }
 
@@ -55,8 +57,12 @@ fun CalmTheme(
         animationSpec = if (reduceMotion) snap() else tween(CalmMotion.ACCENT_FADE, easing = CalmMotion.Fade),
         label = "calmAccent",
     )
-    val colors = palette.copy(accent = accent, onAccent = AccentResolver.onAccent(accent))
+    // onAccent vient de la cible : la couleur du texte ne bascule pas au milieu du fondu.
+    val onAccent = remember(targetAccent) { AccentResolver.onAccent(targetAccent) }
+    val colors = remember(palette, accent, onAccent) { palette.copy(accent = accent, onAccent = onAccent) }
     val type = remember { CalmTypography.create() }
+    val materialColors = remember(colors) { colors.toMaterial() }
+    val materialType = remember(type) { type.toMaterial() }
 
     CompositionLocalProvider(
         LocalCalmColors provides colors,
@@ -64,8 +70,8 @@ fun CalmTheme(
         LocalReduceMotion provides reduceMotion,
     ) {
         MaterialTheme(
-            colorScheme = colors.toMaterial(),
-            typography = type.toMaterial(),
+            colorScheme = materialColors,
+            typography = materialType,
             content = content,
         )
     }

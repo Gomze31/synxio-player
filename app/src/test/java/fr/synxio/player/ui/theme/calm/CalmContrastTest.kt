@@ -24,6 +24,16 @@ class CalmContrastTest {
     }
 
     @Test
+    fun encres_sur_toutes_les_surfaces_atteignent_4_5() = palettes.forEach { (name, p) ->
+        for ((sn, surface) in listOf("background" to p.background, "surface" to p.surface, "surfaceRaised" to p.surfaceRaised, "surfaceSunken" to p.surfaceSunken)) {
+            for ((inkName, ink) in listOf("ink" to p.ink, "inkMuted" to p.inkMuted)) {
+                val c = AccentResolver.contrast(ink, surface)
+                assertTrue("$name $inkName/$sn = $c", c >= 4.5)
+            }
+        }
+    }
+
+    @Test
     fun accent_sur_fond_atteint_3() = palettes.forEach { (name, p) ->
         val c = AccentResolver.contrast(p.accent, p.background)
         assertTrue("$name accent/background = $c", c >= 3.0)

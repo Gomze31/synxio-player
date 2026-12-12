@@ -21,7 +21,7 @@ class AccentResolverTest {
 
     @Test
     fun contraste_est_symetrique_et_vaut_1_pour_deux_couleurs_identiques() {
-        val a = Color(0xFFD9482B)
+        val a = Color(0xFFD54326)
         val b = Color(0xFF121212)
         assertEquals(AccentResolver.contrast(a, b), AccentResolver.contrast(b, a), 1e-9)
         assertEquals(1.0, AccentResolver.contrast(a, a), 1e-9)
@@ -37,7 +37,7 @@ class AccentResolverTest {
 
     @Test
     fun resolve_garde_une_graine_deja_assez_contrastee() {
-        val vermillon = Color(0xFFD9482B)
+        val vermillon = Color(0xFFD54326)
         assertEquals(vermillon, AccentResolver.resolve(vermillon, CalmPalettes.Light.background))
     }
 
@@ -81,8 +81,20 @@ class AccentResolverTest {
     }
 
     @Test
+    fun onAccent_du_vermillon_clair_par_defaut_est_blanc() {
+        assertEquals(Color.White, AccentResolver.onAccent(CalmPalettes.Light.accent))
+        assertEquals(Color.White, AccentResolver.onAccent(CalmPalettes.VermillonClair))
+    }
+
+    @Test
+    fun onAccent_retombe_sur_noir_quand_ni_blanc_ni_encre_ne_passent() {
+        // Teinte moyenne : blanc et encre restent sous 4,5:1.
+        assertEquals(Color.Black, AccentResolver.onAccent(Color(0xFFD9482B)))
+    }
+
+    @Test
     fun vermillon_est_le_premier_accent_fixe() {
-        assertEquals(Color(0xFFD9482B), CalmPalettes.FixedAccents.first().first)
+        assertEquals(Color(0xFFD54326), CalmPalettes.FixedAccents.first().first)
         assertEquals(Color(0xFFFF7452), CalmPalettes.FixedAccents.first().second)
     }
 
