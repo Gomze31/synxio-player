@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Outils : communs -->
-    <string name="tools_action_back">Retour</string>
     <string name="tools_error_unknown">Erreur inconnue</string>
 
     <!-- Sauvegarde -->
@@ -69,14 +68,12 @@
     <string name="tools_error_write_stream">Flux d\'écriture indisponible</string>
 
     <!-- Téléchargeur -->
-    <string name="tools_download_eyebrow">TÉLÉCHARGEUR</string>
     <string name="tools_download_title">YouTube en MP3</string>
     <string name="tools_download_clipboard_link">Lien YouTube repris du presse-papier</string>
     <string name="tools_download_only_youtube">Seuls les liens YouTube sont acceptés</string>
     <string name="tools_download_clipboard_empty">Le presse-papier est vide</string>
     <string name="tools_download_open_video_hint">Ouvre une vidéo YouTube pour la télécharger</string>
     <string name="tools_download_page_loading">Chargement de la page</string>
-    <string name="tools_download_progress_label">Téléchargement %d %%</string>
     <string name="tools_download_progress_ongoing">Téléchargement… %d %%</string>
     <string name="tools_download_web_home">Accueil</string>
     <string name="tools_download_web_refresh">Actualiser</string>
@@ -94,7 +91,6 @@
     <string name="tools_download_engine_update">Mettre à jour</string>
     <string name="tools_download_action_download">Télécharger en MP3</string>
     <string name="tools_download_action_open_video">Ouvre une vidéo</string>
-    <string name="tools_download_status_eyebrow">EN COURS</string>
     <string name="tools_download_status_title">Téléchargement et conversion en MP3</string>
     <string name="tools_download_done">« %s » ajouté à ta bibliothèque</string>
     <string name="tools_download_error_invalid_link">Lien YouTube invalide</string>

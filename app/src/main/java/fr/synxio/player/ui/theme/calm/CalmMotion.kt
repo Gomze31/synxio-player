@@ -1,8 +1,10 @@
 package fr.synxio.player.ui.theme.calm
 
 import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -34,4 +36,12 @@ object CalmMotion {
 
     /** Durée à utiliser : plafonnée à [QUICK] quand [reduceMotion]. */
     fun effective(millis: Int, reduceMotion: Boolean): Int = if (reduceMotion) min(millis, QUICK) else millis
+
+    /** Fondu (opacité, couleur) de [millis], linéaire ; plafonné à [QUICK] quand [reduceMotion]. */
+    fun <T> fade(millis: Int, reduceMotion: Boolean = false): FiniteAnimationSpec<T> =
+        tween(effective(millis, reduceMotion), easing = Fade)
+
+    /** Mouvement d'espace (position, taille) de [millis] ; plafonné à [QUICK] quand [reduceMotion]. */
+    fun <T> spatial(millis: Int, reduceMotion: Boolean = false): FiniteAnimationSpec<T> =
+        tween(effective(millis, reduceMotion), easing = Spatial)
 }

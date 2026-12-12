@@ -2,12 +2,10 @@ package fr.synxio.player.ui.screens
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,19 +15,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.synxio.player.R
-import fr.synxio.player.ui.components.BrandButton
-import fr.synxio.player.ui.components.BrandProgressBar
-import fr.synxio.player.ui.text.fileSize
-import fr.synxio.player.ui.viewmodel.UpdateViewModel
+import fr.synxio.player.ui.design.CalmSheet
+import fr.synxio.player.ui.design.CalmTextButton
+import fr.synxio.player.ui.design.PrimaryButton
 import fr.synxio.player.ui.design.SectionHeader
 import fr.synxio.player.ui.design.SettingRow
+import fr.synxio.player.ui.design.SheetButtons
 import fr.synxio.player.ui.screens.settings.ProgressRow
+import fr.synxio.player.ui.screens.tools.ToolProgress
+import fr.synxio.player.ui.text.fileSize
+import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Space
-import androidx.compose.foundation.layout.height
+import fr.synxio.player.ui.viewmodel.UpdateViewModel
 
 /*
  * Mises à jour depuis les releases GitHub : saveur github seulement. Le reste de l'app
@@ -61,57 +61,59 @@ internal fun StartupUpdateDialogs(snackbarHost: SnackbarHostState) {
     }
 
     var dismissUpdate by remember { mutableStateOf(false) }
+    // Feuille de progression refermée : le téléchargement continue (suivi aussi dans les réglages).
+    var hideProgress by remember { mutableStateOf(false) }
 
     if (updateState.hasUpdate && !dismissUpdate && !updateState.downloading) {
-        AlertDialog(
-            onDismissRequest = { dismissUpdate = true },
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            title = { Text(stringResource(R.string.home_update_title), style = MaterialTheme.typography.headlineSmall) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.home_update_message,
-                        updateState.available?.versionName.orEmpty(),
-                        updateState.available?.notes.orEmpty(),
-                    )
-                )
+        UpdateOfferSheet(
+            versionName = updateState.available?.versionName.orEmpty(),
+            notes = updateState.available?.notes.orEmpty(),
+            onConfirm = {
+                hideProgress = false
+                updateViewModel.downloadAndInstall()
             },
-            confirmButton = {
-                BrandButton(
-                    text = stringResource(R.string.home_update_confirm),
-                    onClick = { updateViewModel.downloadAndInstall() },
-                )
-            },
-            dismissButton = {
-                TextButton(onClick = { dismissUpdate = true }) {
-                    Text(stringResource(R.string.home_update_later))
-                }
-            }
+            onLater = { dismissUpdate = true },
         )
     }
 
-    if (updateState.downloading) {
-        AlertDialog(
-            onDismissRequest = { },
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            title = { Text(stringResource(R.string.home_update_downloading_title), style = MaterialTheme.typography.headlineSmall) },
-            text = {
-                Column {
-                    Text(stringResource(R.string.home_update_downloading_message))
-                    Spacer(Modifier.padding(8.dp))
-                    BrandProgressBar(
-                        progress = updateState.progress,
-                        height = 6.dp,
-                    )
-                }
-            },
-            confirmButton = { },
-            dismissButton = {
-                TextButton(onClick = { updateViewModel.cancel() }) {
-                    Text(stringResource(R.string.common_action_cancel))
-                }
-            }
+    if (updateState.downloading && !hideProgress) {
+        UpdateProgressSheet(
+            progress = updateState.progress,
+            onCancel = updateViewModel::cancel,
+            onDismiss = { hideProgress = true },
         )
+    }
+}
+
+/** Proposition de la version publiée : « Mettre à jour » (action principale) ou « Plus tard ». */
+@Composable
+internal fun UpdateOfferSheet(versionName: String, notes: String, onConfirm: () -> Unit, onLater: () -> Unit) {
+    CalmSheet(onDismiss = onLater, title = stringResource(R.string.home_update_title)) {
+        Text(
+            stringResource(R.string.home_update_message, versionName, notes),
+            style = CalmTheme.type.body,
+            color = CalmTheme.colors.inkMuted,
+            modifier = Modifier.padding(horizontal = Space.screen, vertical = Space.s),
+        )
+        SheetButtons {
+            CalmTextButton(stringResource(R.string.home_update_later), onLater)
+            PrimaryButton(stringResource(R.string.home_update_confirm), onConfirm)
+        }
+    }
+}
+
+/** Téléchargement de la mise à jour : avancement (0..1) et « Annuler ». */
+@Composable
+internal fun UpdateProgressSheet(progress: Float, onCancel: () -> Unit, onDismiss: () -> Unit) {
+    CalmSheet(onDismiss = onDismiss, title = stringResource(R.string.home_update_downloading_title)) {
+        ToolProgress(
+            label = stringResource(R.string.home_update_downloading_message),
+            fraction = progress,
+            counter = stringResource(R.string.tools_percent, (progress * 100).toInt()),
+        )
+        SheetButtons {
+            CalmTextButton(stringResource(R.string.common_action_cancel), onCancel)
+        }
     }
 }
 

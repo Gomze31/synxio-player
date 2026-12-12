@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Tools: shared -->
-    <string name="tools_action_back">Back</string>
     <string name="tools_error_unknown">Unknown error</string>
 
     <!-- Backup -->
@@ -68,14 +67,12 @@
     <string name="tools_error_write_stream">Write stream unavailable</string>
 
     <!-- Downloader -->
-    <string name="tools_download_eyebrow">DOWNLOADER</string>
     <string name="tools_download_title">YouTube to MP3</string>
     <string name="tools_download_clipboard_link">YouTube link picked up from the clipboard</string>
     <string name="tools_download_only_youtube">Only YouTube links are accepted</string>
     <string name="tools_download_clipboard_empty">The clipboard is empty</string>
     <string name="tools_download_open_video_hint">Open a YouTube video to download it</string>
     <string name="tools_download_page_loading">Loading page</string>
-    <string name="tools_download_progress_label">Download %d%%</string>
     <string name="tools_download_progress_ongoing">Downloading… %d%%</string>
     <string name="tools_download_web_home">Home</string>
     <string name="tools_download_web_refresh">Refresh</string>
@@ -93,7 +90,6 @@
     <string name="tools_download_engine_update">Update</string>
     <string name="tools_download_action_download">Download as MP3</string>
     <string name="tools_download_action_open_video">Open a video</string>
-    <string name="tools_download_status_eyebrow">IN PROGRESS</string>
     <string name="tools_download_status_title">Downloading and converting to MP3</string>
     <string name="tools_download_done">“%s” added to your library</string>
     <string name="tools_download_error_invalid_link">Invalid YouTube link</string>
