@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -89,6 +90,7 @@ import fr.synxio.player.ui.components.GlassCard
 import fr.synxio.player.ui.components.LumenChip
 import fr.synxio.player.ui.components.PlayingIndicator
 import fr.synxio.player.ui.components.ScreenHeader
+import fr.synxio.player.ui.design.IconAction
 import fr.synxio.player.ui.components.SectionHeader
 import fr.synxio.player.ui.components.SkeletonCard
 import fr.synxio.player.ui.components.enterCascade
@@ -146,6 +148,7 @@ fun HomeScreen(
     onOpenInsights: (() -> Unit)? = null,
     onOpenRun: (() -> Unit)? = null,
     onDescribePlaylist: (() -> Unit)? = null,
+    onOpenSettings: (() -> Unit)? = null,
 ) {
     val library by viewModel.library.collectAsStateWithLifecycle()
     val bookProgress by viewModel.bookProgress.collectAsStateWithLifecycle()
@@ -225,6 +228,7 @@ fun HomeScreen(
                 songCount = library.songs.size,
                 totalDurationMs = library.totalDurationMs,
                 modifier = Modifier.enterCascade(headerIndex, "home-greeting"),
+                onOpenSettings = onOpenSettings,
             )
         }
 
@@ -560,7 +564,12 @@ fun HomeScreen(
 
 /** Salutation selon l'heure et grand titre éditorial, avec la taille de la bibliothèque. */
 @Composable
-private fun GreetingHeader(songCount: Int, totalDurationMs: Long, modifier: Modifier = Modifier) {
+private fun GreetingHeader(
+    songCount: Int,
+    totalDurationMs: Long,
+    modifier: Modifier = Modifier,
+    onOpenSettings: (() -> Unit)? = null,
+) {
     // Calculée une fois par entrée sur l'écran : inutile de relire l'horloge à chaque
     // recomposition.
     val (greetingRes, titleRes) = remember {
@@ -576,6 +585,12 @@ private fun GreetingHeader(songCount: Int, totalDurationMs: Long, modifier: Modi
         eyebrow = stringResource(greetingRes),
         subtitle = stringResource(R.string.home_header_subtitle, songsCount(songCount), longDuration(totalDurationMs)),
         modifier = modifier.padding(top = Space.sm),
+        // Les Réglages ont quitté la barre de navigation (7.0) : engrenage de l'en-tête.
+        actions = {
+            if (onOpenSettings != null) {
+                IconAction(Icons.Rounded.Settings, stringResource(R.string.nav_settings), onOpenSettings)
+            }
+        },
     )
 }
 

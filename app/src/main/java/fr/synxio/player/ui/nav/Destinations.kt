@@ -2,15 +2,11 @@ package fr.synxio.player.ui.nav
 
 import android.util.Base64
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.Radio
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -18,24 +14,47 @@ import androidx.navigation.NavHostController
 import fr.synxio.player.R
 import fr.synxio.player.data.repo.SmartPlaylistId
 import fr.synxio.player.ui.screens.StatsTab
-import kotlinx.coroutines.flow.collect
 
 /**
- * Destinations de la barre de navigation basse.
- *
- * Cinq au plus (règle Material) : les livres audio, sixième onglet auparavant, sont
- * accessibles depuis l'en-tête de la bibliothèque. Libellés courts volontairement :
- * "Bibliothèque" passerait à la ligne sur un écran étroit.
+ * Les quatre destinations principales (spec 7.0, §2.1), dans la barre basse sous 600 dp et
+ * dans le rail au-dessus. Les Radios (puce de la Bibliothèque) et les Réglages (entrée de
+ * « Toi », engrenage de l'Accueil) sont des routes secondaires : [Routes.RADIOS],
+ * [Routes.SETTINGS].
  */
 enum class TopLevel(val route: String, @StringRes val labelRes: Int, val icon: ImageVector) {
-    HOME("home", R.string.home_nav_home, Icons.Rounded.Home),
-    LIBRARY("library", R.string.home_nav_library, Icons.Rounded.LibraryMusic),
-    SEARCH("search", R.string.home_nav_search, Icons.Rounded.Search),
-    RADIOS("radios", R.string.home_nav_radios, Icons.Rounded.Radio),
-    SETTINGS("settings", R.string.home_nav_settings, Icons.Rounded.Settings),
+    HOME("home", R.string.nav_home, Icons.Rounded.Home),
+    LIBRARY("library", R.string.nav_library, Icons.Rounded.LibraryMusic),
+    SEARCH("search", R.string.nav_search, Icons.Rounded.Search),
+    YOU("you", R.string.nav_you, Icons.Rounded.Person);
+
+    companion object {
+        fun fromRoute(route: String?): TopLevel? = entries.firstOrNull { it.route == route }
+    }
 }
 
+/**
+ * Écrans plein écran : ils ont leur propre barre de titre et un bouton retour, la barre (ou le
+ * rail) de navigation s'efface. Les routes secondaires absentes d'ici (Radios, Réglages,
+ * Réveils, Récap, Livres audio) gardent la navigation.
+ */
+fun isFullScreenRoute(route: String): Boolean =
+    FULL_SCREEN_PREFIXES.any { route.startsWith(it) } || route in FULL_SCREEN_ROUTES
+
+private val FULL_SCREEN_PREFIXES = listOf(
+    "album/", "artist/", "genre/", "folder/", "playlist/", "smart/", "rule/", "rule_editor/", "tags/", "trim/",
+)
+
+private val FULL_SCREEN_ROUTES = setOf(
+    Routes.EQUALIZER, Routes.REPAIR, Routes.DOWNLOAD, Routes.STATS, Routes.HISTORY, Routes.BACKUP, Routes.ABOUT,
+    Routes.ADVANCED_SEARCH, Routes.DUPLICATES, Routes.RECENTS, Routes.DRIVE_MODE, Routes.RUN_MODE, Routes.NATURAL,
+    Routes.PARTY_MODE,
+)
+
 object Routes {
+    /** Radios : route secondaire depuis la 7.0, atteinte depuis l'en-tête de la Bibliothèque. */
+    const val RADIOS = "radios"
+    /** Réglages : route secondaire depuis la 7.0 (entrée de « Toi », engrenage de l'Accueil). */
+    const val SETTINGS = "settings"
     const val ALBUM = "album/{albumId}"
     const val ARTIST = "artist/{artistName}"
     const val GENRE = "genre/{genreName}"

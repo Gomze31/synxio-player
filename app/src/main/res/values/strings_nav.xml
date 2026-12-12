@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Destinations principales (barre basse et rail) -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_library">Bibliothèque</string>
+    <string name="nav_search">Recherche</string>
+    <string name="nav_you">Toi</string>
+    <!-- Routes secondaires -->
+    <string name="nav_settings">Réglages</string>
+    <string name="nav_radios">Radios</string>
+
+    <!-- Hub « Toi » -->
+    <string name="you_section_listening">Écoute</string>
+    <string name="you_section_modes">Modes</string>
+    <string name="you_section_tools">Outils</string>
+    <string name="you_stats">Statistiques et Insights</string>
+    <string name="you_recap">Récap</string>
+    <string name="you_history">Historique</string>
+    <string name="you_drive">Voiture</string>
+    <string name="you_run">Course</string>
+    <string name="you_party">Soirée</string>
+    <string name="you_alarms">Réveils</string>
+    <string name="you_equalizer">Égaliseur</string>
+    <string name="you_repair">Réparer les tags</string>
+    <string name="you_duplicates">Doublons</string>
+    <string name="you_backup">Sauvegarde</string>
+    <string name="you_download">Télécharger</string>
+    <string name="you_settings">Réglages</string>
+    <string name="you_about">À propos</string>
+</resources>

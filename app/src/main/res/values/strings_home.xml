@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Bottom navigation and root dialogs -->
-    <string name="home_nav_home">Accueil</string>
-    <string name="home_nav_library">Musique</string>
-    <string name="home_nav_search">Recherche</string>
-    <string name="home_nav_radios">Radios</string>
-    <string name="home_nav_settings">Réglages</string>
+    <!-- Root dialogs -->
     <string name="home_share_chooser">Partager</string>
     <string name="home_update_title">Mise à jour disponible</string>
     <string name="home_update_message">La version %1$s est disponible !\n\n%2$s</string>

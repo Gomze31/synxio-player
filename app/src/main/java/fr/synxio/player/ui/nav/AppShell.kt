@@ -3,113 +3,248 @@ package fr.synxio.player.ui.nav
 import android.content.Intent
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
-import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import fr.synxio.player.R
 import fr.synxio.player.store.StoreScreens
 import fr.synxio.player.ui.components.LocalPlayerAnimatedScope
 import fr.synxio.player.ui.components.LocalSharedTransitionScope
+import fr.synxio.player.ui.components.MetadataProgressPill
 import fr.synxio.player.ui.components.MiniPlayer
 import fr.synxio.player.ui.components.PlayerSheetState
-import fr.synxio.player.ui.components.SynxioNavRail
 import fr.synxio.player.ui.components.SynxioSnackbar
 import fr.synxio.player.ui.haptics.LocalSynxioHaptics
-import fr.synxio.player.ui.haptics.SynxioHaptics
 import fr.synxio.player.ui.haptics.rememberSynxioHaptics
-import fr.synxio.player.ui.layout.LocalSynxioLayout
-import fr.synxio.player.ui.layout.NavPlacement
-import fr.synxio.player.ui.screens.nowplaying.NowPlayingScreen
+import fr.synxio.player.ui.layout.WindowLayoutPolicy
 import fr.synxio.player.ui.theme.LocalReduceMotion
 import fr.synxio.player.ui.theme.Motion
-import fr.synxio.player.ui.theme.Space
-import fr.synxio.player.ui.theme.SynxioShape
-import fr.synxio.player.ui.theme.SynxioTheme
-import fr.synxio.player.ui.theme.glass
-import fr.synxio.player.ui.theme.glowShadow
+import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
+/** Étiquettes de test de la coquille. */
+object AppShellTags {
+    const val BAR = "app_nav_bar"
+    const val RAIL = "app_nav_rail"
+}
+
+/**
+ * Coquille Calme, sans état : contenu, accessoire bas (mini-lecteur, progression), barre de
+ * navigation sous 600 dp ou rail à gauche au-dessus ([WindowLayoutPolicy.MEDIUM_WIDTH_DP]),
+ * et [overlay] par-dessus tout (lecteur plein écran). [showNav] faux : écrans plein écran,
+ * ni barre ni rail.
+ *
+ * Le rail est le voisin de gauche du Scaffold, pas son contenu : le mini-lecteur et les
+ * messages restent ainsi dans la colonne de contenu, jamais sous le rail.
+ */
 @Composable
-internal fun MainScaffold(viewModel: AppViewModel, openPlayerRequest: Long, openDriveModeRequest: Long, openRunRequest: Long, onSurfaceVisible: (Boolean) -> Unit) {
+fun AppShell(
+    selected: TopLevel?,
+    onSelect: (TopLevel) -> Unit,
+    modifier: Modifier = Modifier,
+    showNav: Boolean = true,
+    snackbarHost: @Composable () -> Unit = {},
+    bottomAccessory: @Composable ColumnScope.() -> Unit = {},
+    overlay: @Composable BoxScope.() -> Unit = {},
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    val onRail = LocalConfiguration.current.screenWidthDp >= WindowLayoutPolicy.MEDIUM_WIDTH_DP
+    Box(modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxSize()) {
+            if (onRail && showNav) CalmNavRail(selected, onSelect)
+            Scaffold(
+                modifier = Modifier.weight(1f),
+                containerColor = Color.Transparent,
+                snackbarHost = snackbarHost,
+                bottomBar = {
+                    Column {
+                        bottomAccessory()
+                        if (showNav && !onRail) {
+                            // `NavigationBar` absorbe déjà l'encoche de navigation système.
+                            CalmNavBar(selected, onSelect)
+                        } else {
+                            // Sans elle (écran plein, ou navigation sur le rail), plus rien
+                            // n'absorbe cette encoche : le mini-lecteur descendait sous la barre
+                            // système, qui interceptait la moitié basse de ses boutons.
+                            Spacer(Modifier.fillMaxWidth().navigationBarsPadding())
+                        }
+                    }
+                },
+                content = content,
+            )
+        }
+        overlay()
+    }
+}
+
+/** Barre basse : quatre destinations, fond `background` sous un filet, sans lueur. */
+@Composable
+private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
+    val c = CalmTheme.colors
+    val haptics = LocalSynxioHaptics.current
+    val colors = NavigationBarItemDefaults.colors(
+        selectedIconColor = c.ink,
+        selectedTextColor = c.ink,
+        indicatorColor = c.accent.copy(alpha = 0.16f),
+        unselectedIconColor = c.inkMuted,
+        unselectedTextColor = c.inkMuted,
+    )
+    Column(Modifier.testTag(AppShellTags.BAR)) {
+        HorizontalDivider(thickness = 1.dp, color = c.hairline)
+        NavigationBar(containerColor = c.background, contentColor = c.ink, tonalElevation = 0.dp) {
+            TopLevel.entries.forEach { tab ->
+                NavigationBarItem(
+                    selected = tab == selected,
+                    onClick = {
+                        if (tab != selected) haptics.tap()
+                        onSelect(tab)
+                    },
+                    icon = { Icon(tab.icon, contentDescription = null) },
+                    label = { NavLabel(tab) },
+                    colors = colors,
+                )
+            }
+        }
+    }
+}
+
+/** Rail des grands écrans : mêmes destinations, filet vertical à droite. */
+@Composable
+private fun CalmNavRail(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
+    val c = CalmTheme.colors
+    val haptics = LocalSynxioHaptics.current
+    val colors = NavigationRailItemDefaults.colors(
+        selectedIconColor = c.ink,
+        selectedTextColor = c.ink,
+        indicatorColor = c.accent.copy(alpha = 0.16f),
+        unselectedIconColor = c.inkMuted,
+        unselectedTextColor = c.inkMuted,
+    )
+    Row(Modifier.fillMaxHeight().testTag(AppShellTags.RAIL)) {
+        NavigationRail(containerColor = c.background, contentColor = c.ink) {
+            TopLevel.entries.forEach { tab ->
+                NavigationRailItem(
+                    selected = tab == selected,
+                    onClick = {
+                        if (tab != selected) haptics.tap()
+                        onSelect(tab)
+                    },
+                    icon = { Icon(tab.icon, contentDescription = null) },
+                    label = { NavLabel(tab) },
+                    colors = colors,
+                )
+            }
+        }
+        VerticalDivider(thickness = 1.dp, color = c.hairline)
+    }
+}
+
+/**
+ * Libellé d'onglet, style `label`, toujours sur une ligne : sur un écran étroit (359 dp) ou
+ * avec un grand texte, il rétrécit jusqu'à 10 sp au lieu de passer à la ligne ou d'être tronqué.
+ */
+@Composable
+private fun NavLabel(tab: TopLevel) {
+    BasicText(
+        text = stringResource(tab.labelRes),
+        style = CalmTheme.type.label.merge(color = LocalContentColor.current),
+        maxLines = 1,
+        softWrap = false,
+        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = CalmTheme.type.label.fontSize, stepSize = 0.5.sp),
+    )
+}
+
+/**
+ * Destination sélectionnée : celle de la route courante, ou, sur une route secondaire
+ * (Réglages, Radios, détails), la dernière destination visitée, qui reste allumée.
+ */
+@Composable
+private fun rememberSelectedTab(route: String?): TopLevel {
+    var last by rememberSaveable { mutableStateOf(TopLevel.HOME) }
+    val current = TopLevel.fromRoute(route)
+    SideEffect { if (current != null) last = current }
+    return current ?: last
+}
+
+/**
+ * Coquille reliée à l'app : pile de navigation, messages, mini-lecteur et lecteur plein écran
+ * piloté par un seul état continu d'ouverture.
+ */
+@Composable
+internal fun MainShell(
+    viewModel: AppViewModel,
+    openPlayerRequest: Long,
+    openDriveModeRequest: Long,
+    openRunRequest: Long,
+    onSurfaceVisible: (Boolean) -> Unit,
+) {
     val navController = rememberNavController()
-    val showNav = shouldShowNav(navController)
-    // Grand écran : la navigation quitte le bas pour un rail à gauche du contenu.
-    val navOnRail = LocalSynxioLayout.current.nav == NavPlacement.RAIL
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val route = backStackEntry?.destination?.route
+    val showNav = route == null || !isFullScreenRoute(route)
+    val selectedTab = rememberSelectedTab(route)
     val snackbarHost = remember { SnackbarHostState() }
     val playerState by viewModel.playerState.collectAsStateWithLifecycle()
     val miniHidden by viewModel.miniPlayerHidden.collectAsStateWithLifecycle()
@@ -129,7 +264,7 @@ internal fun MainScaffold(viewModel: AppViewModel, openPlayerRequest: Long, open
     val expansion = remember { Animatable(0f).apply { updateBounds(0f, 1f) } }
     val expanded by remember { derivedStateOf { expansion.value > 0f } }
     val fullyExpanded by remember { derivedStateOf { expansion.value >= 1f } }
-    // snapshotFlow : lire `expansion.value` ici en composition recomposerait MainScaffold
+    // snapshotFlow : lire `expansion.value` ici en composition recomposerait la coquille
     // à chaque image pendant le geste.
     val hasSong = playerState.currentSong != null
     LaunchedEffect(miniHidden, hasSong) {
@@ -238,38 +373,27 @@ internal fun MainScaffold(viewModel: AppViewModel, openPlayerRequest: Long, open
     CompositionLocalProvider(LocalSynxioHaptics provides haptics) {
     SharedTransitionLayout(Modifier.fillMaxSize()) {
     CompositionLocalProvider(LocalSharedTransitionScope provides this) {
-    Box(Modifier.fillMaxSize()) {
-        // Le rail est le voisin de gauche du Scaffold, pas son contenu : le mini-lecteur et
-        // les messages restent ainsi dans la colonne de contenu, jamais sous le rail.
-        Row(Modifier.fillMaxSize()) {
-        if (navOnRail && showNav) {
-            val railEntry by navController.currentBackStackEntryAsState()
-            SynxioNavRail(
-                currentRoute = railEntry?.destination?.route,
-                onSelect = { navController.navigateToTopLevel(it.route) },
-            )
-        }
-        Scaffold(
-            modifier = Modifier.weight(1f),
-            containerColor = Color.Transparent,
+        AppShell(
+            selected = selectedTab,
+            onSelect = { navController.navigateToTopLevel(it.route) },
+            showNav = showNav,
             snackbarHost = { SnackbarHost(snackbarHost) { SynxioSnackbar(it) } },
-            bottomBar = {
-                Column {
-                    // Seules les récupérations demandées à la main s'affichent ici : la passe
-                    // automatique de la bibliothèque reste discrète, visible dans les réglages.
-                    AnimatedVisibility(
-                        visible = metadataProgress.manual && !fullyExpanded,
-                        enter = slideInVertically(Motion.enter()) { it / 2 } + fadeIn(Motion.enter()),
-                        exit = slideOutVertically(Motion.exit()) { it / 2 } + fadeOut(Motion.exit()),
-                    ) {
-                        fr.synxio.player.ui.components.MetadataProgressPill(metadataProgress)
-                    }
-                    AnimatedVisibility(
-                        visible = playerState.currentSong != null && !fullyExpanded && !miniHidden,
-                        enter = slideInVertically(Motion.enter()) { it / 2 } + fadeIn(Motion.enter()),
-                        exit = slideOutVertically(Motion.exit()) { it / 2 } + fadeOut(Motion.exit()),
-                    ) {
-                        CompositionLocalProvider(LocalPlayerAnimatedScope provides this) {
+            bottomAccessory = {
+                // Seules les récupérations demandées à la main s'affichent ici : la passe
+                // automatique de la bibliothèque reste discrète, visible dans les réglages.
+                AnimatedVisibility(
+                    visible = metadataProgress.manual && !fullyExpanded,
+                    enter = slideInVertically(Motion.enter()) { it / 2 } + fadeIn(Motion.enter()),
+                    exit = slideOutVertically(Motion.exit()) { it / 2 } + fadeOut(Motion.exit()),
+                ) {
+                    MetadataProgressPill(metadataProgress)
+                }
+                AnimatedVisibility(
+                    visible = playerState.currentSong != null && !fullyExpanded && !miniHidden,
+                    enter = slideInVertically(Motion.enter()) { it / 2 } + fadeIn(Motion.enter()),
+                    exit = slideOutVertically(Motion.exit()) { it / 2 } + fadeOut(Motion.exit()),
+                ) {
+                    CompositionLocalProvider(LocalPlayerAnimatedScope provides this) {
                         MiniPlayer(
                             state = playerState,
                             position = viewModel.position,
@@ -301,345 +425,37 @@ internal fun MainScaffold(viewModel: AppViewModel, openPlayerRequest: Long, open
                             onPrevious = viewModel::previous,
                             onDismiss = viewModel::dismissMiniPlayer,
                         )
-                        }
-                    }
-
-                    if (showNav && !navOnRail) {
-                        // `NavigationBar` absorbe déjà l'encoche de navigation système.
-                        BottomBar(navController)
-                    } else {
-                        // Sans elle (écran plein, ou navigation sur le rail), plus rien
-                        // n'absorbe cette encoche : le mini-lecteur
-                        // descendait sous la barre système, qui interceptait la moitié
-                        // basse de ses boutons. Ils paraissaient affichés mais ne
-                        // répondaient qu'au tiers supérieur.
-                        Spacer(
-                            Modifier
-                                .fillMaxWidth()
-                                .navigationBarsPadding()
-                        )
                     }
                 }
+            },
+            overlay = {
+                PlayerHost(
+                    visible = expanded,
+                    viewModel = viewModel,
+                    navController = navController,
+                    sheet = sheet,
+                    expansion = expansion,
+                    scope = scope,
+                    haptics = haptics,
+                    reduceMotion = reduceMotion,
+                    onClose = { closePlayer() },
+                )
             },
         ) { padding ->
             AppNavHost(
                 navController = navController,
                 viewModel = viewModel,
                 onOpenPlayer = { openPlayer() },
-                // Marge haute réservée aux onglets : leurs en-têtes éditoriaux n'ont pas de
-                // barre Material. Les écrans secondaires ont une TopAppBar qui absorbe déjà
-                // la barre d'état ; ajouter la marge du Scaffold la doublait.
+                // Marge haute réservée aux destinations : leurs en-têtes n'ont pas de barre
+                // Material. Les écrans plein écran ont une TopAppBar qui absorbe déjà la barre
+                // d'état ; ajouter la marge du Scaffold la doublait.
                 modifier = Modifier.padding(
                     top = if (showNav) padding.calculateTopPadding() else 0.dp,
                     bottom = padding.calculateBottomPadding(),
                 ),
             )
         }
-        }
-
-        // Le lecteur suit [expansion] : il monte depuis le mini-lecteur et redescend vers
-        // lui sous le doigt, et la pochette du mini-lecteur grandit jusqu'à sa place
-        // (élément partagé, d'où le conteneur AnimatedVisibility sans transition propre).
-        // Animations réduites : simple fondu, sans déplacement.
-        AnimatedVisibility(
-            visible = expanded,
-            enter = EnterTransition.None,
-            exit = ExitTransition.None,
-        ) {
-            CompositionLocalProvider(LocalPlayerAnimatedScope provides this) {
-            NowPlayingScreen(
-                viewModel = viewModel,
-                onCollapse = { closePlayer() },
-                onOpenAlbum = { id ->
-                    closePlayer()
-                    navController.navigate(Routes.album(id))
-                },
-                onOpenArtist = { name ->
-                    closePlayer()
-                    navController.navigate(Routes.artist(name))
-                },
-                onEditTags = { songId ->
-                    closePlayer()
-                    navController.navigate(Routes.tags(songId))
-                },
-                onOpenEqualizer = {
-                    closePlayer()
-                    navController.navigate(Routes.EQUALIZER)
-                },
-                onOpenDriveMode = {
-                    closePlayer()
-                    navController.navigate(Routes.DRIVE_MODE)
-                },
-                onOpenPartyMode = {
-                    closePlayer()
-                    navController.navigate(Routes.PARTY_MODE)
-                },
-                onTrim = { song ->
-                    closePlayer()
-                    navController.navigate(Routes.trim(song.id))
-                },
-                // Le geste est posé avant la couche graphique : ses coordonnées restent
-                // celles de l'écran, pas celles du lecteur qui descend sous le doigt.
-                modifier = Modifier
-                    .playerDismissGesture(sheet, expansion, scope, haptics, reduceMotion)
-                    .graphicsLayer {
-                        val e = expansion.value.coerceIn(0f, 1f)
-                        translationY = if (reduceMotion) 0f else (1f - e) * size.height
-                        alpha = if (reduceMotion) e else 1f
-                    },
-            )
-            }
-        }
     }
     }
-    }
-    }
-}
-
-/**
- * Balayage vers le bas qui referme le lecteur en suivant le doigt.
- *
- * Le geste ne part que du haut de l'écran ([PlayerSheetState.canStartDrag]) ; une liste
- * défilable (paroles, file) consomme entièrement le geste vertical : le lecteur ne se
- * ferme pas depuis ces zones. Un `tick` haptique signale
- * le franchissement du seuil de fermeture, une fois par geste. Animations réduites : rien
- * ne suit le doigt, la décision tombe au relâcher. Sans hauteur d'écran mesurée
- * ([sheet] nul), le geste est inactif.
- */
-private fun Modifier.playerDismissGesture(
-    sheet: PlayerSheetState?,
-    expansion: Animatable<Float, AnimationVector1D>,
-    scope: CoroutineScope,
-    haptics: SynxioHaptics,
-    reduceMotion: Boolean,
-): Modifier = if (sheet == null) this else pointerInput(sheet, reduceMotion, haptics) {
-    val spec: AnimationSpec<Float> = if (reduceMotion) Motion.standard(Motion.SHORT) else Motion.spatial()
-    val tracker = VelocityTracker()
-    var allowed = false
-    var start = 1f
-    var total = 0f
-    var ticked = false
-    // Le lecteur peut être saisi en pleine animation : la règle de décision et le retour
-    // en cas d'annulation partent de l'ancre la plus proche du départ, pas de la valeur
-    // intermédiaire (saisi en se fermant, il ne doit pas se rouvrir sur un infime glissé).
-    fun origin(from: Float): Float = if (from > 0.5f) 1f else 0f
-    detectVerticalDragGestures(
-        onDragStart = { offset ->
-            allowed = sheet.canStartDrag(offset.y / size.height)
-            start = expansion.value
-            total = 0f
-            ticked = false
-            tracker.resetTracking()
-        },
-        onDragEnd = {
-            if (!allowed) return@detectVerticalDragGestures
-            val velocity = tracker.calculateVelocity().y
-            val target = if (reduceMotion) {
-                if (total > size.height * PlayerSheetState.OPEN_THRESHOLD || velocity >= PlayerSheetState.FLING_VELOCITY) 0f else 1f
-            } else {
-                sheet.settle(origin(start), expansion.value, velocity)
-            }
-            scope.launch { expansion.animateTo(target, spec) }
-        },
-        onDragCancel = {
-            if (allowed) scope.launch { expansion.animateTo(origin(start), spec) }
-        },
-    ) { change, dragAmount ->
-        if (!allowed) return@detectVerticalDragGestures
-        change.consume()
-        total += dragAmount
-        tracker.addPosition(change.uptimeMillis, change.position)
-        if (!reduceMotion) {
-            val next = sheet.dragTo(start, total)
-            if (!ticked && next <= 1f - PlayerSheetState.OPEN_THRESHOLD) {
-                ticked = true
-                haptics.tick()
-            }
-            scope.launch { expansion.snapTo(next) }
-        }
-    }
-}
-
-/**
- * Les écrans plein écran, qui ont leur propre barre de titre et un bouton retour.
- *
- * Décidé ici plutôt que dans [BottomBar] : le conteneur doit connaître la réponse pour
- * compenser l'encoche de navigation quand la barre est masquée.
- */
-@Composable
-private fun shouldShowNav(navController: NavHostController): Boolean {
-    val backStackEntry by navController.currentBackStackEntryAsState()
-    val route = backStackEntry?.destination?.route ?: return true
-
-    val fullScreen = route.startsWith("album/") ||
-            route.startsWith("artist/") ||
-            route.startsWith("genre/") ||
-            route.startsWith("folder/") ||
-            route.startsWith("playlist/") ||
-            route.startsWith("smart/") ||
-            route.startsWith("rule/") ||
-            route.startsWith("rule_editor/") ||
-            route.startsWith("tags/") ||
-            route.startsWith("trim/") ||
-            route == Routes.EQUALIZER ||
-            route == Routes.REPAIR ||
-            route == Routes.DOWNLOAD ||
-            route == Routes.STATS ||
-            route == Routes.HISTORY ||
-            route == Routes.BACKUP ||
-            route == Routes.ABOUT ||
-            route == Routes.ADVANCED_SEARCH ||
-            route == Routes.DUPLICATES ||
-            route == Routes.RECENTS ||
-            route == Routes.DRIVE_MODE ||
-            route == Routes.RUN_MODE ||
-            route == Routes.NATURAL ||
-            route == Routes.PARTY_MODE
-
-    return !fullScreen
-}
-
-/**
- * Barre de navigation flottante en verre.
- *
- * Une pilule translucide posée au-dessus de l'aurore, au lieu de la barre opaque pleine
- * largeur de Material. L'onglet actif porte une capsule à la signature Lumen qui
- * **glisse** d'un onglet à l'autre (ressort spatial) au lieu de clignoter : on voit d'où
- * l'on vient et où l'on va.
- */
-@Composable
-private fun BottomBar(navController: NavHostController) {
-    val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route
-    val selectedIndex = TopLevel.entries.indexOfFirst { it.route == currentRoute }
-    val reduceMotion = LocalReduceMotion.current
-    val haptics = LocalSynxioHaptics.current
-    val colors = SynxioTheme.colors
-
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(start = Space.md, end = Space.md, top = Space.xs, bottom = Space.sm)
-    ) {
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(68.dp)
-                .glowShadow(SynxioShape.pill, colors.brandEnd.copy(alpha = 0.5f), elevation = 18.dp)
-                .clip(SynxioShape.pill)
-                .glass(SynxioShape.pill, strength = 1f)
-                .padding(horizontal = Space.xs),
-        ) {
-            val itemWidth = maxWidth / TopLevel.entries.size
-            val indicatorWidth = 56.dp
-            val target = itemWidth * selectedIndex.coerceAtLeast(0) + (itemWidth - indicatorWidth) / 2
-            val offset by animateDpAsState(
-                targetValue = target,
-                animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.72f, stiffness = 420f),
-                label = "navIndicatorOffset",
-            )
-            val indicatorAlpha by animateFloatAsState(
-                if (selectedIndex >= 0) 1f else 0f,
-                Motion.standardOrSnap(reduceMotion, Motion.SHORT),
-                label = "navIndicatorAlpha",
-            )
-            // Capsule commune, dessinée sous les icônes : elle voyage, les icônes restent.
-            Box(
-                Modifier
-                    .offset(x = offset, y = 9.dp)
-                    .size(width = indicatorWidth, height = 32.dp)
-                    .graphicsLayer { alpha = indicatorAlpha }
-                    .clip(SynxioShape.pill)
-                    .background(colors.brandBrushHorizontal)
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .selectableGroup(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TopLevel.entries.forEach { destination ->
-                    NavItem(
-                        destination = destination,
-                        selected = currentRoute == destination.route,
-                        onClick = {
-                            if (currentRoute != destination.route) haptics.tap()
-                            navController.navigateToTopLevel(destination.route)
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * Une destination, commune à la barre basse et au rail des grands écrans (`SynxioNavRail`) :
- * l'appelant fixe la taille. [showLabel] faux : icône seule, le nom reste lu par TalkBack.
- */
-@Composable
-internal fun NavItem(
-    destination: TopLevel,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    showLabel: Boolean = true,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val colors = SynxioTheme.colors
-    val reduceMotion = LocalReduceMotion.current
-    val iconTint by animateColorAsState(
-        if (selected) colors.onBrand else scheme.onSurfaceVariant,
-        Motion.standardOrSnap(reduceMotion, Motion.SHORT),
-        label = "navIconTint",
-    )
-    val labelTint by animateColorAsState(
-        if (selected) scheme.onSurface else scheme.onSurfaceVariant,
-        Motion.standardOrSnap(reduceMotion, Motion.SHORT),
-        label = "navLabelTint",
-    )
-    val iconScale by animateFloatAsState(
-        if (selected && !reduceMotion) 1.08f else 1f,
-        Motion.spatialBouncy(),
-        label = "navIcon",
-    )
-    Column(
-        modifier = modifier
-            .clip(SynxioShape.pill)
-            .selectable(selected = selected, role = Role.Tab, onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Box(Modifier.size(width = 56.dp, height = 32.dp), contentAlignment = Alignment.Center) {
-            Icon(
-                destination.icon,
-                contentDescription = if (showLabel) null else stringResource(destination.labelRes),
-                tint = iconTint,
-                modifier = Modifier
-                    .size(22.dp)
-                    .graphicsLayer {
-                        scaleX = iconScale
-                        scaleY = iconScale
-                    },
-            )
-        }
-        if (showLabel) Spacer(Modifier.height(3.dp))
-        if (showLabel) Text(
-            text = stringResource(destination.labelRes),
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            color = labelTint,
-            // Espacement nul : sur un écran de 360 dp, une colonne fait ~65 dp et
-            // « Recherche » débordait avec l'espacement par défaut des libellés.
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                letterSpacing = 0.sp,
-            ),
-        )
     }
 }

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -24,7 +23,7 @@ import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
 import fr.synxio.player.ui.layout.LocalSynxioLayout
 import fr.synxio.player.ui.layout.WindowLayoutPolicy
-import fr.synxio.player.ui.nav.MainScaffold
+import fr.synxio.player.ui.nav.MainShell
 import fr.synxio.player.ui.screens.PermissionScreen
 import fr.synxio.player.ui.theme.AmbientBackdrop
 import fr.synxio.player.ui.theme.LocalScenePulse
@@ -68,7 +67,7 @@ fun SynxioRoot(viewModel: AppViewModel, openPlayerRequest: Long, openDriveModeRe
     val sceneReactive by remember(viewModel) {
         viewModel.settings.map { it.sceneReactive }.distinctUntilChanged()
     }.collectAsStateWithLifecycle(initialValue = true)
-    // Lecteur ouvert ou mini-lecteur visible : alimenté par MainScaffold.
+    // Lecteur ouvert ou mini-lecteur visible : alimenté par MainShell.
     var surfaceVisible by remember { mutableStateOf(false) }
     val scenePulse = rememberScenePulse(
         pulse = viewModel.pulse,
@@ -98,7 +97,7 @@ fun SynxioRoot(viewModel: AppViewModel, openPlayerRequest: Long, openDriveModeRe
             LocalSynxioLayout provides synxioLayout,
         ) {
         if (permission.status.isGranted) {
-            MainScaffold(viewModel, openPlayerRequest, openDriveModeRequest, openRunRequest, onSurfaceVisible = { surfaceVisible = it })
+            MainShell(viewModel, openPlayerRequest, openDriveModeRequest, openRunRequest, onSurfaceVisible = { surfaceVisible = it })
         } else {
             PermissionScreen(
                 // Après « Ne plus demander », la demande système ne s'affiche plus : le

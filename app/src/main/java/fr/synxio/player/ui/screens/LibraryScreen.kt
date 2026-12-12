@@ -53,6 +53,7 @@ import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Category
@@ -196,6 +197,7 @@ fun LibraryScreen(
     onCreateRulePlaylist: () -> Unit,
     onEditRulePlaylist: (Long) -> Unit,
     onOpenAudiobooks: () -> Unit = {},
+    onOpenRadios: () -> Unit = {},
     onOpenRun: () -> Unit = {},
     onDescribePlaylist: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -235,6 +237,11 @@ fun LibraryScreen(
             actions = {
                 IconButton(onClick = onOpenAudiobooks, modifier = Modifier.size(Space.touchTarget)) {
                     Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = stringResource(R.string.library_audiobooks))
+                }
+                // Lien temporaire : les Radios ont quitté la barre (7.0) et deviendront une puce
+                // de la Bibliothèque refaite (étape 4).
+                IconButton(onClick = onOpenRadios, modifier = Modifier.size(Space.touchTarget)) {
+                    Icon(Icons.Rounded.Radio, contentDescription = stringResource(R.string.nav_radios))
                 }
             },
         )
