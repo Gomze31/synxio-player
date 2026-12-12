@@ -1,0 +1,116 @@
+package fr.synxio.player.ui.screens.home
+
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorManager
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.synxio.player.R
+import fr.synxio.player.data.model.DailyMixKind
+import fr.synxio.player.data.model.bookToResume
+import fr.synxio.player.data.model.inBookOrder
+import fr.synxio.player.ui.viewmodel.AppViewModel
+import java.util.Calendar
+
+/** Nombre de titres montrés dans « Écoutés récemment ». */
+private const val RECENT_ROWS = 8
+
+/** Point d'entrée de l'Accueil : collecte le ViewModel existant et branche la navigation. */
+@Composable
+fun HomeRoute(
+    viewModel: AppViewModel,
+    onOpenPlayer: () -> Unit,
+    onSeeRecents: () -> Unit,
+    onOpenBook: (String) -> Unit,
+    onOpenStats: () -> Unit,
+    onOpenRun: () -> Unit,
+    onDescribePlaylist: () -> Unit,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val library by viewModel.library.collectAsStateWithLifecycle()
+    val bookProgress by viewModel.bookProgress.collectAsStateWithLifecycle()
+    val recentlyAdded by viewModel.recentlyAdded.collectAsStateWithLifecycle()
+    val recentlyPlayed by viewModel.recentlyPlayed.collectAsStateWithLifecycle()
+    val dailyMixes by viewModel.dailyMixes.collectAsStateWithLifecycle()
+    val insights by viewModel.insights.collectAsStateWithLifecycle()
+    val runDone by viewModel.runDone.collectAsStateWithLifecycle()
+    // Identifiant et état lecture/pause seulement : playerState change 4×/s avec la position.
+    val currentSongId by viewModel.currentSongId.collectAsStateWithLifecycle()
+    val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
+
+    val context = LocalContext.current
+    val hasStepDetector = remember(context) {
+        (context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager)
+            ?.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR) != null
+    }
+    val greetingRes = remember { greetingFor(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) }
+
+    val state = remember(
+        library, bookProgress, recentlyAdded, recentlyPlayed, dailyMixes, insights, runDone,
+        currentSongId, isPlaying, hasStepDetector, greetingRes,
+    ) {
+        // Le titre en cours est cherché par identifiant : lire playerState recomposerait l'écran.
+        val current = currentSongId?.let { id -> library.songs.firstOrNull { it.id == id } }
+        val resume = current ?: recentlyPlayed.firstOrNull()
+        val book = bookProgress.bookToResume()?.let { (path, progress) ->
+            val chapters = library.audiobooks.filter { it.folderPath == path }.inBookOrder()
+            if (chapters.isEmpty()) null else HomeBook(
+                path = path,
+                name = path.substringAfterLast('/', path),
+                progress = progress,
+                chapters = chapters,
+                isPlaying = isPlaying && chapters.any { it.id == currentSongId },
+            )
+        }
+        HomeState(
+            isLoading = library.isLoading && library.songs.isEmpty(),
+            isEmpty = library.isEmpty,
+            greetingRes = greetingRes,
+            resume = resume,
+            currentSongId = currentSongId,
+            isPlaying = isPlaying,
+            book = book,
+            flow = dailyMixes.firstOrNull { it.kind == DailyMixKind.FLOW },
+            showRun = showRunCard(hasStepDetector, runDone),
+            mixes = dailyMixes.filter { it.kind != DailyMixKind.FLOW },
+            recentlyAdded = recentlyAdded,
+            // Le titre à reprendre a déjà sa carte : il ne reparaît pas dans la liste.
+            recentlyPlayed = recentlyPlayed.filter { it.id != resume?.id }.take(RECENT_ROWS),
+            insights = insights,
+        )
+    }
+
+    val actions = remember(viewModel) {
+        HomeActions(
+            onRescan = { viewModel.rescan() },
+            onPlay = { song, queue -> viewModel.playSong(song, queue) },
+            onTogglePlayPause = { viewModel.togglePlayPause() },
+            onOpenPlayer = onOpenPlayer,
+            onResumeBook = { book ->
+                if (book.chapters.any { it.id == viewModel.currentSongId.value }) viewModel.togglePlayPause()
+                else viewModel.resumeBook(book.chapters)
+            },
+            onOpenBook = onOpenBook,
+            onPlayMix = { viewModel.play(it.songs) },
+            onSeeRecents = onSeeRecents,
+            onOpenStats = onOpenStats,
+            onOpenSettings = onOpenSettings,
+            onOpenRun = onOpenRun,
+            onDescribePlaylist = onDescribePlaylist,
+        )
+    }
+    HomeScreen(state, actions, modifier)
+}
+
+/** Salutation selon l'heure du jour. */
+internal fun greetingFor(hour: Int): Int = when (hour) {
+    in 5..11 -> R.string.home_greeting_morning
+    in 12..17 -> R.string.home_greeting_afternoon
+    in 18..22 -> R.string.home_greeting_evening
+    else -> R.string.home_greeting_night
+}

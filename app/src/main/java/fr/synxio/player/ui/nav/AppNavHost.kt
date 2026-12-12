@@ -33,7 +33,7 @@ import fr.synxio.player.ui.screens.BackupScreen
 import fr.synxio.player.ui.screens.DuplicatesScreen
 import fr.synxio.player.ui.screens.EqualizerScreen
 import fr.synxio.player.ui.screens.HistoryScreen
-import fr.synxio.player.ui.screens.HomeScreen
+import fr.synxio.player.ui.screens.home.HomeRoute
 import fr.synxio.player.ui.screens.LibraryScreen
 import fr.synxio.player.ui.screens.NaturalPlaylistScreen
 import fr.synxio.player.ui.screens.PlaylistDetailScreen
@@ -114,18 +114,12 @@ internal fun AppNavHost(
         },
     ) {
         screen(TopLevel.HOME.route) {
-            HomeScreen(
+            HomeRoute(
                 viewModel = viewModel,
-                onOpenAlbum = { navController.go(Routes.album(it)) },
-                onOpenArtist = { navController.go(Routes.artist(it)) },
                 onOpenPlayer = onOpenPlayer,
-                // Comme un appui sur l'onglet : sans ces options, « Tout voir » empilait une
-                // seconde bibliothèque par-dessus celle de la barre de navigation.
-                onSeeAll = { navController.navigateToTopLevel(TopLevel.LIBRARY.route) },
                 onSeeRecents = { navController.go(Routes.RECENTS) },
-                onOpenSmartPlaylist = { navController.go(Routes.smart(it)) },
                 onOpenBook = { navController.go(Routes.folder(it)) },
-                onOpenInsights = { navController.go(Routes.stats(StatsTab.INSIGHTS)) },
+                onOpenStats = { navController.go(Routes.stats(StatsTab.INSIGHTS)) },
                 onOpenRun = { navController.go(Routes.RUN_MODE) },
                 onDescribePlaylist = { navController.go(Routes.NATURAL) },
                 onOpenSettings = { navController.go(Routes.SETTINGS) },

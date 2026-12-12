@@ -1,4 +1,4 @@
-package fr.synxio.player.ui.screens
+package fr.synxio.player.ui.screens.home
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
