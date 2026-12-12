@@ -30,8 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import fr.synxio.player.ui.NavItem
-import fr.synxio.player.ui.TopLevel
+import fr.synxio.player.ui.nav.NavItem
+import fr.synxio.player.ui.nav.TopLevel
 import fr.synxio.player.ui.haptics.LocalSynxioHaptics
 import fr.synxio.player.ui.theme.LocalReduceMotion
 import fr.synxio.player.ui.theme.Motion

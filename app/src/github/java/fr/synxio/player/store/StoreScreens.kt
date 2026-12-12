@@ -14,7 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import fr.synxio.player.ui.Routes
+import fr.synxio.player.ui.nav.Routes
 import fr.synxio.player.ui.components.LocalNavAnimatedScope
 import fr.synxio.player.ui.screens.DownloadScreen
 import fr.synxio.player.ui.screens.StartupUpdateDialogs
