@@ -30,6 +30,8 @@ dépôt, en PowerShell (`& .\gradlew.bat ... --console=plain`).
 - [ ] Vérification locale sans clé (AAB **non signé**, impossible à envoyer) :
   `& .\gradlew.bat bundlePlayRelease "-Psynxio.unsigned=true" --console=plain` (guillemets obligatoires :
   sans eux, PowerShell coupe l'argument au point).
+- [ ] Langues dans un seul paquet : `bundle { language { enableSplit = false } }` doit rester dans
+  `app/build.gradle.kts` (choix FR / EN dans l'appli ; `PlayBundleLanguagesTest` le vérifie).
 - [ ] Vérifier le bundle (bundletool ou Android Studio › Analyze APK) : taille, absence de `youtubedl-android`
   et de son FFmpeg (réservés à la saveur github), permissions = tableau § 1 de `PERMISSIONS.md`.
 - [ ] Récupérer `mapping.txt` du build `playRelease` et le conserver (désobfuscation des rapports Play).

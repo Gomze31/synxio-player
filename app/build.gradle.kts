@@ -138,6 +138,14 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
 
+    bundle {
+        // Langue choisie dans l'appli (AppLocale) : Play n'installerait que les ressources de la
+        // langue du téléphone, l'autre langue resterait introuvable. Toutes les langues dans la base.
+        language {
+            enableSplit = false
+        }
+    }
+
     lint {
         disable.add("UnsafeOptInUsageError")
         error.addAll(listOf("MissingTranslation", "ExtraTranslation", "MissingQuantity"))
