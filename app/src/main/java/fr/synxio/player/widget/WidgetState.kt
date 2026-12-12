@@ -35,13 +35,11 @@ data class WidgetSnapshot(
     val hasNext: Boolean = false,
     /** Fichier de la pochette réduite (coins arrondis) préparée pour le widget. */
     val artPath: String = "",
-    /** Fichier du halo lumineux tiré de la pochette (calque transparent). */
-    val backdropPath: String = "",
-    /** Accent ARGB tiré de la pochette pour la scène sombre, 0 pour la braise Synxio. */
+    /** Accent ARGB tiré de la pochette pour le fond sombre, 0 pour le vermillon Synxio. */
     val accent: Int = 0,
     /** Vrai pour un flux en direct (webradio) : pas de progression à afficher. */
     val live: Boolean = false,
-    /** Accent ARGB pour la scène claire (papier), 0 pour l'accent de l'application. */
+    /** Accent ARGB pour le fond clair, 0 pour le vermillon Synxio. */
     val accentLight: Int = 0,
     /**
      * URI source de la pochette : un widget posé alors qu'aucun n'existait prépare ses
@@ -85,7 +83,6 @@ data class WidgetSnapshot(
         positionMs = 0L,
         capturedAtMs = 0L,
         artPath = "",
-        backdropPath = "",
         accent = 0,
         accentLight = 0,
     )
@@ -104,7 +101,6 @@ data class WidgetSnapshot(
         prefs[Keys.FAVORITE] = favorite
         prefs[Keys.HAS_NEXT] = hasNext
         prefs[Keys.ART] = artPath
-        prefs[Keys.BACKDROP] = backdropPath
         prefs[Keys.ACCENT] = accent
         prefs[Keys.LIVE] = live
         prefs[Keys.ACCENT_LIGHT] = accentLight
@@ -126,7 +122,6 @@ data class WidgetSnapshot(
             favorite = prefs[Keys.FAVORITE] ?: false,
             hasNext = prefs[Keys.HAS_NEXT] ?: false,
             artPath = prefs[Keys.ART].orEmpty(),
-            backdropPath = prefs[Keys.BACKDROP].orEmpty(),
             accent = prefs[Keys.ACCENT] ?: 0,
             live = prefs[Keys.LIVE] ?: false,
             accentLight = prefs[Keys.ACCENT_LIGHT] ?: 0,
@@ -149,7 +144,6 @@ data class WidgetSnapshot(
         val FAVORITE = booleanPreferencesKey("favorite")
         val HAS_NEXT = booleanPreferencesKey("has_next")
         val ART = stringPreferencesKey("art")
-        val BACKDROP = stringPreferencesKey("backdrop")
         val ACCENT = intPreferencesKey("accent")
         val LIVE = booleanPreferencesKey("live")
         val ACCENT_LIGHT = intPreferencesKey("accent_light")
@@ -162,7 +156,7 @@ data class WidgetSnapshot(
 /**
  * Thème d'un widget.
  *
- * [SYSTEM] ne fige aucune couleur : le widget porte ses deux palettes (encre et papier)
+ * [SYSTEM] ne fige aucune couleur : le widget porte ses deux palettes (clair et sombre)
  * et c'est le lanceur qui choisit au moment de l'afficher. Un passage en mode sombre,
  * même la nuit avec l'app fermée, est donc suivi sans republier le widget (Android 12+ ;
  * avant, la couleur est résolue à la publication). Les autres valeurs reprennent le
@@ -200,7 +194,6 @@ internal object WidgetSnapshotStore {
             .putBoolean("favorite", s.favorite)
             .putBoolean("has_next", s.hasNext)
             .putString("art", s.artPath)
-            .putString("backdrop", s.backdropPath)
             .putInt("accent", s.accent)
             .putBoolean("live", s.live)
             .putInt("accent_light", s.accentLight)
@@ -224,7 +217,6 @@ internal object WidgetSnapshotStore {
             favorite = p.getBoolean("favorite", false),
             hasNext = p.getBoolean("has_next", false),
             artPath = p.getString("art", "").orEmpty(),
-            backdropPath = p.getString("backdrop", "").orEmpty(),
             accent = p.getInt("accent", 0),
             live = p.getBoolean("live", false),
             accentLight = p.getInt("accent_light", 0),

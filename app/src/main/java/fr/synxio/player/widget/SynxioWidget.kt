@@ -29,9 +29,10 @@ import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import fr.synxio.player.R
+import fr.synxio.player.ui.theme.calm.Space
 
 /**
- * Widget compact : pochette, titre, artiste et commandes de base, sur une scène Lumen.
+ * Widget compact : pochette, titre, artiste et commandes de base, au style Calme.
  *
  * Il ne se connecte pas à la session — un `MediaController` ne survit pas à un widget —
  * mais affiche l'état que le service lui publie (voir [WidgetUpdater]) et pilote la
@@ -48,7 +49,7 @@ class SynxioWidget : GlanceAppWidget() {
             val prefs = currentState<Preferences>()
             val snapshot = resolveSnapshot(prefs, fallback)
             val palette = WidgetPalette.of(snapshot, resolveTheme(prefs, fallback))
-            WidgetSurface(snapshot, palette, GlanceModifier.clickable(openPlayerAction())) {
+            WidgetSurface(palette, GlanceModifier.clickable(openPlayerAction())) {
                 val size = LocalSize.current
                 when {
                     snapshot.isEmpty -> EmptyContent(palette)
@@ -68,21 +69,21 @@ class SynxioWidget : GlanceAppWidget() {
         // Sur deux rangées basses (≈ 110 dp), la barre cède sa place et la marge se resserre.
         val cramped = size.height < CRAMPED_HEIGHT
         val roomy = size.height >= ROOMY_HEIGHT
-        val pad = if (cramped) 12.dp else 16.dp
+        val pad = if (cramped) WidgetMetrics.paddingTight else WidgetMetrics.padding
         val artSide = if (size.width >= ARTWORK_MIN_WIDTH) {
             minOf(size.height - pad * 2, size.width * 0.38f, 140.dp).coerceAtLeast(56.dp)
         } else 0.dp
-        val columnWidth = size.width - pad * 2 - if (artSide > 0.dp) artSide + 14.dp else 0.dp
-        // 48 dp de cible tactile dès que la hauteur le permet.
-        val playSize = if (roomy) 52.dp else 44.dp
-        val buttonSize = if (roomy) 48.dp else 40.dp
+        val columnWidth = size.width - pad * 2 - if (artSide > 0.dp) artSide + WidgetMetrics.gap else 0.dp
+        // Cibles tactiles de 48 dp au minimum, même sur deux rangées basses.
+        val playSize = if (roomy) WidgetMetrics.playButtonRoomy else WidgetMetrics.playButton
+        val buttonSize = WidgetMetrics.touchTarget
         Row(
             modifier = GlanceModifier.fillMaxSize().padding(pad),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (artSide > 0.dp) {
                 WidgetArtwork(s, palette, artSide)
-                Spacer(GlanceModifier.width(14.dp))
+                Spacer(GlanceModifier.width(WidgetMetrics.gap))
             }
             Column(
                 modifier = GlanceModifier.defaultWeight().fillMaxHeight(),
@@ -103,8 +104,8 @@ class SynxioWidget : GlanceAppWidget() {
                     if (columnWidth >= FAVORITE_MIN_COLUMN) {
                         Slot {
                             WidgetIconButton(
-                                iconRes = if (s.favorite) R.drawable.ic_widget_favorite else R.drawable.ic_widget_favorite_border,
-                                description = widgetString(if (s.favorite) R.string.widgets_action_favorite_remove else R.string.widgets_action_favorite_add),
+                                iconRes = WidgetLabels.favoriteIcon(s.favorite),
+                                description = widgetString(WidgetLabels.favorite(s.favorite)),
                                 action = commandAction(PlayerCommandAction.FAVORITE),
                                 tint = if (s.favorite) palette.accent else palette.textVariant,
                                 size = buttonSize,
@@ -131,7 +132,7 @@ class SynxioWidget : GlanceAppWidget() {
     private fun SlimContent(s: WidgetSnapshot, palette: WidgetPalette) {
         val size = LocalSize.current
         Row(
-            modifier = GlanceModifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 6.dp),
+            modifier = GlanceModifier.fillMaxSize().padding(horizontal = WidgetMetrics.paddingTight, vertical = Space.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (size.width >= 200.dp) {
@@ -143,9 +144,9 @@ class SynxioWidget : GlanceAppWidget() {
                 WidgetSubtitle(s.artist, palette, 12.sp)
             }
             Spacer(GlanceModifier.width(4.dp))
-            PlayPauseButton(s.isPlaying, palette, 42.dp)
+            PlayPauseButton(s.isPlaying, palette, WidgetMetrics.playButton)
             WidgetIconButton(R.drawable.ic_widget_next, widgetString(R.string.widgets_action_next),
-                mediaKeyAction(KeyEvent.KEYCODE_MEDIA_NEXT), palette.text, size = 44.dp, iconSize = 24.dp)
+                mediaKeyAction(KeyEvent.KEYCODE_MEDIA_NEXT), palette.text, size = WidgetMetrics.touchTarget, iconSize = 24.dp)
         }
     }
 
@@ -153,7 +154,7 @@ class SynxioWidget : GlanceAppWidget() {
     private fun EmptyContent(palette: WidgetPalette) {
         val context = LocalContext.current
         Row(
-            modifier = GlanceModifier.fillMaxSize().padding(16.dp),
+            modifier = GlanceModifier.fillMaxSize().padding(WidgetMetrics.padding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = GlanceModifier.defaultWeight()) {
@@ -163,7 +164,7 @@ class SynxioWidget : GlanceAppWidget() {
                 WidgetSubtitle(context.getString(R.string.widget_empty_subtitle), palette)
             }
             Spacer(GlanceModifier.width(8.dp))
-            PlayPauseButton(false, palette, 52.dp)
+            PlayPauseButton(false, palette, WidgetMetrics.playButtonRoomy)
         }
     }
 

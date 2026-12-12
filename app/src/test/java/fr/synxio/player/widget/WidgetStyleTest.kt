@@ -1,0 +1,140 @@
+package fr.synxio.player.widget
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.media3.common.Player
+import fr.synxio.player.R
+import fr.synxio.player.ui.theme.calm.AccentResolver
+import fr.synxio.player.ui.theme.calm.CalmPalettes
+import fr.synxio.player.ui.theme.calm.Space
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** Mappage pur état -> couleurs / libellés / cotes des widgets (Glance n'a pas de rendu JVM). */
+class WidgetStyleTest {
+
+    private val schemes = listOf(
+        "clair" to WidgetColors.day(0),
+        "sombre" to WidgetColors.night(0, black = false),
+        "noir" to WidgetColors.night(0, black = true),
+    )
+
+    @Test
+    fun `les fonds et encres reprennent les jetons Calme`() {
+        assertEquals(CalmPalettes.Light.background, WidgetColors.day(0).background)
+        assertEquals(CalmPalettes.Light.ink, WidgetColors.day(0).ink)
+        assertEquals(CalmPalettes.Dark.background, WidgetColors.night(0, black = false).background)
+        assertEquals(CalmPalettes.Dark.inkMuted, WidgetColors.night(0, black = false).inkMuted)
+    }
+
+    @Test
+    fun `la variante noire est un noir pur`() {
+        assertEquals(Color.Black, WidgetColors.night(0, black = true).background)
+        assertNotEquals(Color.Black, WidgetColors.night(0, black = false).background)
+    }
+
+    @Test
+    fun `sans accent de pochette le vermillon Synxio est utilise`() {
+        assertEquals(CalmPalettes.Light.accent, WidgetColors.day(0).accent)
+        assertEquals(CalmPalettes.Dark.accent, WidgetColors.night(0, black = false).accent)
+    }
+
+    @Test
+    fun `l accent de pochette est conserve`() {
+        val teal = Color(0xFF0F766E)
+        assertEquals(teal, WidgetColors.day(teal.toArgb()).accent)
+        assertEquals(teal, WidgetColors.night(teal.toArgb(), black = true).accent)
+    }
+
+    @Test
+    fun `texte et icones respectent le contraste AA sur chaque fond`() {
+        for ((name, s) in schemes) {
+            assertTrue("encre $name", AccentResolver.contrast(s.ink, s.background) >= 4.5)
+            assertTrue("encre atténuée $name", AccentResolver.contrast(s.inkMuted, s.background) >= 4.5)
+            assertTrue("accent $name", AccentResolver.contrast(s.accent, s.background) >= 3.0)
+            assertTrue("sur l'accent $name", AccentResolver.contrast(s.onAccent, s.accent) >= 4.5)
+        }
+    }
+
+    @Test
+    fun `la piste et la pochette vide se distinguent du fond`() {
+        for ((name, s) in schemes) {
+            assertNotEquals("piste $name", s.background, s.track)
+            assertNotEquals("pochette vide $name", s.background, s.placeholder)
+        }
+    }
+
+    @Test
+    fun `la pastille d une commande active est translucide`() {
+        for ((_, s) in schemes) assertTrue(s.activeFill.alpha in 0.05f..0.3f)
+    }
+
+    @Test
+    fun `l icone sur le bouton lecture se lit meme sur un accent clair`() {
+        val yellow = Color(0xFFFFD54F)
+        val s = WidgetColors.night(yellow.toArgb(), black = false)
+        assertTrue(AccentResolver.contrast(s.onAccent, yellow) >= 4.5)
+    }
+
+    @Test
+    fun `le libelle du bouton lecture dit l action a venir`() {
+        assertEquals(R.string.widgets_action_pause, WidgetLabels.playPause(isPlaying = true))
+        assertEquals(R.string.widgets_action_play, WidgetLabels.playPause(isPlaying = false))
+    }
+
+    @Test
+    fun `le surtitre suit l etat de lecture`() {
+        assertEquals(R.string.widget_eyebrow_live, WidgetLabels.eyebrow(WidgetSnapshot(mediaId = "1", live = true, isPlaying = true)))
+        assertEquals(R.string.widget_eyebrow_playing, WidgetLabels.eyebrow(WidgetSnapshot(mediaId = "1", isPlaying = true)))
+        assertEquals(R.string.widget_eyebrow_paused, WidgetLabels.eyebrow(WidgetSnapshot(mediaId = "1")))
+    }
+
+    @Test
+    fun `les libelles des commandes disent leur etat`() {
+        assertEquals(R.string.widgets_action_favorite_remove, WidgetLabels.favorite(true))
+        assertEquals(R.string.widgets_action_favorite_add, WidgetLabels.favorite(false))
+        assertEquals(R.string.widgets_shuffle_on, WidgetLabels.shuffle(true))
+        assertEquals(R.string.widgets_shuffle_off, WidgetLabels.shuffle(false))
+        assertEquals(R.string.widgets_repeat_one, WidgetLabels.repeat(Player.REPEAT_MODE_ONE))
+        assertEquals(R.string.widgets_repeat_all, WidgetLabels.repeat(Player.REPEAT_MODE_ALL))
+        assertEquals(R.string.widgets_repeat_off, WidgetLabels.repeat(Player.REPEAT_MODE_OFF))
+    }
+
+    @Test
+    fun `l icone de repetition distingue le mode un titre`() {
+        assertEquals(R.drawable.ic_widget_repeat_one, WidgetLabels.repeatIcon(Player.REPEAT_MODE_ONE))
+        assertEquals(R.drawable.ic_widget_repeat, WidgetLabels.repeatIcon(Player.REPEAT_MODE_ALL))
+    }
+
+    @Test
+    fun `les cibles tactiles font au moins 48 dp et suivent la grille`() {
+        assertTrue(WidgetMetrics.touchTarget >= Space.touchTarget)
+        assertTrue(WidgetMetrics.playButton >= Space.touchTarget)
+        assertEquals(Space.l, WidgetMetrics.padding)
+    }
+
+    @Test
+    fun `les rendus d une ancienne version sont refaits`() {
+        assertTrue(WidgetArtRenderer.isCurrent("/data/widget/art_1f${WidgetArtRenderer.VERSION}.png"))
+        assertTrue(!WidgetArtRenderer.isCurrent("/data/widget/art_1fl1.png"))
+        assertTrue(!WidgetArtRenderer.isCurrent(""))
+    }
+
+    @Test
+    fun `les sources et ressources des widgets n ont plus ni degrade ni halo ni Lumen`() {
+        val files = File("src/main/java/fr/synxio/player/widget").listFiles().orEmpty().toList() +
+            File("src/main/res/drawable").listFiles().orEmpty().filter { it.name.contains("widget") } +
+            File("src/main/res/layout").listFiles().orEmpty().filter { it.name.contains("widget") }
+        assertTrue("Fichiers de widgets introuvables depuis ${File(".").absolutePath}", files.size > 10)
+        val forbidden = Regex("""lumen|halo|glow|<gradient|LinearGradient|RadialGradient|backdrop|braise""", RegexOption.IGNORE_CASE)
+        val offences = files.filter { it.isFile && it.name != "WidgetStyleTest.kt" }.flatMap { f ->
+            f.readLines().mapIndexedNotNull { i, l ->
+                if (forbidden.containsMatchIn(l)) "${f.name}:${i + 1} : ${l.trim()}" else null
+            }
+        }
+        assertTrue("Restes de Lumen :\n" + offences.joinToString("\n"), offences.isEmpty())
+    }
+}

@@ -48,7 +48,7 @@ class SynxioLargeWidget : GlanceAppWidget() {
             val prefs = currentState<Preferences>()
             val snapshot = resolveSnapshot(prefs, fallback)
             val palette = WidgetPalette.of(snapshot, resolveTheme(prefs, fallback))
-            WidgetSurface(snapshot, palette, GlanceModifier.clickable(openPlayerAction())) {
+            WidgetSurface(palette, GlanceModifier.clickable(openPlayerAction())) {
                 Column(
                     modifier = GlanceModifier.fillMaxSize().padding(PADDING),
                     verticalAlignment = Alignment.CenterVertically,
@@ -81,7 +81,7 @@ class SynxioLargeWidget : GlanceAppWidget() {
         Box(modifier = GlanceModifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             WidgetArtwork(s, palette, artSide)
         }
-        Spacer(GlanceModifier.height(14.dp))
+        Spacer(GlanceModifier.height(WidgetMetrics.gap))
         TitleRow(s, palette)
     }
 
@@ -90,7 +90,7 @@ class SynxioLargeWidget : GlanceAppWidget() {
     private fun SideHeader(s: WidgetSnapshot, palette: WidgetPalette, artSide: Dp) {
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             WidgetArtwork(s, palette, artSide)
-            Spacer(GlanceModifier.width(14.dp))
+            Spacer(GlanceModifier.width(WidgetMetrics.gap))
             // Widget au plus bas : la ligne de boutons ne tient pas sous le titre ; le cœur
             // passe à droite, et le lecteur s'ouvre toujours d'un toucher sur la pochette.
             if (artSide < 88.dp) {
@@ -133,11 +133,11 @@ class SynxioLargeWidget : GlanceAppWidget() {
     @Composable
     private fun FavoriteButton(s: WidgetSnapshot, palette: WidgetPalette) {
         WidgetIconButton(
-            iconRes = if (s.favorite) R.drawable.ic_widget_favorite else R.drawable.ic_widget_favorite_border,
-            description = widgetString(if (s.favorite) R.string.widgets_action_favorite_remove else R.string.widgets_action_favorite_add),
+            iconRes = WidgetLabels.favoriteIcon(s.favorite),
+            description = widgetString(WidgetLabels.favorite(s.favorite)),
             action = commandAction(PlayerCommandAction.FAVORITE),
             tint = if (s.favorite) palette.accent else palette.textVariant,
-            size = 44.dp,
+            size = WidgetMetrics.touchTarget,
             iconSize = 22.dp,
         )
     }
@@ -149,7 +149,7 @@ class SynxioLargeWidget : GlanceAppWidget() {
             description = widgetString(R.string.widgets_action_open_player),
             action = openPlayerAction(),
             tint = palette.textVariant,
-            size = 44.dp,
+            size = WidgetMetrics.touchTarget,
             iconSize = 22.dp,
         )
     }
@@ -160,12 +160,12 @@ class SynxioLargeWidget : GlanceAppWidget() {
         // Cinq commandes sur la largeur : elles rétrécissent plutôt que d'être rognées.
         val slot = (LocalSize.current.width - PADDING * 2) / 5
         val playSize = minOf(60.dp, slot)
-        val buttonSize = minOf(48.dp, slot)
+        val buttonSize = minOf(WidgetMetrics.touchTarget, slot)
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Slot {
                 WidgetIconButton(
                     R.drawable.ic_widget_shuffle,
-                    widgetString(if (s.shuffle) R.string.widgets_shuffle_on else R.string.widgets_shuffle_off),
+                    widgetString(WidgetLabels.shuffle(s.shuffle)),
                     commandAction(PlayerCommandAction.SHUFFLE),
                     if (s.shuffle) palette.accent else palette.textVariant,
                     size = buttonSize,
@@ -185,14 +185,8 @@ class SynxioLargeWidget : GlanceAppWidget() {
             }
             Slot {
                 WidgetIconButton(
-                    if (s.repeatMode == Player.REPEAT_MODE_ONE) R.drawable.ic_widget_repeat_one else R.drawable.ic_widget_repeat,
-                    widgetString(
-                        when (s.repeatMode) {
-                            Player.REPEAT_MODE_ONE -> R.string.widgets_repeat_one
-                            Player.REPEAT_MODE_ALL -> R.string.widgets_repeat_all
-                            else -> R.string.widgets_repeat_off
-                        }
-                    ),
+                    WidgetLabels.repeatIcon(s.repeatMode),
+                    widgetString(WidgetLabels.repeat(s.repeatMode)),
                     commandAction(PlayerCommandAction.REPEAT),
                     if (repeatOn) palette.accent else palette.textVariant,
                     size = buttonSize,
@@ -227,7 +221,7 @@ class SynxioLargeWidget : GlanceAppWidget() {
     }
 
     private companion object {
-        val PADDING = 16.dp
+        val PADDING = WidgetMetrics.padding
         /** Titre (≈ 44 dp) + progression (≈ 16 dp) + commandes (≈ 60 dp) + marges. */
         val CONTROLS_BLOCK = 150.dp
         /** Progression et commandes sous une pochette posée à gauche. */

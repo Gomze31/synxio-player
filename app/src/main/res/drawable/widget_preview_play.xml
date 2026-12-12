@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Bouton lecture de l'aperçu : disque d'accent uni, icône contrastée dessus. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="oval">
-            <solid android:color="#FFB59BFF" />
+            <solid android:color="#FFFF7452" />
         </shape>
     </item>
     <item

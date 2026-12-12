@@ -88,17 +88,16 @@ class WidgetUpdater @Inject constructor(
         if (!isCurrentRender(previous)) return null
         return incoming.copy(
             artPath = previous.artPath,
-            backdropPath = previous.backdropPath,
             accent = previous.accent,
             accentLight = previous.accentLight,
         )
     }
 
     private fun prepared(s: WidgetSnapshot): WidgetSnapshot {
-        if (s.isEmpty) return s.copy(artPath = "", backdropPath = "", accent = 0, accentLight = 0)
+        if (s.isEmpty) return s.copy(artPath = "", accent = 0, accentLight = 0)
         val uri = s.artUri.takeIf { it.isNotEmpty() }?.let(Uri::parse)
         val p = renderer.prepare(uri, "${s.mediaId}|${s.artUri}")
-        return s.copy(artPath = p.artPath, backdropPath = p.glowPath, accent = p.accentDark, accentLight = p.accentLight)
+        return s.copy(artPath = p.artPath, accent = p.accentDark, accentLight = p.accentLight)
     }
 
     /**
@@ -122,8 +121,7 @@ class WidgetUpdater @Inject constructor(
 
     /** Fichiers du rendu actuel présents ; ceux d'une ancienne version sont refaits. */
     private fun isCurrentRender(s: WidgetSnapshot): Boolean =
-        s.artPath.endsWith(".png") && s.backdropPath.endsWith(".png") &&
-            File(s.artPath).exists() && File(s.backdropPath).exists()
+        WidgetArtRenderer.isCurrent(s.artPath) && File(s.artPath).exists()
 
     /** Redessine les widgets avec la dernière photo (thème de l'app changé, par exemple). */
     suspend fun refresh() = withContext(Dispatchers.IO) {

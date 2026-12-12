@@ -61,13 +61,13 @@ import java.io.File
 import androidx.glance.color.ColorProvider as dayNight
 
 /*
- * Briques communes aux deux widgets Synxio, version « Lumen ».
+ * Briques communes aux deux widgets Synxio, au style Calme.
  *
- * Un widget passe par RemoteViews : pas de flou en direct, pas de dégradé, pas
- * d'animation, des mises à jour comptées. L'identité Lumen y est donc traduite avec ce
- * que le lanceur sait afficher : une scène unie (encre ou papier) éclairée par un halo
- * pré-rendu de la couleur de la pochette (voir WidgetArtRenderer), et la signature
- * braise → magenta portée par le disque du bouton lecture, un drawable dégradé.
+ * Un widget passe par RemoteViews : pas de flou, pas d'animation, des mises à jour
+ * comptées. L'identité Calme s'y traduit sans effet : un fond uni (jetons clair, sombre ou
+ * noir), l'encre pour le texte, un seul accent pour le bouton lecture, la progression et
+ * les commandes actives. La pochette est la seule image. Les couleurs viennent de
+ * [WidgetColors], testé sur la JVM.
  */
 
 @EntryPoint
@@ -111,71 +111,56 @@ internal fun resolveTheme(prefs: androidx.datastore.preferences.core.Preferences
     prefs[WidgetSnapshot.Keys.THEME]?.let { WidgetTheme.of(it) } ?: fallback.theme
 
 /**
- * Couleurs d'un widget Lumen : encre #0C0A10 la nuit, papier #FAF6F1 le jour.
+ * Couleurs d'un widget Calme, au format Glance.
  *
  * En thème « système », chaque couleur est une paire jour/nuit : c'est le lanceur qui
- * choisit, au moment d'afficher, selon le mode sombre du téléphone. L'accent vient de la
- * pochette quand elle en donne un (deux variantes, chacune contrastée ≥ 4,5:1 sur sa
- * scène), sinon c'est la braise Synxio.
+ * choisit, au moment d'afficher, selon le mode sombre du téléphone. Les valeurs viennent
+ * de [WidgetColors] ; l'accent est celui de la pochette quand elle en donne un, sinon le
+ * vermillon Synxio.
  */
 internal class WidgetPalette(private val theme: WidgetTheme, accentDark: Int, accentLight: Int) {
 
-    private fun pick(day: Color, night: Color): ColorProvider = when (theme) {
-        WidgetTheme.SYSTEM -> dayNight(day = day, night = night)
-        WidgetTheme.LIGHT -> ColorProvider(day)
-        WidgetTheme.DARK, WidgetTheme.AMOLED -> ColorProvider(night)
+    private val day = WidgetColors.day(accentLight)
+    private val night = WidgetColors.night(accentDark, black = theme == WidgetTheme.AMOLED)
+
+    private fun pick(of: (WidgetScheme) -> Color): ColorProvider = when (theme) {
+        WidgetTheme.SYSTEM -> dayNight(day = of(day), night = of(night))
+        WidgetTheme.LIGHT -> ColorProvider(of(day))
+        WidgetTheme.DARK, WidgetTheme.AMOLED -> ColorProvider(of(night))
     }
 
-    private val accentNight = if (accentDark != 0) Color(accentDark) else EMBER
-    private val accentDay = if (accentLight != 0) Color(accentLight) else EMBER_ON_PAPER
-
-    val background = pick(PAPER, if (theme == WidgetTheme.AMOLED) Color.Black else INK)
-    val text = pick(PAPER_TEXT, INK_TEXT)
-    val textVariant = pick(PAPER_TEXT_VARIANT, INK_TEXT_VARIANT)
-    val accent = pick(accentDay, accentNight)
+    val background = pick { it.background }
+    val text = pick { it.ink }
+    val textVariant = pick { it.inkMuted }
+    val accent = pick { it.accent }
     /** Pastille derrière une commande active (aléatoire, répétition). */
-    val activeFill = pick(accentDay.copy(alpha = 0.14f), accentNight.copy(alpha = 0.18f))
-    val track = pick(Color.Black.copy(alpha = 0.10f), Color.White.copy(alpha = 0.16f))
-    /** Surface translucide (pochette absente). */
-    val glass = pick(Color.Black.copy(alpha = 0.05f), Color.White.copy(alpha = 0.08f))
-    /** Icône posée sur le disque braise → magenta : l'encre y contraste à plus de 7:1. */
-    val onBrand = ColorProvider(INK)
+    val activeFill = pick { it.activeFill }
+    val track = pick { it.track }
+    /** Fond d'une pochette absente. */
+    val placeholder = pick { it.placeholder }
+    /** Icône posée sur le disque d'accent. */
+    val onAccent = pick { it.onAccent }
 
     companion object {
         fun of(s: WidgetSnapshot, theme: WidgetTheme) = WidgetPalette(theme, s.accent, s.accentLight)
-
-        private val INK = Color(0xFF0C0A10)
-        private val PAPER = Color(0xFFFAF6F1)
-        /** Blanc chaud et gris tiède : ≥ 4,5:1 sur l'encre même sous le halo. */
-        private val INK_TEXT = Color(0xFFF6F1EC)
-        private val INK_TEXT_VARIANT = Color(0xFFBDB4AF)
-        private val PAPER_TEXT = Color(0xFF1A1418)
-        private val PAPER_TEXT_VARIANT = Color(0xFF4F464A)
-        private val EMBER = Color(0xFFFF8A4C)
-        /** Braise assombrie pour le papier : la braise pure n'y atteint pas 3:1. */
-        private val EMBER_ON_PAPER = Color(0xFFB4461A)
     }
 }
 
 /**
- * Scène du widget : fond uni aux coins du système, halo de la pochette par-dessus.
+ * Fond du widget : aplat uni aux coins du système.
  *
  * Android 12+ : coins `system_app_widget_background_radius` et vue marquée comme fond
  * (`appWidgetBackground`) pour les transitions du lanceur. Avant, `cornerRadius` est sans
- * effet : un fond arrondi en drawable, teinté, le remplace, et le halo (rectangulaire,
- * il déborderait des coins) est omis.
+ * effet : un fond arrondi en drawable, teinté, le remplace.
  */
 @Composable
 internal fun WidgetSurface(
-    snapshot: WidgetSnapshot,
     palette: WidgetPalette,
     modifier: GlanceModifier = GlanceModifier,
     content: @Composable () -> Unit,
 ) {
-    val modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val glow = if (modern) rememberBitmap(snapshot.backdropPath) else null
     val base = modifier.fillMaxSize().appWidgetBackground()
-    val scene = if (modern) {
+    val scene = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         base.background(palette.background).cornerRadius(android.R.dimen.system_app_widget_background_radius)
     } else {
         base.background(
@@ -183,17 +168,7 @@ internal fun WidgetSurface(
             colorFilter = ColorFilter.tint(palette.background),
         )
     }
-    Box(modifier = scene) {
-        if (glow != null) {
-            Image(
-                provider = ImageProvider(glow),
-                contentDescription = null,
-                contentScale = ContentScale.FillBounds,
-                modifier = GlanceModifier.fillMaxSize(),
-            )
-        }
-        content()
-    }
+    Box(modifier = scene, content = { content() })
 }
 
 /** Texte des ressources dans la langue de l'app : le contexte d'un widget garde celle du système. */
@@ -202,7 +177,7 @@ internal fun widgetString(id: Int): String = AppLocale.localized(LocalContext.cu
 
 /**
  * Pochette du morceau (coins déjà arrondis dans l'image, voir WidgetArtRenderer), ou
- * pastille translucide avec une note. Un toucher ouvre le lecteur complet.
+ * aplat neutre avec une note. Un toucher ouvre le lecteur complet.
  */
 @Composable
 internal fun WidgetArtwork(snapshot: WidgetSnapshot, palette: WidgetPalette, size: Dp) {
@@ -217,7 +192,7 @@ internal fun WidgetArtwork(snapshot: WidgetSnapshot, palette: WidgetPalette, siz
         )
     } else {
         Box(
-            modifier = GlanceModifier.size(size).cornerRadius(size * 0.16f).background(palette.glass)
+            modifier = GlanceModifier.size(size).cornerRadius(size * WidgetMetrics.ART_CORNER_FRACTION).background(palette.placeholder)
                 .clickable(open),
             contentAlignment = Alignment.Center,
         ) {
@@ -231,15 +206,15 @@ internal fun WidgetArtwork(snapshot: WidgetSnapshot, palette: WidgetPalette, siz
     }
 }
 
-/** Surtitre Lumen : état de la lecture, petites capitales dans l'accent. */
+/** Surtitre : état de la lecture, petites capitales en encre atténuée (l'accent est réservé à l'action). */
 @Composable
 internal fun WidgetEyebrow(text: String, palette: WidgetPalette) {
     Text(
         text = text.uppercase(),
         maxLines = 1,
         style = TextStyle(
-            color = palette.accent,
-            fontSize = 11.sp,
+            color = palette.textVariant,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             fontFamily = FontFamily("sans-serif-medium"),
         ),
@@ -249,12 +224,7 @@ internal fun WidgetEyebrow(text: String, palette: WidgetPalette) {
 /** Libellé du surtitre selon l'état. */
 @Composable
 internal fun eyebrowFor(s: WidgetSnapshot): String {
-    val context = LocalContext.current
-    return when {
-        s.live -> context.getString(R.string.widget_eyebrow_live)
-        s.isPlaying -> context.getString(R.string.widget_eyebrow_playing)
-        else -> context.getString(R.string.widget_eyebrow_paused)
-    }
+    return widgetString(WidgetLabels.eyebrow(s))
 }
 
 @Composable
@@ -262,7 +232,7 @@ internal fun WidgetTitle(text: String, palette: WidgetPalette, fontSize: TextUni
     Text(
         text = text,
         maxLines = 1,
-        style = TextStyle(color = palette.text, fontSize = fontSize, fontWeight = FontWeight.Bold),
+        style = TextStyle(color = palette.text, fontSize = fontSize, fontWeight = FontWeight.Medium),
     )
 }
 
@@ -289,20 +259,20 @@ internal fun WidgetProgressSlot(snapshot: WidgetSnapshot, palette: WidgetPalette
             progress = snapshot.progressAt(System.currentTimeMillis()),
             color = palette.accent,
             backgroundColor = palette.track,
-            modifier = GlanceModifier.fillMaxWidth().height(PROGRESS_HEIGHT).cornerRadius(PROGRESS_HEIGHT / 2),
+            modifier = GlanceModifier.fillMaxWidth().height(WidgetMetrics.progressHeight).cornerRadius(WidgetMetrics.progressHeight / 2),
         )
     } else {
-        Spacer(GlanceModifier.height(PROGRESS_HEIGHT))
+        Spacer(GlanceModifier.height(WidgetMetrics.progressHeight))
     }
 }
 
 /**
- * Bouton lecture/pause : disque au dégradé braise → magenta, icône à l'encre.
+ * Bouton lecture/pause : disque uni d'accent, icône contrastée dessus.
  * Le libellé dit l'action ; il change avec l'état, ce qui l'annonce aussi.
  */
 @Composable
 internal fun PlayPauseButton(isPlaying: Boolean, palette: WidgetPalette, size: Dp) {
-    val label = widgetString(if (isPlaying) R.string.widgets_action_pause else R.string.widgets_action_play)
+    val label = widgetString(WidgetLabels.playPause(isPlaying))
     Box(
         modifier = GlanceModifier
             .size(size)
@@ -312,14 +282,15 @@ internal fun PlayPauseButton(isPlaying: Boolean, palette: WidgetPalette, size: D
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            provider = ImageProvider(R.drawable.widget_play_disc),
+            provider = ImageProvider(R.drawable.widget_circle),
             contentDescription = null,
+            colorFilter = ColorFilter.tint(palette.accent),
             modifier = GlanceModifier.fillMaxSize(),
         )
         Image(
             provider = ImageProvider(if (isPlaying) R.drawable.ic_widget_pause else R.drawable.ic_widget_play),
             contentDescription = label,
-            colorFilter = ColorFilter.tint(palette.onBrand),
+            colorFilter = ColorFilter.tint(palette.onAccent),
             modifier = GlanceModifier.size(size * 0.46f),
         )
     }
@@ -363,8 +334,6 @@ private fun rememberBitmap(path: String): Bitmap? = remember(path) {
     if (path.isEmpty()) null
     else runCatching { File(path).takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) } }.getOrNull()
 }
-
-private val PROGRESS_HEIGHT = 4.dp
 
 /** Ouvre directement le lecteur plein écran (et non l'accueil de l'application). */
 @Composable

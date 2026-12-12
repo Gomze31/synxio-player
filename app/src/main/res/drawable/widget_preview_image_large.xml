@@ -5,13 +5,13 @@
     <item
         android:width="250dp"
         android:height="180dp"
-        android:drawable="@drawable/widget_lumen_preview_bg" />
+        android:drawable="@drawable/widget_preview_bg" />
     <item
         android:width="92dp"
         android:height="92dp"
         android:left="16dp"
         android:top="16dp"
-        android:drawable="@drawable/widget_lumen_preview_art"
+        android:drawable="@drawable/widget_preview_art"
         android:gravity="top|left" />
     <!-- Surtitre, titre, artiste. -->
     <item
@@ -21,7 +21,7 @@
         android:top="34dp"
         android:gravity="top|left">
         <shape android:shape="rectangle">
-            <solid android:color="#FFFF8A4C" />
+            <solid android:color="#FFFF7452" />
             <corners android:radius="3dp" />
         </shape>
     </item>
@@ -32,7 +32,7 @@
         android:top="48dp"
         android:gravity="top|left">
         <shape android:shape="rectangle">
-            <solid android:color="#FFF6F1EC" />
+            <solid android:color="#FFF2F1EE" />
             <corners android:radius="5dp" />
         </shape>
     </item>
@@ -43,7 +43,7 @@
         android:top="67dp"
         android:gravity="top|left">
         <shape android:shape="rectangle">
-            <solid android:color="#FFBDB4AF" />
+            <solid android:color="#FFA19E97" />
             <corners android:radius="4dp" />
         </shape>
     </item>
@@ -55,7 +55,7 @@
         android:top="122dp"
         android:gravity="top|left">
         <shape android:shape="rectangle">
-            <solid android:color="#29FFFFFF" />
+            <solid android:color="#FF2C2C2C" />
             <corners android:radius="2dp" />
         </shape>
     </item>
@@ -66,7 +66,7 @@
         android:top="122dp"
         android:gravity="top|left">
         <shape android:shape="rectangle">
-            <solid android:color="#FFFF8A4C" />
+            <solid android:color="#FFFF7452" />
             <corners android:radius="2dp" />
         </shape>
     </item>
@@ -90,7 +90,7 @@
         android:height="38dp"
         android:left="106dp"
         android:top="135dp"
-        android:drawable="@drawable/widget_lumen_preview_play"
+        android:drawable="@drawable/widget_preview_play"
         android:gravity="top|left" />
     <item
         android:width="24dp"
