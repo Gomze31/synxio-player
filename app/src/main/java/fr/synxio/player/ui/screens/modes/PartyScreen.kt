@@ -248,6 +248,7 @@ fun PartyRoute(viewModel: AppViewModel, onBack: () -> Unit, modifier: Modifier =
     }
     val copiedMessage = stringResource(R.string.player_party_link_copied)
     val noBrowser = stringResource(R.string.player_party_no_browser)
+    val clipLabel = stringResource(R.string.player_party_title)
     PartyScreen(
         state = PartyState(
             enabled = settings.partyEnabled,
@@ -262,7 +263,7 @@ fun PartyRoute(viewModel: AppViewModel, onBack: () -> Unit, modifier: Modifier =
             onToggle = viewModel::togglePartyMode,
             onCopy = {
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                clipboard?.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.player_party_title), url))
+                clipboard?.setPrimaryClip(ClipData.newPlainText(clipLabel, url))
                 viewModel.showMessage(copiedMessage)
             },
             onOpen = {
