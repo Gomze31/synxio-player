@@ -155,6 +155,7 @@ internal fun PlayerSongMenuSheet(
             title = stringResource(R.string.song_sheet_delete_title),
             message = stringResource(R.string.song_sheet_delete_message, song.title),
             confirmLabel = stringResource(R.string.common_action_delete),
+            destructive = true,
             onDismiss = { confirmDelete = false },
             onConfirm = { confirmDelete = false; run(actions.onDelete) },
         )

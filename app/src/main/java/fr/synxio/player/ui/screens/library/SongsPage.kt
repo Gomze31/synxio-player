@@ -201,6 +201,7 @@ private fun SelectionBar(
             title = pluralStringResource(R.plurals.library_selection_delete_title, count, count),
             message = stringResource(R.string.library_selection_delete_message),
             confirmLabel = stringResource(R.string.common_action_delete),
+            destructive = true,
             onDismiss = { confirmDelete = false },
             onConfirm = {
                 confirmDelete = false

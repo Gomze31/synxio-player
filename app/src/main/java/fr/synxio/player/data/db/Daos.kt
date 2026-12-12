@@ -79,6 +79,27 @@ abstract class PlaylistDao {
         return rowIds
     }
 
+    @Query("SELECT EXISTS(SELECT 1 FROM playlists WHERE id = :id)")
+    abstract suspend fun playlistExists(id: Long): Boolean
+
+    /**
+     * Réécrit une playlist d'après [plan], qui reçoit son existence et ses lignes actuelles, le
+     * tout dans une transaction : une suppression ne peut pas se glisser entre la vérification
+     * et l'écriture. [plan] rend `null` pour ne rien écrire.
+     */
+    @Transaction
+    open suspend fun rewriteIfExists(
+        playlistId: Long,
+        now: Long,
+        plan: (exists: Boolean, current: List<PlaylistSongEntity>) -> List<PlaylistSongEntity>?,
+    ) {
+        val exists = playlistExists(playlistId)
+        val entries = plan(exists, if (exists) entries(playlistId) else emptyList()) ?: return
+        clearEntries(playlistId)
+        insertEntries(entries)
+        touch(playlistId, now)
+    }
+
     /** Réécrit l'ordre complet d'une playlist (glisser-déposer, tri, suppression). */
     @Transaction
     open suspend fun replaceEntries(
@@ -442,6 +463,10 @@ interface BookmarkDao {
 
     @Insert
     suspend fun insert(bookmark: BookmarkEntity): Long
+
+    /** Remet un signet supprimé (Annuler) ; s'il existe déjà, il est remplacé, sans conflit. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun restore(bookmark: BookmarkEntity)
 
     @Query("DELETE FROM bookmarks WHERE id = :id")
     suspend fun delete(id: Long)

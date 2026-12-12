@@ -28,7 +28,7 @@ import fr.synxio.player.ui.theme.calm.Space
  * Note de 1 à 5 étoiles. Toucher la note déjà donnée l'efface : c'est à l'appelant de
  * traduire ce second toucher (voir `AppViewModel.rateCurrent`).
  *
- * Étoiles pleines en `ink`, vides en `inkFaint` (l'accent est réservé à la lecture). Chaque
+ * Étoiles pleines en `ink`, vides en `inkMuted` (l'accent est réservé à la lecture). Chaque
  * étoile est une cible d'au moins 48 dp et un choix d'un groupe, annoncé « 3 étoiles,
  * sélectionné » par le lecteur d'écran.
  */
@@ -60,7 +60,7 @@ fun StarRating(
                 Icon(
                     imageVector = if (filled) Icons.Rounded.Star else Icons.Rounded.StarOutline,
                     contentDescription = pluralStringResource(R.plurals.rating_stars, stars, stars),
-                    tint = if (filled) c.ink else c.inkFaint,
+                    tint = if (filled) c.ink else c.inkMuted,
                     modifier = Modifier.size(starSize),
                 )
             }

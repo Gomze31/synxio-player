@@ -63,7 +63,7 @@ fun DestinationHeader(
  * Grande pochette (mosaïque si [artworkModel] est une liste), titre, sous-titre, méta (chiffres
  * tabulaires), puis la rangée d'actions : Lecture (accent), Aléatoire, Plus. [onSubtitleClick]
  * rend le sous-titre actionnable (album → artiste). La rangée passe à la ligne si la police est
- * très grande plutôt que de déborder.
+ * très grande plutôt que de déborder. [playEnabled] faux (rien à jouer) grise Lecture et Aléatoire.
  */
 @Composable
 fun DetailHeader(
@@ -79,6 +79,7 @@ fun DetailHeader(
     onSubtitleClick: (() -> Unit)? = null,
     subtitleClickLabel: String? = null,
     playLabel: String = stringResource(R.string.design_play),
+    playEnabled: Boolean = true,
 ) {
     val c = CalmTheme.colors
     Column(
@@ -128,8 +129,8 @@ fun DetailHeader(
             verticalArrangement = Arrangement.spacedBy(Space.s),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            PrimaryButton(playLabel, onPlay, icon = Icons.Rounded.PlayArrow)
-            SecondaryButton(stringResource(R.string.design_shuffle), onShuffle, icon = Icons.Rounded.Shuffle)
+            PrimaryButton(playLabel, onPlay, enabled = playEnabled, icon = Icons.Rounded.PlayArrow)
+            SecondaryButton(stringResource(R.string.design_shuffle), onShuffle, enabled = playEnabled, icon = Icons.Rounded.Shuffle)
             IconAction(Icons.Rounded.MoreVert, stringResource(R.string.design_more), onMore)
         }
     }

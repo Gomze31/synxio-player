@@ -5,6 +5,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -114,9 +115,41 @@ class DetailScreenTest {
 
     @Test
     fun numeros_de_piste_a_la_place_des_pochettes() {
-        render(loaded.copy(showTrackNumbers = true))
+        // Sans numéro dans les tags (0), la ligne prend son rang plutôt qu'un « 0 ».
+        render(loaded.copy(songs = songs + song(id = 3, title = "Sans numéro", track = 0), showTrackNumbers = true))
         rule.onNodeWithText("1").assertIsDisplayed()
         rule.onNodeWithText("2").assertIsDisplayed()
+        rule.onNodeWithText("3").assertIsDisplayed()
+        rule.onNodeWithText("0").assertDoesNotExist()
+    }
+
+    @Test
+    fun un_titre_de_la_liste_principale_lance_la_file_complete_une_apparition_les_apparitions() {
+        val all = songs + song(id = 5, title = "Ancien", artist = "Alice")
+        val duo = song(id = 9, title = "Duo", artist = "Bob")
+        val played = mutableListOf<List<Song>>()
+        render(
+            DetailState(title = "Alice", songs = songs.take(1), queue = all, featured = listOf(duo), featuredTitle = "Apparaît sur"),
+            DetailActions(onPlaySong = { _, q -> played += q }),
+        )
+        rule.onNodeWithText("Aube").performClick()
+        rule.onNodeWithTag(DETAIL_LIST_TAG).performScrollToNode(hasText("Duo"))
+        rule.onNodeWithText("Duo").performClick()
+        assertEquals(listOf(all, listOf(duo)), played)
+    }
+
+    @Test
+    fun rien_a_jouer_grise_lecture_et_aleatoire() {
+        render(loaded.copy(songs = emptyList()))
+        rule.onNodeWithText(str(R.string.design_play)).assertIsNotEnabled()
+        rule.onNodeWithText(str(R.string.design_shuffle)).assertIsNotEnabled()
+    }
+
+    @Test
+    fun file_sans_titre_affiche_garde_lecture_active() {
+        render(loaded.copy(songs = emptyList(), queue = songs))
+        rule.onNodeWithText(str(R.string.design_play)).assertIsEnabled()
+        rule.onNodeWithText(str(R.string.design_shuffle)).assertIsEnabled()
     }
 
     @Test

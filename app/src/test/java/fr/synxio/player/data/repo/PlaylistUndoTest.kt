@@ -1,6 +1,7 @@
 package fr.synxio.player.data.repo
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** Annulation d'un retrait de playlist ([restoreRemoved]) : ordre d'avant, ajouts récents gardés. */
@@ -26,5 +27,22 @@ class PlaylistUndoTest {
     @Test
     fun un_titre_rajoute_entre_temps_n_est_pas_double() {
         assertEquals(listOf("a", "b"), restore(listOf("a", "b"), listOf("a", "b")))
+    }
+
+    // Annuler reste proposé longtemps : la playlist a pu être supprimée entre-temps. Réécrire
+    // ses lignes violerait la clé étrangère (SQLiteConstraintException) ; on ne fait rien.
+    @Test
+    fun playlist_supprimee_entre_temps_rien_a_restaurer() {
+        assertNull(undoRemovalPlan(playlistExists = false, listOf("a", "b"), emptyList<String>()) { it })
+    }
+
+    @Test
+    fun rien_retire_rien_a_restaurer() {
+        assertNull(undoRemovalPlan(playlistExists = true, emptyList(), listOf("a")) { it })
+    }
+
+    @Test
+    fun playlist_presente_l_ordre_d_avant_revient() {
+        assertEquals(listOf("a", "b", "c"), undoRemovalPlan(playlistExists = true, listOf("a", "b"), listOf("a", "c")) { it })
     }
 }

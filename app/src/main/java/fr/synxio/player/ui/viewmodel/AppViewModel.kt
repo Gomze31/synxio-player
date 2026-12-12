@@ -231,7 +231,7 @@ class AppViewModel @Inject constructor(
         withContext(Dispatchers.IO) { bookmarkDao.delete(bookmark.id) }
         _actionMessages.emit(
             ActionMessage(str(R.string.player_msg_bookmark_deleted), str(R.string.common_action_cancel)) {
-                viewModelScope.launch { withContext(Dispatchers.IO) { bookmarkDao.insert(bookmark) } }
+                viewModelScope.launch { withContext(Dispatchers.IO) { bookmarkDao.restore(bookmark) } }
             }
         )
     }

@@ -101,6 +101,7 @@ fun DetailScreen(
                         onSubtitleClick = actions.onSubtitleClick,
                         subtitleClickLabel = state.subtitleClickLabel,
                         playLabel = state.playLabel ?: stringResource(R.string.design_play),
+                        playEnabled = state.canPlay,
                         modifier = Modifier.padding(top = Space.s, bottom = Space.l),
                     )
                 }
@@ -138,7 +139,7 @@ private fun LazyListScope.detailContent(state: DetailState, actions: DetailActio
         }
         return
     }
-    songSection("song-", state.songsTitle, state.songs, state, actions)
+    songSection("song-", state.songsTitle, state.songs, state.playQueue, state, actions)
     if (state.albums.isNotEmpty()) {
         state.albumsTitle?.let { title -> item(key = "albums-title", contentType = "section") { SectionHeader(title) } }
         item(key = "albums", contentType = "carousel") {
@@ -158,13 +159,14 @@ private fun LazyListScope.detailContent(state: DetailState, actions: DetailActio
             }
         }
     }
-    songSection("featured-", state.featuredTitle, state.featured, state, actions)
+    songSection("featured-", state.featuredTitle, state.featured, state.featured, state, actions)
 }
 
 private fun LazyListScope.songSection(
     prefix: String,
     title: String?,
     songs: List<Song>,
+    queue: List<Song>,
     state: DetailState,
     actions: DetailActions,
 ) {
@@ -180,7 +182,7 @@ private fun LazyListScope.songSection(
             // Sans numéro dans les tags (0), on affiche le rang plutôt qu'un « 0 » qui ressemble à une erreur.
             trackNumber = (song.track.takeIf { it > 0 } ?: (index + 1)).takeIf { state.showTrackNumbers },
             isCurrent = song.id == state.currentSongId,
-            onClick = { actions.onPlaySong(song, songs) },
+            onClick = { actions.onPlaySong(song, queue) },
             onMenu = { actions.onSongMenu(song) },
         )
     }

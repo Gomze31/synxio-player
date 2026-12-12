@@ -13,7 +13,14 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextLayoutResult
 import fr.synxio.player.R
+import fr.synxio.player.ui.theme.calm.AccentResolver
+import fr.synxio.player.ui.theme.calm.CalmColors
+import fr.synxio.player.ui.theme.calm.CalmTheme
+import org.robolectric.annotation.GraphicsMode
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -72,6 +79,40 @@ class DialogsTest {
         rule.onNodeWithText(str(R.string.common_action_cancel)).performClick()
         rule.onNodeWithText("Supprimer").performClick()
         assertEquals(listOf("cancel", "ok"), calls)
+    }
+
+    // Supprimer une playlist ou un fichier : le bouton de confirmation porte la couleur danger.
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun confirmSheet_destructive_confirme_en_couleur_danger() {
+        var colors: CalmColors? = null
+        rule.setCalm {
+            colors = CalmTheme.colors
+            ConfirmSheet(title = "Supprimer ?", message = "Définitif.", confirmLabel = "Supprimer", onDismiss = {}, onConfirm = {}, destructive = true)
+        }
+        rule.waitForIdle()
+        val c = colors!!
+        assertEquals(AccentResolver.onAccent(c.danger), textColor("Supprimer"))
+        assertEquals(c.ink, textColor(str(R.string.common_action_cancel)))
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun confirmSheet_ordinaire_confirme_en_encre() {
+        var colors: CalmColors? = null
+        rule.setCalm {
+            colors = CalmTheme.colors
+            ConfirmSheet(title = "Vider ?", message = "Tout part.", confirmLabel = "Vider", onDismiss = {}, onConfirm = {})
+        }
+        rule.waitForIdle()
+        assertEquals(colors!!.ink, textColor("Vider"))
+    }
+
+    private fun textColor(text: String): Color {
+        val node = rule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
+        val layouts = mutableListOf<TextLayoutResult>()
+        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        return layouts.single().layoutInput.style.color
     }
 
     @Test

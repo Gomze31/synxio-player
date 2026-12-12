@@ -98,6 +98,7 @@ fun PlaylistDetailRoute(viewModel: AppViewModel, playlistId: Long, nav: DetailNa
             title = stringResource(R.string.library_playlist_delete_title, playlist.name),
             message = stringResource(R.string.library_playlist_delete_message),
             confirmLabel = stringResource(R.string.common_action_delete),
+            destructive = true,
             onDismiss = { confirmDelete = false },
             onConfirm = {
                 confirmDelete = false
@@ -147,6 +148,7 @@ fun RuleDetailRoute(viewModel: AppViewModel, ruleId: Long, nav: DetailNav, onEdi
             title = stringResource(R.string.home_rule_delete_title),
             message = stringResource(R.string.home_rule_delete_message, rule.name),
             confirmLabel = stringResource(R.string.common_action_delete),
+            destructive = true,
             onDismiss = { deleting = false },
             onConfirm = {
                 deleting = false

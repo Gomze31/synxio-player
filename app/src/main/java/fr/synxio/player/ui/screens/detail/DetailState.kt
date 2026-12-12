@@ -11,7 +11,7 @@ enum class DetailStatus { LOADING, MISSING, READY }
  * Données d'un écran de détail (album, artiste, genre, dossier, playlist, sélection, playlist à
  * règles), toutes déjà résolues en texte par la route. [artwork] : une pochette, ou une liste
  * pour une mosaïque. [songsTitle] titre la liste principale quand d'autres sections suivent
- * (artiste : récents, albums, apparitions).
+ * (artiste : récents, albums, apparitions) ; [queue] remplace alors [songs] pour la lecture.
  */
 data class DetailState(
     val status: DetailStatus = DetailStatus.READY,
@@ -31,7 +31,17 @@ data class DetailState(
     val albumsTitle: String? = null,
     val featured: List<Song> = emptyList(),
     val featuredTitle: String? = null,
-)
+    val queue: List<Song>? = null,
+) {
+    /**
+     * Ce que Lecture, Aléatoire, la file et un toucher dans la liste principale jouent : [queue]
+     * quand l'écran n'en montre qu'une partie (artiste : les récents), sinon [songs].
+     */
+    val playQueue: List<Song> get() = queue ?: songs
+
+    /** Lecture et Aléatoire n'ont de sens qu'avec au moins un titre à jouer. */
+    val canPlay: Boolean get() = playQueue.isNotEmpty()
+}
 
 /** Une action de la feuille « Plus » (file, playlist, renommer, supprimer…). */
 class DetailOption(

@@ -154,7 +154,10 @@ fun NameSheet(
     }
 }
 
-/** Confirmation d'une action destructive qu'on ne peut pas annuler après coup. */
+/**
+ * Confirmation d'une action qu'on ne peut pas annuler après coup. [destructive] (suppression
+ * d'une playlist, d'un fichier) : le bouton de confirmation passe en couleur danger.
+ */
 @Composable
 fun ConfirmSheet(
     title: String,
@@ -162,6 +165,7 @@ fun ConfirmSheet(
     confirmLabel: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
+    destructive: Boolean = false,
 ) {
     CalmSheet(onDismiss = onDismiss, title = title) {
         Text(
@@ -172,7 +176,7 @@ fun ConfirmSheet(
         )
         SheetButtons {
             CalmTextButton(stringResource(R.string.common_action_cancel), onDismiss)
-            SecondaryButton(confirmLabel, onConfirm)
+            if (destructive) DangerButton(confirmLabel, onConfirm) else SecondaryButton(confirmLabel, onConfirm)
         }
     }
 }

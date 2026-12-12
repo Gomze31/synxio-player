@@ -119,14 +119,10 @@ class PlaylistRepository @Inject constructor(
 
     /** Annule un [removeSong] : l'ordre d'avant revient, les ajouts faits entre-temps restent en fin. */
     suspend fun undoRemove(playlistId: Long, before: List<PlaylistSongEntity>) {
-        if (before.isEmpty()) return
-        val current = dao.entries(playlistId).sortedBy { it.position }
-        val restored = restoreRemoved(before, current) { it.songId }
-        dao.replaceEntries(
-            playlistId,
-            restored.mapIndexed { i, e -> e.copy(rowId = 0, position = i) },
-            System.currentTimeMillis(),
-        )
+        dao.rewriteIfExists(playlistId, System.currentTimeMillis()) { exists, current ->
+            undoRemovalPlan(exists, before, current.sortedBy { it.position }) { it.songId }
+                ?.mapIndexed { i, e -> e.copy(rowId = 0, position = i) }
+        }
     }
 
     /**
@@ -263,6 +259,18 @@ internal fun <E> moveVisible(entries: List<E>, isVisible: (E) -> Boolean, from: 
  * Rétablit l'état d'avant un retrait ([snapshot]) et garde à la fin ce que [current] contient en
  * plus (ajouté pendant que « Annuler » était proposé), en comptant les occurrences par [keyOf].
  */
+/**
+ * Ce que l'annulation d'un retrait réécrit, ou `null` pour ne rien faire : rien n'avait été
+ * retiré, ou la playlist a été supprimée pendant que « Annuler » restait proposé (réinsérer ses
+ * lignes violerait la clé étrangère).
+ */
+internal fun <E, K> undoRemovalPlan(
+    playlistExists: Boolean,
+    snapshot: List<E>,
+    current: List<E>,
+    keyOf: (E) -> K,
+): List<E>? = if (!playlistExists || snapshot.isEmpty()) null else restoreRemoved(snapshot, current, keyOf)
+
 internal fun <E, K> restoreRemoved(snapshot: List<E>, current: List<E>, keyOf: (E) -> K): List<E> {
     val unclaimed = snapshot.groupingBy(keyOf).eachCount().toMutableMap()
     val addedMeanwhile = current.filter { entry ->

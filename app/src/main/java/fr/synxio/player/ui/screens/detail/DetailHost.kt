@@ -32,7 +32,7 @@ class DetailNav(
  * sélecteur « Ajouter à une playlist », et le début de la feuille « Plus » — Lire ensuite,
  * Ajouter à la file, Ajouter à une playlist — suivi des [extraOptions] propres à l'écran.
  *
- * [playSongs] : ce que Lecture, Aléatoire et la file reçoivent (tous les titres d'un artiste,
+ * Lecture, Aléatoire et la file reçoivent [DetailState.playQueue] (tous les titres d'un artiste,
  * quand l'écran n'en montre que les récents). [onRemoveSong] ajoute « Retirer de la playlist »
  * au menu du titre. [songMenuAlbum] / [songMenuArtist] : faux sur l'écran de cet album ou de
  * cet artiste, où le lien ramènerait au même endroit.
@@ -42,10 +42,8 @@ internal fun DetailHost(
     viewModel: AppViewModel,
     nav: DetailNav,
     state: DetailState,
-    playSongs: List<Song> = state.songs,
     extraOptions: List<DetailOption> = emptyList(),
     onPlay: (() -> Unit)? = null,
-    onPlaySong: ((Song, List<Song>) -> Unit)? = null,
     onSubtitleClick: (() -> Unit)? = null,
     onRemoveSong: ((Song) -> Unit)? = null,
     songMenuAlbum: Boolean = true,
@@ -55,7 +53,8 @@ internal fun DetailHost(
     val currentSongId by viewModel.currentSongId.collectAsStateWithLifecycle()
     var menuSong by remember { mutableStateOf<Song?>(null) }
     var pickerSongs by remember { mutableStateOf<List<Song>?>(null) }
-    val hasSongs = playSongs.isNotEmpty()
+    val playSongs = state.playQueue
+    val hasSongs = state.canPlay
 
     val options = listOf(
         DetailOption(Icons.Rounded.SkipNext, stringResource(R.string.album_play_next), enabled = hasSongs) { viewModel.playNext(playSongs) },
@@ -69,7 +68,7 @@ internal fun DetailHost(
             onBack = nav.onBack,
             onPlay = onPlay ?: { viewModel.play(playSongs) },
             onShuffle = { viewModel.shufflePlay(playSongs) },
-            onPlaySong = onPlaySong ?: { song, queue -> viewModel.playSong(song, queue) },
+            onPlaySong = { song, queue -> viewModel.playSong(song, queue) },
             onSongMenu = { menuSong = it },
             onSubtitleClick = onSubtitleClick,
             onOpenAlbum = nav.onOpenAlbum,

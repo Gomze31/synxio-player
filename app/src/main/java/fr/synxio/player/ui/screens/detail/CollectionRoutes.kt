@@ -49,9 +49,9 @@ fun FolderDetailRoute(viewModel: AppViewModel, folderPath: String, nav: DetailNa
     val bookProgress by viewModel.bookProgress.collectAsStateWithLifecycle()
     val folder = remember(library, folderPath) { viewModel.folderByPath(folderPath) }
     val songs = folder?.songs.orEmpty()
-    val isBook = songs.isNotEmpty() && songs.all { it.isAudiobook }
+    val isBook = isBookFolder(songs)
     val progress = if (isBook) bookProgress[folderPath] else null
-    val resumable = progress != null && progress.started && !progress.finished
+    val resumable = isResumable(progress)
     val finished = progress?.finished == true
     val name = folder?.name ?: stringResource(R.string.home_detail_folder)
     val bookLabel = folder?.name ?: stringResource(R.string.home_detail_book_fallback)
@@ -107,11 +107,4 @@ fun SmartDetailRoute(viewModel: AppViewModel, smartId: String?, nav: DetailNav) 
             missingMessage = stringResource(R.string.library_detail_empty_subtitle),
         ),
     )
-}
-
-/** Premier scan pas fini : squelette ; ensuite, introuvable ou prêt. */
-internal fun statusOf(found: Boolean, scanned: Boolean): DetailStatus = when {
-    found -> DetailStatus.READY
-    !scanned -> DetailStatus.LOADING
-    else -> DetailStatus.MISSING
 }

@@ -40,7 +40,7 @@ fun AlbumDetailRoute(viewModel: AppViewModel, albumId: Long?, nav: DetailNav) {
         DetailHost(
             viewModel, nav,
             DetailState(
-                status = if (!library.hasScanned && albumId != null) DetailStatus.LOADING else DetailStatus.MISSING,
+                status = statusOf(found = false, scanned = library.hasScanned, resolvable = albumId != null),
                 title = stringResource(R.string.song_sheet_detail_album),
                 missingTitle = stringResource(R.string.library_album_missing_title),
                 missingMessage = stringResource(R.string.library_detail_missing_subtitle),
@@ -85,7 +85,7 @@ fun ArtistDetailRoute(viewModel: AppViewModel, artistName: String, nav: DetailNa
         DetailHost(
             viewModel, nav,
             DetailState(
-                status = if (!library.hasScanned) DetailStatus.LOADING else DetailStatus.MISSING,
+                status = statusOf(found = false, scanned = library.hasScanned),
                 title = artistName.ifBlank { stringResource(R.string.song_sheet_detail_artist) },
                 missingTitle = stringResource(R.string.library_artist_missing_title),
                 missingMessage = stringResource(R.string.library_detail_missing_subtitle),
@@ -94,7 +94,7 @@ fun ArtistDetailRoute(viewModel: AppViewModel, artistName: String, nav: DetailNa
         return
     }
 
-    val recent = remember(artist) { artist.songs.sortedByDescending { it.dateAddedSec }.take(5) }
+    val recent = remember(artist) { artistRecent(artist.songs) }
     DetailHost(
         viewModel = viewModel,
         nav = nav,
@@ -108,10 +108,9 @@ fun ArtistDetailRoute(viewModel: AppViewModel, artistName: String, nav: DetailNa
             albumsTitle = stringResource(R.string.enum_librarytab_albums),
             featured = artist.featured,
             featuredTitle = stringResource(R.string.artist_featured_on),
+            // Lecture, la file et un titre récent prennent tout l'artiste ; une apparition, les apparitions.
+            queue = artist.songs,
         ),
-        playSongs = artist.songs,
-        // Un titre récent lance tout l'artiste à partir de lui ; une apparition, les apparitions.
-        onPlaySong = { song, queue -> viewModel.playSong(song, if (queue === recent) artist.songs else queue) },
         songMenuArtist = false,
     )
 }

@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.R
+import fr.synxio.player.ui.theme.calm.AccentResolver
 import fr.synxio.player.ui.theme.calm.CalmMotion
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Radii
@@ -97,6 +98,27 @@ fun SecondaryButton(
         container = null,
         content = if (enabled) c.ink else c.inkFaint,
         outline = c.hairline,
+    )
+}
+
+/**
+ * Confirmation d'une action destructive (supprimer une playlist, un fichier) : fond danger,
+ * texte au meilleur contraste sur ce fond.
+ */
+@Composable
+fun DangerButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    icon: ImageVector? = null,
+) {
+    val c = CalmTheme.colors
+    CalmButtonBody(
+        text, onClick, modifier, enabled, icon,
+        container = if (enabled) c.danger else c.surfaceSunken,
+        content = if (enabled) AccentResolver.onAccent(c.danger) else c.inkFaint,
+        outline = null,
     )
 }
 

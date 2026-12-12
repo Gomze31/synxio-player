@@ -153,6 +153,7 @@ internal fun PlaylistsPage(state: LibraryState, actions: LibraryActions, modifie
             title = stringResource(R.string.library_playlist_delete_title, playlist.name),
             message = stringResource(R.string.library_playlist_delete_message),
             confirmLabel = stringResource(R.string.common_action_delete),
+            destructive = true,
             onDismiss = { deleting = null },
             onConfirm = {
                 actions.onDeletePlaylist(playlist)
@@ -165,6 +166,7 @@ internal fun PlaylistsPage(state: LibraryState, actions: LibraryActions, modifie
             title = stringResource(R.string.library_playlist_delete_title, rule.name),
             message = stringResource(R.string.library_rule_delete_message),
             confirmLabel = stringResource(R.string.common_action_delete),
+            destructive = true,
             onDismiss = { deletingRule = null },
             onConfirm = {
                 actions.onDeleteRulePlaylist(rule)
