@@ -49,6 +49,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import fr.synxio.player.ui.theme.shaders.LocalSceneUniforms
 import fr.synxio.player.ui.theme.shaders.LocalShaderSupport
+import fr.synxio.player.ui.theme.calm.CalmTheme
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -90,6 +91,13 @@ fun Modifier.glass(
     tint: Color? = null,
     refract: Boolean = false,
 ): Modifier = composed {
+    // Pont Calme (temporaire, supprimé en 6.4) : aplat `surfaceRaised` et filet `hairline`.
+    if (LocalCalmBridge.current) {
+        val calm = CalmTheme.colors
+        return@composed this
+            .background(calm.surfaceRaised, shape)
+            .then(if (border) Modifier.border(1.dp, calm.hairline, shape) else Modifier)
+    }
     val scheme = MaterialTheme.colorScheme
     val dark = isDarkSurface
     val raw = if (dark) scheme.surfaceContainerHigh else scheme.surfaceContainerLowest
@@ -187,6 +195,11 @@ fun AmbientBackdrop(
     uniforms: SceneUniforms? = null,
     shaders: ShaderSupport? = null,
 ) {
+    // Pont Calme (temporaire, supprimé en 6.4) : plus d'aurore, un aplat `background`.
+    if (LocalCalmBridge.current) {
+        Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+        return
+    }
     val scheme = MaterialTheme.colorScheme
     val art = LocalArtworkColors.current
     val dark = isDarkSurface

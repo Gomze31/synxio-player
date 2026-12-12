@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 
 // Non statique : la valeur change à chaque image pendant le fondu d'accent, seuls les lecteurs recomposent.
 private val LocalCalmColors = compositionLocalOf { CalmPalettes.Light }
@@ -105,7 +106,24 @@ private fun CalmColors.toMaterial(): ColorScheme {
         surfaceContainer = surface,
         surfaceContainerHigh = surfaceRaised,
         surfaceContainerHighest = surfaceRaised,
+        surfaceBright = surfaceRaised,
+        surfaceDim = surfaceSunken,
         surfaceTint = Color.Transparent,
+        // Conteneurs : une touche d'accent sur la surface relevée, encre dessus. Sans eux, les
+        // composants Material (puces, boutons tonaux, indicateurs) gardaient le violet par défaut.
+        primaryContainer = lerp(surfaceRaised, accent, 0.18f),
+        onPrimaryContainer = ink,
+        secondaryContainer = lerp(surfaceRaised, accent, 0.12f),
+        onSecondaryContainer = ink,
+        tertiary = accent,
+        onTertiary = onAccent,
+        tertiaryContainer = lerp(surfaceRaised, accent, 0.18f),
+        onTertiaryContainer = ink,
+        errorContainer = lerp(surfaceRaised, danger, 0.18f),
+        onErrorContainer = ink,
+        inverseSurface = ink,
+        inverseOnSurface = background,
+        inversePrimary = accent,
     )
 }
 

@@ -17,10 +17,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import fr.synxio.player.core.car.DriveQueue
-import fr.synxio.player.data.model.TextSize
 import fr.synxio.player.data.model.ThemeMode
 import fr.synxio.player.playback.PlayerUiState
-import fr.synxio.player.ui.theme.ThemePreset
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -95,6 +93,7 @@ import fr.synxio.player.ui.theme.LocalReduceMotion
 import fr.synxio.player.ui.theme.Motion
 import fr.synxio.player.ui.theme.Space
 import fr.synxio.player.ui.theme.SynxioShape
+import fr.synxio.player.ui.theme.SynxioAppTheme
 import fr.synxio.player.ui.theme.SynxioTheme
 import fr.synxio.player.ui.theme.glass
 import fr.synxio.player.ui.theme.glowShadow
@@ -138,15 +137,14 @@ fun DriveModeScreen(
         }
     }
     // Thème sombre forcé : la nuit comme au soleil, l'encre lit mieux que le papier au volant.
-    SynxioTheme(
+    SynxioAppTheme(
         themeMode = ThemeMode.DARK,
         accentSource = settings.accentSource,
         artworkColors = LocalArtworkColors.current,
-        themePreset = ThemePreset.fromName(settings.themePreset),
         customAccent = settings.primaryColor,
         reduceAnimations = settings.reduceAnimations,
-        glowEffects = settings.glowEffects,
-        textScale = TextSize.entries.firstOrNull { it.name == settings.textSize }?.scale ?: 1f,
+        // Échelle de texte déjà appliquée par le thème de l'app : la reprendre la doublerait.
+        textScale = 1f,
     ) {
         DriveModeContent(viewModel, onExit)
     }

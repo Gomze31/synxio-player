@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
@@ -185,11 +186,16 @@ data class SynxioColors(
     /** Contenu posé sur la signature (icône du bouton lecture). */
     val onBrand: Color = Color.White,
 ) {
-    /** La signature : diagonale, du coin haut-gauche au coin bas-droit. */
-    val brandBrush: Brush get() = Brush.linearGradient(listOf(brandStart, brandEnd))
+    /**
+     * La signature : diagonale, du coin haut-gauche au coin bas-droit. Début et fin égaux (pont
+     * Calme, voir `LegacyBridge.kt`) : un aplat.
+     */
+    val brandBrush: Brush
+        get() = if (brandStart == brandEnd) SolidColor(brandStart) else Brush.linearGradient(listOf(brandStart, brandEnd))
 
     /** La signature à l'horizontale : barres de progression, indicateurs. */
-    val brandBrushHorizontal: Brush get() = Brush.horizontalGradient(listOf(brandStart, brandEnd))
+    val brandBrushHorizontal: Brush
+        get() = if (brandStart == brandEnd) SolidColor(brandStart) else Brush.horizontalGradient(listOf(brandStart, brandEnd))
 }
 
 val LocalSynxioColors = staticCompositionLocalOf { SynxioColors() }

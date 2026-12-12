@@ -54,7 +54,6 @@ import com.google.accompanist.permissions.PermissionState
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
-import fr.synxio.player.data.model.TextSize
 import fr.synxio.player.data.model.ThemeMode
 import fr.synxio.player.playback.RunMode
 import fr.synxio.player.playback.RunState
@@ -66,9 +65,8 @@ import fr.synxio.player.ui.haptics.LocalSynxioHaptics
 import fr.synxio.player.ui.theme.EyebrowTextStyle
 import fr.synxio.player.ui.theme.LocalArtworkColors
 import fr.synxio.player.ui.theme.Space
-import fr.synxio.player.ui.theme.SynxioTheme
+import fr.synxio.player.ui.theme.SynxioAppTheme
 import fr.synxio.player.ui.theme.TabularNumbers
-import fr.synxio.player.ui.theme.ThemePreset
 import fr.synxio.player.ui.theme.synxioTopBarColors
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import java.util.Locale
@@ -98,15 +96,14 @@ fun RunScreen(
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
     }
-    SynxioTheme(
+    SynxioAppTheme(
         themeMode = ThemeMode.DARK,
         accentSource = settings.accentSource,
         artworkColors = LocalArtworkColors.current,
-        themePreset = ThemePreset.fromName(settings.themePreset),
         customAccent = settings.primaryColor,
         reduceAnimations = settings.reduceAnimations,
-        glowEffects = settings.glowEffects,
-        textScale = TextSize.entries.firstOrNull { it.name == settings.textSize }?.scale ?: 1f,
+        // Échelle de texte déjà appliquée par le thème de l'app : la reprendre la doublerait.
+        textScale = 1f,
     ) {
         RunContent(viewModel, onExit)
     }

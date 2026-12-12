@@ -53,8 +53,7 @@ import fr.synxio.player.ui.screens.OnboardingScreen
 import fr.synxio.player.ui.theme.LocalReduceMotion
 import fr.synxio.player.ui.theme.Motion
 import fr.synxio.player.ui.theme.Space
-import fr.synxio.player.ui.theme.SynxioTheme
-import fr.synxio.player.ui.theme.ThemePreset
+import fr.synxio.player.ui.theme.SynxioAppTheme
 import fr.synxio.player.ui.theme.rememberArtworkColors
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.delay
@@ -170,14 +169,12 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            SynxioTheme(
+            SynxioAppTheme(
                 themeMode = settings.themeMode,
                 accentSource = settings.accentSource,
                 artworkColors = artworkColors,
-                themePreset = ThemePreset.fromName(settings.themePreset),
                 customAccent = settings.primaryColor,
                 reduceAnimations = settings.reduceAnimations,
-                glowEffects = settings.glowEffects,
                 textScale = TextSize.entries.firstOrNull { it.name == settings.textSize }?.scale ?: 1f,
             ) {
                 val stage = when {
