@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.screens.library
 
 import fr.synxio.player.data.model.LibraryTab
+import fr.synxio.player.data.model.libraryChipKey
 import fr.synxio.player.song
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,6 +21,15 @@ class LibraryStateTest {
         // Podcasts et Ambiances ont rejoint Livres audio et Radios.
         assertEquals(LibraryChip.AUDIOBOOKS, LibraryChip.restore(null, LibraryTab.PODCASTS))
         assertEquals(LibraryChip.RADIOS, LibraryChip.restore(null, LibraryTab.RADIOS))
+    }
+
+    @Test
+    fun chaque_onglet_designe_une_puce_existante() {
+        // Un renommage de puce ferait échouer valueOf ici plutôt qu'à l'ouverture de l'appli.
+        LibraryTab.entries.forEach { tab ->
+            assertEquals(tab.libraryChipKey, LibraryChip.valueOf(tab.libraryChipKey).name)
+            assertEquals(LibraryChip.valueOf(tab.libraryChipKey), LibraryChip.fromTab(tab))
+        }
     }
 
     @Test

@@ -65,9 +65,10 @@ fun LibraryRoute(
     val podcasts by viewModel.podcasts.collectAsStateWithLifecycle()
     val positions by viewModel.listeningPositions.collectAsStateWithLifecycle()
 
-    // Le choix vaut tout de suite, sans attendre l'aller-retour DataStore.
-    var picked by rememberSaveable { mutableStateOf<LibraryChip?>(null) }
-    val chip = picked ?: LibraryChip.restore(settings.libraryLastChip, settings.defaultTab)
+    // La valeur persistée gagne (Réglages compris) ; le choix en cours s'affiche sans attendre DataStore.
+    val chipChoice = rememberLibraryChipChoice(settings.libraryLastChip, settings.defaultTab)
+    val chipChoiceNow by rememberUpdatedState(chipChoice)
+    val chip = chipChoice.chip
 
     var menuSong by remember { mutableStateOf<Song?>(null) }
     var pickerSongs by remember { mutableStateOf<List<Song>?>(null) }
@@ -133,7 +134,7 @@ fun LibraryRoute(
     val actions = remember(viewModel, noFavorites, renamed) {
         LibraryActions(
             onChip = {
-                picked = it
+                chipChoiceNow.pick(it)
                 viewModel.setLibraryLastChip(it.name)
             },
             onSongSort = { s, d -> viewModel.setSongSort(s, d) },
