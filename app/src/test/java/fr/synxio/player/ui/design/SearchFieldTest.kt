@@ -3,20 +3,20 @@ package fr.synxio.player.ui.design
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.performImeAction
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -71,7 +71,7 @@ class SearchFieldTest {
     fun toucher_le_conteneur_donne_le_focus_au_champ() {
         rule.setCalm { SearchField("", {}, placeholder = "Titre, artiste", label = "Chercher") }
         // Dans la marge de gauche (sous la loupe) : le champ de texte n'y reçoit pas le geste.
-        rule.onRoot().performTouchInput { click(Offset(46.dp.toPx(), centerY)) }
+        rule.onRoot().performTouchInput { click(Offset(46.dp.toPx(), 24.dp.toPx())) }
         rule.onNode(hasSetTextAction()).assertIsFocused()
     }
 
