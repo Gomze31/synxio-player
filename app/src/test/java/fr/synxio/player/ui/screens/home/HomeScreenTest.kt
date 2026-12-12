@@ -9,11 +9,14 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import fr.synxio.player.R
 import fr.synxio.player.data.model.DailyMix
 import fr.synxio.player.data.model.DailyMixKind
 import fr.synxio.player.data.model.Insights
+import fr.synxio.player.data.model.Memory
 import fr.synxio.player.data.model.Streak
 import fr.synxio.player.data.model.MonthOverMonth
 import fr.synxio.player.data.model.Song
@@ -145,6 +148,29 @@ class HomeScreenTest {
         scrolled(str(R.string.mix_daily_title)).performClick()
         scrolled(str(R.string.mix_flow_title)).performClick()
         assertEquals(listOf(daily, flow), mixes)
+    }
+
+    @Test
+    fun souvenirs_se_lancent_et_se_sauvent_en_playlist() {
+        val memory = Memory.FirstTimes(played)
+        val played2 = mutableListOf<Memory>()
+        val saved = mutableListOf<Memory>()
+        render(
+            loaded.copy(memories = listOf(memory)),
+            HomeActions(onPlayMemory = { played2 += it }, onSaveMemory = { saved += it }),
+        )
+        scrolled(str(R.string.home_memories_title)).assertIsDisplayed()
+        val card = rule.onNodeWithText(str(R.string.memory_firsttimes_title))
+        card.performClick()
+        card.performTouchInput { longClick() }
+        assertEquals(listOf(memory), played2)
+        assertEquals(listOf(memory), saved)
+    }
+
+    @Test
+    fun souvenirs_absents_quand_vides() {
+        render(loaded)
+        rule.onNodeWithText(str(R.string.home_memories_title)).assertDoesNotExist()
     }
 
     @Test

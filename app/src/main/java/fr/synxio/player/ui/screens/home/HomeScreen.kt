@@ -133,6 +133,22 @@ private fun HomeSections(state: HomeState, actions: HomeActions, modifier: Modif
                 Shelf(state.mixes, { it.key }) { MixCard(it, MediaCardSize.L, actions.onPlayMix) }
             }
         }
+        if (state.memories.isNotEmpty()) {
+            item(key = "memories") {
+                SectionHeader(stringResource(R.string.home_memories_title))
+                val saveLabel = stringResource(R.string.home_save_as_playlist)
+                Shelf(state.memories, { it.key }) { memory ->
+                    MediaCard(
+                        title = memory.title.resolve(),
+                        subtitle = memory.subtitle.resolve(),
+                        artworkModel = memory.artworkUris.firstOrNull(),
+                        onClick = { actions.onPlayMemory(memory) },
+                        onLongClick = { actions.onSaveMemory(memory) },
+                        onLongClickLabel = saveLabel,
+                    )
+                }
+            }
+        }
         if (state.recentlyAdded.isNotEmpty()) {
             item(key = "added") {
                 SectionHeader(stringResource(R.string.home_added_title), onSeeAll = actions.onSeeRecents)
@@ -229,7 +245,11 @@ private fun ResumeCard(song: Song, state: HomeState, actions: HomeActions) {
         Modifier
             .fillMaxWidth()
             .testTag(HOME_RESUME_TAG)
-            .clickable(role = Role.Button, onClick = if (isCurrent) actions.onOpenPlayer else onPlay)
+            .clickable(
+                role = Role.Button,
+                onClickLabel = stringResource(if (isCurrent) R.string.mini_player_open else R.string.home_action_resume),
+                onClick = if (isCurrent) actions.onOpenPlayer else onPlay,
+            )
             .semantics { if (isCurrent) stateDescription = nowPlaying }
             .padding(horizontal = Space.screen, vertical = Space.s),
         verticalAlignment = Alignment.CenterVertically,

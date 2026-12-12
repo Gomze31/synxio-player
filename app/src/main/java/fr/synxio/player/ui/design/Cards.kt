@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.design
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,13 +32,20 @@ fun MediaCard(
     modifier: Modifier = Modifier,
     artworkModel: Any? = null,
     size: MediaCardSize = MediaCardSize.M,
+    onLongClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
 ) {
     val c = CalmTheme.colors
     Column(
         modifier
             .width(size.dp)
             .clip(RoundedCornerShape(Radii.medium))
-            .clickable(role = Role.Button, onClick = onClick),
+            .combinedClickable(
+                role = Role.Button,
+                onLongClickLabel = onLongClickLabel,
+                onLongClick = onLongClick,
+                onClick = onClick,
+            ),
     ) {
         Artwork(artworkModel, size.dp, radius = Radii.medium)
         Text(

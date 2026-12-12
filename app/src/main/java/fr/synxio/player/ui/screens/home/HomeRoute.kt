@@ -5,7 +5,11 @@ import android.hardware.Sensor
 import android.hardware.SensorManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import fr.synxio.player.ui.text.resolve
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,6 +40,7 @@ fun HomeRoute(
     val bookProgress by viewModel.bookProgress.collectAsStateWithLifecycle()
     val recentlyAdded by viewModel.recentlyAdded.collectAsStateWithLifecycle()
     val recentlyPlayed by viewModel.recentlyPlayed.collectAsStateWithLifecycle()
+    val memories by viewModel.memories.collectAsStateWithLifecycle()
     val dailyMixes by viewModel.dailyMixes.collectAsStateWithLifecycle()
     val insights by viewModel.insights.collectAsStateWithLifecycle()
     val runDone by viewModel.runDone.collectAsStateWithLifecycle()
@@ -48,10 +53,16 @@ fun HomeRoute(
         (context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager)
             ?.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR) != null
     }
-    val greetingRes = remember { greetingFor(Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) }
+    // Relue à chaque retour au premier plan : la salutation suit l'heure, pas l'ouverture de l'écran.
+    var hour by remember { mutableIntStateOf(currentHour()) }
+    LifecycleResumeEffect(Unit) {
+        hour = currentHour()
+        onPauseOrDispose {}
+    }
+    val greetingRes = greetingFor(hour)
 
     val state = remember(
-        library, bookProgress, recentlyAdded, recentlyPlayed, dailyMixes, insights, runDone,
+        library, bookProgress, recentlyAdded, recentlyPlayed, dailyMixes, memories, insights, runDone,
         currentSongId, isPlaying, hasStepDetector, greetingRes,
     ) {
         // Le titre en cours est cherché par identifiant : lire playerState recomposerait l'écran.
@@ -78,6 +89,7 @@ fun HomeRoute(
             flow = dailyMixes.firstOrNull { it.kind == DailyMixKind.FLOW },
             showRun = showRunCard(hasStepDetector, runDone),
             mixes = dailyMixes.filter { it.kind != DailyMixKind.FLOW },
+            memories = memories,
             recentlyAdded = recentlyAdded,
             // Le titre à reprendre a déjà sa carte : il ne reparaît pas dans la liste.
             recentlyPlayed = recentlyPlayed.filter { it.id != resume?.id }.take(RECENT_ROWS),
@@ -97,6 +109,8 @@ fun HomeRoute(
             },
             onOpenBook = onOpenBook,
             onPlayMix = { viewModel.play(it.songs) },
+            onPlayMemory = { viewModel.play(it.songs) },
+            onSaveMemory = { viewModel.createPlaylist(it.title.resolve(context), it.songs) },
             onSeeRecents = onSeeRecents,
             onOpenStats = onOpenStats,
             onOpenSettings = onOpenSettings,
@@ -106,6 +120,8 @@ fun HomeRoute(
     }
     HomeScreen(state, actions, modifier)
 }
+
+private fun currentHour(): Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
 
 /** Salutation selon l'heure du jour. */
 internal fun greetingFor(hour: Int): Int = when (hour) {

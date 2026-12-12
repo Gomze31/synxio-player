@@ -47,6 +47,8 @@
     <string name="home_recent_title">Écoutés récemment</string>
     <string name="home_week_title">Ta semaine</string>
     <string name="home_week_empty">Tes statistiques et tes habitudes d\'écoute</string>
+    <string name="home_memories_title">Souvenirs</string>
+    <string name="home_save_as_playlist">Enregistrer en playlist</string>
     <string name="home_book_title">Reprendre ce livre</string>
     <string name="home_book_open">Ouvrir le livre</string>
     <string name="home_resume_title">Reprendre l\'écoute</string>

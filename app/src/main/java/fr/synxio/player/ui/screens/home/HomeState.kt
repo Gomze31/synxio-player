@@ -6,6 +6,7 @@ import fr.synxio.player.R
 import fr.synxio.player.data.model.BookProgress
 import fr.synxio.player.data.model.DailyMix
 import fr.synxio.player.data.model.Insights
+import fr.synxio.player.data.model.Memory
 import fr.synxio.player.data.model.Song
 
 /** Livre audio entamé : ses chapitres dans l'ordre de lecture et où il en est. */
@@ -39,6 +40,7 @@ data class HomeState(
     val showRun: Boolean = false,
     /** Mixs du jour, Flow exclu. */
     val mixes: List<DailyMix> = emptyList(),
+    val memories: List<Memory> = emptyList(),
     val recentlyAdded: List<Song> = emptyList(),
     val recentlyPlayed: List<Song> = emptyList(),
     val insights: Insights? = null,
@@ -54,6 +56,9 @@ data class HomeActions(
     val onResumeBook: (HomeBook) -> Unit = {},
     val onOpenBook: (String) -> Unit = {},
     val onPlayMix: (DailyMix) -> Unit = {},
+    val onPlayMemory: (Memory) -> Unit = {},
+    /** Appui long sur un souvenir : le garder comme playlist. */
+    val onSaveMemory: (Memory) -> Unit = {},
     val onSeeRecents: () -> Unit = {},
     val onOpenStats: () -> Unit = {},
     val onOpenSettings: () -> Unit = {},

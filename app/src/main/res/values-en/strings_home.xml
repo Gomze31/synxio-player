@@ -46,6 +46,8 @@
     <string name="home_recent_title">Recently played</string>
     <string name="home_week_title">Your week</string>
     <string name="home_week_empty">Your stats and listening habits</string>
+    <string name="home_memories_title">Memories</string>
+    <string name="home_save_as_playlist">Save as playlist</string>
     <string name="home_book_title">Pick up this book</string>
     <string name="home_book_open">Open book</string>
     <string name="home_resume_title">Keep listening</string>
