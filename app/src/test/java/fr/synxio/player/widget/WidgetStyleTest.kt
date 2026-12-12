@@ -68,6 +68,28 @@ class WidgetStyleTest {
     }
 
     @Test
+    fun `la piste de progression se voit sur chaque fond`() {
+        for ((name, s) in schemes) assertTrue("piste $name", AccentResolver.contrast(s.track, s.background) >= 1.5)
+    }
+
+    @Test
+    fun `accents fixes et graines de pochette restent lisibles une fois resolus`() {
+        val seeds = CalmPalettes.FixedAccents.flatMap { listOf(it.first, it.second) } +
+            listOf(Color(0xFFFFD54F), Color(0xFF101010), Color(0xFFEEEEEE), Color(0xFF3355FF), Color(0xFFFF2288))
+        val modes = listOf(
+            CalmPalettes.Light.background to { c: Int -> WidgetColors.day(c) },
+            CalmPalettes.Dark.background to { c: Int -> WidgetColors.night(c, black = false) },
+            CalmPalettes.Black.background to { c: Int -> WidgetColors.night(c, black = true) },
+        )
+        for (seed in seeds) for ((bg, scheme) in modes) {
+            val resolved = AccentResolver.resolve(seed, bg)
+            val s = scheme(resolved.toArgb())
+            assertTrue("accent $seed", AccentResolver.contrast(s.accent, s.background) >= 3.0)
+            assertTrue("sur l'accent $seed", AccentResolver.contrast(s.onAccent, s.accent) >= 4.5)
+        }
+    }
+
+    @Test
     fun `la pastille d une commande active est translucide`() {
         for ((_, s) in schemes) assertTrue(s.activeFill.alpha in 0.05f..0.3f)
     }

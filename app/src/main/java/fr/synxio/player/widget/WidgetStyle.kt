@@ -38,14 +38,16 @@ internal data class WidgetScheme(
 internal object WidgetColors {
 
     /** Scène claire ; [accent] ARGB tiré de la pochette, 0 pour le vermillon Synxio. */
-    fun day(accent: Int): WidgetScheme = scheme(CalmPalettes.Light, accent, track = CalmPalettes.Light.surfaceSunken,
+    fun day(accent: Int): WidgetScheme = scheme(CalmPalettes.Light, accent, track = Color(0xFFC4C0B6), // piste visible (>= 1,5:1) : surfaceSunken ne fait que 1,1:1 sur le fond
         placeholder = CalmPalettes.Light.surfaceSunken, fill = 0.14f)
 
     /** Scène sombre, ou noire (AMOLED) quand [black]. */
     fun night(accent: Int, black: Boolean): WidgetScheme {
         val palette = if (black) CalmPalettes.Black else CalmPalettes.Dark
-        // Sur le fond sombre, la piste « enfoncée » se confond avec le fond : le filet la remplace.
-        return scheme(palette, accent, track = palette.hairline, placeholder = palette.surface, fill = 0.18f)
+        // Sur le fond sombre, la piste « enfoncée » se confond avec le fond : le filet la remplace
+        // (l'encre très atténuée : le filet ne fait que 1,2:1 à 1,3:1).
+        val track = palette.inkFaint
+        return scheme(palette, accent, track = track, placeholder = palette.surface, fill = 0.18f)
     }
 
     private fun scheme(p: CalmColors, accent: Int, track: Color, placeholder: Color, fill: Float): WidgetScheme {

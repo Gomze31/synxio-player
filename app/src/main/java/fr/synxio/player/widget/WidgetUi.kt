@@ -289,7 +289,7 @@ internal fun PlayPauseButton(isPlaying: Boolean, palette: WidgetPalette, size: D
         )
         Image(
             provider = ImageProvider(if (isPlaying) R.drawable.ic_widget_pause else R.drawable.ic_widget_play),
-            contentDescription = label,
+            contentDescription = null,
             colorFilter = ColorFilter.tint(palette.onAccent),
             modifier = GlanceModifier.size(size * 0.46f),
         )

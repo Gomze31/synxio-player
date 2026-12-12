@@ -157,43 +157,39 @@ class SynxioLargeWidget : GlanceAppWidget() {
     @Composable
     private fun FullControls(s: WidgetSnapshot, palette: WidgetPalette) {
         val repeatOn = s.repeatMode != Player.REPEAT_MODE_OFF
-        // Cinq commandes sur la largeur : elles rétrécissent plutôt que d'être rognées.
-        val slot = (LocalSize.current.width - PADDING * 2) / 5
-        val playSize = minOf(60.dp, slot)
-        val buttonSize = minOf(WidgetMetrics.touchTarget, slot)
+        // Trop étroit pour cinq commandes de 48 dp : aléatoire et répétition cèdent la place.
+        val layout = largeControls(LocalSize.current.width)
+        val playSize = layout.playDp
+        val buttonSize = layout.buttonDp
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Slot {
-                WidgetIconButton(
-                    R.drawable.ic_widget_shuffle,
-                    widgetString(WidgetLabels.shuffle(s.shuffle)),
-                    commandAction(PlayerCommandAction.SHUFFLE),
-                    if (s.shuffle) palette.accent else palette.textVariant,
-                    size = buttonSize,
-                    iconSize = 22.dp,
-                    active = s.shuffle,
-                    activeFill = palette.activeFill,
-                )
-            }
-            Slot {
-                WidgetIconButton(R.drawable.ic_widget_previous, widgetString(R.string.widgets_action_previous),
-                    mediaKeyAction(KeyEvent.KEYCODE_MEDIA_PREVIOUS), palette.text, size = buttonSize, iconSize = 28.dp)
-            }
-            Slot { PlayPauseButton(s.isPlaying, palette, playSize) }
-            Slot {
-                WidgetIconButton(R.drawable.ic_widget_next, widgetString(R.string.widgets_action_next),
-                    mediaKeyAction(KeyEvent.KEYCODE_MEDIA_NEXT), palette.text, size = buttonSize, iconSize = 28.dp)
-            }
-            Slot {
-                WidgetIconButton(
-                    WidgetLabels.repeatIcon(s.repeatMode),
-                    widgetString(WidgetLabels.repeat(s.repeatMode)),
-                    commandAction(PlayerCommandAction.REPEAT),
-                    if (repeatOn) palette.accent else palette.textVariant,
-                    size = buttonSize,
-                    iconSize = 22.dp,
-                    active = repeatOn,
-                    activeFill = palette.activeFill,
-                )
+            for (control in layout.controls) Slot {
+                when (control) {
+                    LargeControl.SHUFFLE -> WidgetIconButton(
+                        R.drawable.ic_widget_shuffle,
+                        widgetString(WidgetLabels.shuffle(s.shuffle)),
+                        commandAction(PlayerCommandAction.SHUFFLE),
+                        if (s.shuffle) palette.accent else palette.textVariant,
+                        size = buttonSize,
+                        iconSize = 22.dp,
+                        active = s.shuffle,
+                        activeFill = palette.activeFill,
+                    )
+                    LargeControl.PREVIOUS -> WidgetIconButton(R.drawable.ic_widget_previous, widgetString(R.string.widgets_action_previous),
+                        mediaKeyAction(KeyEvent.KEYCODE_MEDIA_PREVIOUS), palette.text, size = buttonSize, iconSize = 28.dp)
+                    LargeControl.PLAY -> PlayPauseButton(s.isPlaying, palette, playSize)
+                    LargeControl.NEXT -> WidgetIconButton(R.drawable.ic_widget_next, widgetString(R.string.widgets_action_next),
+                        mediaKeyAction(KeyEvent.KEYCODE_MEDIA_NEXT), palette.text, size = buttonSize, iconSize = 28.dp)
+                    LargeControl.REPEAT -> WidgetIconButton(
+                        WidgetLabels.repeatIcon(s.repeatMode),
+                        widgetString(WidgetLabels.repeat(s.repeatMode)),
+                        commandAction(PlayerCommandAction.REPEAT),
+                        if (repeatOn) palette.accent else palette.textVariant,
+                        size = buttonSize,
+                        iconSize = 22.dp,
+                        active = repeatOn,
+                        activeFill = palette.activeFill,
+                    )
+                }
             }
         }
     }

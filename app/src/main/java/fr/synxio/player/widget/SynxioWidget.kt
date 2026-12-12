@@ -69,19 +69,16 @@ class SynxioWidget : GlanceAppWidget() {
         // Sur deux rangées basses (≈ 110 dp), la barre cède sa place et la marge se resserre.
         val cramped = size.height < CRAMPED_HEIGHT
         val roomy = size.height >= ROOMY_HEIGHT
-        val pad = if (cramped) WidgetMetrics.paddingTight else WidgetMetrics.padding
-        val artSide = if (size.width >= ARTWORK_MIN_WIDTH) {
-            minOf(size.height - pad * 2, size.width * 0.38f, 140.dp).coerceAtLeast(56.dp)
-        } else 0.dp
-        val columnWidth = size.width - pad * 2 - if (artSide > 0.dp) artSide + WidgetMetrics.gap else 0.dp
-        // Cibles tactiles de 48 dp au minimum, même sur deux rangées basses.
-        val playSize = if (roomy) WidgetMetrics.playButtonRoomy else WidgetMetrics.playButton
-        val buttonSize = WidgetMetrics.touchTarget
+        val layout = compactLayout(size.width, size.height)
+        val pad = layout.padding
+        val artSide = layout.artSide
+        val playSize = layout.playDp
+        val buttonSize = layout.buttonDp
         Row(
             modifier = GlanceModifier.fillMaxSize().padding(pad),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (artSide > 0.dp) {
+            if (layout.showArtwork) {
                 WidgetArtwork(s, palette, artSide)
                 Spacer(GlanceModifier.width(WidgetMetrics.gap))
             }
@@ -101,7 +98,7 @@ class SynxioWidget : GlanceAppWidget() {
                     modifier = GlanceModifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (columnWidth >= FAVORITE_MIN_COLUMN) {
+                    if (layout.showFavorite) {
                         Slot {
                             WidgetIconButton(
                                 iconRes = WidgetLabels.favoriteIcon(s.favorite),
@@ -181,10 +178,6 @@ class SynxioWidget : GlanceAppWidget() {
         val ROOMY_HEIGHT = 150.dp
         /** Hauteur qui loge aussi le surtitre d'état au-dessus du titre. */
         val EYEBROW_HEIGHT = 168.dp
-        /** En dessous, la pochette prendrait la place des commandes. */
-        val ARTWORK_MIN_WIDTH = 220.dp
-        /** Largeur de colonne qui loge le cœur en plus des trois commandes. */
-        val FAVORITE_MIN_COLUMN = 196.dp
     }
 }
 
