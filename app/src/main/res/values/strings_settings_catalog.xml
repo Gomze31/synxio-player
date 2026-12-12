@@ -45,8 +45,6 @@
     <string name="settings_catalog_text_size_keywords">police, lisibilité, grand texte</string>
     <string name="settings_catalog_reduce_motion">Réduire les animations</string>
     <string name="settings_catalog_reduce_motion_keywords">mouvement, motion, transitions</string>
-    <string name="settings_catalog_retry_shaders">Réessayer les shaders</string>
-    <string name="settings_catalog_retry_shaders_keywords">agsl, verre, shader</string>
     <string name="settings_catalog_haptics">Retour haptique</string>
     <string name="settings_catalog_haptics_keywords">vibration, vibreur, haptique</string>
     <string name="settings_catalog_widget_compact">Ajouter le widget compact</string>

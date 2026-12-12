@@ -191,7 +191,6 @@ object SettingsCatalog {
         add(d("keep_screen_on", a, "display", R.string.settings_catalog_keep_screen_on, R.string.settings_catalog_keep_screen_on_keywords))
         add(d("reduce_motion", a, "motion", R.string.settings_catalog_reduce_motion, R.string.settings_catalog_reduce_motion_keywords))
         add(d("haptics", a, "motion", R.string.settings_catalog_haptics, R.string.settings_catalog_haptics_keywords))
-        add(d("retry_shaders", a, "motion", R.string.settings_catalog_retry_shaders, R.string.settings_catalog_retry_shaders_keywords))
         add(d("app_language", a, "language", R.string.settings_catalog_app_language, R.string.settings_catalog_app_language_keywords))
         add(d("widget_compact", a, "widgets", R.string.settings_catalog_widget_compact, R.string.settings_catalog_widget_compact_keywords))
         add(d("widget_large", a, "widgets", R.string.settings_catalog_widget_large, R.string.settings_catalog_widget_large_keywords))

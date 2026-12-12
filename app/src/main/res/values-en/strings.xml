@@ -120,7 +120,6 @@
     <string name="mini_player_open">Open the player</string>
     <string name="common_action_pause">Pause</string>
     <string name="common_action_play">Play</string>
-    <string name="common_state_playing">Playing</string>
     <string name="common_state_paused">Paused</string>
     <string name="favorite_state_on">in favorites</string>
     <string name="favorite_state_off">not in favorites</string>

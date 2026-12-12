@@ -26,8 +26,6 @@
     <string name="settings_text_size_title">Text size</string>
     <string name="settings_reduce_animations_title">Reduce animations</string>
     <string name="settings_reduce_animations_subtitle">Turns off some animations to improve performance</string>
-    <string name="settings_retry_shaders_title">Retry shaders</string>
-    <string name="settings_retry_shaders_subtitle">This device rejected the advanced effects; try again after a system update</string>
     <string name="settings_haptics_title">Haptic feedback</string>
     <string name="settings_haptics_subtitle">Light vibrations on controls and gestures</string>
     <string name="settings_widget_compact_title">Add the compact widget</string>

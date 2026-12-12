@@ -45,8 +45,6 @@
     <string name="settings_catalog_text_size_keywords">font, readability, large text</string>
     <string name="settings_catalog_reduce_motion">Reduce animations</string>
     <string name="settings_catalog_reduce_motion_keywords">movement, motion, transitions</string>
-    <string name="settings_catalog_retry_shaders">Retry shaders</string>
-    <string name="settings_catalog_retry_shaders_keywords">agsl, glass, shader</string>
     <string name="settings_catalog_haptics">Haptic feedback</string>
     <string name="settings_catalog_haptics_keywords">vibration, vibrate, haptics</string>
     <string name="settings_catalog_widget_compact">Add the compact widget</string>

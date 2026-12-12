@@ -199,7 +199,6 @@ private fun AppearanceRoute(viewModel: AppViewModel, vm: SettingsViewModel, nav:
             override fun setKeepScreenOn(value: Boolean) { vm.setKeepScreenOnNowPlaying(value) }
             override fun setReduceAnimations(value: Boolean) { vm.setReduceAnimations(value) }
             override fun setHaptics(value: Boolean) { vm.setHapticsEnabled(value) }
-            override fun retryShaders() { vm.retryShaders() }
             override fun setLanguage(choice: AppLanguageChoice) {
                 language = choice
                 vm.setAppLanguage(choice)

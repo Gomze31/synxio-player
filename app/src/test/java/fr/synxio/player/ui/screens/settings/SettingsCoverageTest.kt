@@ -137,7 +137,7 @@ class SettingsCoverageTest {
             "theme_mode" to A, "app_colors" to A, "theme_preset" to null, "player_style" to null,
             "blurred_background" to null, "visualizer" to null, "keep_screen_on" to A, "album_grid_columns" to A,
             "text_size" to A, "reduce_motion" to A, "glow_effects" to null, "reactive_scene" to null,
-            "animated_canvas" to null, "retry_shaders" to A, "haptics" to A, "widget_compact" to A, "widget_large" to A,
+            "animated_canvas" to null, "retry_shaders" to null, "haptics" to A, "widget_compact" to A, "widget_large" to A,
             // Lecture et audio
             "crossfade" to P, "crossfade_curve" to P, "energy_align" to P, "skip_silence" to P, "auto_dj" to P,
             "shuffle_no_skipped" to P, "restore_queue" to P, "auto_rewind" to P, "resume_headset" to P,
@@ -175,9 +175,10 @@ class SettingsCoverageTest {
             "player_style" to "quatre skins du lecteur, remplacés par le lecteur Calme unique",
             "blurred_background" to "le lecteur Calme n'a pas de flou (fond teinté à la place : player_tint)",
             "visualizer" to "pas de visualiseur dans le lecteur Calme",
-            "glow_effects" to "LumenBridge force LocalGlowEffects à false : sans effet",
-            "reactive_scene" to "la scène réactive exige les effets lumineux, coupés : sans effet",
+            "glow_effects" to "plus de halos ni de lueurs dans l'interface Calme (Lumen supprimé en 6.4)",
+            "reactive_scene" to "plus d'aurore ni de scène réactive à la musique (Lumen supprimé en 6.4)",
             "animated_canvas" to "pas de canvas derrière la pochette du lecteur Calme",
+            "retry_shaders" to "plus aucun shader décoratif à réessayer (Lumen supprimé en 6.4)",
         )
     }
 }

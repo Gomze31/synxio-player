@@ -125,7 +125,6 @@
     <string name="mini_player_open">Ouvrir le lecteur</string>
     <string name="common_action_pause">Mettre en pause</string>
     <string name="common_action_play">Lire</string>
-    <string name="common_state_playing">Lecture en cours</string>
     <string name="common_state_paused">En pause</string>
     <string name="favorite_state_on">dans les favoris</string>
     <string name="favorite_state_off">pas dans les favoris</string>

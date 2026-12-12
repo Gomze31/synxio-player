@@ -45,7 +45,6 @@ class AppearanceSettingsTest {
         listOf(R.string.enum_thememode_system, R.string.enum_thememode_light, R.string.enum_thememode_dark, R.string.enum_thememode_black)
             // « Système » est aussi un choix de langue : la puce du thème vient en premier.
             .forEach { rule.onAllNodesWithText(str(it))[0].performScrollTo().assertIsDisplayed() }
-        rule.onNodeWithText(str(R.string.settings_retry_shaders_title)).assertDoesNotExist()
     }
 
     @Test
@@ -91,16 +90,12 @@ class AppearanceSettingsTest {
     }
 
     @Test
-    fun langue_et_reessai_des_shaders() {
+    fun choix_de_la_langue() {
         var language: AppLanguageChoice? = null
-        var retried = 0
-        render(Settings(shadersUnavailable = true), actions = object : AppearanceSettingsActions {
+        render(Settings(), actions = object : AppearanceSettingsActions {
             override fun setLanguage(choice: AppLanguageChoice) { language = choice }
-            override fun retryShaders() { retried++ }
         })
         rule.onNodeWithText(str(R.string.settings_language_english)).performScrollTo().performClick()
         assertEquals(AppLanguageChoice.ENGLISH, language)
-        rule.onNodeWithText(str(R.string.settings_retry_shaders_title)).performScrollTo().performClick()
-        assertEquals(1, retried)
     }
 }

@@ -271,8 +271,6 @@ class SettingsViewModel @Inject constructor(
 
     /** Réduire les animations */
     fun setReduceAnimations(value: Boolean) = update { settings.setReduceAnimations(value) }
-    /** Remet le drapeau à faux : les shaders seront réessayés au prochain dessin. */
-    fun retryShaders() = update { settings.setShadersUnavailable(false) }
     fun setHapticsEnabled(value: Boolean) = update { settings.setHapticsEnabled(value) }
 
     // ========================================================================

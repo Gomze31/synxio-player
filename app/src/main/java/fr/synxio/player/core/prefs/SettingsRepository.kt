@@ -192,13 +192,6 @@ data class Settings(
     
     // Accessibilité
     val reduceAnimations: Boolean = false,
-    /**
-     * L'aurore et la signature respirent sur la musique. Plus de réglage en 7.0 : la scène exige
-     * les effets lumineux, que `LumenBridge` coupe ; lu par `SynxioRoot` jusqu'au retrait du pont.
-     */
-    val sceneReactive: Boolean = true,
-    /** Levé quand un shader AGSL a refusé de compiler sur cet appareil : repli Canvas, sauf réessai. */
-    val shadersUnavailable: Boolean = false,
 
     // Voiture (5.9.0)
     /** Adresses Bluetooth cochées dans « Mes voitures ». */
@@ -257,8 +250,8 @@ class SettingsRepository @Inject constructor(
         val PLAYER_TINT = booleanPreferencesKey("player_tint")
 
         // Anciennes clés d'apparence : lues par AppearanceMigration seulement, jamais écrites.
-        // Les autres (np_skin, show_visualizer, secondary_color, glow_effects, canvas_animated)
-        // restent dans le fichier, ignorées.
+        // Les autres (np_skin, show_visualizer, secondary_color, glow_effects, canvas_animated,
+        // scene_reactive, shaders_unavailable) restent dans le fichier, ignorées.
         val LEGACY_BLUR_BACKGROUND = booleanPreferencesKey("blur_background")
         val LEGACY_PRIMARY_COLOR = stringPreferencesKey("primary_color")
         val LEGACY_THEME_PRESET = stringPreferencesKey("theme_preset")
@@ -351,8 +344,6 @@ class SettingsRepository @Inject constructor(
         
         // Accessibilité
         val REDUCE_ANIMATIONS = booleanPreferencesKey("reduce_animations")
-        val SCENE_REACTIVE = booleanPreferencesKey("scene_reactive")
-        val SHADERS_UNAVAILABLE = booleanPreferencesKey("shaders_unavailable")
 
         // Voiture
         val CAR_ADDRESSES = stringSetPreferencesKey("car_addresses")
@@ -489,8 +480,6 @@ class SettingsRepository @Inject constructor(
                 
                 // Accessibilité
                 reduceAnimations = p[Keys.REDUCE_ANIMATIONS] ?: false,
-                sceneReactive = p[Keys.SCENE_REACTIVE] ?: true,
-                shadersUnavailable = p[Keys.SHADERS_UNAVAILABLE] ?: false,
 
                 carAddresses = p[Keys.CAR_ADDRESSES] ?: emptySet(),
                 carNotify = p[Keys.CAR_NOTIFY] ?: false,
@@ -673,7 +662,6 @@ class SettingsRepository @Inject constructor(
     
     // Accessibilité
     suspend fun setReduceAnimations(value: Boolean) = put(Keys.REDUCE_ANIMATIONS, value)
-    suspend fun setShadersUnavailable(value: Boolean) = put(Keys.SHADERS_UNAVAILABLE, value)
 
     suspend fun setCarAddresses(value: Set<String>) = put(Keys.CAR_ADDRESSES, value)
     suspend fun setCarNotify(value: Boolean) = put(Keys.CAR_NOTIFY, value)

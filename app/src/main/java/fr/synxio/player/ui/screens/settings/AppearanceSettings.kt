@@ -62,7 +62,6 @@ interface AppearanceSettingsActions {
     fun setKeepScreenOn(value: Boolean) {}
     fun setReduceAnimations(value: Boolean) {}
     fun setHaptics(value: Boolean) {}
-    fun retryShaders() {}
     fun setLanguage(choice: AppLanguageChoice) {}
     fun pinWidget(large: Boolean) {}
 }
@@ -146,13 +145,6 @@ fun AppearanceSettingsScreen(state: AppearanceSettingsState, actions: Appearance
             checked = s.hapticsEnabled,
             onCheckedChange = actions::setHaptics,
         )
-        if (s.shadersUnavailable) {
-            LinkRow(
-                title = stringResource(R.string.settings_retry_shaders_title),
-                subtitle = stringResource(R.string.settings_retry_shaders_subtitle),
-                onClick = actions::retryShaders,
-            )
-        }
 
         SettingsSection(page, "language")
         val languages = AppLanguageChoice.entries

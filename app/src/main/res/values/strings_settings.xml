@@ -26,8 +26,6 @@
     <string name="settings_text_size_title">Taille du texte</string>
     <string name="settings_reduce_animations_title">Réduire les animations</string>
     <string name="settings_reduce_animations_subtitle">Désactive certaines animations pour améliorer les performances</string>
-    <string name="settings_retry_shaders_title">Réessayer les shaders</string>
-    <string name="settings_retry_shaders_subtitle">Cet appareil a refusé les effets avancés ; retente après une mise à jour système</string>
     <string name="settings_haptics_title">Retour haptique</string>
     <string name="settings_haptics_subtitle">Vibrations légères sur les commandes et les gestes</string>
     <string name="settings_widget_compact_title">Ajouter le widget compact</string>
