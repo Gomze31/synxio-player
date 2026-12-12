@@ -2,18 +2,13 @@ package fr.synxio.player.ui.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,14 +16,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -38,37 +28,43 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.synxio.player.R
 import fr.synxio.player.playback.PlayerPosition
 import fr.synxio.player.playback.PlayerUiState
-import fr.synxio.player.ui.theme.LocalArtworkColors
-import fr.synxio.player.ui.theme.LocalReduceMotion
-import fr.synxio.player.ui.theme.LocalScenePulse
+import fr.synxio.player.ui.design.Artwork
+import fr.synxio.player.ui.design.IconAction
+import fr.synxio.player.ui.design.PlayButton
+import fr.synxio.player.ui.design.PlayButtonSize
 import fr.synxio.player.ui.haptics.LocalSynxioHaptics
-import fr.synxio.player.ui.theme.Motion
-import fr.synxio.player.ui.theme.Space
 import fr.synxio.player.ui.theme.SynxioShape
-import fr.synxio.player.ui.theme.SynxioTheme
-import fr.synxio.player.ui.theme.glass
-import fr.synxio.player.ui.theme.glowShadow
+import fr.synxio.player.ui.theme.calm.CalmMotion
+import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Space
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlin.math.abs
-import androidx.compose.material3.minimumInteractiveComponentSize
+
+/** Étiquettes de test du mini-lecteur. */
+object MiniPlayerTags {
+    const val ROOT = "mini_player"
+    const val PROGRESS = "mini_player_progress"
+}
 
 /** Distance de balayage qui déclenche un changement de piste. */
 private val SwipeThreshold = 72.dp
@@ -80,19 +76,16 @@ private const val DISMISS_FRACTION = 0.4f
 private enum class Axis { Vertical, Horizontal }
 
 /**
- * Barre de lecture compacte posée au-dessus de la navigation.
- *
- * Un verre teinté par la pochette en cours, qui flotte avec une lueur de la même
- * couleur : on reconnaît le morceau avant même d'avoir lu son titre. La pochette est un
- * élément partagé avec le lecteur plein écran : elle grandit jusqu'à sa place quand on
- * l'ouvre.
+ * Mini-lecteur Calme : barre `surfaceRaised` posée au-dessus de la navigation, filet de
+ * progression accent en haut, pochette de 40 dp, titre et artiste sur une ligne chacun, lecture
+ * et suivant. La pochette est un élément partagé avec le lecteur plein écran.
  *
  * Gestes : toucher ouvre le lecteur ; balayer vers le haut l'ouvre en suivant le doigt
- * ([onExpandDrag] reçoit le déplacement cumulé, négatif, puis [onExpandRelease] la
- * vélocité verticale au relâcher) ; balayer vers le bas appelle [onDismiss] ; vers la gauche
- * passe au titre suivant, vers la droite revient au précédent. La carte suit le doigt et
- * revient en place par un ressort. Les mêmes commandes existent en boutons et en
- * actions d'accessibilité : aucun geste n'est le seul chemin.
+ * ([onExpandDrag] reçoit le déplacement cumulé, négatif, puis [onExpandRelease] la vélocité
+ * verticale au relâcher) ; vers le bas appelle [onDismiss] ; vers la gauche passe au titre
+ * suivant, vers la droite revient au précédent. La barre suit le doigt et revient en place d'un
+ * mouvement court, sans rebond (un fondu avec « Réduire les animations »). Les mêmes commandes
+ * existent en boutons et en actions d'accessibilité : aucun geste n'est le seul chemin.
  */
 @Composable
 fun MiniPlayer(
@@ -109,22 +102,8 @@ fun MiniPlayer(
 ) {
     val song = state.currentSong ?: return
     val haptics = LocalSynxioHaptics.current
-    val reduceMotion = LocalReduceMotion.current
-    val scheme = MaterialTheme.colorScheme
-    val colors = SynxioTheme.colors
-    val art = LocalArtworkColors.current
-    val tint = art.vibrant ?: art.seed
-    // Le State seul est lu ici ; la valeur du pouls ne l'est qu'en phase de dessin.
-    val scenePulse = LocalScenePulse.current
-
-    // Retour tactile : le mini-lecteur s'enfonce légèrement sous le doigt.
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed && !reduceMotion) 0.97f else 1f,
-        animationSpec = Motion.press(),
-        label = "miniPress",
-    )
+    val reduceMotion = CalmTheme.reduceMotion
+    val c = CalmTheme.colors
 
     val density = LocalDensity.current
     val threshold = with(density) { SwipeThreshold.toPx() }
@@ -137,34 +116,18 @@ fun MiniPlayer(
     val latestExpandDrag by rememberUpdatedState(onExpandDrag)
     val latestExpandRelease by rememberUpdatedState(onExpandRelease)
     val latestDismiss by rememberUpdatedState(onDismiss)
+    val latestHaptics by rememberUpdatedState(haptics)
     val nextLabel = stringResource(R.string.mini_player_next)
     val stopLabel = stringResource(R.string.mini_player_stop)
     val previousLabel = stringResource(R.string.mini_player_previous)
-    val latestHaptics by rememberUpdatedState(haptics)
+    val returnSpec = tween<Float>(CalmMotion.effective(CalmMotion.QUICK, reduceMotion), easing = CalmMotion.Spatial)
 
-    Box(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = Space.md, vertical = Space.xs)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-                translationX = dragX.value
-                // La carte s'estompe un peu en s'éloignant : on sent qu'on la « jette ».
-                alpha = 1f - (abs(dragX.value) / (threshold * 4f)).coerceIn(0f, 0.35f)
-            }
-            .glowShadow(SynxioShape.card, (tint ?: colors.brandEnd).copy(alpha = 0.7f), elevation = 16.dp)
-            .clip(SynxioShape.card)
-            .glass(SynxioShape.card, strength = 1f, tint = tint, refract = true)
-            // Lueur qui suit les basses, dessinée sans recomposition.
-            .drawWithContent {
-                // Au-dessus du verre, sous le contenu : la lueur ne délave pas le texte.
-                val p = scenePulse?.value
-                if (p != null && tint != null && p.bass > 0.02f) {
-                    drawRect(tint.copy(alpha = 0.08f * p.bass))
-                }
-                drawContent()
-            }
+            .testTag(MiniPlayerTags.ROOT)
+            .graphicsLayer { translationX = dragX.value }
+            .background(c.surfaceRaised)
             .pointerInput(threshold, reduceMotion) {
                 val tracker = VelocityTracker()
                 // L'axe est fixé au premier mouvement après le seuil tactile : un balayage
@@ -203,11 +166,11 @@ fun MiniPlayer(
                             }
                             null -> Unit
                         }
-                        scope.launch { dragX.animateTo(0f, Motion.spatial()) }
+                        scope.launch { dragX.animateTo(0f, returnSpec) }
                     },
                     onDragCancel = {
                         if (axis == Axis.Vertical && !reduceMotion) latestExpandRelease(0f)
-                        scope.launch { dragX.animateTo(0f, Motion.spatial()) }
+                        scope.launch { dragX.animateTo(0f, returnSpec) }
                     },
                 ) { change, amount ->
                     change.consume()
@@ -221,7 +184,7 @@ fun MiniPlayer(
                             if (!reduceMotion) latestExpandDrag(totalY.coerceAtMost(0f))
                         }
                         Axis.Horizontal -> {
-                            // Résistance : au-delà du seuil, la carte suit de moins en moins.
+                            // Résistance : au-delà du seuil, la barre suit de moins en moins.
                             val next = dragX.value + amount.x
                             val resisted = if (abs(next) > threshold) dragX.value + amount.x * 0.35f else next
                             scope.launch { dragX.snapTo(resisted) }
@@ -238,109 +201,92 @@ fun MiniPlayer(
                 }
             },
     ) {
-        Column(
-            Modifier.clickable(
-                interactionSource = interaction,
-                indication = ripple(),
-                onClickLabel = stringResource(R.string.mini_player_open),
-                role = Role.Button,
-                onClick = onExpand,
-            )
+        MiniProgress(position)
+        Row(
+            modifier = Modifier.padding(start = Space.l, end = Space.xs, top = Space.s, bottom = Space.s),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.padding(start = Space.sm, end = Space.xs, top = Space.sm, bottom = Space.sm),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // Changement de piste : pochette et titre glissent comme une page qu'on
-                // tourne. La clé partagée porte l'id du morceau : l'ancienne et la nouvelle
-                // pochette, présentes ensemble le temps du glissement, ne se confondent pas.
-                AnimatedContent(
-                    targetState = song,
-                    contentKey = { it.id },
-                    transitionSpec = {
-                        if (reduceMotion) {
-                            fadeIn(Motion.enter(Motion.SHORT)) togetherWith fadeOut(Motion.exit())
-                        } else {
-                            (slideInHorizontally(Motion.spatial()) { it / 3 } + fadeIn(Motion.enter())) togetherWith
-                                (slideOutHorizontally(Motion.spatial()) { -it / 3 } + fadeOut(Motion.exit()))
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                    label = "miniTrack",
-                ) { current ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Artwork(
-                            model = current.artworkUri,
-                            modifier = Modifier
-                                .size(50.dp)
-                                .sharedPlayerElement(SharedKeys.playerArt(current.id), SynxioShape.artworkSm),
-                            shape = SynxioShape.artworkSm,
+            // Changement de piste : fondu court. La clé partagée porte l'id du morceau :
+            // l'ancienne et la nouvelle pochette, présentes ensemble le temps du fondu, ne se
+            // confondent pas.
+            AnimatedContent(
+                targetState = song,
+                contentKey = { it.id },
+                transitionSpec = {
+                    val enter = CalmMotion.effective(CalmMotion.QUICK, reduceMotion)
+                    fadeIn(tween(enter, easing = CalmMotion.Fade)) togetherWith
+                        fadeOut(tween(CalmMotion.exit(enter), easing = CalmMotion.Fade))
+                },
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = ripple(),
+                        onClickLabel = stringResource(R.string.mini_player_open),
+                        role = Role.Button,
+                        onClick = onExpand,
+                    ),
+                label = "miniTrack",
+            ) { current ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Artwork(
+                        model = current.artworkUri,
+                        size = 40.dp,
+                        modifier = Modifier.sharedPlayerElement(SharedKeys.playerArt(current.id), SynxioShape.artworkSm),
+                    )
+                    Spacer(Modifier.width(Space.m))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = current.title,
+                            style = CalmTheme.type.bodyStrong,
+                            color = c.ink,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
-                        Spacer(Modifier.width(Space.md))
-                        Column(Modifier.weight(1f)) {
-                            MarqueeText(
-                                text = current.title,
-                                style = MaterialTheme.typography.titleSmall,
-                                animate = state.isPlaying,
-                            )
-                            Text(
-                                text = current.displayArtist,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = scheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                        Text(
+                            text = current.displayArtist,
+                            style = CalmTheme.type.caption,
+                            color = c.inkMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
-                Box(
-                    Modifier
-                        .minimumInteractiveComponentSize()
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(colors.brandBrush)
-                        .clickable(
-                            role = Role.Button,
-                            onClickLabel = stringResource(if (state.isPlaying) R.string.common_action_pause else R.string.common_action_play),
-                            onClick = { haptics.tap(); onPlayPause() },
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    PlayPauseIcon(
-                        isPlaying = state.isPlaying,
-                        color = colors.onBrand,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
-                IconButton(
-                    onClick = onNext,
-                    enabled = state.hasNext,
-                    modifier = Modifier.size(Space.touchTarget),
-                ) {
-                    Icon(Icons.Rounded.SkipNext, contentDescription = nextLabel)
-                }
             }
-
-            MiniProgress(position = position, reduceMotion = reduceMotion)
-            Spacer(Modifier.height(Space.sm))
+            Spacer(Modifier.width(Space.s))
+            PlayButton(
+                isPlaying = state.isPlaying,
+                onClick = { haptics.tap(); onPlayPause() },
+                size = PlayButtonSize.Small,
+            )
+            IconAction(
+                icon = Icons.Rounded.SkipNext,
+                contentDescription = nextLabel,
+                onClick = onNext,
+                enabled = state.hasNext,
+            )
         }
     }
 }
 
-/** Barre fine : seule à se recomposer au rythme de la position. */
+/**
+ * Filet de progression accent, 2 dp, en haut de la barre : seul à se recomposer au rythme de la
+ * position. Décoratif pour TalkBack (le lecteur plein écran porte le curseur), mais sa valeur est
+ * exposée pour les tests.
+ */
 @Composable
-private fun MiniProgress(position: StateFlow<PlayerPosition>, reduceMotion: Boolean) {
+private fun MiniProgress(position: StateFlow<PlayerPosition>) {
     val current by position.collectAsStateWithLifecycle()
-    // La position arrive par paliers (~4×/s) : on lisse entre deux, sauf animations réduites.
-    val progress by animateFloatAsState(
-        targetValue = current.progress,
-        animationSpec = if (reduceMotion) snap() else Motion.standard(Motion.LONG),
-        label = "miniProgress",
-    )
-    BrandProgressBar(
-        progress = progress,
-        height = 3.dp,
-        pulse = true,
-        modifier = Modifier.padding(horizontal = Space.lg),
-    )
+    val c = CalmTheme.colors
+    val progress = current.progress
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(2.dp)
+            .background(c.hairline)
+            .testTag(MiniPlayerTags.PROGRESS)
+            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) },
+    ) {
+        Box(Modifier.fillMaxWidth(progress).height(2.dp).background(c.accent))
+    }
 }
