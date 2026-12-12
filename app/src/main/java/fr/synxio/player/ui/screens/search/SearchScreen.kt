@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -82,9 +83,19 @@ fun SearchScreen(
     LaunchedEffect(Unit) { if (state.query.isBlank()) focusRequester.requestFocus() }
     // La liste mémorise sa position par clé d'élément : un autre filtre ou une autre requête
     // repart du haut, sinon les titres restent « au-dessus » de l'écran.
-    LaunchedEffect(filterName, state.query) { listState.scrollToItem(0) }
+    // Première émission ignorée : au retour d'un album, la position restaurée doit survivre.
+    var scrollKey by remember { mutableStateOf(filterName to state.query) }
+    LaunchedEffect(filterName, state.query) {
+        if (scrollKey != filterName to state.query) {
+            scrollKey = filterName to state.query
+            listState.scrollToItem(0)
+        }
+    }
     // Faire défiler range le clavier, comme partout sur Android.
-    LaunchedEffect(listState.isScrollInProgress) { if (listState.isScrollInProgress) keyboard?.hide() }
+    // Seul le geste de l'utilisateur range le clavier, pas le retour en haut pendant la frappe.
+    LaunchedEffect(listState) {
+        listState.interactionSource.interactions.collect { if (it is DragInteraction.Start) keyboard?.hide() }
+    }
 
     Column(modifier.fillMaxSize()) {
         DestinationHeader(stringResource(R.string.home_search_title)) {

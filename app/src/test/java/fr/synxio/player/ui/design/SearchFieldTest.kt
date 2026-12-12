@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -61,5 +62,20 @@ class SearchFieldTest {
     fun le_champ_est_nomme_pour_les_lecteurs_d_ecran() {
         rule.setCalm { SearchField("", {}, placeholder = "p", label = "Chercher dans la bibliothèque") }
         rule.onNodeWithContentDescription("Chercher dans la bibliothèque").assertIsDisplayed()
+    }
+
+    @Test
+    fun toucher_le_conteneur_donne_le_focus_au_champ() {
+        rule.setCalm { SearchField("", {}, placeholder = "Titre, artiste", label = "Chercher") }
+        rule.onNodeWithText("Titre, artiste").performClick()
+        rule.onNode(hasSetTextAction()).assertIsFocused()
+    }
+
+    @Test
+    fun effacer_redonne_le_focus_au_champ() {
+        var text by mutableStateOf("rock")
+        rule.setCalm { SearchField(text, { text = it }, placeholder = "p", label = "Chercher", clearLabel = "Effacer") }
+        rule.onNodeWithContentDescription("Effacer").performClick()
+        rule.onNode(hasSetTextAction()).assertIsFocused()
     }
 }

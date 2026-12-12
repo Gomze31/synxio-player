@@ -1,5 +1,7 @@
 package fr.synxio.player.ui.screens.search
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -213,5 +215,19 @@ class SearchScreenTest {
         render(SearchState(downloadAvailable = true), SearchActions(onDownload = { downloads++ }))
         rule.onNodeWithContentDescription(str(R.string.home_search_download)).performClick()
         assertEquals(1, downloads)
+    }
+
+    @Test
+    fun la_position_survit_a_un_autre_changement_et_repart_du_haut_a_une_nouvelle_requete() {
+        val genres = (1..14).map { Genre("Genre $it", songs) }
+        var state by androidx.compose.runtime.mutableStateOf(SearchState(query = "g", results = SearchResults(genres = genres)))
+        rule.setCalm { SearchScreen(state, SearchActions()) }
+        scrollTo(hasText("Genre 14"))
+        state = state.copy(currentSongId = 3)
+        rule.waitForIdle()
+        rule.onNodeWithText("Genre 14").assertIsDisplayed()
+        state = state.copy(query = "ge")
+        rule.waitForIdle()
+        rule.onNodeWithText("Genre 1").assertIsDisplayed()
     }
 }

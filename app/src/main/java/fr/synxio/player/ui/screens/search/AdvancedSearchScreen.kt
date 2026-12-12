@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens.search
 
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -55,7 +56,9 @@ fun AdvancedSearchScreen(
     val listState = rememberLazyListState()
 
     LaunchedEffect(Unit) { if (state.query.isBlank()) focusRequester.requestFocus() }
-    LaunchedEffect(listState.isScrollInProgress) { if (listState.isScrollInProgress) keyboard?.hide() }
+    LaunchedEffect(listState) {
+        listState.interactionSource.interactions.collect { if (it is DragInteraction.Start) keyboard?.hide() }
+    }
 
     Column(modifier.fillMaxSize()) {
         SearchField(
