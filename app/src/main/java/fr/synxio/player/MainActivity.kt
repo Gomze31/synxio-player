@@ -160,8 +160,8 @@ class MainActivity : AppCompatActivity() {
             SynxioAppTheme(
                 themeMode = settings.themeMode,
                 accentSource = settings.accentSource,
+                accentFixed = settings.accentFixed,
                 artworkColors = artworkColors,
-                customAccent = settings.primaryColor,
                 reduceAnimations = settings.reduceAnimations,
                 textScale = TextSize.entries.firstOrNull { it.name == settings.textSize }?.scale ?: 1f,
             ) {

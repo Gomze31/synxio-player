@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings hub (7.0): seven pages -->
+    <string name="settings_page_playback_title">Playback</string>
+    <string name="settings_page_playback_subtitle">Crossfade, queue, resume, sleep timer</string>
+    <string name="settings_page_sound_title">Sound</string>
+    <string name="settings_page_sound_subtitle">Equalizer, normalization, hearing protection</string>
+    <string name="settings_page_library_title">Library</string>
+    <string name="settings_page_library_subtitle">Indexing, tools, metadata, analysis</string>
+    <string name="settings_page_appearance_title">Appearance</string>
+    <string name="settings_page_appearance_subtitle">Theme, accent color, language, animations</string>
+    <string name="settings_page_lyrics_title">Lyrics</string>
+    <string name="settings_page_lyrics_subtitle">Online lyrics, translation</string>
+    <string name="settings_page_connections_title">Connections</string>
+    <string name="settings_page_connections_subtitle">Last.fm, ListenBrainz, Discord, car, Galaxy Buds</string>
+    <string name="settings_page_privacy_title">Privacy and data</string>
+    <string name="settings_page_privacy_subtitle">Backup, history, caches, about</string>
+    <string name="settings_hub_search_label">Search settings</string>
+    <string name="settings_search_result_path">%1$s › %2$s</string>
+
+    <!-- Appearance -->
+    <string name="settings_accent_title">Accent color</string>
+    <string name="settings_accent_color_vermillon">Vermilion</string>
+    <string name="settings_accent_color_amber">Amber</string>
+    <string name="settings_accent_color_green">Green</string>
+    <string name="settings_accent_color_teal">Teal</string>
+    <string name="settings_accent_color_blue">Blue</string>
+    <string name="settings_accent_color_indigo">Indigo</string>
+    <string name="settings_accent_color_magenta">Magenta</string>
+    <string name="settings_accent_color_graphite">Graphite</string>
+    <string name="settings_player_tint_title">Background tinted by artwork</string>
+    <string name="settings_player_tint_subtitle">The player takes on a touch of the artwork color</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_english_description">Always in English</string>
+
+    <!-- Connections -->
+    <string name="settings_buds_codec">Codec %1$s</string>
+</resources>

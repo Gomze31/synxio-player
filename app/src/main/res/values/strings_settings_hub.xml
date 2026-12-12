@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hub des réglages (7.0) : sept pages -->
+    <string name="settings_page_playback_title">Lecture</string>
+    <string name="settings_page_playback_subtitle">Fondu, file d\'attente, reprise, minuterie</string>
+    <string name="settings_page_sound_title">Son</string>
+    <string name="settings_page_sound_subtitle">Égaliseur, normalisation, protection auditive</string>
+    <string name="settings_page_library_title">Bibliothèque</string>
+    <string name="settings_page_library_subtitle">Indexation, outils, métadonnées, analyse</string>
+    <string name="settings_page_appearance_title">Apparence</string>
+    <string name="settings_page_appearance_subtitle">Thème, couleur d\'accent, langue, animations</string>
+    <string name="settings_page_lyrics_title">Paroles</string>
+    <string name="settings_page_lyrics_subtitle">Paroles en ligne, traduction</string>
+    <string name="settings_page_connections_title">Connexions</string>
+    <string name="settings_page_connections_subtitle">Last.fm, ListenBrainz, Discord, voiture, Galaxy Buds</string>
+    <string name="settings_page_privacy_title">Confidentialité et données</string>
+    <string name="settings_page_privacy_subtitle">Sauvegarde, historique, caches, à propos</string>
+    <string name="settings_hub_search_label">Rechercher dans les réglages</string>
+    <string name="settings_search_result_path">%1$s › %2$s</string>
+
+    <!-- Apparence -->
+    <string name="settings_accent_title">Couleur d\'accent</string>
+    <string name="settings_accent_color_vermillon">Vermillon</string>
+    <string name="settings_accent_color_amber">Ambre</string>
+    <string name="settings_accent_color_green">Vert</string>
+    <string name="settings_accent_color_teal">Sarcelle</string>
+    <string name="settings_accent_color_blue">Bleu</string>
+    <string name="settings_accent_color_indigo">Indigo</string>
+    <string name="settings_accent_color_magenta">Magenta</string>
+    <string name="settings_accent_color_graphite">Graphite</string>
+    <string name="settings_player_tint_title">Fond teinté par la pochette</string>
+    <string name="settings_player_tint_subtitle">Le lecteur prend une touche de la couleur de la pochette</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_english_description">Toujours en anglais</string>
+
+    <!-- Connexions -->
+    <string name="settings_buds_codec">Codec %1$s</string>
+</resources>

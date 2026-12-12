@@ -4,8 +4,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.test.junit4.createComposeRule
-import fr.synxio.player.data.model.AccentSource
-import fr.synxio.player.data.model.ThemeMode
+import fr.synxio.player.ui.theme.calm.AccentSource
 import fr.synxio.player.ui.theme.calm.CalmPalettes
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.CalmThemeMode
@@ -26,24 +25,27 @@ class LegacyBridgeTest {
     private val art = ArtworkColors(seed = Color(0xFF2266AA), dominant = Color(0xFF113355))
 
     @Test
-    fun modes_amoled_devient_noir_les_autres_a_l_identique() {
-        assertEquals(CalmThemeMode.SYSTEM, LegacyThemeMapping.mode(ThemeMode.SYSTEM))
-        assertEquals(CalmThemeMode.LIGHT, LegacyThemeMapping.mode(ThemeMode.LIGHT))
-        assertEquals(CalmThemeMode.DARK, LegacyThemeMapping.mode(ThemeMode.DARK))
-        assertEquals(CalmThemeMode.BLACK, LegacyThemeMapping.mode(ThemeMode.AMOLED))
+    fun sombre_selon_le_mode_et_le_systeme() {
+        assertFalse(ThemeMapping.isDark(CalmThemeMode.LIGHT, systemDark = true))
+        assertTrue(ThemeMapping.isDark(CalmThemeMode.SYSTEM, systemDark = true))
+        assertFalse(ThemeMapping.isDark(CalmThemeMode.SYSTEM, systemDark = false))
+        assertTrue(ThemeMapping.isDark(CalmThemeMode.DARK, systemDark = false))
+        assertTrue(ThemeMapping.isDark(CalmThemeMode.BLACK, systemDark = false))
     }
 
     @Test
     fun graine_d_accent_selon_la_source() {
-        assertEquals(art.seed, LegacyThemeMapping.accentSeed(AccentSource.ARTWORK, art, null, ""))
-        assertNull(LegacyThemeMapping.accentSeed(AccentSource.ARTWORK, ArtworkColors(), null, ""))
+        assertEquals(art.seed, ThemeMapping.accentSeed(AccentSource.ARTWORK, art, null, 0, dark = false))
+        assertNull(ThemeMapping.accentSeed(AccentSource.ARTWORK, ArtworkColors(), null, 0, dark = false))
         // Pochette terne : pas de graine, donc vermillon ; jamais de repli sur la couleur dominante.
-        assertNull(LegacyThemeMapping.accentSeed(AccentSource.ARTWORK, ArtworkColors(seed = null, dominant = Color(0xFF113355)), null, ""))
-        assertEquals(Color.Green, LegacyThemeMapping.accentSeed(AccentSource.WALLPAPER, art, Color.Green, ""))
-        assertNull(LegacyThemeMapping.accentSeed(AccentSource.WALLPAPER, art, null, ""))
-        assertNull(LegacyThemeMapping.accentSeed(AccentSource.SYNXIO, art, Color.Green, "#FF0000"))
-        assertEquals(Color(0xFF00FF00), LegacyThemeMapping.accentSeed(AccentSource.CUSTOM, art, null, "#00FF00"))
-        assertNull(LegacyThemeMapping.accentSeed(AccentSource.CUSTOM, art, null, "pas une couleur"))
+        assertNull(ThemeMapping.accentSeed(AccentSource.ARTWORK, ArtworkColors(seed = null, dominant = Color(0xFF113355)), null, 0, dark = false))
+        assertEquals(Color.Green, ThemeMapping.accentSeed(AccentSource.MATERIAL_YOU, art, Color.Green, 0, dark = false))
+        assertNull(ThemeMapping.accentSeed(AccentSource.MATERIAL_YOU, art, null, 0, dark = false))
+        // Teinte fixe 0 : le vermillon de la palette (graine nulle) ; les autres selon clair ou sombre.
+        assertNull(ThemeMapping.accentSeed(AccentSource.FIXED, art, Color.Green, 0, dark = false))
+        assertEquals(CalmPalettes.FixedAccents[4].first, ThemeMapping.accentSeed(AccentSource.FIXED, art, null, 4, dark = false))
+        assertEquals(CalmPalettes.FixedAccents[4].second, ThemeMapping.accentSeed(AccentSource.FIXED, art, null, 4, dark = true))
+        assertNull(ThemeMapping.accentSeed(AccentSource.FIXED, art, null, 42, dark = true))
     }
 
     @Test

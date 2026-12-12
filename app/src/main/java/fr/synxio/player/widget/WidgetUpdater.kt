@@ -9,7 +9,7 @@ import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.core.prefs.SettingsRepository
-import fr.synxio.player.data.model.ThemeMode
+import fr.synxio.player.ui.theme.calm.CalmThemeMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
@@ -159,15 +159,15 @@ class WidgetUpdater @Inject constructor(
      *
      * « Système » (le réglage par défaut) n'est pas résolu ici : le widget porte ses
      * couleurs jour et nuit, et suit le mode sombre du téléphone même app fermée. Un
-     * thème forcé dans Synxio (clair, sombre, AMOLED) s'impose au widget, comme à l'app.
+     * thème forcé dans Synxio (clair, sombre, noir) s'impose au widget, comme à l'app.
      */
     internal suspend fun themeMode(): WidgetTheme {
-        val mode = runCatching { settingsRepository.settings.first().themeMode }.getOrDefault(ThemeMode.SYSTEM)
+        val mode = runCatching { settingsRepository.settings.first().themeMode }.getOrDefault(CalmThemeMode.SYSTEM)
         return when (mode) {
-            ThemeMode.SYSTEM -> WidgetTheme.SYSTEM
-            ThemeMode.LIGHT -> WidgetTheme.LIGHT
-            ThemeMode.DARK -> WidgetTheme.DARK
-            ThemeMode.AMOLED -> WidgetTheme.AMOLED
+            CalmThemeMode.SYSTEM -> WidgetTheme.SYSTEM
+            CalmThemeMode.LIGHT -> WidgetTheme.LIGHT
+            CalmThemeMode.DARK -> WidgetTheme.DARK
+            CalmThemeMode.BLACK -> WidgetTheme.AMOLED
         }
     }
 }

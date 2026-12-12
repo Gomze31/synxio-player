@@ -90,6 +90,7 @@ fun PlayerRoute(
     var playlistSong by remember { mutableStateOf<Song?>(null) }
     var bookmark by remember { mutableStateOf<Pair<Song, Long>?>(null) }
 
+    val artwork = fr.synxio.player.ui.theme.LocalArtworkColors.current
     val state = PlayerState(
         song = song,
         isPlaying = player.isPlaying,
@@ -109,7 +110,8 @@ fun PlayerRoute(
         flowArc = player.flowArc,
         flowReason = player.flowReason,
         book = book,
-    )
+        tint = artwork.dominant ?: artwork.seed,
+    ).let { if (settings.playerTint) it else it.copy(tint = null) }
     val shown = state.shown
 
     // Les paroles ne sont cherchées que lorsqu'elles sont à l'écran.

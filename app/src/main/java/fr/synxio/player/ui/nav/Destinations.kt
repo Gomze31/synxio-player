@@ -55,6 +55,8 @@ object Routes {
     const val RADIOS = "radios"
     /** Réglages : route secondaire depuis la 7.0 (entrée de « Toi », engrenage de l'Accueil). */
     const val SETTINGS = "settings"
+    /** Une des sept pages des Réglages ; `page` : [fr.synxio.player.ui.screens.settings.SettingsPage.key]. */
+    const val SETTINGS_PAGE = "settings/{page}"
     const val ALBUM = "album/{albumId}"
     const val ARTIST = "artist/{artistName}"
     const val GENRE = "genre/{genreName}"
@@ -85,6 +87,7 @@ object Routes {
     const val TRIM = "trim/{songId}"
 
     fun album(id: Long) = "album/$id"
+    fun settingsPage(key: String) = "settings/$key"
     fun stats(tab: StatsTab? = null) = if (tab == null) "stats" else "stats?tab=${tab.name}"
     fun smart(id: SmartPlaylistId) = "smart/${id.name}"
     fun rule(id: Long) = "rule/$id"

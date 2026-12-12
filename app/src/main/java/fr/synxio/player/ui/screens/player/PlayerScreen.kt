@@ -69,7 +69,7 @@ fun PlayerScreen(
     position: () -> PlayerPosition = { PlayerPosition() },
 ) {
     val c = CalmTheme.colors
-    Box(modifier.fillMaxSize().background(c.background).testTag(PlayerTags.ROOT)) {
+    Box(modifier.fillMaxSize().background(playerBackground(c.background, state.tint, c.isDark)).testTag(PlayerTags.ROOT)) {
         val song = state.song
         if (song == null) {
             Column(Modifier.fillMaxSize().systemBarsPadding()) {

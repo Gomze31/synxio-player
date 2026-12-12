@@ -1,6 +1,8 @@
 package fr.synxio.player.ui.screens.player
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import fr.synxio.player.core.util.asDuration
 import fr.synxio.player.data.media.Chapter
 import fr.synxio.player.data.model.BookChapter
@@ -61,6 +63,8 @@ data class PlayerState(
     val flowArc: FlowArc = FlowArc.STEADY,
     val flowReason: UiText? = null,
     val book: PlayerBook? = null,
+    /** Couleur de la pochette qui teinte le fond (réglage « Fond teinté par la pochette ») ; nulle : fond uni. */
+    val tint: Color? = null,
 ) {
     /** Titres restant après celui en cours. */
     val upNextCount: Int get() = (queue.size - queueIndex - 1).coerceAtLeast(0)
@@ -125,6 +129,13 @@ fun shownPanel(panel: PlayerPanel, wide: Boolean, isBook: Boolean): PlayerPanel 
  */
 fun togglePanel(shown: PlayerPanel, requested: PlayerPanel, wide: Boolean): PlayerPanel =
     if (!wide && shown == requested) PlayerPanel.NONE else requested
+
+/**
+ * Fond du lecteur : [background] mêlé de [tint] à 12 % (clair) ou 18 % (sombre), sans flou (spec
+ * 7.0, §1.1) ; [background] tel quel sans teinte.
+ */
+fun playerBackground(background: Color, tint: Color?, dark: Boolean): Color =
+    if (tint == null) background else lerp(background, tint.copy(alpha = 1f), if (dark) 0.18f else 0.12f)
 
 /** Durée connue du titre : celle du lecteur, sinon celle de la bibliothèque. */
 internal fun effectiveDuration(playerDurationMs: Long, fallbackMs: Long): Long =

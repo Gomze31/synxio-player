@@ -3,9 +3,6 @@ package fr.synxio.player.ui.screens
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Backup
-import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -28,6 +25,11 @@ import fr.synxio.player.ui.components.BrandButton
 import fr.synxio.player.ui.components.BrandProgressBar
 import fr.synxio.player.ui.text.fileSize
 import fr.synxio.player.ui.viewmodel.UpdateViewModel
+import fr.synxio.player.ui.design.SectionHeader
+import fr.synxio.player.ui.design.SettingRow
+import fr.synxio.player.ui.screens.settings.ProgressRow
+import fr.synxio.player.ui.theme.calm.Space
+import androidx.compose.foundation.layout.height
 
 /*
  * Mises à jour depuis les releases GitHub : saveur github seulement. Le reste de l'app
@@ -146,11 +148,13 @@ internal fun UpdateSettingsSection(onMessage: (String) -> Unit, modifier: Modifi
         }
     }
 
-    SettingsGroup(title = stringResource(R.string.settings_updates_title), modifier = modifier) {
+    Column(modifier) {
+        Spacer(Modifier.height(Space.l))
+        SectionHeader(title = stringResource(R.string.settings_updates_title))
         val release = state.available
         when {
             state.downloading -> {
-                ProgressBlock(
+                ProgressRow(
                     label = stringResource(R.string.settings_update_downloading, (state.progress * 100).toInt()),
                     fraction = state.progress,
                     actionLabel = stringResource(R.string.common_action_cancel),
@@ -159,7 +163,7 @@ internal fun UpdateSettingsSection(onMessage: (String) -> Unit, modifier: Modifi
             }
 
             release != null -> {
-                ClickableSetting(
+                SettingRow(
                     title = stringResource(R.string.settings_update_available_title, release.versionName),
                     subtitle = buildString {
                         append(stringResource(R.string.settings_update_published, release.publishedAt))
@@ -170,17 +174,16 @@ internal fun UpdateSettingsSection(onMessage: (String) -> Unit, modifier: Modifi
                             append("\n${release.notes.lineSequence().first()}")
                         }
                     },
-                    icon = Icons.Rounded.Backup,
                     onClick = viewModel::downloadAndInstall,
                 )
             }
 
             else -> {
-                ClickableSetting(
-                    title = stringResource(R.string.settings_update_check_title),
+                val checkTitle = stringResource(R.string.settings_update_check_title)
+                SettingRow(
+                    title = checkTitle,
                     subtitle = if (state.checking) stringResource(R.string.settings_update_checking)
                     else stringResource(R.string.settings_update_installed, state.currentVersion),
-                    icon = Icons.Rounded.Sync,
                     onClick = viewModel::checkNow,
                 )
             }

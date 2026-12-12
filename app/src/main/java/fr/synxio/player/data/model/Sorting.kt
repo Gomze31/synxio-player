@@ -31,28 +31,6 @@ enum class ArtistSort {
 /** Comment la file d'attente réagit en fin de morceau / fin de file. */
 enum class RepeatMode { OFF, ALL, ONE }
 
-/** Rendu du plein écran « Lecture en cours ». */
-enum class NowPlayingSkin {
-    IMMERSIVE,
-    VINYL,
-    CARD,
-    MINIMAL;
-}
-
-enum class ThemeMode {
-    SYSTEM,
-    LIGHT,
-    DARK,
-    AMOLED;
-}
-
-enum class AccentSource {
-    ARTWORK,
-    WALLPAPER,
-    SYNXIO,
-    CUSTOM;
-}
-
 enum class LibraryTab {
     SONGS,
     ALBUMS,

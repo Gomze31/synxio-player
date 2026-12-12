@@ -8,6 +8,15 @@ import org.junit.Test
 class PlayerStateTest {
 
     @Test
+    fun fond_teinte_12_pourcent_en_clair_18_en_sombre_uni_sans_teinte() {
+        val bg = androidx.compose.ui.graphics.Color.White
+        val tint = androidx.compose.ui.graphics.Color(0xFF0000FF)
+        assertEquals(bg, playerBackground(bg, null, dark = false))
+        assertEquals(androidx.compose.ui.graphics.lerp(bg, tint, 0.12f), playerBackground(bg, tint, dark = false))
+        assertEquals(androidx.compose.ui.graphics.lerp(bg, tint, 0.18f), playerBackground(bg, tint, dark = true))
+    }
+
+    @Test
     fun une_colonne_le_meme_bouton_rend_la_pochette() {
         assertEquals(PlayerPanel.LYRICS, togglePanel(PlayerPanel.NONE, PlayerPanel.LYRICS, wide = false))
         assertEquals(PlayerPanel.NONE, togglePanel(PlayerPanel.LYRICS, PlayerPanel.LYRICS, wide = false))

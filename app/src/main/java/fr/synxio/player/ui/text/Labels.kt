@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import fr.synxio.player.R
 import fr.synxio.player.core.util.AppLocale
-import fr.synxio.player.data.model.AccentSource
 import fr.synxio.player.data.model.AlbumSort
 import fr.synxio.player.data.model.ArtistSort
 import fr.synxio.player.data.model.DayPart
@@ -14,7 +13,6 @@ import fr.synxio.player.data.model.EqCategory
 import fr.synxio.player.data.model.EqCurve
 import fr.synxio.player.data.model.FlowArc
 import fr.synxio.player.data.model.LibraryTab
-import fr.synxio.player.data.model.NowPlayingSkin
 import fr.synxio.player.data.model.RecapPeriod
 import fr.synxio.player.data.model.RuleField
 import fr.synxio.player.data.model.RuleOperator
@@ -23,8 +21,8 @@ import fr.synxio.player.data.model.SongSort
 import fr.synxio.player.data.model.StatsPeriod
 import fr.synxio.player.data.model.TempoBand
 import fr.synxio.player.data.model.TextSize
-import fr.synxio.player.data.model.ThemeColor
-import fr.synxio.player.data.model.ThemeMode
+import fr.synxio.player.ui.theme.calm.AccentSource
+import fr.synxio.player.ui.theme.calm.CalmThemeMode
 
 /**
  * Libellés des enums de `data/model`. Le modèle ne porte aucune phrase ; chaque `when` est
@@ -64,32 +62,21 @@ fun AlbumSort.label(context: Context): String = AppLocale.localized(context).get
 @Composable fun ArtistSort.label(): String = stringResource(labelRes())
 fun ArtistSort.label(context: Context): String = AppLocale.localized(context).getString(labelRes())
 
-@StringRes fun NowPlayingSkin.labelRes(): Int = when (this) {
-    NowPlayingSkin.IMMERSIVE -> R.string.enum_skin_immersive
-    NowPlayingSkin.VINYL -> R.string.enum_skin_vinyl
-    NowPlayingSkin.CARD -> R.string.enum_skin_card
-    NowPlayingSkin.MINIMAL -> R.string.enum_skin_minimal
-}
-@Composable fun NowPlayingSkin.label(): String = stringResource(labelRes())
-fun NowPlayingSkin.label(context: Context): String = AppLocale.localized(context).getString(labelRes())
 
-@StringRes fun ThemeMode.labelRes(): Int = when (this) {
-    ThemeMode.SYSTEM -> R.string.enum_thememode_system
-    ThemeMode.LIGHT -> R.string.enum_thememode_light
-    ThemeMode.DARK -> R.string.enum_thememode_dark
-    ThemeMode.AMOLED -> R.string.enum_thememode_amoled
+@StringRes fun CalmThemeMode.labelRes(): Int = when (this) {
+    CalmThemeMode.SYSTEM -> R.string.enum_thememode_system
+    CalmThemeMode.LIGHT -> R.string.enum_thememode_light
+    CalmThemeMode.DARK -> R.string.enum_thememode_dark
+    CalmThemeMode.BLACK -> R.string.enum_thememode_black
 }
-@Composable fun ThemeMode.label(): String = stringResource(labelRes())
-fun ThemeMode.label(context: Context): String = AppLocale.localized(context).getString(labelRes())
+@Composable fun CalmThemeMode.label(): String = stringResource(labelRes())
 
 @StringRes fun AccentSource.labelRes(): Int = when (this) {
     AccentSource.ARTWORK -> R.string.enum_accent_artwork
-    AccentSource.WALLPAPER -> R.string.enum_accent_wallpaper
-    AccentSource.SYNXIO -> R.string.enum_accent_synxio
-    AccentSource.CUSTOM -> R.string.enum_accent_custom
+    AccentSource.MATERIAL_YOU -> R.string.enum_accent_material_you
+    AccentSource.FIXED -> R.string.enum_accent_fixed
 }
 @Composable fun AccentSource.label(): String = stringResource(labelRes())
-fun AccentSource.label(context: Context): String = AppLocale.localized(context).getString(labelRes())
 
 @StringRes fun LibraryTab.labelRes(): Int = when (this) {
     LibraryTab.SONGS -> R.string.enum_librarytab_songs
@@ -123,31 +110,6 @@ fun StatsPeriod.label(context: Context): String = AppLocale.localized(context).g
 @Composable fun TextSize.label(): String = stringResource(labelRes())
 fun TextSize.label(context: Context): String = AppLocale.localized(context).getString(labelRes())
 
-@StringRes fun ThemeColor.labelRes(): Int = when (this) {
-    ThemeColor.DEFAULT -> R.string.enum_themecolor_default
-    ThemeColor.RED -> R.string.enum_themecolor_red
-    ThemeColor.PINK -> R.string.enum_themecolor_pink
-    ThemeColor.PURPLE -> R.string.enum_themecolor_purple
-    ThemeColor.DEEP_PURPLE -> R.string.enum_themecolor_deep_purple
-    ThemeColor.INDIGO -> R.string.enum_themecolor_indigo
-    ThemeColor.BLUE -> R.string.enum_themecolor_blue
-    ThemeColor.LIGHT_BLUE -> R.string.enum_themecolor_light_blue
-    ThemeColor.CYAN -> R.string.enum_themecolor_cyan
-    ThemeColor.TEAL -> R.string.enum_themecolor_teal
-    ThemeColor.GREEN -> R.string.enum_themecolor_green
-    ThemeColor.LIGHT_GREEN -> R.string.enum_themecolor_light_green
-    ThemeColor.LIME -> R.string.enum_themecolor_lime
-    ThemeColor.YELLOW -> R.string.enum_themecolor_yellow
-    ThemeColor.AMBER -> R.string.enum_themecolor_amber
-    ThemeColor.ORANGE -> R.string.enum_themecolor_orange
-    ThemeColor.DEEP_ORANGE -> R.string.enum_themecolor_deep_orange
-    ThemeColor.BROWN -> R.string.enum_themecolor_brown
-    ThemeColor.GREY -> R.string.enum_themecolor_grey
-    ThemeColor.BLUE_GREY -> R.string.enum_themecolor_blue_grey
-    ThemeColor.BLACK -> R.string.enum_themecolor_black
-}
-@Composable fun ThemeColor.label(): String = stringResource(labelRes())
-fun ThemeColor.label(context: Context): String = AppLocale.localized(context).getString(labelRes())
 
 @StringRes fun RuleField.labelRes(): Int = when (this) {
     RuleField.TITLE -> R.string.enum_rulefield_title
@@ -244,12 +206,6 @@ fun FlowArc.label(context: Context): String = AppLocale.localized(context).getSt
 }
 @Composable fun EqCategory.label(): String = stringResource(labelRes())
 fun EqCategory.label(context: Context): String = AppLocale.localized(context).getString(labelRes())
-
-/** Complément affiché après le libellé du mode (AMOLED seulement). */
-@StringRes fun ThemeMode.hintRes(): Int? = when (this) {
-    ThemeMode.AMOLED -> R.string.enum_thememode_amoled_hint
-    else -> null
-}
 
 @Composable fun EqCurve.name(): String = stringResource(nameRes)
 @Composable fun EqCurve.description(): String = stringResource(descriptionRes)

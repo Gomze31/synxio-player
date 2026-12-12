@@ -1,0 +1,94 @@
+package fr.synxio.player.ui.screens.settings
+
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
+import fr.synxio.player.ui.design.NavRow
+import fr.synxio.player.ui.design.SearchField
+import fr.synxio.player.ui.design.SectionHeader
+import fr.synxio.player.ui.theme.calm.Space
+
+/** État du hub : la recherche saisie et ses résultats (vides tant que rien n'est saisi). */
+@Immutable
+data class SettingsHubState(
+    val query: String = "",
+    val results: List<SettingEntry> = emptyList(),
+)
+
+@Immutable
+data class SettingsHubActions(
+    val onBack: () -> Unit = {},
+    val onQueryChange: (String) -> Unit = {},
+    val onOpenPage: (SettingsPage) -> Unit = {},
+)
+
+/** État du hub pour [query] dans [catalog] ; fonction pure. */
+fun settingsHubState(query: String, catalog: List<SettingEntry>): SettingsHubState =
+    SettingsHubState(query = query, results = if (query.isBlank()) emptyList() else SettingsSearch.search(query, catalog))
+
+/**
+ * Point d'entrée de la route `settings` (icône de l'Accueil, « Toi ») : la recherche porte sur le
+ * catalogue résolu dans la langue de l'app.
+ */
+@Composable
+fun SettingsHubRoute(onBack: () -> Unit, onOpenPage: (SettingsPage) -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val catalog = remember(context) { SettingsCatalog.entries(context) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val state = remember(query, catalog) { settingsHubState(query, catalog) }
+    SettingsHubScreen(
+        state = state,
+        actions = SettingsHubActions(onBack = onBack, onQueryChange = { query = it }, onOpenPage = onOpenPage),
+        modifier = modifier,
+    )
+}
+
+/** Hub des Réglages : recherche en tête, puis les sept pages ; pendant une recherche, ses résultats. */
+@Composable
+fun SettingsHubScreen(state: SettingsHubState, actions: SettingsHubActions, modifier: Modifier = Modifier) {
+    SettingsPageScaffold(title = stringResource(R.string.nav_settings), onBack = actions.onBack, modifier = modifier) {
+        SearchField(
+            value = state.query,
+            onValueChange = actions.onQueryChange,
+            placeholder = stringResource(R.string.settings_search_placeholder),
+            label = stringResource(R.string.settings_hub_search_label),
+            clearLabel = stringResource(R.string.settings_search_clear),
+        )
+        Spacer(Modifier.height(Space.m))
+        when {
+            state.query.isBlank() -> SettingsPage.entries.forEach { page ->
+                NavRow(
+                    icon = page.icon,
+                    title = stringResource(page.titleRes),
+                    subtitle = stringResource(page.subtitleRes),
+                    onClick = { actions.onOpenPage(page) },
+                )
+            }
+            state.results.isEmpty() -> {
+                SectionHeader(title = stringResource(R.string.settings_search_empty_title))
+                SettingNote(stringResource(R.string.settings_search_empty_hint))
+            }
+            else -> {
+                SectionHeader(title = stringResource(R.string.settings_search_results_title))
+                state.results.forEach { entry ->
+                    NavRow(
+                        icon = entry.page.icon,
+                        title = entry.title,
+                        subtitle = stringResource(R.string.settings_search_result_path, entry.pageTitle, entry.sectionTitle),
+                        onClick = { actions.onOpenPage(entry.page) },
+                    )
+                }
+            }
+        }
+    }
+}

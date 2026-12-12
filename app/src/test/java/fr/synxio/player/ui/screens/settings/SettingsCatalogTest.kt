@@ -2,7 +2,6 @@ package fr.synxio.player.ui.screens.settings
 
 import fr.synxio.player.R
 import fr.synxio.player.store.StoreFeatures
-import fr.synxio.player.ui.screens.SettingsSubMenu
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,59 +24,15 @@ class SettingsCatalogTest {
     private val entries: List<SettingEntry> = SettingsCatalog.entries(resolve)
 
     @Test
-    fun `entrees uniques et chaque sous-menu couvert`() {
-        val keys = entries.map { Triple(it.menu, it.group, it.title) }
+    fun `entrees uniques, chacune avec titre, section et mots-cles`() {
+        val keys = entries.map { Triple(it.page, it.section, it.title) }
         assertEquals(keys.size, keys.toSet().size)
-        SettingsSubMenu.entries.forEach { menu ->
-            assertTrue("sous-menu sans entrée : $menu", entries.any { it.menu == menu })
-            assertTrue("sous-menu sans groupe : $menu", !SettingsCatalog.groups[menu].isNullOrEmpty())
-        }
         entries.forEach { entry ->
-            assertTrue("groupe inconnu ${entry.group} pour ${entry.title}", SettingsCatalog.groups.getValue(entry.menu).any { it.key == entry.group })
-            assertTrue("titre vide pour ${entry.group}", entry.title.isNotBlank())
+            assertTrue("titre vide pour ${entry.id}", entry.title.isNotBlank())
             assertTrue("mots-clés vides pour ${entry.title}", entry.keywords.isNotEmpty())
+            assertTrue("section sans titre pour ${entry.title}", entry.sectionTitle.isNotBlank())
+            assertEquals(resolve(entry.page.titleRes), entry.pageTitle)
         }
-    }
-
-    @Test
-    fun `synchronisation avec le source de l'ecran`() {
-        val source = File(SOURCE).readLines()
-        val menuRegex = Regex("""SettingsSubMenu\.([A-Z_]+) -> \{""")
-        // Le surtitre et le titre sont soit un littéral, soit une ressource sans argument.
-        val groupRegex = Regex("""group\(\d+, "([^"]+)", (?:"([^"]+)"|(?:stringResource\(\s*)?R\.string\.(\w+)(?:\s*\))?)\)""")
-        val titleRegex = Regex("""^\s+title = (?:"([^"$]+)"|stringResource\(\s*R\.string\.(\w+)\s*\))""")
-        fun textOf(match: MatchResult, literal: Int, key: Int): String? =
-            match.groupValues[literal].ifEmpty { strings[match.groupValues[key]].orEmpty() }.ifEmpty { null }
-
-        var menu: SettingsSubMenu? = null
-        var group: String? = null
-        val found = mutableListOf<Triple<SettingsSubMenu, String, String>>()
-        for (line in source) {
-            if (line.contains("// HUB")) break
-            menuRegex.find(line)?.let { menu = SettingsSubMenu.valueOf(it.groupValues[1]); group = null }
-            groupRegex.find(line)?.let { m ->
-                group = m.groupValues[1]
-                val current = menu ?: return@let
-                val title = textOf(m, 2, 3) ?: return@let
-                assertEquals("surtitre du groupe ${m.groupValues[1]}", title, SettingsCatalog.groupTitle(current, m.groupValues[1], resolve))
-            }
-            titleRegex.find(line)?.let { m ->
-                val currentMenu = menu ?: return@let
-                val currentGroup = group ?: "updates"
-                val title = textOf(m, 1, 2) ?: return@let
-                found += Triple(currentMenu, currentGroup, title)
-            }
-        }
-        assertTrue("aucun titre lu dans le source", found.size > 40)
-        // Toutes les définitions, saveur comprise : l'écran garde le code des deux saveurs.
-        val catalogued = SettingsCatalog.definitions.map { Triple(it.menu, it.group, resolve(it.titleRes)) }.toSet()
-        val missing = found.filter { it !in catalogued }
-        assertTrue("réglages absents du catalogue : $missing", missing.isEmpty())
-
-        val text = source.joinToString("\n")
-        val referenced = Regex("""R\.string\.(\w+)""").findAll(text).mapNotNull { strings[it.groupValues[1]] }.toSet()
-        val phantom = entries.filter { it.inSource && !text.contains("\"${it.title}\"") && it.title !in referenced }
-        assertTrue("entrées du catalogue sans titre dans l'écran : ${phantom.map { it.title }}", phantom.isEmpty())
     }
 
     @Test
@@ -96,16 +51,9 @@ class SettingsCatalogTest {
         assertEquals("Fondu entre les morceaux", SettingsSearch.search("crossfade", entries).first().title)
         assertTrue(SettingsSearch.search("egaliseur", entries).any { it.title == "Ouvrir l'égaliseur complet" })
         assertTrue(SettingsSearch.search("casque bouton", entries).first().title == "Gestes du bouton de casque")
+        assertEquals(SettingsPage.APPEARANCE, SettingsSearch.search("accent", entries).first().page)
         assertTrue(SettingsSearch.search("zzz", entries).isEmpty())
         assertTrue(SettingsSearch.search("a", entries).isEmpty())
-    }
-
-    @Test
-    fun `lie a un resolveur, le catalogue sans argument se resout`() {
-        SettingsCatalog.bind(resolve)
-        assertEquals(entries, SettingsCatalog.entries)
-        assertEquals("Thème", SettingsCatalog.groupTitle(SettingsSubMenu.APPEARANCE, "theme"))
-        assertEquals("inconnu", SettingsCatalog.groupTitle(SettingsSubMenu.APPEARANCE, "inconnu"))
     }
 
     private fun loadStrings(): Map<String, String> {
@@ -126,7 +74,6 @@ class SettingsCatalogTest {
         raw.replace(Regex("""\\(.)""")) { m -> if (m.groupValues[1] == "n") "\n" else m.groupValues[1] }
 
     private companion object {
-        const val SOURCE = "src/main/java/fr/synxio/player/ui/screens/SettingsScreen.kt"
         const val VALUES = "src/main/res/values"
     }
 }

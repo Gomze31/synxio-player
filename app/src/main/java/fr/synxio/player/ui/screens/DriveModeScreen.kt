@@ -17,7 +17,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import fr.synxio.player.core.car.DriveQueue
-import fr.synxio.player.data.model.ThemeMode
+import fr.synxio.player.ui.theme.calm.CalmThemeMode
 import fr.synxio.player.playback.PlayerUiState
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -138,10 +138,10 @@ fun DriveModeScreen(
     }
     // Thème sombre forcé : la nuit comme au soleil, l'encre lit mieux que le papier au volant.
     SynxioAppTheme(
-        themeMode = ThemeMode.DARK,
+        themeMode = CalmThemeMode.DARK,
         accentSource = settings.accentSource,
         artworkColors = LocalArtworkColors.current,
-        customAccent = settings.primaryColor,
+        accentFixed = settings.accentFixed,
         reduceAnimations = settings.reduceAnimations,
         // Échelle de texte déjà appliquée par le thème de l'app : la reprendre la doublerait.
         textScale = 1f,

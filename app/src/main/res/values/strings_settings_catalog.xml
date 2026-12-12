@@ -1,19 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Settings catalogue: sub-menus -->
-    <string name="settings_catalog_menu_appearance">Apparence &amp; Thèmes</string>
-    <string name="settings_catalog_menu_playback">Lecture &amp; Audio</string>
-    <string name="settings_catalog_menu_car">Voiture</string>
-    <string name="settings_catalog_menu_volume">Volume &amp; Normalisation</string>
-    <string name="settings_catalog_menu_library">Bibliothèque &amp; Fichiers</string>
-    <string name="settings_catalog_menu_equalizer">Égaliseur &amp; Effets Sonores</string>
-    <string name="settings_catalog_menu_lyrics_social">Paroles &amp; Connexions</string>
-    <string name="settings_catalog_menu_stats_history">Statistiques &amp; Historique</string>
-    <string name="settings_catalog_menu_backup_restore">Sauvegarde &amp; Données</string>
-    <string name="settings_catalog_menu_system_about">Système &amp; À propos</string>
     <!-- Settings catalogue: groups -->
     <string name="settings_catalog_group_theme">Thème</string>
-    <string name="settings_catalog_group_player">Lecteur</string>
     <string name="settings_catalog_group_display">Affichage</string>
     <string name="settings_catalog_group_motion">Mouvement et lumière</string>
     <string name="settings_catalog_group_widgets">Widgets</string>
@@ -45,16 +33,10 @@
     <!-- Settings catalogue: entries (title + comma-separated search keywords) -->
     <string name="settings_catalog_theme_mode">Mode de thème</string>
     <string name="settings_catalog_theme_mode_keywords">sombre, clair, amoled, noir, système</string>
-    <string name="settings_catalog_app_colors">Couleurs de l\'application</string>
-    <string name="settings_catalog_app_colors_keywords">accent, pochette, material you, personnalisé</string>
-    <string name="settings_catalog_theme_preset">Préréglage de thème</string>
-    <string name="settings_catalog_theme_preset_keywords">preset, lumen, braise, magenta</string>
-    <string name="settings_catalog_player_style">Style du lecteur</string>
-    <string name="settings_catalog_player_style_keywords">immersif, vinyle, carte, minimaliste, skin</string>
-    <string name="settings_catalog_blurred_background">Fond flouté</string>
-    <string name="settings_catalog_blurred_background_keywords">blur, arrière-plan</string>
-    <string name="settings_catalog_visualizer">Visualiseur audio</string>
-    <string name="settings_catalog_visualizer_keywords">spectre, fft, barres</string>
+    <string name="settings_catalog_accent_color">Couleur d\'accent</string>
+    <string name="settings_catalog_accent_color_keywords">accent, couleur, teinte, pochette, material you, fixe, vermillon, personnalisé</string>
+    <string name="settings_catalog_player_tint">Fond teinté par la pochette</string>
+    <string name="settings_catalog_player_tint_keywords">fond, teinte, lecteur, pochette, couleur, flou</string>
     <string name="settings_catalog_keep_screen_on">Maintenir l\'écran allumé</string>
     <string name="settings_catalog_keep_screen_on_keywords">veille écran, wake</string>
     <string name="settings_catalog_album_grid_columns">Colonnes de la grille d\'albums</string>
@@ -63,12 +45,6 @@
     <string name="settings_catalog_text_size_keywords">police, lisibilité, grand texte</string>
     <string name="settings_catalog_reduce_motion">Réduire les animations</string>
     <string name="settings_catalog_reduce_motion_keywords">mouvement, motion, transitions</string>
-    <string name="settings_catalog_glow_effects">Effets lumineux</string>
-    <string name="settings_catalog_glow_effects_keywords">glow, halo, aurore</string>
-    <string name="settings_catalog_reactive_scene">Scène réactive</string>
-    <string name="settings_catalog_reactive_scene_keywords">pouls, aurore, musique</string>
-    <string name="settings_catalog_animated_canvas">Canvas animé</string>
-    <string name="settings_catalog_animated_canvas_keywords">pochette animée</string>
     <string name="settings_catalog_retry_shaders">Réessayer les shaders</string>
     <string name="settings_catalog_retry_shaders_keywords">agsl, verre, shader</string>
     <string name="settings_catalog_haptics">Retour haptique</string>

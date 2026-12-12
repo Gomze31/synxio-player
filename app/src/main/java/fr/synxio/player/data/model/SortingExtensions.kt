@@ -158,40 +158,20 @@ data class BackupPlayHistory(
 data class BackupSettings(
     val themeMode: String,
     val accentSource: String,
+    /** Plus lu depuis la 7.0 ; écrit pour les versions d'avant, qui l'exigent. */
     val nowPlayingSkin: String,
+    /** Couleur personnalisée d'avant la 7.0 : convertie en teinte fixe à la restauration. */
     val primaryColor: String? = null,
     val secondaryColor: String? = null,
-    val textSize: String? = null
-)
-
-// ============================================================================
-// COULEURS PRÉDÉFINIES
-// ============================================================================
-
-enum class ThemeColor(val value: String) {
-    DEFAULT("#673AB7"),
-    RED("#F44336"),
-    PINK("#E91E63"),
-    PURPLE("#9C27B0"),
-    DEEP_PURPLE("#673AB7"),
-    INDIGO("#3F51B5"),
-    BLUE("#2196F3"),
-    LIGHT_BLUE("#03A9F4"),
-    CYAN("#00BCD4"),
-    TEAL("#009688"),
-    GREEN("#4CAF50"),
-    LIGHT_GREEN("#8BC34A"),
-    LIME("#CDDC39"),
-    YELLOW("#FFEB3B"),
-    AMBER("#FFC107"),
-    ORANGE("#FF9800"),
-    DEEP_ORANGE("#FF5722"),
-    BROWN("#795548"),
-    GREY("#9E9E9E"),
-    BLUE_GREY("#607D8B"),
-    BLACK("#000000");
-
-    fun toColor(): Color = Color(android.graphics.Color.parseColor(value))
+    val textSize: String? = null,
+    /** Teinte de l'accent fixe (7.0). */
+    val accentFixed: Int? = null,
+    /** Fond du lecteur teinté (7.0). */
+    val playerTint: Boolean? = null,
+) {
+    companion object {
+        const val LEGACY_SKIN = "IMMERSIVE"
+    }
 }
 
 /** Taille du texte */

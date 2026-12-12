@@ -9,9 +9,8 @@ import androidx.compose.ui.Modifier
 import fr.synxio.player.ui.design.CalmTopBar
 
 /**
- * Cadre des routes secondaires (Réglages, Radios) : barre Calme avec retour au-dessus de l'écran.
- * Réglages : provisoire jusqu'à leur hub (5.1). Radios : la page de la puce de la Bibliothèque,
- * sans en-tête propre, que ce cadre coiffe d'un titre et d'un retour.
+ * Cadre des routes secondaires sans en-tête propre (Radios, recherche avancée) : barre Calme
+ * avec retour au-dessus de l'écran. Les Réglages portent leur propre barre (hub et pages).
  */
 @Composable
 internal fun SecondaryRoute(

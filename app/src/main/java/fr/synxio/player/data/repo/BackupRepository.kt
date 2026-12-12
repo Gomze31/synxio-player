@@ -7,6 +7,9 @@ import fr.synxio.player.R
 import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.core.prefs.Settings
 import fr.synxio.player.core.prefs.SettingsRepository
+import fr.synxio.player.core.prefs.Appearance
+import fr.synxio.player.core.prefs.AppearanceMigration
+import fr.synxio.player.core.prefs.StoredAppearance
 import fr.synxio.player.data.db.FavoriteEntity
 import fr.synxio.player.data.db.PlayHistoryEntity
 import fr.synxio.player.data.db.PlayStatEntity
@@ -191,12 +194,14 @@ class BackupRepository @Inject constructor(
                     // Les positions ne gardent que l'identifiant : le chemin vient de la bibliothèque.
                     positions = ListeningBackup.export(positions) { id -> musicRepository.songById(id)?.path },
                     bookmarks = ListeningBackup.export(bookmarks),
+                    // Clés 7.0. `nowPlayingSkin` reste écrit (champ obligatoire pour les versions
+                    // d'avant, qui ne savent pas lire une sauvegarde sans lui) ; il n'est plus lu.
                     settings = BackupSettings(
                         themeMode = settings.themeMode.name,
                         accentSource = settings.accentSource.name,
-                        nowPlayingSkin = settings.nowPlayingSkin.name,
-                        primaryColor = settings.primaryColor.takeIf { it.isNotBlank() },
-                        secondaryColor = settings.secondaryColor.takeIf { it.isNotBlank() }
+                        nowPlayingSkin = BackupSettings.LEGACY_SKIN,
+                        accentFixed = settings.accentFixed,
+                        playerTint = settings.playerTint,
                     )
                 )
 
@@ -321,49 +326,19 @@ class BackupRepository @Inject constructor(
 
                 // Restaurer les réglages
                 backupData.settings?.let { backupSettings ->
-                    // Appliquer les réglages un par un
-                    try {
-                        val themeMode = fr.synxio.player.data.model.ThemeMode.valueOf(backupSettings.themeMode)
-                        settingsRepository.setThemeMode(themeMode)
-                    } catch (e: IllegalArgumentException) {
-                        // Ignorer si le thème n'est pas valide
-                    }
-
-                    try {
-                        val accentSource = fr.synxio.player.data.model.AccentSource.valueOf(backupSettings.accentSource)
-                        settingsRepository.setAccentSource(accentSource)
-                    } catch (e: IllegalArgumentException) {
-                        // Ignorer si la source n'est pas valide
-                    }
-
-                    try {
-                        val nowPlayingSkin = fr.synxio.player.data.model.NowPlayingSkin.valueOf(backupSettings.nowPlayingSkin)
-                        settingsRepository.setNowPlayingSkin(nowPlayingSkin)
-                    } catch (e: IllegalArgumentException) {
-                        // Ignorer si le skin n'est pas valide
-                    }
-
-                    backupSettings.primaryColor?.let { color ->
-                        try {
-                            val themeColor = fr.synxio.player.data.model.ThemeColor.entries
-                                .find { it.value == color }
-                                ?: fr.synxio.player.data.model.ThemeColor.DEFAULT
-                            settingsRepository.setPrimaryColor(themeColor.value)
-                        } catch (e: Exception) {
-                            // Ignorer
-                        }
-                    }
-
-                    backupSettings.secondaryColor?.let { color ->
-                        try {
-                            val themeColor = fr.synxio.player.data.model.ThemeColor.entries
-                                .find { it.value == color }
-                                ?: fr.synxio.player.data.model.ThemeColor.entries[1]
-                            settingsRepository.setSecondaryColor(themeColor.value)
-                        } catch (e: Exception) {
-                            // Ignorer
-                        }
-                    }
+                    // Apparence : une sauvegarde d'avant la 7.0 (AMOLED, couleur personnalisée…)
+                    // passe par la même conversion que les préférences.
+                    settingsRepository.setAppearance(
+                        AppearanceMigration.migrate(
+                            StoredAppearance(
+                                themeMode = backupSettings.themeMode,
+                                accentSource = backupSettings.accentSource,
+                                accentFixed = backupSettings.accentFixed,
+                                primaryColor = backupSettings.primaryColor,
+                                playerTint = backupSettings.playerTint,
+                            ),
+                        ),
+                    )
                 }
             }
             Unit
@@ -461,9 +436,7 @@ class BackupRepository @Inject constructor(
             playHistoryDao.clear()
 
             // Réinitialiser les réglages aux valeurs par défaut
-            settingsRepository.setThemeMode(fr.synxio.player.data.model.ThemeMode.SYSTEM)
-            settingsRepository.setAccentSource(fr.synxio.player.data.model.AccentSource.ARTWORK)
-            settingsRepository.setNowPlayingSkin(fr.synxio.player.data.model.NowPlayingSkin.IMMERSIVE)
+            settingsRepository.setAppearance(Appearance())
         }
     }
 

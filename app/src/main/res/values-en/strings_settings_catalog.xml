@@ -1,19 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Settings catalogue: sub-menus -->
-    <string name="settings_catalog_menu_appearance">Appearance &amp; Themes</string>
-    <string name="settings_catalog_menu_playback">Playback &amp; Audio</string>
-    <string name="settings_catalog_menu_car">Car</string>
-    <string name="settings_catalog_menu_volume">Volume &amp; Normalization</string>
-    <string name="settings_catalog_menu_library">Library &amp; Files</string>
-    <string name="settings_catalog_menu_equalizer">Equalizer &amp; Sound Effects</string>
-    <string name="settings_catalog_menu_lyrics_social">Lyrics &amp; Connections</string>
-    <string name="settings_catalog_menu_stats_history">Stats &amp; History</string>
-    <string name="settings_catalog_menu_backup_restore">Backup &amp; Data</string>
-    <string name="settings_catalog_menu_system_about">System &amp; About</string>
     <!-- Settings catalogue: groups -->
     <string name="settings_catalog_group_theme">Theme</string>
-    <string name="settings_catalog_group_player">Player</string>
     <string name="settings_catalog_group_display">Display</string>
     <string name="settings_catalog_group_motion">Motion and light</string>
     <string name="settings_catalog_group_widgets">Widgets</string>
@@ -45,16 +33,10 @@
     <!-- Settings catalogue: entries (title + comma-separated search keywords) -->
     <string name="settings_catalog_theme_mode">Theme mode</string>
     <string name="settings_catalog_theme_mode_keywords">dark, light, amoled, black, system</string>
-    <string name="settings_catalog_app_colors">App colors</string>
-    <string name="settings_catalog_app_colors_keywords">accent, artwork, cover, material you, custom</string>
-    <string name="settings_catalog_theme_preset">Theme preset</string>
-    <string name="settings_catalog_theme_preset_keywords">preset, lumen, ember, magenta</string>
-    <string name="settings_catalog_player_style">Player style</string>
-    <string name="settings_catalog_player_style_keywords">immersive, vinyl, card, minimal, skin</string>
-    <string name="settings_catalog_blurred_background">Blurred background</string>
-    <string name="settings_catalog_blurred_background_keywords">blur, background</string>
-    <string name="settings_catalog_visualizer">Audio visualizer</string>
-    <string name="settings_catalog_visualizer_keywords">spectrum, fft, bars</string>
+    <string name="settings_catalog_accent_color">Accent color</string>
+    <string name="settings_catalog_accent_color_keywords">accent, color, colour, tint, artwork, cover, material you, fixed, custom</string>
+    <string name="settings_catalog_player_tint">Background tinted by artwork</string>
+    <string name="settings_catalog_player_tint_keywords">background, tint, player, artwork, cover, color, blur</string>
     <string name="settings_catalog_keep_screen_on">Keep the screen on</string>
     <string name="settings_catalog_keep_screen_on_keywords">screen sleep, wake, awake</string>
     <string name="settings_catalog_album_grid_columns">Album grid columns</string>
@@ -63,12 +45,6 @@
     <string name="settings_catalog_text_size_keywords">font, readability, large text</string>
     <string name="settings_catalog_reduce_motion">Reduce animations</string>
     <string name="settings_catalog_reduce_motion_keywords">movement, motion, transitions</string>
-    <string name="settings_catalog_glow_effects">Light effects</string>
-    <string name="settings_catalog_glow_effects_keywords">glow, halo, aurora</string>
-    <string name="settings_catalog_reactive_scene">Reactive scene</string>
-    <string name="settings_catalog_reactive_scene_keywords">pulse, aurora, music</string>
-    <string name="settings_catalog_animated_canvas">Animated canvas</string>
-    <string name="settings_catalog_animated_canvas_keywords">animated artwork, animated cover</string>
     <string name="settings_catalog_retry_shaders">Retry shaders</string>
     <string name="settings_catalog_retry_shaders_keywords">agsl, glass, shader</string>
     <string name="settings_catalog_haptics">Haptic feedback</string>

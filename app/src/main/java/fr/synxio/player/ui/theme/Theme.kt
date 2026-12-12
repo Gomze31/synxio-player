@@ -8,8 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import fr.synxio.player.data.model.AccentSource
-import fr.synxio.player.data.model.ThemeMode
+import fr.synxio.player.ui.theme.calm.AccentSource
+import fr.synxio.player.ui.theme.calm.CalmPalettes
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.CalmThemeMode
 
@@ -17,68 +17,61 @@ import fr.synxio.player.ui.theme.calm.CalmThemeMode
 val LocalArtworkColors = staticCompositionLocalOf { ArtworkColors() }
 
 /**
- * Thème de l'app (7.0) : [CalmTheme] réglé depuis les réglages existants, enveloppé dans le
+ * Thème de l'app (7.0) : [CalmTheme] réglé depuis les réglages d'apparence, enveloppé dans le
  * pont Lumen temporaire ([LumenBridge]) pour les écrans pas encore refaits.
  *
- * Correspondance ([LegacyThemeMapping]) : AMOLED → noir, les autres modes à l'identique ;
- * accent de la pochette, de Material You (Android 12+), vermillon Synxio ou teinte choisie.
+ * Accent ([ThemeMapping]) : pochette, Material You (Android 12+) ou une des huit teintes fixes.
  * « Réduire les animations » : le réglage ou les animations coupées dans le système.
  * [textScale] multiplie l'échelle de police du système (réglage « Taille du texte »).
  */
 @Composable
 fun SynxioAppTheme(
-    themeMode: ThemeMode = ThemeMode.SYSTEM,
+    themeMode: CalmThemeMode = CalmThemeMode.SYSTEM,
     accentSource: AccentSource = AccentSource.ARTWORK,
+    accentFixed: Int = 0,
     artworkColors: ArtworkColors = ArtworkColors(),
-    customAccent: String = "",
     reduceAnimations: Boolean = false,
     textScale: Float = 1f,
     content: @Composable () -> Unit,
 ) {
-    val mode = LegacyThemeMapping.mode(themeMode)
-    val wallpaper = if (accentSource == AccentSource.WALLPAPER) rememberWallpaperAccent(mode) else null
+    val dark = ThemeMapping.isDark(themeMode, isSystemInDarkTheme())
+    val wallpaper = if (accentSource == AccentSource.MATERIAL_YOU) rememberWallpaperAccent(dark) else null
     val reduceMotion = reduceAnimations || rememberSystemAnimationsDisabled()
     CalmTheme(
-        mode = mode,
-        accentSeed = LegacyThemeMapping.accentSeed(accentSource, artworkColors, wallpaper, customAccent),
+        mode = themeMode,
+        accentSeed = ThemeMapping.accentSeed(accentSource, artworkColors, wallpaper, accentFixed, dark),
         reduceMotion = reduceMotion,
     ) {
         LumenBridge(artworkColors = artworkColors, textScale = textScale, content = content)
     }
 }
 
-/** Réglages d'apparence existants (enums gardés) → paramètres du thème Calme. Fonctions pures. */
-object LegacyThemeMapping {
-    fun mode(themeMode: ThemeMode): CalmThemeMode = when (themeMode) {
-        ThemeMode.SYSTEM -> CalmThemeMode.SYSTEM
-        ThemeMode.LIGHT -> CalmThemeMode.LIGHT
-        ThemeMode.DARK -> CalmThemeMode.DARK
-        ThemeMode.AMOLED -> CalmThemeMode.BLACK
+/** Réglages d'apparence → paramètres du thème Calme. Fonctions pures. */
+object ThemeMapping {
+    fun isDark(mode: CalmThemeMode, systemDark: Boolean): Boolean = when (mode) {
+        CalmThemeMode.LIGHT -> false
+        CalmThemeMode.SYSTEM -> systemDark
+        CalmThemeMode.DARK, CalmThemeMode.BLACK -> true
     }
 
     /**
      * Graine d'accent, ramenée ensuite au contraste voulu par `CalmTheme`. Nulle : vermillon
-     * Synxio. [wallpaper] : couleur Material You du système, nulle avant Android 12.
+     * Synxio, l'accent de la palette. [wallpaper] : couleur Material You du système, nulle avant
+     * Android 12. [fixed] : indice dans [CalmPalettes.FixedAccents], version claire ou sombre selon [dark].
      */
-    fun accentSeed(source: AccentSource, artwork: ArtworkColors, wallpaper: Color?, customHex: String?): Color? =
+    fun accentSeed(source: AccentSource, artwork: ArtworkColors, wallpaper: Color?, fixed: Int, dark: Boolean): Color? =
         when (source) {
             AccentSource.ARTWORK -> artwork.seed
-            AccentSource.WALLPAPER -> wallpaper
-            AccentSource.SYNXIO -> null
-            AccentSource.CUSTOM -> customHex?.toColorOrNull()
+            AccentSource.MATERIAL_YOU -> wallpaper
+            AccentSource.FIXED -> if (fixed <= 0) null else CalmPalettes.FixedAccents.getOrNull(fixed)?.let { if (dark) it.second else it.first }
         }
 }
 
-/** Couleur principale Material You du système pour l'apparence [mode], nulle avant Android 12. */
+/** Couleur principale Material You du système, claire ou sombre, nulle avant Android 12. */
 @Composable
-private fun rememberWallpaperAccent(mode: CalmThemeMode): Color? {
+private fun rememberWallpaperAccent(dark: Boolean): Color? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
     val context = LocalContext.current
-    val dark = when (mode) {
-        CalmThemeMode.LIGHT -> false
-        CalmThemeMode.SYSTEM -> isSystemInDarkTheme()
-        CalmThemeMode.DARK, CalmThemeMode.BLACK -> true
-    }
     // Pas de `remember` : un changement de fond d'écran ne change aucune clé, la couleur doit suivre.
     return if (dark) dynamicDarkColorScheme(context).primary else dynamicLightColorScheme(context).primary
 }

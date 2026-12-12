@@ -18,17 +18,16 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.buds.BudsConnectSource
 import fr.synxio.player.buds.BudsTapAction
 import fr.synxio.player.core.diag.Diagnostics
-import fr.synxio.player.data.model.AccentSource
 import fr.synxio.player.data.model.AlbumSort
 import fr.synxio.player.data.model.ArtistSort
 import fr.synxio.player.data.model.LibraryTab
 import fr.synxio.player.data.model.libraryChipKey
 import androidx.datastore.preferences.core.MutablePreferences
-import fr.synxio.player.data.model.NowPlayingSkin
 import fr.synxio.player.data.model.PlaylistSort
 import fr.synxio.player.data.model.SongSort
 import fr.synxio.player.data.model.TextSize
-import fr.synxio.player.data.model.ThemeMode
+import fr.synxio.player.ui.theme.calm.AccentSource
+import fr.synxio.player.ui.theme.calm.CalmThemeMode
 import fr.synxio.player.di.ApplicationScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -52,16 +51,15 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 
 /** Instantané complet des réglages : un seul objet à observer côté UI. */
 data class Settings(
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    // Apparence 7.0 (clés theme_mode, accent_source, accent_fixed, player_tint), lue à travers
+    // AppearanceMigration : les valeurs d'avant (AMOLED, presets, couleur personnalisée) y sont converties.
+    val themeMode: CalmThemeMode = CalmThemeMode.SYSTEM,
     val accentSource: AccentSource = AccentSource.ARTWORK,
-    val nowPlayingSkin: NowPlayingSkin = NowPlayingSkin.IMMERSIVE,
-    val blurBackground: Boolean = true,
-    val showVisualizer: Boolean = true,
-    
-    // Couleurs personnalisées
-    val primaryColor: String = "",
-    val secondaryColor: String = "",
-    
+    /** Teinte de l'accent fixe, indice dans `CalmPalettes.FixedAccents` (0 : vermillon). */
+    val accentFixed: Int = 0,
+    /** Fond du lecteur teinté par la pochette. */
+    val playerTint: Boolean = true,
+
     // Taille du texte
     val textSize: String = TextSize.NORMAL.name,
 
@@ -179,8 +177,6 @@ data class Settings(
     val equalizerBands: String = "",
     /** Identifiant du profil d'écoute appliqué (voir EqCurves), vide si réglage manuel. */
     val equalizerCurve: String = "",
-    /** Thème visuel complet (tonalité de base + accent), voir ThemePreset. */
-    val themePreset: String = "SYNXIO",
     val bassBoost: Int = 0,
     val virtualizer: Int = 0,
     val reverbPreset: Int = 0,
@@ -196,12 +192,11 @@ data class Settings(
     
     // Accessibilité
     val reduceAnimations: Boolean = false,
-    /** Halos, aurore du fond et lueur des pochettes. */
-    val glowEffects: Boolean = true,
-    /** L'aurore et la signature respirent sur la musique (lecteur et mini-lecteur). */
+    /**
+     * L'aurore et la signature respirent sur la musique. Plus de réglage en 7.0 : la scène exige
+     * les effets lumineux, que `LumenBridge` coupe ; lu par `SynxioRoot` jusqu'au retrait du pont.
+     */
     val sceneReactive: Boolean = true,
-    /** Canvas animé derrière la pochette (skins Immersif et Carte). */
-    val canvasAnimated: Boolean = true,
     /** Levé quand un shader AGSL a refusé de compiler sur cet appareil : repli Canvas, sauf réessai. */
     val shadersUnavailable: Boolean = false,
 
@@ -254,15 +249,19 @@ class SettingsRepository @Inject constructor(
     private val secretsMutex = Mutex()
 
     private object Keys {
+        // Apparence 7.0. `theme_mode` et `accent_source` gardent leur nom : leurs anciennes
+        // valeurs (AMOLED, WALLPAPER, SYNXIO, CUSTOM) sont converties à la lecture.
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val ACCENT_SOURCE = stringPreferencesKey("accent_source")
-        val NP_SKIN = stringPreferencesKey("np_skin")
-        val BLUR_BACKGROUND = booleanPreferencesKey("blur_background")
-        val SHOW_VISUALIZER = booleanPreferencesKey("show_visualizer")
-        
-        // Couleurs personnalisées
-        val PRIMARY_COLOR = stringPreferencesKey("primary_color")
-        val SECONDARY_COLOR = stringPreferencesKey("secondary_color")
+        val ACCENT_FIXED = intPreferencesKey("accent_fixed")
+        val PLAYER_TINT = booleanPreferencesKey("player_tint")
+
+        // Anciennes clés d'apparence : lues par AppearanceMigration seulement, jamais écrites.
+        // Les autres (np_skin, show_visualizer, secondary_color, glow_effects, canvas_animated)
+        // restent dans le fichier, ignorées.
+        val LEGACY_BLUR_BACKGROUND = booleanPreferencesKey("blur_background")
+        val LEGACY_PRIMARY_COLOR = stringPreferencesKey("primary_color")
+        val LEGACY_THEME_PRESET = stringPreferencesKey("theme_preset")
         val TEXT_SIZE = stringPreferencesKey("text_size")
 
         val CROSSFADE_MS = intPreferencesKey("crossfade_ms")
@@ -337,7 +336,6 @@ class SettingsRepository @Inject constructor(
         val EQ_PRESET = intPreferencesKey("eq_preset")
         val EQ_BANDS = stringPreferencesKey("eq_bands")
         val EQ_CURVE = stringPreferencesKey("eq_curve")
-        val THEME_PRESET = stringPreferencesKey("theme_preset")
         val BASS_BOOST = intPreferencesKey("bass_boost")
         val VIRTUALIZER = intPreferencesKey("virtualizer")
         val REVERB_PRESET = intPreferencesKey("reverb_preset")
@@ -353,9 +351,7 @@ class SettingsRepository @Inject constructor(
         
         // Accessibilité
         val REDUCE_ANIMATIONS = booleanPreferencesKey("reduce_animations")
-        val GLOW_EFFECTS = booleanPreferencesKey("glow_effects")
         val SCENE_REACTIVE = booleanPreferencesKey("scene_reactive")
-        val CANVAS_ANIMATED = booleanPreferencesKey("canvas_animated")
         val SHADERS_UNAVAILABLE = booleanPreferencesKey("shaders_unavailable")
 
         // Voiture
@@ -400,16 +396,12 @@ class SettingsRepository @Inject constructor(
 
     /** Le déchiffrement des secrets touche le Keystore : jamais sur le thread principal. */
     val settings: Flow<Settings> = combine(preferences, secretStore.changes) { p, _ ->
+            val appearance = AppearanceMigration.migrate(p.storedAppearance())
             Settings(
-                themeMode = p.enum(Keys.THEME_MODE, ThemeMode.SYSTEM),
-                accentSource = p.enum(Keys.ACCENT_SOURCE, AccentSource.ARTWORK),
-                nowPlayingSkin = p.enum(Keys.NP_SKIN, NowPlayingSkin.IMMERSIVE),
-                blurBackground = p[Keys.BLUR_BACKGROUND] ?: true,
-                showVisualizer = p[Keys.SHOW_VISUALIZER] ?: true,
-                
-                // Couleurs personnalisées
-                primaryColor = p[Keys.PRIMARY_COLOR].orEmpty(),
-                secondaryColor = p[Keys.SECONDARY_COLOR].orEmpty(),
+                themeMode = appearance.themeMode,
+                accentSource = appearance.accentSource,
+                accentFixed = appearance.accentFixed,
+                playerTint = appearance.playerTint,
                 textSize = p[Keys.TEXT_SIZE] ?: TextSize.NORMAL.name,
 
                 crossfadeMs = p[Keys.CROSSFADE_MS] ?: 0,
@@ -482,7 +474,6 @@ class SettingsRepository @Inject constructor(
                 equalizerPreset = p[Keys.EQ_PRESET] ?: -1,
                 equalizerBands = p[Keys.EQ_BANDS].orEmpty(),
                 equalizerCurve = p[Keys.EQ_CURVE].orEmpty(),
-                themePreset = p[Keys.THEME_PRESET] ?: "SYNXIO",
                 bassBoost = p[Keys.BASS_BOOST] ?: 0,
                 virtualizer = p[Keys.VIRTUALIZER] ?: 0,
                 reverbPreset = p[Keys.REVERB_PRESET] ?: 0,
@@ -498,9 +489,7 @@ class SettingsRepository @Inject constructor(
                 
                 // Accessibilité
                 reduceAnimations = p[Keys.REDUCE_ANIMATIONS] ?: false,
-                glowEffects = p[Keys.GLOW_EFFECTS] ?: true,
                 sceneReactive = p[Keys.SCENE_REACTIVE] ?: true,
-                canvasAnimated = p[Keys.CANVAS_ANIMATED] ?: true,
                 shadersUnavailable = p[Keys.SHADERS_UNAVAILABLE] ?: false,
 
                 carAddresses = p[Keys.CAR_ADDRESSES] ?: emptySet(),
@@ -542,11 +531,24 @@ class SettingsRepository @Inject constructor(
         default: E,
     ): E = this[key]?.let { name -> runCatching { enumValueOf<E>(name) }.getOrNull() } ?: default
 
-    suspend fun setThemeMode(value: ThemeMode) = put(Keys.THEME_MODE, value.name)
-    suspend fun setAccentSource(value: AccentSource) = put(Keys.ACCENT_SOURCE, value.name)
-    suspend fun setNowPlayingSkin(value: NowPlayingSkin) = put(Keys.NP_SKIN, value.name)
-    suspend fun setBlurBackground(value: Boolean) = put(Keys.BLUR_BACKGROUND, value)
-    suspend fun setShowVisualizer(value: Boolean) = put(Keys.SHOW_VISUALIZER, value)
+    /** Valeurs d'apparence brutes, anciennes clés comprises, pour [AppearanceMigration]. */
+
+    suspend fun setThemeMode(value: CalmThemeMode) = editAppearance { it.copy(themeMode = value) }
+    suspend fun setAccentSource(value: AccentSource) = editAppearance { it.copy(accentSource = value) }
+
+    /** Choisit une teinte fixe : l'accent passe aussi en « Fixe ». */
+    suspend fun setAccentFixed(index: Int) = editAppearance {
+        it.copy(accentSource = AccentSource.FIXED, accentFixed = index.coerceIn(0, AppearanceMigration.FIXED_COUNT - 1))
+    }
+
+    suspend fun setPlayerTint(value: Boolean) = editAppearance { it.copy(playerTint = value) }
+
+    /** Apparence restaurée d'une sauvegarde (déjà convertie par [AppearanceMigration]). */
+    suspend fun setAppearance(value: Appearance) = editAppearance { value }
+
+    private suspend fun editAppearance(change: (Appearance) -> Appearance) {
+        context.dataStore.edit { applyAppearance(it, change) }
+    }
 
     suspend fun setCrossfadeMs(value: Int) = put(Keys.CROSSFADE_MS, value)
     suspend fun setCrossfadeCurve(value: fr.synxio.player.playback.engine.CrossfadeCurve) = put(Keys.CROSSFADE_CURVE, value.name)
@@ -594,9 +596,6 @@ class SettingsRepository @Inject constructor(
     suspend fun setLibraryLastChip(value: String) = put(Keys.LIBRARY_LAST_CHIP, value)
     suspend fun setLibraryGrid(value: Boolean) = put(Keys.LIBRARY_GRID, value)
 
-    // Couleurs personnalisées
-    suspend fun setPrimaryColor(value: String) = put(Keys.PRIMARY_COLOR, value)
-    suspend fun setSecondaryColor(value: String) = put(Keys.SECONDARY_COLOR, value)
     suspend fun setTextSize(value: String) = put(Keys.TEXT_SIZE, value)
 
     suspend fun setLyricsOnline(value: Boolean) = put(Keys.LYRICS_ONLINE, value)
@@ -624,8 +623,6 @@ class SettingsRepository @Inject constructor(
         put(Keys.EQ_BANDS, levels.joinToString(","))
 
     suspend fun setEqualizerCurve(curveId: String) = put(Keys.EQ_CURVE, curveId)
-
-    suspend fun setThemePreset(preset: String) = put(Keys.THEME_PRESET, preset)
 
     suspend fun setBassBoost(value: Int) = put(Keys.BASS_BOOST, value)
     suspend fun setVirtualizer(value: Int) = put(Keys.VIRTUALIZER, value)
@@ -676,9 +673,6 @@ class SettingsRepository @Inject constructor(
     
     // Accessibilité
     suspend fun setReduceAnimations(value: Boolean) = put(Keys.REDUCE_ANIMATIONS, value)
-    suspend fun setGlowEffects(value: Boolean) = put(Keys.GLOW_EFFECTS, value)
-    suspend fun setSceneReactive(value: Boolean) = put(Keys.SCENE_REACTIVE, value)
-    suspend fun setCanvasAnimated(value: Boolean) = put(Keys.CANVAS_ANIMATED, value)
     suspend fun setShadersUnavailable(value: Boolean) = put(Keys.SHADERS_UNAVAILABLE, value)
 
     suspend fun setCarAddresses(value: Set<String>) = put(Keys.CAR_ADDRESSES, value)
@@ -777,6 +771,31 @@ class SettingsRepository @Inject constructor(
     }
 
     companion object {
+        /** Valeurs d'apparence brutes, anciennes clés comprises, pour [AppearanceMigration]. */
+        private fun Preferences.storedAppearance() = StoredAppearance(
+            themeMode = this[Keys.THEME_MODE],
+            accentSource = this[Keys.ACCENT_SOURCE],
+            accentFixed = this[Keys.ACCENT_FIXED],
+            themePreset = this[Keys.LEGACY_THEME_PRESET],
+            primaryColor = this[Keys.LEGACY_PRIMARY_COLOR],
+            blurBackground = this[Keys.LEGACY_BLUR_BACKGROUND],
+            playerTint = this[Keys.PLAYER_TINT],
+        )
+
+        /**
+         * Applique [change] à l'apparence migrée de [prefs] et réécrit les quatre clés 7.0. Retire
+         * l'ancien `theme_preset` : sinon un « Sombre » choisi après le preset Noir serait relu Noir.
+         * Les autres anciennes clés restent, ignorées dès que les clés 7.0 existent.
+         */
+        internal fun applyAppearance(prefs: MutablePreferences, change: (Appearance) -> Appearance) {
+            val next = change(AppearanceMigration.migrate(prefs.storedAppearance()))
+            prefs[Keys.THEME_MODE] = next.themeMode.name
+            prefs[Keys.ACCENT_SOURCE] = next.accentSource.name
+            prefs[Keys.ACCENT_FIXED] = next.accentFixed
+            prefs[Keys.PLAYER_TINT] = next.playerTint
+            prefs.remove(Keys.LEGACY_THEME_PRESET)
+        }
+
         /**
          * Onglet par défaut choisi dans les Réglages : il devient aussi la puce mémorisée de la
          * Bibliothèque, sinon le dernier choix de puce l'emporterait pour toujours.

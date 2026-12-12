@@ -41,8 +41,11 @@ import fr.synxio.player.ui.screens.RecentsScreen
 import fr.synxio.player.ui.screens.RepairScreen
 import fr.synxio.player.ui.screens.search.AdvancedSearchRoute
 import fr.synxio.player.ui.screens.search.SearchRoute
-import fr.synxio.player.ui.screens.SettingsScreen
 import fr.synxio.player.ui.screens.StatsScreen
+import fr.synxio.player.ui.screens.settings.SettingsHubRoute
+import fr.synxio.player.ui.screens.settings.SettingsNavigation
+import fr.synxio.player.ui.screens.settings.SettingsPage
+import fr.synxio.player.ui.screens.settings.SettingsPageRoute
 import fr.synxio.player.ui.screens.StatsTab
 import fr.synxio.player.ui.screens.TagEditorScreen
 import fr.synxio.player.ui.theme.LocalReduceMotion
@@ -177,21 +180,33 @@ internal fun AppNavHost(
             }
         }
 
+        // Hub et pages des Réglages : chacun porte sa propre barre Calme (pas de SecondaryRoute,
+        // qui doublait l'en-tête).
         screen(Routes.SETTINGS) {
-            SecondaryRoute(title = stringResource(R.string.nav_settings), onBack = { navController.back() }) {
-            SettingsScreen(
-                viewModel = viewModel,
-                onOpenEqualizer = { navController.go(Routes.EQUALIZER) },
-                onOpenRepair = { navController.go(Routes.REPAIR) },
-                onOpenDuplicates = { navController.go(Routes.DUPLICATES) },
-                onNavigateToStats = { navController.go(Routes.stats()) },
-                onNavigateToHistory = { navController.go(Routes.HISTORY) },
-                onNavigateToBackup = { navController.go(Routes.BACKUP) },
-                onNavigateToAbout = { navController.go(Routes.ABOUT) },
-                onNavigateToAdvancedSearch = { navController.go(Routes.ADVANCED_SEARCH) },
-                onOpenAlarms = { navController.go(Routes.ALARMS) },
+            SettingsHubRoute(
+                onBack = { navController.back() },
+                onOpenPage = { page -> navController.go(Routes.settingsPage(page.key)) },
             )
-            }
+        }
+
+        screen(Routes.SETTINGS_PAGE) { entry ->
+            val page = SettingsPage.fromKey(entry.arguments?.getString("page")) ?: SettingsPage.PLAYBACK
+            SettingsPageRoute(
+                page = page,
+                viewModel = viewModel,
+                nav = SettingsNavigation(
+                    onBack = { navController.back() },
+                    onOpenEqualizer = { navController.go(Routes.EQUALIZER) },
+                    onOpenRepair = { navController.go(Routes.REPAIR) },
+                    onOpenDuplicates = { navController.go(Routes.DUPLICATES) },
+                    onOpenAdvancedSearch = { navController.go(Routes.ADVANCED_SEARCH) },
+                    onOpenStats = { navController.go(Routes.stats()) },
+                    onOpenHistory = { navController.go(Routes.HISTORY) },
+                    onOpenBackup = { navController.go(Routes.BACKUP) },
+                    onOpenAbout = { navController.go(Routes.ABOUT) },
+                    onOpenAlarms = { navController.go(Routes.ALARMS) },
+                ),
+            )
         }
 
         screen(Routes.ALBUM) { entry ->

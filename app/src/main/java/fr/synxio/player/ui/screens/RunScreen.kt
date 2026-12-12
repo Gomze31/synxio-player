@@ -54,7 +54,7 @@ import com.google.accompanist.permissions.PermissionState
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
-import fr.synxio.player.data.model.ThemeMode
+import fr.synxio.player.ui.theme.calm.CalmThemeMode
 import fr.synxio.player.playback.RunMode
 import fr.synxio.player.playback.RunState
 import fr.synxio.player.ui.components.BrandButton
@@ -97,10 +97,10 @@ fun RunScreen(
         onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
     }
     SynxioAppTheme(
-        themeMode = ThemeMode.DARK,
+        themeMode = CalmThemeMode.DARK,
         accentSource = settings.accentSource,
         artworkColors = LocalArtworkColors.current,
-        customAccent = settings.primaryColor,
+        accentFixed = settings.accentFixed,
         reduceAnimations = settings.reduceAnimations,
         // Échelle de texte déjà appliquée par le thème de l'app : la reprendre la doublerait.
         textScale = 1f,

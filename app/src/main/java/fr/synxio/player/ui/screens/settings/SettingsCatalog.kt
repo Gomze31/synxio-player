@@ -2,264 +2,236 @@ package fr.synxio.player.ui.screens.settings
 
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.Lyrics
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PlayCircle
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.ui.graphics.vector.ImageVector
 import fr.synxio.player.R
 import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.core.util.normalizeForSearch
 import fr.synxio.player.store.StoreFeatures
-import fr.synxio.player.ui.screens.SettingsSubMenu
 
-/** Un groupe de verre d'une sous-page : sa clé d'élément de liste et son surtitre. */
-data class SettingGroupDef(val key: String, @StringRes val titleRes: Int)
+/**
+ * Les sept pages des Réglages (spec 7.0, §2.2), dans l'ordre du hub. [key] : segment de la route
+ * `settings/{page}`.
+ */
+enum class SettingsPage(
+    @StringRes val titleRes: Int,
+    @StringRes val subtitleRes: Int,
+    val icon: ImageVector,
+    val key: String,
+) {
+    PLAYBACK(R.string.settings_page_playback_title, R.string.settings_page_playback_subtitle, Icons.Rounded.PlayCircle, "playback"),
+    SOUND(R.string.settings_page_sound_title, R.string.settings_page_sound_subtitle, Icons.Rounded.GraphicEq, "sound"),
+    LIBRARY(R.string.settings_page_library_title, R.string.settings_page_library_subtitle, Icons.Rounded.LibraryMusic, "library"),
+    APPEARANCE(R.string.settings_page_appearance_title, R.string.settings_page_appearance_subtitle, Icons.Rounded.Palette, "appearance"),
+    LYRICS(R.string.settings_page_lyrics_title, R.string.settings_page_lyrics_subtitle, Icons.Rounded.Lyrics, "lyrics"),
+    CONNECTIONS(R.string.settings_page_connections_title, R.string.settings_page_connections_subtitle, Icons.Rounded.Link, "connections"),
+    PRIVACY(R.string.settings_page_privacy_title, R.string.settings_page_privacy_subtitle, Icons.Rounded.Shield, "privacy");
+
+    companion object {
+        fun fromKey(key: String?): SettingsPage? = entries.firstOrNull { it.key == key }
+    }
+}
+
+/** Une section d'une page : sa clé et son titre. */
+data class SettingSectionDef(val key: String, @StringRes val titleRes: Int)
 
 /**
  * Un réglage du catalogue, porté comme donnée : ids de ressources, jamais une phrase.
  *
+ * @param id identifiant stable ; ceux de l'ancien écran sont gardés (voir `SettingsCoverageTest`).
  * @param keywordsRes chaîne de mots-clés de recherche, séparés par des virgules.
- * @param inSource vrai si le titre apparaît tel quel dans `SettingsScreen.kt` (le test de
- *   synchronisation le vérifie) ; faux pour les titres construits à l'exécution ou portés
- *   par un écran de saveur.
+ * @param inSource vrai si le titre apparaît tel quel dans le source de sa page (vérifié par test) ;
+ *   faux pour les titres construits à l'exécution ou portés par un écran de saveur.
  * @param available faux si le réglage n'existe pas dans la saveur courante ([StoreFeatures]) :
  *   il n'apparaît alors pas dans la recherche.
  */
 data class SettingDef(
+    val id: String,
     @StringRes val titleRes: Int,
-    val menu: SettingsSubMenu,
-    val group: String,
+    val page: SettingsPage,
+    val section: String,
     @StringRes val keywordsRes: Int,
     val inSource: Boolean = true,
     val available: Boolean = true,
 )
 
-/**
- * Un réglage cherchable, résolu dans la langue de l'app.
- *
- * @param inSource voir [SettingDef.inSource].
- * @param groupTitle surtitre du groupe, résolu ; sert à la recherche.
- * @param menuTitle titre du sous-menu, résolu ; sert à la recherche.
- */
+/** Un réglage cherchable, résolu dans la langue de l'app. */
 data class SettingEntry(
+    val id: String,
     val title: String,
-    val menu: SettingsSubMenu,
-    val group: String,
+    val page: SettingsPage,
+    val section: String,
     val keywords: List<String> = emptyList(),
-    val inSource: Boolean = true,
-    val groupTitle: String = "",
-    val menuTitle: String = "",
+    val sectionTitle: String = "",
+    val pageTitle: String = "",
 )
 
 /**
- * Catalogue des Réglages : groupes par sous-menu dans l'ordre de l'écran, et réglages.
+ * Catalogue des Réglages : sections par page dans l'ordre d'affichage, et réglages.
  *
- * Tenu à la main, vérifié par `SettingsCatalogTest` contre le source de l'écran : un
- * titre ajouté à l'écran sans entrée ici fait échouer le test.
- *
- * Les libellés vivent dans `strings_settings_catalog.xml`. [entries] et [groupTitle] sans
- * argument passent par le résolveur lié avec [bind] ; les variantes prenant un `Context`
- * ou un résolveur n'ont besoin d'aucune liaison.
+ * Tenu à la main, vérifié par `SettingsCoverageTest` contre le source des pages : une ligne titrée
+ * ajoutée à une page sans entrée ici fait échouer le test. Libellés dans `strings_settings_catalog.xml`.
  */
 object SettingsCatalog {
 
-    /** Résolveur lié par l'écran ; `null` tant que [bind] n'a pas été appelé. */
-    @Volatile
-    private var bound: ((Int) -> String)? = null
-
-    /** Lie le catalogue aux ressources de [context], dans la langue de l'app. */
-    fun bind(context: Context) {
-        val localized = AppLocale.localized(context)
-        bound = { id -> localized.getString(id) }
-    }
-
-    /** Lie le catalogue à un résolveur quelconque (tests JVM). */
-    fun bind(resolve: (Int) -> String) {
-        bound = resolve
-    }
-
-    val groups: Map<SettingsSubMenu, List<SettingGroupDef>> = mapOf(
-        SettingsSubMenu.APPEARANCE to listOf(
-            SettingGroupDef("theme", R.string.settings_catalog_group_theme),
-            SettingGroupDef("player", R.string.settings_catalog_group_player),
-            SettingGroupDef("display", R.string.settings_catalog_group_display),
-            SettingGroupDef("motion", R.string.settings_catalog_group_motion),
-            SettingGroupDef("widgets", R.string.settings_catalog_group_widgets),
+    val sections: Map<SettingsPage, List<SettingSectionDef>> = mapOf(
+        SettingsPage.PLAYBACK to listOf(
+            SettingSectionDef("transitions", R.string.settings_catalog_group_transitions),
+            SettingSectionDef("queue", R.string.settings_catalog_group_queue),
+            SettingSectionDef("resume", R.string.settings_catalog_group_resume),
+            SettingSectionDef("sleep", R.string.settings_catalog_group_sleep),
+            SettingSectionDef("alarms", R.string.settings_catalog_group_alarms),
         ),
-        SettingsSubMenu.PLAYBACK to listOf(
-            SettingGroupDef("transitions", R.string.settings_catalog_group_transitions),
-            SettingGroupDef("queue", R.string.settings_catalog_group_queue),
-            SettingGroupDef("resume", R.string.settings_catalog_group_resume),
-            SettingGroupDef("sleep", R.string.settings_catalog_group_sleep),
-            SettingGroupDef("radio", R.string.settings_catalog_group_radio),
-            SettingGroupDef("buds", R.string.settings_catalog_group_buds),
-            SettingGroupDef("alarms", R.string.settings_catalog_group_alarms),
+        SettingsPage.SOUND to listOf(
+            SettingSectionDef("eq", R.string.settings_catalog_group_eq),
+            SettingSectionDef("normalize", R.string.settings_catalog_group_normalize),
+            SettingSectionDef("limit", R.string.settings_catalog_group_limit),
         ),
-        SettingsSubMenu.CAR to listOf(
-            SettingGroupDef("cars", R.string.settings_catalog_group_cars),
-            SettingGroupDef("car-connect", R.string.settings_catalog_group_car_connect),
-            SettingGroupDef("car-disconnect", R.string.settings_catalog_group_car_disconnect),
+        SettingsPage.LIBRARY to listOf(
+            SettingSectionDef("index", R.string.settings_catalog_group_index),
+            SettingSectionDef("tools", R.string.settings_catalog_group_tools),
+            SettingSectionDef("metadata", R.string.settings_catalog_group_metadata),
+            SettingSectionDef("radio", R.string.settings_catalog_group_radio),
+            SettingSectionDef("stats", R.string.settings_catalog_group_stats),
         ),
-        SettingsSubMenu.VOLUME to listOf(
-            SettingGroupDef("normalize", R.string.settings_catalog_group_normalize),
-            SettingGroupDef("limit", R.string.settings_catalog_group_limit),
+        SettingsPage.APPEARANCE to listOf(
+            SettingSectionDef("theme", R.string.settings_catalog_group_theme),
+            SettingSectionDef("display", R.string.settings_catalog_group_display),
+            SettingSectionDef("motion", R.string.settings_catalog_group_motion),
+            SettingSectionDef("language", R.string.settings_catalog_group_language),
+            SettingSectionDef("widgets", R.string.settings_catalog_group_widgets),
         ),
-        SettingsSubMenu.LIBRARY to listOf(
-            SettingGroupDef("index", R.string.settings_catalog_group_index),
-            SettingGroupDef("tools", R.string.settings_catalog_group_tools),
-            SettingGroupDef("metadata", R.string.settings_catalog_group_metadata),
+        SettingsPage.LYRICS to listOf(
+            SettingSectionDef("lyrics", R.string.settings_catalog_group_lyrics),
         ),
-        SettingsSubMenu.EQUALIZER to listOf(
-            SettingGroupDef("eq", R.string.settings_catalog_group_eq),
+        SettingsPage.CONNECTIONS to listOf(
+            SettingSectionDef("lastfm", R.string.settings_catalog_group_lastfm),
+            SettingSectionDef("listenbrainz", R.string.settings_catalog_listenbrainz_group),
+            SettingSectionDef("discord", R.string.settings_catalog_group_discord),
+            SettingSectionDef("cars", R.string.settings_catalog_group_cars),
+            SettingSectionDef("car-connect", R.string.settings_catalog_group_car_connect),
+            SettingSectionDef("car-disconnect", R.string.settings_catalog_group_car_disconnect),
+            SettingSectionDef("buds", R.string.settings_catalog_group_buds),
         ),
-        SettingsSubMenu.LYRICS_AND_SOCIAL to listOf(
-            SettingGroupDef("lyrics", R.string.settings_catalog_group_lyrics),
-            SettingGroupDef("lastfm", R.string.settings_catalog_group_lastfm),
-            SettingGroupDef("listenbrainz", R.string.settings_catalog_listenbrainz_group),
-            SettingGroupDef("discord", R.string.settings_catalog_group_discord),
-        ),
-        SettingsSubMenu.STATS_AND_HISTORY to listOf(
-            SettingGroupDef("stats", R.string.settings_catalog_group_stats),
-        ),
-        SettingsSubMenu.BACKUP_AND_RESTORE to listOf(
-            SettingGroupDef("backup", R.string.settings_catalog_group_backup),
-        ),
-        SettingsSubMenu.SYSTEM_AND_ABOUT to listOf(
-            SettingGroupDef("updates", R.string.settings_catalog_group_updates),
-            SettingGroupDef("language", R.string.settings_catalog_group_language),
-            SettingGroupDef("maintenance", R.string.settings_catalog_group_maintenance),
-            SettingGroupDef("about", R.string.settings_catalog_group_about),
+        SettingsPage.PRIVACY to listOf(
+            SettingSectionDef("backup", R.string.settings_catalog_group_backup),
+            SettingSectionDef("updates", R.string.settings_catalog_group_updates),
+            SettingSectionDef("maintenance", R.string.settings_catalog_group_maintenance),
+            SettingSectionDef("about", R.string.settings_catalog_group_about),
         ),
     )
 
+    /** Titre de la section [key] de [page] ; une page affiche ses sections avec lui. */
     @StringRes
-    fun menuTitleRes(menu: SettingsSubMenu): Int = when (menu) {
-        SettingsSubMenu.APPEARANCE -> R.string.settings_catalog_menu_appearance
-        SettingsSubMenu.PLAYBACK -> R.string.settings_catalog_menu_playback
-        SettingsSubMenu.CAR -> R.string.settings_catalog_menu_car
-        SettingsSubMenu.VOLUME -> R.string.settings_catalog_menu_volume
-        SettingsSubMenu.LIBRARY -> R.string.settings_catalog_menu_library
-        SettingsSubMenu.EQUALIZER -> R.string.settings_catalog_menu_equalizer
-        SettingsSubMenu.LYRICS_AND_SOCIAL -> R.string.settings_catalog_menu_lyrics_social
-        SettingsSubMenu.STATS_AND_HISTORY -> R.string.settings_catalog_menu_stats_history
-        SettingsSubMenu.BACKUP_AND_RESTORE -> R.string.settings_catalog_menu_backup_restore
-        SettingsSubMenu.SYSTEM_AND_ABOUT -> R.string.settings_catalog_menu_system_about
-    }
-
-    /** Surtitre du groupe par le résolveur lié ; la clé elle-même tant que rien n'est lié. */
-    fun groupTitle(menu: SettingsSubMenu, key: String): String =
-        bound?.let { groupTitle(menu, key, it) } ?: key
-
-    fun groupTitle(context: Context, menu: SettingsSubMenu, key: String): String {
-        val localized = AppLocale.localized(context)
-        return groupTitle(menu, key) { id -> localized.getString(id) }
-    }
-
-    fun groupTitle(menu: SettingsSubMenu, key: String, resolve: (Int) -> String): String =
-        groups[menu]?.firstOrNull { it.key == key }?.let { resolve(it.titleRes) } ?: key
-
-    /** Indice de l'élément de liste du groupe : l'en-tête de sous-page est l'élément 0. */
-    fun indexOfGroup(menu: SettingsSubMenu, key: String): Int =
-        1 + (groups[menu]?.indexOfFirst { it.key == key } ?: 0).coerceAtLeast(0)
+    fun sectionTitleRes(page: SettingsPage, key: String): Int =
+        sections.getValue(page).first { it.key == key }.titleRes
 
     private fun d(
-        menu: SettingsSubMenu,
-        group: String,
+        id: String,
+        page: SettingsPage,
+        section: String,
         @StringRes titleRes: Int,
         @StringRes keywordsRes: Int,
         inSource: Boolean = true,
         available: Boolean = true,
-    ) = SettingDef(titleRes, menu, group, keywordsRes, inSource, available)
+    ) = SettingDef(id, titleRes, page, section, keywordsRes, inSource, available)
 
     val definitions: List<SettingDef> = buildList {
-        add(d(SettingsSubMenu.APPEARANCE, "theme", R.string.settings_catalog_theme_mode, R.string.settings_catalog_theme_mode_keywords))
-        add(d(SettingsSubMenu.APPEARANCE, "theme", R.string.settings_catalog_app_colors, R.string.settings_catalog_app_colors_keywords))
-        add(d(SettingsSubMenu.APPEARANCE, "theme", R.string.settings_catalog_theme_preset, R.string.settings_catalog_theme_preset_keywords, inSource = false))
-        add(d(SettingsSubMenu.APPEARANCE, "player", R.string.settings_catalog_player_style, R.string.settings_catalog_player_style_keywords))
-        add(d(SettingsSubMenu.APPEARANCE, "player", R.string.settings_catalog_blurred_background, R.string.settings_catalog_blurred_background_keywords))
-        add(d(SettingsSubMenu.APPEARANCE, "player", R.string.settings_catalog_visualizer, R.string.settings_catalog_visualizer_keywords))
-        add(d(SettingsSubMenu.APPEARANCE, "player", R.string.settings_catalog_keep_screen_on, R.string.settings_catalog_keep_screen_on_keywords))
-        add(d(SettingsSubMenu.APPEARANCE, "display", R.string.settings_catalog_album_grid_columns, R.string.settings_catalog_album_grid_columns_keywords))
-        add(d(SettingsSubMenu.APPEARANCE, "display", R.string.settings_catalog_text_size, R.string.settings_catalog_text_size_keywords))
-        add(d(SettingsSubMenu.APPEARANCE, "motion", R.string.settings_catalog_reduce_motion, R.string.settings_catalog_reduce_motion_keywords))
-        add(d(SettingsSubMenu.APPEARANCE, "motion", R.string.settings_catalog_glow_effects, R.string.settings_catalog_glow_effects_keywords))
-        add(d(SettingsSubMenu.APPEARANCE, "motion", R.string.settings_catalog_reactive_scene, R.string.settings_catalog_reactive_scene_keywords))
-        add(d(SettingsSubMenu.APPEARANCE, "motion", R.string.settings_catalog_animated_canvas, R.string.settings_catalog_animated_canvas_keywords))
-        add(d(SettingsSubMenu.APPEARANCE, "motion", R.string.settings_catalog_retry_shaders, R.string.settings_catalog_retry_shaders_keywords))
-        add(d(SettingsSubMenu.APPEARANCE, "motion", R.string.settings_catalog_haptics, R.string.settings_catalog_haptics_keywords))
-        add(d(SettingsSubMenu.APPEARANCE, "widgets", R.string.settings_catalog_widget_compact, R.string.settings_catalog_widget_compact_keywords))
-        add(d(SettingsSubMenu.APPEARANCE, "widgets", R.string.settings_catalog_widget_large, R.string.settings_catalog_widget_large_keywords))
+        val p = SettingsPage.PLAYBACK
+        add(d("crossfade", p, "transitions", R.string.settings_catalog_crossfade, R.string.settings_catalog_crossfade_keywords))
+        add(d("crossfade_curve", p, "transitions", R.string.settings_catalog_crossfade_curve, R.string.settings_catalog_crossfade_curve_keywords))
+        add(d("energy_align", p, "transitions", R.string.settings_catalog_energy_align, R.string.settings_catalog_energy_align_keywords))
+        add(d("skip_silence", p, "transitions", R.string.settings_catalog_skip_silence, R.string.settings_catalog_skip_silence_keywords))
+        add(d("auto_dj", p, "queue", R.string.settings_catalog_auto_dj, R.string.settings_catalog_auto_dj_keywords))
+        add(d("shuffle_no_skipped", p, "queue", R.string.settings_catalog_shuffle_no_skipped, R.string.settings_catalog_shuffle_no_skipped_keywords))
+        add(d("restore_queue", p, "queue", R.string.settings_catalog_restore_queue, R.string.settings_catalog_restore_queue_keywords))
+        add(d("auto_rewind", p, "resume", R.string.settings_catalog_auto_rewind, R.string.settings_catalog_auto_rewind_keywords))
+        add(d("resume_headset", p, "resume", R.string.settings_catalog_resume_headset, R.string.settings_catalog_resume_headset_keywords))
+        add(d("headset_button", p, "resume", R.string.settings_catalog_headset_button, R.string.settings_catalog_headset_button_keywords))
+        add(d("sleep_inactivity", p, "sleep", R.string.settings_catalog_sleep_inactivity, R.string.settings_catalog_sleep_inactivity_keywords))
+        add(d("inactivity_duration", p, "sleep", R.string.settings_catalog_inactivity_duration, R.string.settings_catalog_inactivity_duration_keywords))
+        add(d("stillness", p, "sleep", R.string.settings_catalog_stillness, R.string.settings_catalog_stillness_keywords))
+        add(d("music_alarms", p, "alarms", R.string.settings_catalog_music_alarms, R.string.settings_catalog_music_alarms_keywords))
 
-        add(d(SettingsSubMenu.PLAYBACK, "transitions", R.string.settings_catalog_crossfade, R.string.settings_catalog_crossfade_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "transitions", R.string.settings_catalog_crossfade_curve, R.string.settings_catalog_crossfade_curve_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "transitions", R.string.settings_catalog_energy_align, R.string.settings_catalog_energy_align_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "transitions", R.string.settings_catalog_skip_silence, R.string.settings_catalog_skip_silence_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "queue", R.string.settings_catalog_auto_dj, R.string.settings_catalog_auto_dj_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "queue", R.string.settings_catalog_shuffle_no_skipped, R.string.settings_catalog_shuffle_no_skipped_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "queue", R.string.settings_catalog_restore_queue, R.string.settings_catalog_restore_queue_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "resume", R.string.settings_catalog_auto_rewind, R.string.settings_catalog_auto_rewind_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "resume", R.string.settings_catalog_resume_headset, R.string.settings_catalog_resume_headset_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "resume", R.string.settings_catalog_headset_button, R.string.settings_catalog_headset_button_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "sleep", R.string.settings_catalog_sleep_inactivity, R.string.settings_catalog_sleep_inactivity_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "sleep", R.string.settings_catalog_inactivity_duration, R.string.settings_catalog_inactivity_duration_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "sleep", R.string.settings_catalog_stillness, R.string.settings_catalog_stillness_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "radio", R.string.settings_catalog_analyze_sound, R.string.settings_catalog_analyze_sound_keywords, inSource = false))
-        add(d(SettingsSubMenu.PLAYBACK, "radio", R.string.settings_catalog_analyze_charging, R.string.settings_catalog_analyze_charging_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "buds", R.string.settings_catalog_buds_auto_eq, R.string.settings_catalog_buds_auto_eq_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "buds", R.string.settings_catalog_buds_double_tap, R.string.settings_catalog_buds_double_tap_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "buds", R.string.settings_catalog_buds_triple_tap, R.string.settings_catalog_buds_triple_tap_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "buds", R.string.settings_catalog_buds_on_connect, R.string.settings_catalog_buds_on_connect_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "buds", R.string.settings_catalog_buds_low_battery, R.string.settings_catalog_buds_low_battery_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "buds", R.string.settings_catalog_buds_audio_360, R.string.settings_catalog_buds_audio_360_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "buds", R.string.settings_catalog_buds_anc, R.string.settings_catalog_buds_anc_keywords))
-        add(d(SettingsSubMenu.PLAYBACK, "alarms", R.string.settings_catalog_music_alarms, R.string.settings_catalog_music_alarms_keywords))
+        val s = SettingsPage.SOUND
+        add(d("open_equalizer", s, "eq", R.string.settings_catalog_open_equalizer, R.string.settings_catalog_open_equalizer_keywords))
+        add(d("normalize_volume", s, "normalize", R.string.settings_catalog_normalize_volume, R.string.settings_catalog_normalize_volume_keywords))
+        add(d("target_level", s, "normalize", R.string.settings_catalog_target_level, R.string.settings_catalog_target_level_keywords))
+        add(d("limit_volume", s, "limit", R.string.settings_catalog_limit_volume, R.string.settings_catalog_limit_volume_keywords))
+        add(d("max_volume", s, "limit", R.string.settings_catalog_max_volume, R.string.settings_catalog_max_volume_keywords))
 
-        add(d(SettingsSubMenu.CAR, "cars", R.string.settings_catalog_my_cars, R.string.settings_catalog_my_cars_keywords, inSource = false))
-        add(d(SettingsSubMenu.CAR, "car-connect", R.string.settings_catalog_car_suggest_mode, R.string.settings_catalog_car_suggest_mode_keywords))
-        add(d(SettingsSubMenu.CAR, "car-connect", R.string.settings_catalog_car_start_playback, R.string.settings_catalog_car_start_playback_keywords))
-        add(d(SettingsSubMenu.CAR, "car-connect", R.string.settings_catalog_car_what_to_play, R.string.settings_catalog_car_what_to_play_keywords))
-        add(d(SettingsSubMenu.CAR, "car-connect", R.string.settings_catalog_car_playlist, R.string.settings_catalog_car_playlist_keywords))
-        add(d(SettingsSubMenu.CAR, "car-connect", R.string.settings_catalog_car_open_auto, R.string.settings_catalog_car_open_auto_keywords))
-        add(d(SettingsSubMenu.CAR, "car-disconnect", R.string.settings_catalog_car_exit_with_car, R.string.settings_catalog_car_exit_with_car_keywords))
-        add(d(SettingsSubMenu.CAR, "car-disconnect", R.string.settings_catalog_car_pause_on_disconnect, R.string.settings_catalog_car_pause_on_disconnect_keywords))
+        val l = SettingsPage.LIBRARY
+        add(d("min_duration", l, "index", R.string.settings_catalog_min_duration, R.string.settings_catalog_min_duration_keywords))
+        add(d("default_tab", l, "index", R.string.settings_catalog_default_tab, R.string.settings_catalog_default_tab_keywords))
+        add(d("rescan", l, "tools", R.string.settings_catalog_rescan, R.string.settings_catalog_rescan_keywords))
+        add(d("tag_workshop", l, "tools", R.string.settings_catalog_tag_workshop, R.string.settings_catalog_tag_workshop_keywords))
+        add(d("delete_duplicates", l, "tools", R.string.settings_catalog_delete_duplicates, R.string.settings_catalog_delete_duplicates_keywords))
+        add(d("advanced_search", l, "tools", R.string.settings_catalog_advanced_search, R.string.settings_catalog_advanced_search_keywords))
+        add(d("complete_online", l, "metadata", R.string.settings_catalog_complete_online, R.string.settings_catalog_complete_online_keywords))
+        add(d("folder_images", l, "metadata", R.string.settings_catalog_folder_images, R.string.settings_catalog_folder_images_keywords, available = StoreFeatures.BROAD_IMAGE_ACCESS))
+        add(d("reanalyze_all", l, "metadata", R.string.settings_catalog_reanalyze_all, R.string.settings_catalog_reanalyze_all_keywords))
+        // Titre au pluriel construit à l'exécution (« Analyser 12 titres »).
+        add(d("analyze_sound", l, "radio", R.string.settings_catalog_analyze_sound, R.string.settings_catalog_analyze_sound_keywords, inSource = false))
+        add(d("analyze_charging", l, "radio", R.string.settings_catalog_analyze_charging, R.string.settings_catalog_analyze_charging_keywords))
+        add(d("my_stats", l, "stats", R.string.settings_catalog_my_stats, R.string.settings_catalog_my_stats_keywords))
 
-        add(d(SettingsSubMenu.VOLUME, "normalize", R.string.settings_catalog_normalize_volume, R.string.settings_catalog_normalize_volume_keywords))
-        add(d(SettingsSubMenu.VOLUME, "normalize", R.string.settings_catalog_target_level, R.string.settings_catalog_target_level_keywords))
-        add(d(SettingsSubMenu.VOLUME, "limit", R.string.settings_catalog_limit_volume, R.string.settings_catalog_limit_volume_keywords))
-        add(d(SettingsSubMenu.VOLUME, "limit", R.string.settings_catalog_max_volume, R.string.settings_catalog_max_volume_keywords))
+        val a = SettingsPage.APPEARANCE
+        add(d("theme_mode", a, "theme", R.string.settings_catalog_theme_mode, R.string.settings_catalog_theme_mode_keywords))
+        add(d("accent_color", a, "theme", R.string.settings_catalog_accent_color, R.string.settings_catalog_accent_color_keywords))
+        add(d("player_tint", a, "theme", R.string.settings_catalog_player_tint, R.string.settings_catalog_player_tint_keywords))
+        add(d("text_size", a, "display", R.string.settings_catalog_text_size, R.string.settings_catalog_text_size_keywords))
+        add(d("album_grid_columns", a, "display", R.string.settings_catalog_album_grid_columns, R.string.settings_catalog_album_grid_columns_keywords))
+        add(d("keep_screen_on", a, "display", R.string.settings_catalog_keep_screen_on, R.string.settings_catalog_keep_screen_on_keywords))
+        add(d("reduce_motion", a, "motion", R.string.settings_catalog_reduce_motion, R.string.settings_catalog_reduce_motion_keywords))
+        add(d("haptics", a, "motion", R.string.settings_catalog_haptics, R.string.settings_catalog_haptics_keywords))
+        add(d("retry_shaders", a, "motion", R.string.settings_catalog_retry_shaders, R.string.settings_catalog_retry_shaders_keywords))
+        add(d("app_language", a, "language", R.string.settings_catalog_app_language, R.string.settings_catalog_app_language_keywords))
+        add(d("widget_compact", a, "widgets", R.string.settings_catalog_widget_compact, R.string.settings_catalog_widget_compact_keywords))
+        add(d("widget_large", a, "widgets", R.string.settings_catalog_widget_large, R.string.settings_catalog_widget_large_keywords))
 
-        add(d(SettingsSubMenu.LIBRARY, "index", R.string.settings_catalog_min_duration, R.string.settings_catalog_min_duration_keywords))
-        add(d(SettingsSubMenu.LIBRARY, "index", R.string.settings_catalog_default_tab, R.string.settings_catalog_default_tab_keywords))
-        add(d(SettingsSubMenu.LIBRARY, "tools", R.string.settings_catalog_rescan, R.string.settings_catalog_rescan_keywords))
-        add(d(SettingsSubMenu.LIBRARY, "tools", R.string.settings_catalog_tag_workshop, R.string.settings_catalog_tag_workshop_keywords))
-        add(d(SettingsSubMenu.LIBRARY, "tools", R.string.settings_catalog_delete_duplicates, R.string.settings_catalog_delete_duplicates_keywords))
-        add(d(SettingsSubMenu.LIBRARY, "tools", R.string.settings_catalog_advanced_search, R.string.settings_catalog_advanced_search_keywords))
-        add(d(SettingsSubMenu.LIBRARY, "metadata", R.string.settings_catalog_complete_online, R.string.settings_catalog_complete_online_keywords))
-        add(d(SettingsSubMenu.LIBRARY, "metadata", R.string.settings_catalog_folder_images, R.string.settings_catalog_folder_images_keywords, available = StoreFeatures.BROAD_IMAGE_ACCESS))
-        add(d(SettingsSubMenu.LIBRARY, "metadata", R.string.settings_catalog_reanalyze_all, R.string.settings_catalog_reanalyze_all_keywords))
+        val y = SettingsPage.LYRICS
+        add(d("lyrics_online", y, "lyrics", R.string.settings_catalog_lyrics_online, R.string.settings_catalog_lyrics_online_keywords))
+        add(d("lyrics_translate", y, "lyrics", R.string.settings_catalog_lyrics_translate, R.string.settings_catalog_lyrics_translate_keywords))
 
-        add(d(SettingsSubMenu.EQUALIZER, "eq", R.string.settings_catalog_open_equalizer, R.string.settings_catalog_open_equalizer_keywords))
+        val c = SettingsPage.CONNECTIONS
+        add(d("lastfm_scrobbling", c, "lastfm", R.string.settings_catalog_lastfm_scrobbling, R.string.settings_catalog_lastfm_scrobbling_keywords))
+        add(d("listenbrainz_scrobbling", c, "listenbrainz", R.string.settings_catalog_listenbrainz_scrobbling, R.string.settings_catalog_listenbrainz_scrobbling_keywords))
+        add(d("listenbrainz_token", c, "listenbrainz", R.string.settings_catalog_listenbrainz_token, R.string.settings_catalog_listenbrainz_token_keywords))
+        add(d("listenbrainz_check", c, "listenbrainz", R.string.settings_catalog_listenbrainz_check, R.string.settings_catalog_listenbrainz_check_keywords))
+        add(d("discord_presence", c, "discord", R.string.settings_catalog_discord_presence, R.string.settings_catalog_discord_presence_keywords, available = StoreFeatures.DISCORD_RPC))
+        add(d("discord_announce", c, "discord", R.string.settings_catalog_discord_announce, R.string.settings_catalog_discord_announce_keywords))
+        // Titre de la section : la ligne d'état porte le nom de la voiture connectée.
+        add(d("my_cars", c, "cars", R.string.settings_catalog_my_cars, R.string.settings_catalog_my_cars_keywords, inSource = false))
+        add(d("car_suggest_mode", c, "car-connect", R.string.settings_catalog_car_suggest_mode, R.string.settings_catalog_car_suggest_mode_keywords))
+        add(d("car_start_playback", c, "car-connect", R.string.settings_catalog_car_start_playback, R.string.settings_catalog_car_start_playback_keywords))
+        add(d("car_what_to_play", c, "car-connect", R.string.settings_catalog_car_what_to_play, R.string.settings_catalog_car_what_to_play_keywords))
+        add(d("car_playlist", c, "car-connect", R.string.settings_catalog_car_playlist, R.string.settings_catalog_car_playlist_keywords))
+        add(d("car_open_auto", c, "car-connect", R.string.settings_catalog_car_open_auto, R.string.settings_catalog_car_open_auto_keywords))
+        add(d("car_exit_with_car", c, "car-disconnect", R.string.settings_catalog_car_exit_with_car, R.string.settings_catalog_car_exit_with_car_keywords))
+        add(d("car_pause_on_disconnect", c, "car-disconnect", R.string.settings_catalog_car_pause_on_disconnect, R.string.settings_catalog_car_pause_on_disconnect_keywords))
+        add(d("buds_auto_eq", c, "buds", R.string.settings_catalog_buds_auto_eq, R.string.settings_catalog_buds_auto_eq_keywords))
+        add(d("buds_double_tap", c, "buds", R.string.settings_catalog_buds_double_tap, R.string.settings_catalog_buds_double_tap_keywords))
+        add(d("buds_triple_tap", c, "buds", R.string.settings_catalog_buds_triple_tap, R.string.settings_catalog_buds_triple_tap_keywords))
+        add(d("buds_on_connect", c, "buds", R.string.settings_catalog_buds_on_connect, R.string.settings_catalog_buds_on_connect_keywords))
+        add(d("buds_low_battery", c, "buds", R.string.settings_catalog_buds_low_battery, R.string.settings_catalog_buds_low_battery_keywords))
+        add(d("buds_audio_360", c, "buds", R.string.settings_catalog_buds_audio_360, R.string.settings_catalog_buds_audio_360_keywords))
+        add(d("buds_anc", c, "buds", R.string.settings_catalog_buds_anc, R.string.settings_catalog_buds_anc_keywords))
 
-        add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "lyrics", R.string.settings_catalog_lyrics_online, R.string.settings_catalog_lyrics_online_keywords))
-        add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "lyrics", R.string.settings_catalog_lyrics_translate, R.string.settings_catalog_lyrics_translate_keywords))
-        add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "lastfm", R.string.settings_catalog_lastfm_scrobbling, R.string.settings_catalog_lastfm_scrobbling_keywords))
-        add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "listenbrainz", R.string.settings_catalog_listenbrainz_scrobbling, R.string.settings_catalog_listenbrainz_scrobbling_keywords))
-        add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "listenbrainz", R.string.settings_catalog_listenbrainz_token, R.string.settings_catalog_listenbrainz_token_keywords))
-        add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "listenbrainz", R.string.settings_catalog_listenbrainz_check, R.string.settings_catalog_listenbrainz_check_keywords))
-        add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "discord", R.string.settings_catalog_discord_presence, R.string.settings_catalog_discord_presence_keywords, available = StoreFeatures.DISCORD_RPC))
-        add(d(SettingsSubMenu.LYRICS_AND_SOCIAL, "discord", R.string.settings_catalog_discord_announce, R.string.settings_catalog_discord_announce_keywords))
-
-        add(d(SettingsSubMenu.STATS_AND_HISTORY, "stats", R.string.settings_catalog_my_stats, R.string.settings_catalog_my_stats_keywords))
-        add(d(SettingsSubMenu.STATS_AND_HISTORY, "stats", R.string.settings_catalog_play_history, R.string.settings_catalog_play_history_keywords))
-
-        add(d(SettingsSubMenu.BACKUP_AND_RESTORE, "backup", R.string.settings_catalog_backup_restore, R.string.settings_catalog_backup_restore_keywords))
-
-        // Section portée par StoreScreens (saveur github), hors de SettingsScreen.kt.
-        add(d(SettingsSubMenu.SYSTEM_AND_ABOUT, "updates", R.string.settings_catalog_check_update, R.string.settings_catalog_check_update_keywords, inSource = false, available = StoreFeatures.SELF_UPDATE))
-        add(d(SettingsSubMenu.SYSTEM_AND_ABOUT, "language", R.string.settings_catalog_app_language, R.string.settings_catalog_app_language_keywords))
-        add(d(SettingsSubMenu.SYSTEM_AND_ABOUT, "maintenance", R.string.settings_catalog_clear_caches, R.string.settings_catalog_clear_caches_keywords))
-        add(d(SettingsSubMenu.SYSTEM_AND_ABOUT, "about", R.string.settings_catalog_about_synxio, R.string.settings_catalog_about_synxio_keywords))
+        val v = SettingsPage.PRIVACY
+        add(d("backup_restore", v, "backup", R.string.settings_catalog_backup_restore, R.string.settings_catalog_backup_restore_keywords))
+        add(d("play_history", v, "backup", R.string.settings_catalog_play_history, R.string.settings_catalog_play_history_keywords))
+        // Section portée par StoreScreens (saveur github), hors du source de la page.
+        add(d("check_update", v, "updates", R.string.settings_catalog_check_update, R.string.settings_catalog_check_update_keywords, inSource = false, available = StoreFeatures.SELF_UPDATE))
+        add(d("clear_caches", v, "maintenance", R.string.settings_catalog_clear_caches, R.string.settings_catalog_clear_caches_keywords))
+        add(d("about_synxio", v, "about", R.string.settings_catalog_about_synxio, R.string.settings_catalog_about_synxio_keywords))
     }
-
-    /** Réglages résolus par le résolveur lié ; vide tant que [bind] n'a pas été appelé. */
-    val entries: List<SettingEntry>
-        get() = bound?.let { entries(it) } ?: emptyList()
 
     /** Réglages résolus dans la langue de l'app. */
     fun entries(context: Context): List<SettingEntry> {
@@ -269,13 +241,13 @@ object SettingsCatalog {
 
     fun entries(resolve: (Int) -> String): List<SettingEntry> = definitions.filter { it.available }.map { def ->
         SettingEntry(
+            id = def.id,
             title = resolve(def.titleRes),
-            menu = def.menu,
-            group = def.group,
+            page = def.page,
+            section = def.section,
             keywords = resolve(def.keywordsRes).split(',').map { it.trim() }.filter { it.isNotEmpty() },
-            inSource = def.inSource,
-            groupTitle = groupTitle(def.menu, def.group, resolve),
-            menuTitle = resolve(menuTitleRes(def.menu)),
+            sectionTitle = resolve(sectionTitleRes(def.page, def.section)),
+            pageTitle = resolve(def.page.titleRes),
         )
     }
 }
@@ -289,15 +261,15 @@ object SettingsSearch {
         return entries.mapNotNull { entry ->
             val title = entry.title.normalizeForSearch()
             val keywords = entry.keywords.map { it.normalizeForSearch() }
-            val group = entry.groupTitle.normalizeForSearch()
-            val menu = entry.menuTitle.normalizeForSearch()
+            val section = entry.sectionTitle.normalizeForSearch()
+            val page = entry.pageTitle.normalizeForSearch()
             var score = 0
             for (token in tokens) {
                 score += when {
                     title.startsWith(token) -> 4
                     title.contains(token) -> 3
                     keywords.any { it.contains(token) } -> 2
-                    group.contains(token) || menu.contains(token) -> 1
+                    section.contains(token) || page.contains(token) -> 1
                     else -> return@mapNotNull null
                 }
             }

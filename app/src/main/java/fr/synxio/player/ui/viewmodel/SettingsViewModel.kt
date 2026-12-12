@@ -8,11 +8,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.core.prefs.SettingsRepository
 import fr.synxio.player.data.lastfm.LastFmScrobbler
-import fr.synxio.player.data.model.AccentSource
 import fr.synxio.player.data.model.LibraryTab
-import fr.synxio.player.data.model.NowPlayingSkin
-import fr.synxio.player.data.model.ThemeColor
-import fr.synxio.player.data.model.ThemeMode
 import fr.synxio.player.data.model.TextSize
 import fr.synxio.player.data.repo.ArtworkColorRepository
 import fr.synxio.player.data.repo.AnalysisProgress
@@ -21,6 +17,8 @@ import fr.synxio.player.data.repo.LoudnessRepository
 import fr.synxio.player.data.repo.MusicRepository
 import fr.synxio.player.data.repo.SimilarityRepository
 import fr.synxio.player.di.ApplicationScope
+import fr.synxio.player.ui.theme.calm.AccentSource
+import fr.synxio.player.ui.theme.calm.CalmThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -127,32 +125,13 @@ class SettingsViewModel @Inject constructor(
     // APPARENCE
     // ========================================================================
 
-    fun setThemeMode(value: ThemeMode) = update { settings.setThemeMode(value) }
-
-    /**
-     * Thème visuel complet : tonalité de base + accent + traitement des surfaces.
-     *
-     * On bascule aussi la source d'accent : sinon la teinte extraite de la pochette
-     * continuerait d'écraser la couleur du thème, et choisir un thème n'aurait
-     * aucun effet visible.
-     */
-    fun setThemePreset(value: fr.synxio.player.ui.theme.ThemePreset) = update {
-        settings.setThemePreset(value.name)
-        settings.setAccentSource(AccentSource.SYNXIO)
-    }
+    fun setThemeMode(value: CalmThemeMode) = update { settings.setThemeMode(value) }
     fun setAccentSource(value: AccentSource) = update { settings.setAccentSource(value) }
-    fun setSkin(value: NowPlayingSkin) = update { settings.setNowPlayingSkin(value) }
-    fun setBlurBackground(value: Boolean) = update { settings.setBlurBackground(value) }
-    fun setShowVisualizer(value: Boolean) = update { settings.setShowVisualizer(value) }
+
+    /** Teinte fixe choisie : l'accent passe aussi en « Fixe ». */
+    fun setAccentFixed(index: Int) = update { settings.setAccentFixed(index) }
+    fun setPlayerTint(value: Boolean) = update { settings.setPlayerTint(value) }
     fun setAlbumColumns(value: Int) = update { settings.setAlbumColumns(value) }
-
-    /** Couleur primaire personnalisée */
-    fun setPrimaryColor(value: ThemeColor) = update { settings.setPrimaryColor(value.value) }
-    fun setPrimaryColorString(value: String) = update { settings.setPrimaryColor(value) }
-
-    /** Couleur secondaire personnalisée */
-    fun setSecondaryColor(value: ThemeColor) = update { settings.setSecondaryColor(value.value) }
-    fun setSecondaryColorString(value: String) = update { settings.setSecondaryColor(value) }
 
     /** Taille du texte */
     fun setTextSize(value: TextSize) = update { settings.setTextSize(value.name) }
@@ -292,9 +271,6 @@ class SettingsViewModel @Inject constructor(
 
     /** Réduire les animations */
     fun setReduceAnimations(value: Boolean) = update { settings.setReduceAnimations(value) }
-    fun setGlowEffects(value: Boolean) = update { settings.setGlowEffects(value) }
-    fun setSceneReactive(value: Boolean) = update { settings.setSceneReactive(value) }
-    fun setCanvasAnimated(value: Boolean) = update { settings.setCanvasAnimated(value) }
     /** Remet le drapeau à faux : les shaders seront réessayés au prochain dessin. */
     fun retryShaders() = update { settings.setShadersUnavailable(false) }
     fun setHapticsEnabled(value: Boolean) = update { settings.setHapticsEnabled(value) }

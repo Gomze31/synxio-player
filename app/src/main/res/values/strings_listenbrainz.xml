@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ListenBrainz: settings block -->
-    <string name="listenbrainz_group_title">ListenBrainz</string>
     <string name="listenbrainz_scrobble_title">Scrobbling ListenBrainz</string>
     <string name="listenbrainz_scrobble_hint">Ajoute ton jeton pour envoyer tes écoutes</string>
     <string name="listenbrainz_scrobble_ready">Tes écoutes sont envoyées à ListenBrainz</string>
