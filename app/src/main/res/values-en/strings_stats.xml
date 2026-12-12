@@ -160,8 +160,6 @@
     <string name="stats_history_play_next">Play next</string>
 
     <!-- Web radios -->
-    <string name="stats_radios_title">Web radios</string>
-    <string name="stats_radios_eyebrow">Live</string>
     <string name="stats_radios_category_france">France</string>
     <string name="stats_radios_category_favorites">Favorites</string>
     <string name="stats_radios_category_world">World top</string>
@@ -171,14 +169,7 @@
     <string name="stats_radios_category_jazz">Jazz</string>
     <string name="stats_radios_category_classical">Classical</string>
     <string name="stats_radios_category_news">News &amp; talk</string>
-    <string name="stats_radios_subtitle_search">Searching the whole directory</string>
-    <string name="stats_radios_subtitle_loading">Tuning in…</string>
-    <plurals name="stats_radios_subtitle_count">
-        <item quantity="one">%1$s · %2$d station</item>
-        <item quantity="other">%1$s · %2$d stations</item>
-    </plurals>
     <string name="stats_radios_refresh">Refresh stations</string>
-    <string name="stats_radios_loading">Loading stations</string>
     <string name="stats_radios_refreshing">Refreshing stations</string>
     <string name="stats_radios_error_title">Can\'t reach the radio servers</string>
     <string name="stats_radios_error_subtitle">Check your internet connection, then try again.</string>
@@ -189,6 +180,5 @@
     <string name="stats_radios_empty_category">This category is empty for now.</string>
     <string name="stats_radios_search_placeholder">Search for a station (NRJ, BBC, Jazz…)</string>
     <string name="stats_radios_search_clear">Clear search</string>
-    <string name="stats_radios_play_station">Play station</string>
     <string name="stats_radios_live_stream">Live audio stream</string>
 </resources>

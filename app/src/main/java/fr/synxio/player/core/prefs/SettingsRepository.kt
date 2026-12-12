@@ -109,6 +109,10 @@ data class Settings(
     val artistSort: ArtistSort = ArtistSort.NAME,
     val artistSortDescending: Boolean = false,
     val albumGridColumns: Int = 2,
+    /** Dernière puce ouverte dans la Bibliothèque (nom de `LibraryChip`), `null` avant le premier choix. */
+    val libraryLastChip: String? = null,
+    /** Albums et artistes de la Bibliothèque en grille (sinon en liste). */
+    val libraryGrid: Boolean = true,
 
     // Nouvelle option : afficher les albums vides
     val showEmptyAlbums: Boolean = false,
@@ -300,6 +304,8 @@ class SettingsRepository @Inject constructor(
         val ARTIST_SORT = stringPreferencesKey("artist_sort")
         val ARTIST_SORT_DESC = booleanPreferencesKey("artist_sort_desc")
         val ALBUM_COLUMNS = intPreferencesKey("album_columns")
+        val LIBRARY_LAST_CHIP = stringPreferencesKey("library_last_chip")
+        val LIBRARY_GRID = booleanPreferencesKey("library_grid")
 
         // Nouvelles options pour la bibliothèque
         val SHOW_EMPTY_ALBUMS = booleanPreferencesKey("show_empty_albums")
@@ -442,6 +448,8 @@ class SettingsRepository @Inject constructor(
                 artistSort = p.enum(Keys.ARTIST_SORT, ArtistSort.NAME),
                 artistSortDescending = p[Keys.ARTIST_SORT_DESC] ?: false,
                 albumGridColumns = p[Keys.ALBUM_COLUMNS] ?: 2,
+                libraryLastChip = p[Keys.LIBRARY_LAST_CHIP],
+                libraryGrid = p[Keys.LIBRARY_GRID] ?: true,
 
                 // Nouvelles options pour la bibliothèque
                 showEmptyAlbums = p[Keys.SHOW_EMPTY_ALBUMS] ?: false,
@@ -579,6 +587,8 @@ class SettingsRepository @Inject constructor(
     }
 
     suspend fun setAlbumColumns(value: Int) = put(Keys.ALBUM_COLUMNS, value)
+    suspend fun setLibraryLastChip(value: String) = put(Keys.LIBRARY_LAST_CHIP, value)
+    suspend fun setLibraryGrid(value: Boolean) = put(Keys.LIBRARY_GRID, value)
 
     // Couleurs personnalisées
     suspend fun setPrimaryColor(value: String) = put(Keys.PRIMARY_COLOR, value)

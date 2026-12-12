@@ -81,7 +81,6 @@ object Routes {
     /** `draft` : nom et règles proposés par « Décris ta playlist », encodés par [ruleEditorDraft]. */
     const val RULE_EDITOR = "rule_editor/{ruleId}?draft={draft}"
     const val NATURAL = "natural"
-    const val AUDIOBOOKS = "audiobooks"
     const val PARTY_MODE = "party_mode"
     const val TRIM = "trim/{songId}"
 

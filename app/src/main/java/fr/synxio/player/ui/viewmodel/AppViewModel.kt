@@ -837,6 +837,14 @@ class AppViewModel @Inject constructor(
         settingsRepository.setArtistSort(sort, descending)
     }
 
+    fun setLibraryLastChip(chip: String) = viewModelScope.launch {
+        settingsRepository.setLibraryLastChip(chip)
+    }
+
+    fun setLibraryGrid(grid: Boolean) = viewModelScope.launch {
+        settingsRepository.setLibraryGrid(grid)
+    }
+
     fun toggleKaraoke() = viewModelScope.launch {
         val current = settings.value.karaokeEnabled
         settingsRepository.setKaraokeEnabled(!current)

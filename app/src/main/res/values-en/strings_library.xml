@@ -14,8 +14,6 @@
     <string name="library_smart_most_skipped_title">Often skipped</string>
     <string name="library_smart_most_skipped_desc">Skipped more often than played to the end</string>
     <string name="library_smart_section_title">Automatic selections</string>
-    <string name="library_smart_section_eyebrow">By Synxio</string>
-    <string name="library_smart_open">Open selection</string>
     <!-- Playlist repository -->
     <string name="library_playlist_copy_name">%1$s (copy)</string>
     <string name="library_m3u_error_output">Output stream unavailable</string>
@@ -64,26 +62,19 @@
     <string name="library_recents_range_three_months">Last three months</string>
     <string name="library_recents_range_six_months">Last six months</string>
     <!-- Audiobooks -->
-    <plurals name="library_books_count">
-        <item quantity="one">%d book</item>
-        <item quantity="other">%d books</item>
-    </plurals>
     <string name="library_audiobooks">Audiobooks</string>
-    <string name="library_audiobooks_loading">Loading audiobooks</string>
     <string name="library_audiobooks_manage_folders">Manage audiobook folders</string>
     <string name="library_audiobooks_empty_title">No audiobooks</string>
     <string name="library_audiobooks_empty_subtitle">Pick the folder where you keep your audiobooks: they\'ll live here, apart from your music.</string>
     <string name="library_audiobooks_pick_folder">Choose a folder</string>
     <string name="library_audiobooks_empty_folders_title">Empty folders</string>
     <string name="library_audiobooks_empty_folders_subtitle">No audio files found in your audiobook folders. Check their contents, then rescan.</string>
-    <string name="library_audiobooks_eyebrow">To listen</string>
     <string name="library_audiobooks_error_not_local">This folder isn\'t on the phone storage or an SD card. Pick it from internal storage.</string>
     <string name="library_audiobooks_error_duplicate">This folder is already in the list.</string>
     <string name="library_audiobooks_folders_title">Audiobook folders</string>
     <string name="library_audiobooks_folders_body">Files in these folders no longer appear in your music library: they live here.</string>
     <string name="library_audiobooks_folders_none">No folders yet.</string>
     <string name="library_audiobooks_add_folder">Add a folder…</string>
-    <string name="library_book_open">Open book</string>
     <string name="library_book_percent">%1$d%%</string>
     <string name="library_book_chapters_button">Chapters (%1$d)</string>
     <string name="library_book_bookmarks">Bookmarks</string>
@@ -131,7 +122,6 @@
     <string name="library_rule_condition">Condition</string>
     <string name="library_rule_value">Value</string>
     <string name="library_rule_delete_message">The rule will be deleted. The songs stay in your library.</string>
-    <string name="library_rule_open">Open rule-based playlist</string>
     <plurals name="library_rule_criteria_count">
         <item quantity="one">%d criterion</item>
         <item quantity="other">%d criteria</item>
@@ -150,24 +140,16 @@
     <string name="library_playlist_missing_subtitle">It may have been deleted.</string>
     <string name="library_playlist_options">Playlist options</string>
     <string name="library_playlist_reorder">Reorder</string>
-    <string name="library_playlists_import">Import</string>
     <string name="library_playlists_mine_title">My playlists</string>
-    <string name="library_playlists_mine_eyebrow">Your picks</string>
-    <string name="library_playlists_empty_title">No playlists</string>
     <string name="library_playlists_empty_text">Create your first playlist or import an existing M3U file.</string>
     <string name="library_playlists_export_m3u">Export as M3U</string>
     <string name="library_favorites_empty_hint">Tap the heart on a song to add it here</string>
     <string name="library_favorites_empty_message">No favorites yet</string>
-    <string name="library_favorites_play">Play favorites</string>
     <string name="library_favorites_title">Favorites</string>
     <string name="library_rules_title">Rule-based playlists</string>
-    <string name="library_rules_new">New…</string>
-    <string name="library_rules_eyebrow">Always up to date</string>
     <string name="library_rules_new_rule">New rule</string>
     <string name="library_rules_new_from_sentence">New from a sentence</string>
-    <string name="library_rules_empty_title">No rule-based playlists</string>
     <string name="library_rules_empty_text">Build a playlist that updates itself from criteria: genre, favorites, date added…</string>
-    <string name="library_rules_create">Create a rule</string>
     <!-- Detail screens -->
     <string name="library_detail_eyebrow_selection">Selection</string>
     <string name="library_detail_empty_title">Nothing here</string>
@@ -183,24 +165,16 @@
     <string name="library_artist_recent_eyebrow">Latest additions</string>
     <string name="library_artist_albums_eyebrow">Discography</string>
     <!-- Library screen -->
-    <string name="library_header_scanning">Scanning your music…</string>
     <string name="library_header_title">Library</string>
-    <string name="library_header_eyebrow">Your collection</string>
-    <plurals name="library_artists_count">
-        <item quantity="one">%d artist</item>
-        <item quantity="other">%d artists</item>
-    </plurals>
     <string name="library_sync_description">Syncing the library</string>
     <string name="library_songs_empty_title">No songs</string>
     <string name="library_songs_empty_subtitle">Your library is empty for now.</string>
     <string name="library_moods_empty_subtitle">Add music to your device to generate moods.</string>
     <string name="library_moods_analysis_title">Analysis required</string>
     <string name="library_moods_analysis_body">To build moods, Synxio analyzes the sound fingerprint of your songs (bass, tempo, brightness). Everything stays on your device.</string>
-    <string name="library_moods_analysis_running">Analysis in progress</string>
     <string name="library_moods_analysis_progress">%1$d / %2$d songs analyzed</string>
     <string name="library_moods_analysis_already">%1$d / %2$d songs already analyzed</string>
     <string name="library_moods_analysis_start">Start analysis</string>
-    <string name="library_moods_eyebrow">MOODS</string>
     <string name="library_moods_title">Pick your mood</string>
     <string name="library_moods_subtitle">A mix of up to 50 songs from your library, picked by how they sound.</string>
     <plurals name="library_moods_pending">
@@ -208,12 +182,8 @@
         <item quantity="other">%d songs not analyzed yet</item>
     </plurals>
     <string name="library_moods_complete">Finish</string>
-    <string name="library_run_open">Open tempo run</string>
     <string name="library_run_title">Tempo run</string>
     <string name="library_run_subtitle">Music follows your steps: songs that match your cadence.</string>
-    <string name="library_mood_play">Play the %1$s mood</string>
-    <string name="library_podcasts_empty_title">No podcasts</string>
-    <string name="library_podcasts_empty_subtitle">Your podcasts and audiobooks will show up here.</string>
     <string name="library_episode_played">Played</string>
     <plurals name="library_selection_delete_title">
         <item quantity="one">Delete %d song?</item>
@@ -237,9 +207,6 @@
     <string name="library_genres_empty_subtitle">Your files have no genre tag.</string>
     <string name="library_folders_empty_title">No folders</string>
     <string name="library_folders_empty_subtitle">No folder contains music yet.</string>
-    <string name="library_sort_descending">descending</string>
-    <string name="library_sort_ascending">ascending</string>
-    <string name="library_sort_description">Sort: %1$s, %2$s order</string>
     <string name="library_sort_change">Change sort</string>
     <string name="library_sort_set_ascending">Ascending order</string>
     <string name="library_sort_set_descending">Descending order</string>
@@ -247,4 +214,11 @@
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>
     </plurals>
+    <!-- Calm library (7.0) -->
+    <string name="library_sort_sheet_title">Sort and view</string>
+    <string name="library_sort_order_title">Order</string>
+    <string name="library_view_title">View</string>
+    <string name="library_view_list">List</string>
+    <string name="library_view_grid">Grid</string>
+    <string name="library_playlists_import_m3u">Import an M3U file</string>
 </resources>

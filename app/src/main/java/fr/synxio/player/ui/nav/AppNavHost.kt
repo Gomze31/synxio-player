@@ -28,13 +28,13 @@ import fr.synxio.player.ui.screens.AdvancedSearchScreen
 import fr.synxio.player.ui.screens.AlarmsScreen
 import fr.synxio.player.ui.screens.AlbumDetailScreen
 import fr.synxio.player.ui.screens.ArtistDetailScreen
-import fr.synxio.player.ui.screens.AudiobooksScreen
 import fr.synxio.player.ui.screens.BackupScreen
 import fr.synxio.player.ui.screens.DuplicatesScreen
 import fr.synxio.player.ui.screens.EqualizerScreen
 import fr.synxio.player.ui.screens.HistoryScreen
 import fr.synxio.player.ui.screens.home.HomeRoute
-import fr.synxio.player.ui.screens.LibraryScreen
+import fr.synxio.player.ui.screens.library.LibraryRoute
+import fr.synxio.player.ui.screens.library.RadiosRoute
 import fr.synxio.player.ui.screens.NaturalPlaylistScreen
 import fr.synxio.player.ui.screens.PlaylistDetailScreen
 import fr.synxio.player.ui.screens.RecapScreen
@@ -127,7 +127,7 @@ internal fun AppNavHost(
         }
 
         screen(TopLevel.LIBRARY.route) {
-            LibraryScreen(
+            LibraryRoute(
                 viewModel = viewModel,
                 onOpenAlbum = { navController.go(Routes.album(it)) },
                 onOpenArtist = { navController.go(Routes.artist(it)) },
@@ -139,8 +139,6 @@ internal fun AppNavHost(
                 onOpenRulePlaylist = { navController.go(Routes.rule(it)) },
                 onCreateRulePlaylist = { navController.go(Routes.ruleEditor()) },
                 onEditRulePlaylist = { navController.go(Routes.ruleEditor(it)) },
-                onOpenAudiobooks = { navController.go(Routes.AUDIOBOOKS) },
-                onOpenRadios = { navController.go(Routes.RADIOS) },
                 onOpenRun = { navController.go(Routes.RUN_MODE) },
                 onDescribePlaylist = { navController.go(Routes.NATURAL) },
             )
@@ -151,14 +149,6 @@ internal fun AppNavHost(
                 viewModel = viewModel,
                 onBack = { navController.back() },
                 onSave = { name, rules -> navController.go(Routes.ruleEditorDraft(name, rules)) },
-            )
-        }
-
-        screen(Routes.AUDIOBOOKS) {
-            AudiobooksScreen(
-                viewModel = viewModel,
-                onOpenFolder = { navController.go(Routes.folder(it)) },
-                onBack = { navController.back() },
             )
         }
 
@@ -178,10 +168,11 @@ internal fun AppNavHost(
         }
 
         // Routes secondaires depuis la 7.0 : la barre reste visible, une barre Calme avec
-        // retour les coiffe (provisoire, voir SecondaryRoute).
+        // retour les coiffe. Radios : la même page que la puce de la Bibliothèque, gardée pour
+        // la compatibilité.
         screen(Routes.RADIOS) {
             SecondaryRoute(title = stringResource(R.string.nav_radios), onBack = { navController.back() }) {
-                fr.synxio.player.ui.screens.RadiosScreen(viewModel = viewModel)
+                RadiosRoute(viewModel = viewModel, onOpenRun = { navController.go(Routes.RUN_MODE) })
             }
         }
 

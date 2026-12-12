@@ -1,0 +1,124 @@
+package fr.synxio.player.ui.screens.library
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Sort
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import fr.synxio.player.R
+import fr.synxio.player.ui.design.CalmChip
+import fr.synxio.player.ui.design.ChipRow
+import fr.synxio.player.ui.design.DestinationHeader
+import fr.synxio.player.ui.design.IconAction
+import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Space
+
+/**
+ * Bibliothèque Calme : un en-tête (tri et affichage, « + » nouvelle playlist), la rangée de
+ * puces, puis la page de la puce choisie. Sans état métier : tout vient de [state] ; la page
+ * Radios, qui interroge le réseau, est fournie par [radiosContent].
+ */
+@Composable
+fun LibraryScreen(
+    state: LibraryState,
+    actions: LibraryActions,
+    modifier: Modifier = Modifier,
+    radiosContent: @Composable () -> Unit = {},
+) {
+    var showSort by rememberSaveable { mutableStateOf(false) }
+    var creating by rememberSaveable { mutableStateOf(false) }
+
+    Column(modifier.fillMaxSize()) {
+        DestinationHeader(stringResource(R.string.library_header_title)) {
+            if (state.chip.sortable) {
+                IconAction(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.library_sort_change), { showSort = true })
+            }
+            IconAction(Icons.Rounded.Add, stringResource(R.string.playlist_sheet_new_title), { creating = true })
+        }
+        if (state.isRefreshing) SyncBar()
+        LibraryChips(state.chip, actions.onChip)
+        val page = Modifier.weight(1f).fillMaxWidth()
+        when (state.chip) {
+            LibraryChip.PLAYLISTS -> PlaylistsPage(state, actions, page)
+            LibraryChip.ALBUMS -> AlbumsPage(state, actions, page)
+            LibraryChip.ARTISTS -> ArtistsPage(state, actions, page)
+            LibraryChip.SONGS -> SongsPage(state, actions, page)
+            LibraryChip.FOLDERS -> FoldersPage(state, actions, page)
+            LibraryChip.GENRES -> GenresPage(state, actions, page)
+            LibraryChip.AUDIOBOOKS -> AudiobooksPage(state, actions, page)
+            LibraryChip.RADIOS -> Box(page) { radiosContent() }
+        }
+    }
+
+    if (showSort && state.chip.sortable) {
+        LibrarySortSheet(state, actions, onDismiss = { showSort = false })
+    }
+    if (creating) {
+        PlaylistNameSheet(
+            title = stringResource(R.string.playlist_sheet_new_title),
+            confirmLabel = stringResource(R.string.common_action_create),
+            initialName = "",
+            onDismiss = { creating = false },
+            onConfirm = { name ->
+                actions.onCreatePlaylist(name)
+                creating = false
+            },
+        )
+    }
+}
+
+/** Puces défilantes ; la puce mémorisée est ramenée à l'écran à l'ouverture. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun LibraryChips(selected: LibraryChip, onChip: (LibraryChip) -> Unit) {
+    ChipRow(Modifier.padding(vertical = Space.s).selectableGroup()) {
+        LibraryChip.entries.forEach { chip ->
+            val requester = remember { BringIntoViewRequester() }
+            val isSelected = chip == selected
+            if (isSelected) LaunchedEffect(chip) { requester.bringIntoView() }
+            CalmChip(
+                label = stringResource(chip.labelRes),
+                selected = isSelected,
+                onClick = { onChip(chip) },
+                modifier = Modifier.bringIntoViewRequester(requester),
+            )
+        }
+    }
+}
+
+/** Fil discret : la bibliothèque se synchronise mais reste utilisable. */
+@Composable
+private fun SyncBar() {
+    val description = stringResource(R.string.library_sync_description)
+    LinearProgressIndicator(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Space.screen)
+            .height(2.dp)
+            .semantics { contentDescription = description },
+        color = CalmTheme.colors.accent,
+        trackColor = Color.Transparent,
+    )
+}

@@ -10,8 +10,8 @@ import fr.synxio.player.ui.design.CalmTopBar
 
 /**
  * Cadre des routes secondaires (Réglages, Radios) : barre Calme avec retour au-dessus de l'écran.
- * Provisoire : chaque écran retrouvera son propre en-tête en 4.2 (Réglages) et 5.1 (Radios), et ce
- * cadre disparaîtra avec lui.
+ * Réglages : provisoire jusqu'à leur hub (5.1). Radios : la page de la puce de la Bibliothèque,
+ * sans en-tête propre, que ce cadre coiffe d'un titre et d'un retour.
  */
 @Composable
 internal fun SecondaryRoute(

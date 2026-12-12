@@ -170,8 +170,6 @@
     <string name="stats_history_play_next">Lire ensuite</string>
 
     <!-- Webradios -->
-    <string name="stats_radios_title">Webradios</string>
-    <string name="stats_radios_eyebrow">En direct</string>
     <string name="stats_radios_category_france">France</string>
     <string name="stats_radios_category_favorites">Favoris</string>
     <string name="stats_radios_category_world">Top monde</string>
@@ -181,15 +179,7 @@
     <string name="stats_radios_category_jazz">Jazz</string>
     <string name="stats_radios_category_classical">Classique</string>
     <string name="stats_radios_category_news">Infos &amp; talk</string>
-    <string name="stats_radios_subtitle_search">Recherche dans tout l\'annuaire</string>
-    <string name="stats_radios_subtitle_loading">Réglage des fréquences…</string>
-    <plurals name="stats_radios_subtitle_count">
-        <item quantity="one">%1$s · %2$d station</item>
-        <item quantity="many">%1$s · %2$d de stations</item>
-        <item quantity="other">%1$s · %2$d stations</item>
-    </plurals>
     <string name="stats_radios_refresh">Actualiser les stations</string>
-    <string name="stats_radios_loading">Chargement des stations</string>
     <string name="stats_radios_refreshing">Actualisation des stations</string>
     <string name="stats_radios_error_title">Impossible de joindre les serveurs radio</string>
     <string name="stats_radios_error_subtitle">Vérifie ta connexion internet, puis réessaie.</string>
@@ -200,6 +190,5 @@
     <string name="stats_radios_empty_category">Cette catégorie est vide pour le moment.</string>
     <string name="stats_radios_search_placeholder">Rechercher une station (NRJ, BBC, Jazz…)</string>
     <string name="stats_radios_search_clear">Effacer la recherche</string>
-    <string name="stats_radios_play_station">Écouter la station</string>
     <string name="stats_radios_live_stream">Flux audio direct</string>
 </resources>

@@ -14,8 +14,6 @@
     <string name="library_smart_most_skipped_title">Souvent zappés</string>
     <string name="library_smart_most_skipped_desc">Coupés plus souvent qu\'écoutés jusqu\'au bout</string>
     <string name="library_smart_section_title">Sélections automatiques</string>
-    <string name="library_smart_section_eyebrow">Par Synxio</string>
-    <string name="library_smart_open">Ouvrir la sélection</string>
     <!-- Playlist repository -->
     <string name="library_playlist_copy_name">%1$s (copie)</string>
     <string name="library_m3u_error_output">Flux de sortie indisponible</string>
@@ -64,27 +62,19 @@
     <string name="library_recents_range_three_months">Ces trois derniers mois</string>
     <string name="library_recents_range_six_months">Ces six derniers mois</string>
     <!-- Audiobooks -->
-    <plurals name="library_books_count">
-        <item quantity="one">%d livre</item>
-        <item quantity="many">%d de livres</item>
-        <item quantity="other">%d livres</item>
-    </plurals>
     <string name="library_audiobooks">Livres audio</string>
-    <string name="library_audiobooks_loading">Chargement des livres audio</string>
     <string name="library_audiobooks_manage_folders">Gérer les dossiers de livres audio</string>
     <string name="library_audiobooks_empty_title">Aucun livre audio</string>
     <string name="library_audiobooks_empty_subtitle">Choisis le dossier où tu ranges tes livres audio : ils seront rangés ici, à part de ta musique.</string>
     <string name="library_audiobooks_pick_folder">Choisir un dossier</string>
     <string name="library_audiobooks_empty_folders_title">Dossiers vides</string>
     <string name="library_audiobooks_empty_folders_subtitle">Aucun fichier audio trouvé dans tes dossiers de livres audio. Vérifie leur contenu, puis relance un scan.</string>
-    <string name="library_audiobooks_eyebrow">À écouter</string>
     <string name="library_audiobooks_error_not_local">Ce dossier n\'est pas sur le stockage du téléphone ou une carte SD. Choisis-le depuis le stockage interne.</string>
     <string name="library_audiobooks_error_duplicate">Ce dossier est déjà dans la liste.</string>
     <string name="library_audiobooks_folders_title">Dossiers de livres audio</string>
     <string name="library_audiobooks_folders_body">Les fichiers de ces dossiers n\'apparaissent plus dans ta bibliothèque musicale : ils sont rangés ici.</string>
     <string name="library_audiobooks_folders_none">Aucun dossier pour l\'instant.</string>
     <string name="library_audiobooks_add_folder">Ajouter un dossier…</string>
-    <string name="library_book_open">Ouvrir le livre</string>
     <string name="library_book_percent">%1$d %%</string>
     <string name="library_book_chapters_button">Chapitres (%1$d)</string>
     <string name="library_book_bookmarks">Signets</string>
@@ -133,7 +123,6 @@
     <string name="library_rule_condition">Condition</string>
     <string name="library_rule_value">Valeur</string>
     <string name="library_rule_delete_message">La règle sera supprimée. Les titres restent dans ta bibliothèque.</string>
-    <string name="library_rule_open">Ouvrir la playlist à règles</string>
     <plurals name="library_rule_criteria_count">
         <item quantity="one">%d critère</item>
         <item quantity="many">%d de critères</item>
@@ -153,24 +142,16 @@
     <string name="library_playlist_missing_subtitle">Elle a peut-être été supprimée.</string>
     <string name="library_playlist_options">Options de la playlist</string>
     <string name="library_playlist_reorder">Réorganiser</string>
-    <string name="library_playlists_import">Importer</string>
     <string name="library_playlists_mine_title">Mes playlists</string>
-    <string name="library_playlists_mine_eyebrow">Ta sélection</string>
-    <string name="library_playlists_empty_title">Aucune playlist</string>
     <string name="library_playlists_empty_text">Crée ta première playlist ou importe un fichier M3U existant.</string>
     <string name="library_playlists_export_m3u">Exporter en M3U</string>
     <string name="library_favorites_empty_hint">Touche le cœur d\'un titre pour l\'ajouter ici</string>
     <string name="library_favorites_empty_message">Aucun favori pour l\'instant</string>
-    <string name="library_favorites_play">Lire les favoris</string>
     <string name="library_favorites_title">Favoris</string>
     <string name="library_rules_title">Playlists à règles</string>
-    <string name="library_rules_new">Nouvelle…</string>
-    <string name="library_rules_eyebrow">Toujours à jour</string>
     <string name="library_rules_new_rule">Nouvelle règle</string>
     <string name="library_rules_new_from_sentence">Nouvelle à partir d\'une phrase</string>
-    <string name="library_rules_empty_title">Aucune playlist à règles</string>
     <string name="library_rules_empty_text">Compose une playlist qui se met à jour seule à partir de critères : genre, favoris, date d\'ajout…</string>
-    <string name="library_rules_create">Créer une règle</string>
     <!-- Detail screens -->
     <string name="library_detail_eyebrow_selection">Sélection</string>
     <string name="library_detail_empty_title">Rien ici</string>
@@ -186,25 +167,16 @@
     <string name="library_artist_recent_eyebrow">Derniers ajouts</string>
     <string name="library_artist_albums_eyebrow">Discographie</string>
     <!-- Library screen -->
-    <string name="library_header_scanning">Analyse de ta musique…</string>
     <string name="library_header_title">Bibliothèque</string>
-    <string name="library_header_eyebrow">Ta collection</string>
-    <plurals name="library_artists_count">
-        <item quantity="one">%d artiste</item>
-        <item quantity="many">%d d’artistes</item>
-        <item quantity="other">%d artistes</item>
-    </plurals>
     <string name="library_sync_description">Synchronisation de la bibliothèque</string>
     <string name="library_songs_empty_title">Aucun titre</string>
     <string name="library_songs_empty_subtitle">Ta bibliothèque est vide pour le moment.</string>
     <string name="library_moods_empty_subtitle">Ajoute de la musique sur l\'appareil pour générer des ambiances.</string>
     <string name="library_moods_analysis_title">Analyse requise</string>
     <string name="library_moods_analysis_body">Pour composer des ambiances, Synxio analyse l\'empreinte sonore de tes titres (basses, tempo, brillance). Tout se passe sur l\'appareil.</string>
-    <string name="library_moods_analysis_running">Analyse en cours</string>
     <string name="library_moods_analysis_progress">%1$d / %2$d titres analysés</string>
     <string name="library_moods_analysis_already">%1$d / %2$d titres déjà analysés</string>
     <string name="library_moods_analysis_start">Lancer l\'analyse</string>
-    <string name="library_moods_eyebrow">AMBIANCES</string>
     <string name="library_moods_title">Choisis ton ambiance</string>
     <string name="library_moods_subtitle">Un mix jusqu\'à 50 titres de ta bibliothèque, choisis selon leur son.</string>
     <plurals name="library_moods_pending">
@@ -213,12 +185,8 @@
         <item quantity="other">%d titres pas encore analysés</item>
     </plurals>
     <string name="library_moods_complete">Compléter</string>
-    <string name="library_run_open">Ouvrir la course au tempo</string>
     <string name="library_run_title">Course au tempo</string>
     <string name="library_run_subtitle">La musique suit tes pas : des titres au rythme de ta cadence.</string>
-    <string name="library_mood_play">Lancer l\'ambiance %1$s</string>
-    <string name="library_podcasts_empty_title">Aucun podcast</string>
-    <string name="library_podcasts_empty_subtitle">Tes podcasts et livres audio apparaîtront ici.</string>
     <string name="library_episode_played">Lu</string>
     <plurals name="library_selection_delete_title">
         <item quantity="one">Supprimer %d titre ?</item>
@@ -244,9 +212,6 @@
     <string name="library_genres_empty_subtitle">Tes fichiers n\'ont pas de tag de genre.</string>
     <string name="library_folders_empty_title">Aucun dossier</string>
     <string name="library_folders_empty_subtitle">Aucun dossier ne contient de musique pour le moment.</string>
-    <string name="library_sort_descending">décroissant</string>
-    <string name="library_sort_ascending">croissant</string>
-    <string name="library_sort_description">Trier : %1$s, ordre %2$s</string>
     <string name="library_sort_change">Changer le tri</string>
     <string name="library_sort_set_ascending">Ordre croissant</string>
     <string name="library_sort_set_descending">Ordre décroissant</string>
@@ -255,4 +220,11 @@
         <item quantity="many">%d d’éléments</item>
         <item quantity="other">%d éléments</item>
     </plurals>
+    <!-- Bibliothèque Calme (7.0) -->
+    <string name="library_sort_sheet_title">Trier et afficher</string>
+    <string name="library_sort_order_title">Ordre</string>
+    <string name="library_view_title">Affichage</string>
+    <string name="library_view_list">Liste</string>
+    <string name="library_view_grid">Grille</string>
+    <string name="library_playlists_import_m3u">Importer un fichier M3U</string>
 </resources>
