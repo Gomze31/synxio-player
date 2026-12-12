@@ -1,33 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- First launch -->
-    <string name="onboarding_action_back">Back</string>
-    <string name="onboarding_skip">Skip</string>
-    <string name="onboarding_next">Next</string>
-    <string name="onboarding_start">Get started</string>
-    <string name="onboarding_page_position">Page %1$d of %2$d</string>
-    <string name="onboarding_welcome_eyebrow">Welcome</string>
-    <string name="onboarding_welcome_title">Your music,\nyours alone.</string>
-    <string name="onboarding_welcome_body">Synxio plays the audio files on your phone. No account, no ads. Online services (lyrics, Last.fm, Discord) are optional.</string>
-    <string name="onboarding_sound_eyebrow">The sound</string>
-    <string name="onboarding_sound_title">Sound\nthe way you like it.</string>
-    <string name="onboarding_sound_body">Equalizer, volume normalization, crossfade and karaoke mode.</string>
-    <string name="onboarding_light_eyebrow">The light</string>
-    <string name="onboarding_light_title">The app takes on\nthe color\nof your music.</string>
-    <string name="onboarding_light_body">The interface tints itself from the current song\'s cover, as if lit by it.</string>
-    <string name="onboarding_data_eyebrow">Your data</string>
-    <string name="onboarding_data_title">Everything stays\nhere.</string>
-    <string name="onboarding_data_body">Favorites, playlists and stats are stored on the device. Nothing leaves without you.</string>
+    <!-- Welcome (first launch and denied access) -->
+    <string name="welcome_sentence">Your music, on your phone. Nothing else.</string>
+    <string name="welcome_promise">No account · no ads · offline</string>
+    <string name="welcome_allow">Allow access to music</string>
+    <string name="welcome_denied_body">Access was denied. Synxio needs it to read the audio files on your phone: you can ask again.</string>
+    <string name="welcome_permanently_denied_body">Access is blocked. Open the system settings, then Permissions &gt; Music and audio, so Synxio can read your library.</string>
+    <string name="welcome_open_settings">Open system settings</string>
 
-    <!-- Permission -->
-    <string name="onboarding_permission_welcome_eyebrow">WELCOME</string>
-    <string name="onboarding_permission_denied_eyebrow">ACCESS DENIED</string>
-    <string name="onboarding_permission_tagline">Your local music, beautifully.</string>
-    <string name="onboarding_permission_body">Synxio needs access to the audio files on your device to build your library. It stays on your phone: no account, no tracker, no ads.</string>
-    <string name="onboarding_permission_denied_body">Access was denied. Open the app settings, then Permissions &gt; Music and audio, so Synxio can read your library.</string>
-    <string name="onboarding_permission_promise">No account · no ads · offline</string>
-    <string name="onboarding_permission_allow">Allow access</string>
-    <string name="onboarding_permission_open_settings">Open settings</string>
+    <string name="onboarding_action_back">Back</string>
+
 
     <!-- About -->
     <string name="onboarding_about_hero_eyebrow">LOCAL MUSIC PLAYER</string>

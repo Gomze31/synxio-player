@@ -16,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -24,7 +25,9 @@ import com.google.accompanist.permissions.shouldShowRationale
 import fr.synxio.player.ui.layout.LocalSynxioLayout
 import fr.synxio.player.ui.layout.WindowLayoutPolicy
 import fr.synxio.player.ui.nav.MainShell
-import fr.synxio.player.ui.screens.PermissionScreen
+import fr.synxio.player.ui.screens.welcome.WelcomeScreen
+import fr.synxio.player.ui.screens.welcome.openAppSettings
+import fr.synxio.player.ui.screens.welcome.welcomeState
 import fr.synxio.player.ui.theme.AmbientBackdrop
 import fr.synxio.player.ui.theme.LocalScenePulse
 import fr.synxio.player.ui.theme.rememberScenePulse
@@ -99,14 +102,16 @@ fun SynxioRoot(viewModel: AppViewModel, openPlayerRequest: Long, openDriveModeRe
         if (permission.status.isGranted) {
             MainShell(viewModel, openPlayerRequest, openDriveModeRequest, openRunRequest, onSurfaceVisible = { surfaceVisible = it })
         } else {
-            PermissionScreen(
-                // Après « Ne plus demander », la demande système ne s'affiche plus : le
-                // bouton renvoie alors vers les réglages de l'app au lieu de ne rien faire.
-                permanentlyDenied = permissionAsked && !permission.status.shouldShowRationale,
-                onRequest = {
+            val context = LocalContext.current
+            WelcomeScreen(
+                // Après « Ne plus demander », la demande système ne s'affiche plus : le bouton
+                // renvoie alors vers les réglages de l'app au lieu de ne rien faire.
+                state = welcomeState(permissionAsked, permission.status.shouldShowRationale),
+                onAllow = {
                     permissionAsked = true
                     permission.launchPermissionRequest()
                 },
+                onOpenSettings = { openAppSettings(context) },
             )
         }
         }

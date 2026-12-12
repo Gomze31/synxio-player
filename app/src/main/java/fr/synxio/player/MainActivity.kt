@@ -49,7 +49,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import fr.synxio.player.data.model.TextSize
 import fr.synxio.player.playback.PlayerConnection
 import fr.synxio.player.ui.SynxioRoot
-import fr.synxio.player.ui.screens.OnboardingScreen
 import fr.synxio.player.ui.theme.LocalReduceMotion
 import fr.synxio.player.ui.theme.Motion
 import fr.synxio.player.ui.theme.Space
@@ -62,16 +61,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
-
-fun hasSeenOnboarding(context: Context): Boolean {
-    val prefs = context.getSharedPreferences("synxio_prefs", Context.MODE_PRIVATE)
-    return prefs.getBoolean("onboarding_seen", false)
-}
-
-fun markOnboardingSeen(context: Context) {
-    val prefs = context.getSharedPreferences("synxio_prefs", Context.MODE_PRIVATE)
-    prefs.edit().putBoolean("onboarding_seen", true).apply()
-}
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -115,7 +104,6 @@ class MainActivity : AppCompatActivity() {
             val library by viewModel.library.collectAsStateWithLifecycle()
 
             var showSplash by rememberSaveable { mutableStateOf(savedInstanceState == null) }
-            var showOnboarding by rememberSaveable { mutableStateOf(!hasSeenOnboarding(this@MainActivity)) }
             var openPlayerRequest by remember { mutableLongStateOf(0L) }
             var openDriveModeRequest by remember { mutableLongStateOf(0L) }
             var openRunRequest by remember { mutableLongStateOf(0L) }
@@ -179,7 +167,6 @@ class MainActivity : AppCompatActivity() {
             ) {
                 val stage = when {
                     showSplash -> Stage.SPLASH
-                    showOnboarding -> Stage.ONBOARDING
                     else -> Stage.APP
                 }
                 val reduce = LocalReduceMotion.current
@@ -193,12 +180,6 @@ class MainActivity : AppCompatActivity() {
                 ) { target ->
                     when (target) {
                         Stage.SPLASH -> SplashScreenContent()
-                        Stage.ONBOARDING -> OnboardingScreen(
-                            onFinish = {
-                                markOnboardingSeen(this@MainActivity)
-                                showOnboarding = false
-                            }
-                        )
                         Stage.APP -> SynxioRoot(
                             viewModel = viewModel,
                             openPlayerRequest = openPlayerRequest,
@@ -234,7 +215,7 @@ class MainActivity : AppCompatActivity() {
         }
     }.getOrNull() ?: uri.lastPathSegment
 
-    private enum class Stage { SPLASH, ONBOARDING, APP }
+    private enum class Stage { SPLASH, APP }
 
     companion object {
         const val ACTION_SHOW_PLAYER = "fr.synxio.player.SHOW_PLAYER"

@@ -1,33 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="fr">
-    <!-- Premier lancement -->
-    <string name="onboarding_action_back">Retour</string>
-    <string name="onboarding_skip">Passer</string>
-    <string name="onboarding_next">Suivant</string>
-    <string name="onboarding_start">Commencer</string>
-    <string name="onboarding_page_position">Page %1$d sur %2$d</string>
-    <string name="onboarding_welcome_eyebrow">Bienvenue</string>
-    <string name="onboarding_welcome_title">Ta musique,\nrien qu\'à toi.</string>
-    <string name="onboarding_welcome_body">Synxio lit les fichiers audio de ton téléphone. Aucun compte, aucune publicité. Les services en ligne (paroles, Last.fm, Discord) sont optionnels.</string>
-    <string name="onboarding_sound_eyebrow">Le son</string>
-    <string name="onboarding_sound_title">Un son\nà ton goût.</string>
-    <string name="onboarding_sound_body">Égaliseur, normalisation du volume, fondu enchaîné et mode karaoké.</string>
-    <string name="onboarding_light_eyebrow">La lumière</string>
-    <string name="onboarding_light_title">L\'app prend\nla couleur\nde ta musique.</string>
-    <string name="onboarding_light_body">L\'interface se teinte selon la pochette du titre en cours, comme éclairée par elle.</string>
-    <string name="onboarding_data_eyebrow">Tes données</string>
-    <string name="onboarding_data_title">Tout reste\nici.</string>
-    <string name="onboarding_data_body">Favoris, playlists et statistiques sont stockés sur l\'appareil. Rien ne part sans toi.</string>
+    <!-- Bienvenue (premier lancement et accès refusé) -->
+    <string name="welcome_sentence">Ta musique, sur ton téléphone. Rien d\'autre.</string>
+    <string name="welcome_promise">Sans compte · sans pub · hors ligne</string>
+    <string name="welcome_allow">Autoriser l\'accès à la musique</string>
+    <string name="welcome_denied_body">L\'accès a été refusé. Synxio en a besoin pour lire les fichiers audio de ton téléphone : tu peux le redemander.</string>
+    <string name="welcome_permanently_denied_body">L\'accès est bloqué. Ouvre les réglages du système, puis Autorisations &gt; Musique et audio, pour que Synxio puisse lire ta bibliothèque.</string>
+    <string name="welcome_open_settings">Ouvrir les réglages système</string>
 
-    <!-- Autorisation -->
-    <string name="onboarding_permission_welcome_eyebrow">BIENVENUE</string>
-    <string name="onboarding_permission_denied_eyebrow">ACCÈS REFUSÉ</string>
-    <string name="onboarding_permission_tagline">Ta musique locale, en beau.</string>
-    <string name="onboarding_permission_body">Synxio a besoin d\'accéder aux fichiers audio de ton appareil pour construire ta bibliothèque. Elle reste sur ton téléphone : pas de compte, pas de traceur, pas de publicité.</string>
-    <string name="onboarding_permission_denied_body">L\'accès a été refusé. Ouvre les réglages de l\'app, puis Autorisations &gt; Musique et audio, pour que Synxio puisse lire ta bibliothèque.</string>
-    <string name="onboarding_permission_promise">Sans compte · sans pub · hors ligne</string>
-    <string name="onboarding_permission_allow">Autoriser l\'accès</string>
-    <string name="onboarding_permission_open_settings">Ouvrir les réglages</string>
+    <string name="onboarding_action_back">Retour</string>
+
 
     <!-- À propos -->
     <string name="onboarding_about_hero_eyebrow">LECTEUR DE MUSIQUE LOCAL</string>
