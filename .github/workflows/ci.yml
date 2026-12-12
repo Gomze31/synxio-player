@@ -31,16 +31,16 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run Lint
-        run: ./gradlew lintDebug --no-daemon --configuration-cache
+        run: ./gradlew :app:lintGithubDebug :app:lintPlayDebug :wear:lintDebug --no-daemon --configuration-cache
 
       - name: Run Unit Tests
         run: ./gradlew test --no-daemon --configuration-cache
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --no-daemon --configuration-cache
+        run: ./gradlew :app:assembleGithubDebug :app:assemblePlayDebug :wear:assembleDebug --no-daemon --configuration-cache
 
       - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/*/debug/*.apk

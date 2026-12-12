@@ -15,6 +15,12 @@ val keystoreProperties = Properties().apply {
     val file = rootProject.file("keystore.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
+val releaseKeyPresent = keystoreProperties.getProperty("storeFile")
+    ?.let { rootProject.file(it).exists() } == true
+// Échappatoire explicite : un build release non signé, seulement si la clé est absente.
+// Le module wear garde son échec explicite : lancer avec --configure-on-demand, par ex.
+// `gradlew :app:bundlePlayRelease -Psynxio.unsigned=true --configure-on-demand`.
+val unsignedAllowed = !releaseKeyPresent && providers.gradleProperty("synxio.unsigned").orNull == "true"
 
 android {
     namespace = "fr.synxio.player"
@@ -50,6 +56,21 @@ android {
         buildConfigField("String", "LASTFM_SECRET", "\"$lastfmSecret\"")
     }
 
+    // Deux distributions, même applicationId : github (complète, mises à jour par les
+    // releases) et play (conforme au Play Store). Les écarts passent par StoreFeatures.
+    flavorDimensions += "store"
+    productFlavors {
+        create("github") {
+            dimension = "store"
+            isDefault = true
+            buildConfigField("String", "STORE", "\"github\"")
+        }
+        create("play") {
+            dimension = "store"
+            buildConfigField("String", "STORE", "\"play\"")
+        }
+    }
+
     signingConfigs {
         create("release") {
             val storePath = keystoreProperties.getProperty("storeFile")
@@ -61,7 +82,7 @@ android {
                 storePassword = keystoreProperties.getProperty("storePassword")
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
-            } else if (releaseRequested) {
+            } else if (releaseRequested && !unsignedAllowed) {
                 // Aucune clé de secours : la clé de release est privée, elle vit dans
                 // keystore.properties (local) ou dans les secrets GitHub (CI).
                 throw GradleException(
@@ -81,7 +102,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release")
+            // -Psynxio.unsigned=true sans keystore.properties : artefact non signé, pour
+            // vérification locale uniquement (jamais publiable).
+            signingConfig = if (unsignedAllowed) null else signingConfigs.getByName("release")
         }
     }
 
