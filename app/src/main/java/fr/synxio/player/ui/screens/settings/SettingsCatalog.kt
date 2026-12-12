@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import fr.synxio.player.R
 import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.core.util.normalizeForSearch
+import fr.synxio.player.store.StoreFeatures
 import fr.synxio.player.ui.screens.SettingsSubMenu
 
 /** Un groupe de verre d'une sous-page : sa clé d'élément de liste et son surtitre. */
@@ -15,7 +16,10 @@ data class SettingGroupDef(val key: String, @StringRes val titleRes: Int)
  *
  * @param keywordsRes chaîne de mots-clés de recherche, séparés par des virgules.
  * @param inSource vrai si le titre apparaît tel quel dans `SettingsScreen.kt` (le test de
- *   synchronisation le vérifie) ; faux pour les titres construits à l'exécution.
+ *   synchronisation le vérifie) ; faux pour les titres construits à l'exécution ou portés
+ *   par un écran de saveur.
+ * @param available faux si le réglage n'existe pas dans la saveur courante ([StoreFeatures]) :
+ *   il n'apparaît alors pas dans la recherche.
  */
 data class SettingDef(
     @StringRes val titleRes: Int,
@@ -23,6 +27,7 @@ data class SettingDef(
     val group: String,
     @StringRes val keywordsRes: Int,
     val inSource: Boolean = true,
+    val available: Boolean = true,
 )
 
 /**
@@ -159,7 +164,8 @@ object SettingsCatalog {
         @StringRes titleRes: Int,
         @StringRes keywordsRes: Int,
         inSource: Boolean = true,
-    ) = SettingDef(titleRes, menu, group, keywordsRes, inSource)
+        available: Boolean = true,
+    ) = SettingDef(titleRes, menu, group, keywordsRes, inSource, available)
 
     val definitions: List<SettingDef> = buildList {
         add(d(SettingsSubMenu.APPEARANCE, "theme", R.string.settings_catalog_theme_mode, R.string.settings_catalog_theme_mode_keywords))
@@ -244,7 +250,8 @@ object SettingsCatalog {
 
         add(d(SettingsSubMenu.BACKUP_AND_RESTORE, "backup", R.string.settings_catalog_backup_restore, R.string.settings_catalog_backup_restore_keywords))
 
-        add(d(SettingsSubMenu.SYSTEM_AND_ABOUT, "updates", R.string.settings_catalog_check_update, R.string.settings_catalog_check_update_keywords))
+        // Section portée par StoreScreens (saveur github), hors de SettingsScreen.kt.
+        add(d(SettingsSubMenu.SYSTEM_AND_ABOUT, "updates", R.string.settings_catalog_check_update, R.string.settings_catalog_check_update_keywords, inSource = false, available = StoreFeatures.SELF_UPDATE))
         add(d(SettingsSubMenu.SYSTEM_AND_ABOUT, "language", R.string.settings_catalog_app_language, R.string.settings_catalog_app_language_keywords))
         add(d(SettingsSubMenu.SYSTEM_AND_ABOUT, "maintenance", R.string.settings_catalog_clear_caches, R.string.settings_catalog_clear_caches_keywords))
         add(d(SettingsSubMenu.SYSTEM_AND_ABOUT, "about", R.string.settings_catalog_about_synxio, R.string.settings_catalog_about_synxio_keywords))
@@ -260,7 +267,7 @@ object SettingsCatalog {
         return entries { id -> localized.getString(id) }
     }
 
-    fun entries(resolve: (Int) -> String): List<SettingEntry> = definitions.map { def ->
+    fun entries(resolve: (Int) -> String): List<SettingEntry> = definitions.filter { it.available }.map { def ->
         SettingEntry(
             title = resolve(def.titleRes),
             menu = def.menu,

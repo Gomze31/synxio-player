@@ -16,5 +16,6 @@ class StoreFeaturesGithubTest {
         assertTrue(StoreFeatures.YTDLP_DOWNLOAD)
         assertTrue(StoreFeatures.DISCORD_RPC)
         assertTrue(StoreFeatures.BROAD_IMAGE_ACCESS)
+        assertTrue(StoreFeatures.TRIM)
     }
 }

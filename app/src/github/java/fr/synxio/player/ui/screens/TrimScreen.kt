@@ -88,7 +88,6 @@ import fr.synxio.player.ui.theme.TabularNumbers
 import fr.synxio.player.ui.theme.glass
 import fr.synxio.player.ui.theme.glowShadow
 import fr.synxio.player.ui.theme.synxioTopBarColors
-import fr.synxio.player.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -113,7 +112,7 @@ private val BarGap = 2.dp
 @Composable
 fun TrimScreen(
     song: Song,
-    viewModel: AppViewModel,
+    onTrim: (startMs: Long, endMs: Long) -> Unit,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -430,7 +429,7 @@ fun TrimScreen(
                     onClick = {
                         stopPreview()
                         isProcessing = true
-                        viewModel.trimSong(song, range.start.toLong(), range.endInclusive.toLong())
+                        onTrim(range.start.toLong(), range.endInclusive.toLong())
                         onBack()
                     },
                 )

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Saveur Play Store : retire du manifeste principal ce que la politique du Play Store refuse.
+    PlayManifestPermissionsTest relit le manifeste fusionné et échoue si l'une d'elles revient.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Une app Play ne se met pas à jour hors du Play Store. -->
+    <uses-permission
+        android:name="android.permission.REQUEST_INSTALL_PACKAGES"
+        tools:node="remove" />
+
+</manifest>

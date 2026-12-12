@@ -175,7 +175,8 @@ import fr.synxio.player.ui.screens.AlarmsScreen
 import fr.synxio.player.ui.screens.TagEditorScreen
 import fr.synxio.player.ui.screens.nowplaying.NowPlayingScreen
 import fr.synxio.player.ui.viewmodel.AppViewModel
-import fr.synxio.player.ui.viewmodel.UpdateViewModel
+import fr.synxio.player.store.StoreScreens
+import fr.synxio.player.store.StoreScreens.storeDestinations
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.Lifecycle
 import androidx.compose.ui.platform.LocalConfiguration
@@ -391,9 +392,6 @@ private fun MainScaffold(viewModel: AppViewModel, openPlayerRequest: Long, openD
     // Seuil d'ouverture déjà signalé pendant le balayage vers le haut en cours.
     var expandTicked by remember { mutableStateOf(false) }
 
-    val updateViewModel: UpdateViewModel = hiltViewModel()
-    val updateState by updateViewModel.state.collectAsStateWithLifecycle()
-
     // Un jeton plutôt qu'un booléen : la notification peut demander le lecteur plusieurs
     // fois pendant que l'app tourne, chaque demande doit l'ouvrir.
     LaunchedEffect(openPlayerRequest) {
@@ -450,20 +448,6 @@ private fun MainScaffold(viewModel: AppViewModel, openPlayerRequest: Long, openD
         }
     }
 
-    LaunchedEffect(updateState.pendingIntent) {
-        updateState.pendingIntent?.let { intent ->
-            context.startActivity(intent)
-            updateViewModel.consumeIntent()
-        }
-    }
-
-    LaunchedEffect(updateState.message) {
-        updateState.message?.let { msg ->
-            snackbarHost.showSnackbar(msg)
-            updateViewModel.consumeMessage()
-        }
-    }
-
     PredictiveBackHandler(enabled = expanded) { progress ->
         // L'aperçu part de la position courante : le lecteur peut être en cours d'ouverture.
         val from = expansion.value
@@ -487,59 +471,8 @@ private fun MainScaffold(viewModel: AppViewModel, openPlayerRequest: Long, openD
         closePlayer()
     }
 
-    var dismissUpdate by remember { mutableStateOf(false) }
-
-    if (updateState.hasUpdate && !dismissUpdate && !updateState.downloading) {
-        AlertDialog(
-            onDismissRequest = { dismissUpdate = true },
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            title = { Text(stringResource(R.string.home_update_title), style = MaterialTheme.typography.headlineSmall) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.home_update_message,
-                        updateState.available?.versionName.orEmpty(),
-                        updateState.available?.notes.orEmpty(),
-                    )
-                )
-            },
-            confirmButton = {
-                fr.synxio.player.ui.components.BrandButton(
-                    text = stringResource(R.string.home_update_confirm),
-                    onClick = { updateViewModel.downloadAndInstall() },
-                )
-            },
-            dismissButton = {
-                TextButton(onClick = { dismissUpdate = true }) {
-                    Text(stringResource(R.string.home_update_later))
-                }
-            }
-        )
-    }
-
-    if (updateState.downloading) {
-        AlertDialog(
-            onDismissRequest = { },
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            title = { Text(stringResource(R.string.home_update_downloading_title), style = MaterialTheme.typography.headlineSmall) },
-            text = { 
-                Column {
-                    Text(stringResource(R.string.home_update_downloading_message))
-                    Spacer(Modifier.padding(8.dp))
-                    fr.synxio.player.ui.components.BrandProgressBar(
-                        progress = updateState.progress,
-                        height = 6.dp,
-                    )
-                }
-            },
-            confirmButton = { },
-            dismissButton = {
-                TextButton(onClick = { updateViewModel.cancel() }) {
-                    Text(stringResource(R.string.common_action_cancel))
-                }
-            }
-        )
-    }
+    // Saveur github : proposition de mise à jour au démarrage. Saveur play : rien.
+    StoreScreens.StartupUpdateCheck(snackbarHost)
 
     // Couche commune des éléments partagés : pochettes des grilles vers les détails, et
     // pochette du mini-lecteur vers le lecteur plein écran.
@@ -1225,13 +1158,6 @@ private fun AppNavHost(
             RepairScreen(onBack = { navController.back() })
         }
 
-        screen(Routes.DOWNLOAD) {
-            fr.synxio.player.ui.screens.DownloadScreen(
-                viewModel = viewModel,
-                onBack = { navController.back() }
-            )
-        }
-
         screen(Routes.DUPLICATES) {
             DuplicatesScreen(onBack = { navController.back() })
         }
@@ -1463,21 +1389,7 @@ private fun AppNavHost(
             )
         }
 
-        screen(Routes.TRIM) { entry ->
-            val songId = entry.arguments?.getString("songId")?.toLongOrNull() ?: -1L
-            val library by viewModel.library.collectAsStateWithLifecycle()
-            val song = library.songs.find { it.id == songId }
-            if (song != null) {
-                fr.synxio.player.ui.screens.TrimScreen(
-                    song = song,
-                    viewModel = viewModel,
-                    onBack = { navController.back() }
-                )
-            } else {
-                // Naviguer hors composition : un popBackStack direct ici serait rejoué
-                // à chaque recomposition.
-                androidx.compose.runtime.LaunchedEffect(Unit) { navController.back() }
-            }
-        }
+        // Écrans propres à la saveur (github : téléchargement, découpe ; play : aucun).
+        storeDestinations(navController, viewModel)
     }
 }

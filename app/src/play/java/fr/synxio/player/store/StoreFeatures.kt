@@ -15,4 +15,6 @@ object StoreFeatures {
     const val DISCORD_RPC: Boolean = false
     /** Politique photos : choix d'image par le sélecteur système. */
     const val BROAD_IMAGE_ACCESS: Boolean = false
+    /** La découpe utilise le FFmpeg de youtubedl-android, absent de cette saveur. */
+    const val TRIM: Boolean = false
 }

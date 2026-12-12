@@ -200,11 +200,10 @@ import fr.synxio.player.ui.theme.isDarkSurface
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import fr.synxio.player.ui.viewmodel.DiscordViewModel
 import fr.synxio.player.ui.viewmodel.SettingsViewModel
-import fr.synxio.player.ui.viewmodel.UpdateViewModel
+import fr.synxio.player.store.StoreScreens
 import fr.synxio.player.ui.text.label
 import fr.synxio.player.ui.text.hintRes
 import fr.synxio.player.ui.text.albumsCount
-import fr.synxio.player.ui.text.fileSize
 import fr.synxio.player.ui.text.longDuration
 import fr.synxio.player.ui.text.songsCount
 import androidx.annotation.StringRes
@@ -1160,9 +1159,10 @@ fun SettingsScreen(
                     // SOUS-MENU : SYSTÈME & À PROPOS
                     // ================================================================
                     SettingsSubMenu.SYSTEM_AND_ABOUT -> {
-                        // La section se masque d'elle-même sans dépôt de publication configuré.
+                        // Saveur github : section des mises à jour, masquée d'elle-même sans dépôt
+                        // de publication configuré. Saveur play : rien.
                         item(key = "updates") {
-                            UpdateSection(
+                            StoreScreens.UpdateSettingsSection(
                                 onMessage = viewModel::showMessage,
                                 modifier = Modifier.enterCascade(0, key = "system-updates"),
                             )
@@ -1438,7 +1438,7 @@ private fun LazyListScope.group(
  * remplisse la carte d'un bord à l'autre.
  */
 @Composable
-private fun SettingsGroup(
+internal fun SettingsGroup(
     title: String,
     modifier: Modifier = Modifier,
     highlighted: Boolean = false,
@@ -1796,7 +1796,7 @@ private fun SwitchSetting(
  * loin ».
  */
 @Composable
-private fun ClickableSetting(
+internal fun ClickableSetting(
     title: String,
     subtitle: String? = null,
     icon: ImageVector? = null,
@@ -2225,7 +2225,7 @@ private fun PresetSwatch(
  * Bloc d'avancement d'une analyse : libellé, barre à la signature, action d'arrêt.
  */
 @Composable
-private fun ProgressBlock(label: String, fraction: Float, actionLabel: String, onAction: () -> Unit) {
+internal fun ProgressBlock(label: String, fraction: Float, actionLabel: String, onAction: () -> Unit) {
     val reduce = LocalReduceMotion.current
     val shown by animateFloatAsState(
         fraction.coerceIn(0f, 1f),
@@ -2638,81 +2638,6 @@ private fun AnalysisCrossfade(stage: AnalysisStage, content: @Composable (Analys
         },
         label = "analysisStage",
     ) { content(it) }
-}
-
-/**
- * Mises à jour depuis les releases GitHub.
- *
- * La section ne s'affiche que si un dépôt de publication est configuré à la compilation :
- * sans lui, proposer « Rechercher une mise à jour » serait un bouton qui ne peut pas
- * aboutir. Elle porte donc elle-même son groupe, pour ne pas laisser une carte vide.
- */
-@Composable
-private fun UpdateSection(onMessage: (String) -> Unit, modifier: Modifier = Modifier) {
-    val viewModel: UpdateViewModel = hiltViewModel()
-    if (!viewModel.isConfigured) return
-
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-
-    // Installation et autorisation système passent toutes deux par un intent : c'est
-    // Android qui affiche la confirmation finale, jamais l'application.
-    LaunchedEffect(state.pendingIntent) {
-        state.pendingIntent?.let {
-            runCatching { context.startActivity(it) }
-            viewModel.consumeIntent()
-        }
-    }
-
-    // Le message remonte au bandeau global : cet écran n'a pas de `Scaffold`, donc pas
-    // d'emplacement correct pour un `SnackbarHost` local.
-    LaunchedEffect(state.message) {
-        state.message?.let {
-            onMessage(it)
-            viewModel.consumeMessage()
-        }
-    }
-
-    SettingsGroup(title = stringResource(R.string.settings_updates_title), modifier = modifier) {
-        val release = state.available
-        when {
-            state.downloading -> {
-                ProgressBlock(
-                    label = stringResource(R.string.settings_update_downloading, (state.progress * 100).toInt()),
-                    fraction = state.progress,
-                    actionLabel = stringResource(R.string.common_action_cancel),
-                    onAction = viewModel::cancel,
-                )
-            }
-
-            release != null -> {
-                ClickableSetting(
-                    title = stringResource(R.string.settings_update_available_title, release.versionName),
-                    subtitle = buildString {
-                        append(stringResource(R.string.settings_update_published, release.publishedAt))
-                        if (release.sizeBytes > 0) {
-                            append(" · ${fileSize(release.sizeBytes)}")
-                        }
-                        if (release.notes.isNotBlank()) {
-                            append("\n${release.notes.lineSequence().first()}")
-                        }
-                    },
-                    icon = Icons.Rounded.Backup,
-                    onClick = viewModel::downloadAndInstall,
-                )
-            }
-
-            else -> {
-                ClickableSetting(
-                    title = stringResource(R.string.settings_update_check_title),
-                    subtitle = if (state.checking) stringResource(R.string.settings_update_checking)
-                    else stringResource(R.string.settings_update_installed, state.currentVersion),
-                    icon = Icons.Rounded.Sync,
-                    onClick = viewModel::checkNow,
-                )
-            }
-        }
-    }
 }
 
 /**

@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens.nowplaying
 
+import fr.synxio.player.store.StoreFeatures
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -1139,7 +1140,10 @@ fun NowPlayingMenuSheet(
 
             Spacer(Modifier.height(Space.sm))
 
-            MenuRow(Icons.Rounded.ContentCut, stringResource(R.string.player_menu_trim)) { onTrim(); onDismiss() }
+            // La découpe passe par le FFmpeg de youtubedl-android : saveur github seulement.
+            if (StoreFeatures.TRIM) {
+                MenuRow(Icons.Rounded.ContentCut, stringResource(R.string.player_menu_trim)) { onTrim(); onDismiss() }
+            }
             MenuRow(Icons.Rounded.Delete, stringResource(R.string.player_menu_delete_file), destructive = true) {
                 // Android 11+ affiche sa propre confirmation (corbeille système). Avant,
                 // la suppression est directe et définitive : on confirme nous-mêmes.

@@ -16,5 +16,6 @@ class StoreFeaturesPlayTest {
         assertFalse(StoreFeatures.YTDLP_DOWNLOAD)
         assertFalse(StoreFeatures.DISCORD_RPC)
         assertFalse(StoreFeatures.BROAD_IMAGE_ACCESS)
+        assertFalse(StoreFeatures.TRIM)
     }
 }

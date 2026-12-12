@@ -160,6 +160,12 @@ kotlin {
     }
 }
 
+// PlayManifestPermissionsTest lit le manifeste fusionné playDebug : il doit exister avant
+// les tests de la saveur play.
+tasks.withType<Test>().matching { it.name.startsWith("testPlay") }.configureEach {
+    dependsOn("processPlayDebugManifest")
+}
+
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
     arg("room.incremental", "true")
@@ -242,9 +248,10 @@ dependencies {
     implementation("org.nanohttpd:nanohttpd:2.3.1")
     implementation("com.google.zxing:core:3.5.4")
     
-    // Youtube DL
-    implementation("io.github.junkfood02.youtubedl-android:library:0.18.1")
-    implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
+    // Youtube DL (et son FFmpeg, utilisé aussi par la découpe) : saveur github seulement,
+    // le téléchargement depuis YouTube est interdit sur le Play Store.
+    "githubImplementation"("io.github.junkfood02.youtubedl-android:library:0.18.1")
+    "githubImplementation"("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

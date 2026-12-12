@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens
 
+import fr.synxio.player.store.StoreFeatures
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
@@ -249,9 +250,11 @@ fun SearchScreen(
             eyebrow = stringResource(R.string.home_eyebrow_your_library),
             actions = {
                 // Discret mais toujours à portée : télécharger n'est pas l'usage principal
-                // de l'onglet, il ne doit pas repousser les résultats.
-                IconButton(onClick = onNavigateToDownload, modifier = Modifier.size(Space.touchTarget)) {
-                    Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.home_search_download))
+                // de l'onglet, il ne doit pas repousser les résultats. Absent en saveur play.
+                if (StoreFeatures.YTDLP_DOWNLOAD) {
+                    IconButton(onClick = onNavigateToDownload, modifier = Modifier.size(Space.touchTarget)) {
+                        Icon(Icons.Rounded.Download, contentDescription = stringResource(R.string.home_search_download))
+                    }
                 }
             },
         )
@@ -305,8 +308,8 @@ fun SearchScreen(
                     title = stringResource(R.string.home_search_none_title),
                     subtitle = stringResource(R.string.home_search_none_subtitle, query),
                     icon = Icons.Rounded.SearchOff,
-                    actionLabel = stringResource(R.string.home_search_download),
-                    onAction = onNavigateToDownload,
+                    actionLabel = if (StoreFeatures.YTDLP_DOWNLOAD) stringResource(R.string.home_search_download) else null,
+                    onAction = if (StoreFeatures.YTDLP_DOWNLOAD) onNavigateToDownload else null,
                 )
 
                 SearchPane.RESULTS -> Column(Modifier.fillMaxSize()) {

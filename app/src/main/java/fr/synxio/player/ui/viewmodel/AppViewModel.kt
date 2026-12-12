@@ -31,7 +31,6 @@ import fr.synxio.player.data.repo.RulePlaylistRepository
 import fr.synxio.player.data.repo.SearchResults
 import fr.synxio.player.data.repo.ShareCardRepository
 import fr.synxio.player.data.repo.SimilarityRepository
-import fr.synxio.player.data.repo.TrimRepository
 import fr.synxio.player.data.repo.SmartPlaylist
 import fr.synxio.player.data.repo.SmartPlaylistId
 import fr.synxio.player.data.repo.SmartPlaylistRepository
@@ -79,8 +78,6 @@ class AppViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val player: PlayerConnection,
     private val sleepTimer: SleepTimer,
-    private val trimRepository: TrimRepository,
-    private val downloadRepository: fr.synxio.player.data.repo.DownloadRepository,
     private val shareCardRepository: ShareCardRepository,
     private val similarityRepository: SimilarityRepository,
     private val rulePlaylistRepository: RulePlaylistRepository,
@@ -939,72 +936,6 @@ class AppViewModel @Inject constructor(
             if (deleted.size > 1) qty(R.plurals.player_msg_deleted_count, deleted.size, deleted.size)
             else str(R.string.player_msg_deleted_one)
         )
-    }
-    
-    fun trimSong(song: Song, startMs: Long, endMs: Long) = viewModelScope.launch {
-        emit(str(R.string.player_msg_trim_running))
-        val outPath = trimRepository.trimAudio(song, startMs, endMs)
-        if (outPath != null) {
-            emit(str(R.string.player_msg_trim_done, outPath))
-            // Rescan library to find the new file
-            rescan()
-        } else {
-            emit(str(R.string.player_msg_trim_failed))
-        }
-    }
-
-    val downloadProgress = kotlinx.coroutines.flow.MutableStateFlow(0f)
-    val isDownloading = kotlinx.coroutines.flow.MutableStateFlow(false)
-    val ytDlpVersion = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
-    val ytDlpOutdated = kotlinx.coroutines.flow.MutableStateFlow(false)
-    val isUpdatingYtDlp = kotlinx.coroutines.flow.MutableStateFlow(false)
-
-    fun refreshYtDlpVersion() = viewModelScope.launch {
-        ytDlpVersion.value = downloadRepository.ytDlpVersion()
-    }
-
-    fun downloadYoutube(url: String) = viewModelScope.launch {
-        isDownloading.value = true
-        emit(str(R.string.player_msg_download_starting))
-        val result = try {
-            downloadRepository.downloadAudio(url) { progress ->
-                downloadProgress.value = progress
-            }
-        } finally {
-            isDownloading.value = false
-        }
-        result.onSuccess { message ->
-            ytDlpOutdated.value = false
-            emit(message)
-            rescan()
-        }.onFailure { error ->
-            if (error is fr.synxio.player.data.repo.DownloadError.YtDlpOutdated) ytDlpOutdated.value = true
-            emit(str(R.string.player_msg_download_error, error.message.orEmpty()))
-        }
-    }
-
-    fun updateYtDlp() = viewModelScope.launch {
-        if (isUpdatingYtDlp.value) return@launch
-        isUpdatingYtDlp.value = true
-        val result = try {
-            downloadRepository.updateYtDlp()
-        } finally {
-            isUpdatingYtDlp.value = false
-        }
-        when (result) {
-            is fr.synxio.player.data.repo.ytdlp.YtDlpUpdater.Result.Updated -> {
-                ytDlpOutdated.value = false
-                emit(str(R.string.player_msg_ytdlp_updated, result.version))
-            }
-            fr.synxio.player.data.repo.ytdlp.YtDlpUpdater.Result.AlreadyUpToDate -> emit(str(R.string.player_msg_ytdlp_up_to_date))
-            is fr.synxio.player.data.repo.ytdlp.YtDlpUpdater.Result.Rejected ->
-                if (result.lost) {
-                    emit(str(R.string.player_msg_ytdlp_rejected, result.reason))
-                } else {
-                    emit(str(R.string.player_msg_ytdlp_rejected_kept, result.reason))
-                }
-        }
-        refreshYtDlpVersion()
     }
 
     private fun emit(message: String) {

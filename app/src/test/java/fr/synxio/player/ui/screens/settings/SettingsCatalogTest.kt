@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.screens.settings
 
 import fr.synxio.player.R
+import fr.synxio.player.store.StoreFeatures
 import fr.synxio.player.ui.screens.SettingsSubMenu
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -68,7 +69,8 @@ class SettingsCatalogTest {
             }
         }
         assertTrue("aucun titre lu dans le source", found.size > 40)
-        val catalogued = entries.map { Triple(it.menu, it.group, it.title) }.toSet()
+        // Toutes les définitions, saveur comprise : l'écran garde le code des deux saveurs.
+        val catalogued = SettingsCatalog.definitions.map { Triple(it.menu, it.group, resolve(it.titleRes)) }.toSet()
         val missing = found.filter { it !in catalogued }
         assertTrue("réglages absents du catalogue : $missing", missing.isEmpty())
 
@@ -76,6 +78,12 @@ class SettingsCatalogTest {
         val referenced = Regex("""R\.string\.(\w+)""").findAll(text).mapNotNull { strings[it.groupValues[1]] }.toSet()
         val phantom = entries.filter { it.inSource && !text.contains("\"${it.title}\"") && it.title !in referenced }
         assertTrue("entrées du catalogue sans titre dans l'écran : ${phantom.map { it.title }}", phantom.isEmpty())
+    }
+
+    @Test
+    fun `les reglages absents de la saveur sont hors de la recherche`() {
+        val titles = entries.map { it.title }.toSet()
+        assertEquals(StoreFeatures.SELF_UPDATE, "Rechercher une mise à jour" in titles)
     }
 
     @Test

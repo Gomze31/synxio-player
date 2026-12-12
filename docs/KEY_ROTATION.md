@@ -116,7 +116,7 @@ keyPassword=…
 ## 6. Épingler l'empreinte dans l'application
 
 Le contrôle est implémenté dans `UpdateSignatures.PINNED_SIGNER_SHA256`
-(`app/src/main/java/fr/synxio/player/data/repo/UpdateSignatures.kt`) : tout APK de mise à
+(`app/src/github/java/fr/synxio/player/data/repo/UpdateSignatures.kt`) : tout APK de mise à
 jour doit être signé par ce certificat, et sa lignée doit contenir le signataire de
 l'application installée. Tant que la constante est vide, aucune mise à jour n'est
 acceptée, et la CI refuse de publier (étape « Check pinned signer » de `release.yml`).

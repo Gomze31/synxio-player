@@ -94,7 +94,7 @@ import fr.synxio.player.ui.theme.TabularNumbers
 import fr.synxio.player.ui.theme.glass
 import fr.synxio.player.ui.theme.glowShadow
 import fr.synxio.player.ui.theme.synxioTopBarColors
-import fr.synxio.player.ui.viewmodel.AppViewModel
+import fr.synxio.player.ui.viewmodel.DownloadViewModel
 import androidx.compose.runtime.saveable.rememberSaveable
 
 /** État du bouton flottant : on ne passe de l'un à l'autre que par un fondu enchaîné. */
@@ -111,7 +111,9 @@ private enum class DownloadAction { Downloading, Ready, NoVideo }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DownloadScreen(
-    viewModel: AppViewModel,
+    viewModel: DownloadViewModel,
+    onMessage: (String) -> Unit,
+    onLibraryChanged: () -> Unit,
     onBack: () -> Unit
 ) {
     val isDownloading by viewModel.isDownloading.collectAsStateWithLifecycle()
@@ -163,7 +165,7 @@ fun DownloadScreen(
                     inputUrl = safeUrl
                     currentUrl = safeUrl
                     webViewInstance?.loadUrl(safeUrl)
-                    viewModel.showMessage(clipboardLinkMessage)
+                    onMessage(clipboardLinkMessage)
                 }
             }
         }
@@ -178,7 +180,7 @@ fun DownloadScreen(
             // Lien vers un autre site (ou autre schéma) : jamais chargé dans la WebView.
             // Tout autre texte devient une simple recherche YouTube (encodée), donc inoffensif.
             trimmed.contains("://") || trimmed.startsWith("javascript:", ignoreCase = true) -> {
-                viewModel.showMessage(onlyYoutubeMessage)
+                onMessage(onlyYoutubeMessage)
                 return
             }
             else -> "https://m.youtube.com/results?search_query=${android.net.Uri.encode(trimmed)}"
@@ -308,7 +310,7 @@ fun DownloadScreen(
                                             if (!clip.isNullOrBlank()) {
                                                 loadTargetUrl(clip)
                                             } else {
-                                                viewModel.showMessage(clipboardEmptyMessage)
+                                                onMessage(clipboardEmptyMessage)
                                             }
                                         }
                                     }) {
@@ -375,7 +377,7 @@ fun DownloadScreen(
                         text = if (isUpdatingYtDlp) stringResource(R.string.tools_download_engine_updating)
                         else stringResource(R.string.tools_download_engine_update),
                         icon = Icons.Rounded.SystemUpdateAlt,
-                        onClick = { if (!isUpdatingYtDlp && !isDownloading) viewModel.updateYtDlp() },
+                        onClick = { if (!isUpdatingYtDlp && !isDownloading) viewModel.updateYtDlp(onMessage) },
                     )
                 }
             }
@@ -430,9 +432,9 @@ fun DownloadScreen(
                                 ?: YoutubeUrls.normalizeVideo(currentUrl)
                             // downloadYoutube annonce lui-même le démarrage dans la snackbar.
                             if (target2 != null) {
-                                viewModel.downloadYoutube(target2)
+                                viewModel.downloadYoutube(target2, onMessage, onLibraryChanged)
                             } else {
-                                viewModel.showMessage(openVideoMessage)
+                                onMessage(openVideoMessage)
                             }
                         },
                     )
@@ -446,9 +448,9 @@ fun DownloadScreen(
                         onClick = {
                             val target2 = YoutubeUrls.normalizeVideo(inputUrl)
                             if (target2 != null) {
-                                viewModel.downloadYoutube(target2)
+                                viewModel.downloadYoutube(target2, onMessage, onLibraryChanged)
                             } else {
-                                viewModel.showMessage(openVideoMessage)
+                                onMessage(openVideoMessage)
                             }
                         },
                     )
