@@ -375,7 +375,7 @@ internal fun MainShell(
     CompositionLocalProvider(LocalSharedTransitionScope provides this) {
         AppShell(
             selected = selectedTab,
-            onSelect = { navController.navigateToTopLevel(it.route) },
+            onSelect = { navController.selectTopLevel(it, selectedTab) },
             showNav = showNav,
             snackbarHost = { SnackbarHost(snackbarHost) { SynxioSnackbar(it) } },
             bottomAccessory = {

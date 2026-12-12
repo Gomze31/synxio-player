@@ -138,3 +138,16 @@ internal fun NavHostController.navigateToTopLevel(route: String) {
         restoreState = true
     }
 }
+
+/**
+ * Appui sur un onglet. Un autre onglet : on y va, son état est conservé. L'onglet déjà actif
+ * ([selected], y compris quand une route secondaire ou un détail est ouvert par-dessus) : retour à
+ * sa racine, la pile est vidée jusqu'à elle.
+ */
+internal fun NavHostController.selectTopLevel(tab: TopLevel, selected: TopLevel?) {
+    if (tab == selected) {
+        if (!popBackStack(tab.route, inclusive = false)) navigateToTopLevel(tab.route)
+    } else {
+        navigateToTopLevel(tab.route)
+    }
+}

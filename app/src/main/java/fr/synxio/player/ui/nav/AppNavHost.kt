@@ -10,6 +10,8 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
+import fr.synxio.player.R
 import androidx.compose.ui.Modifier
 import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavBackStackEntry
@@ -181,15 +183,16 @@ internal fun AppNavHost(
             YouRoute(onOpen = { entry -> navController.go(entry.route()) })
         }
 
-        // Routes secondaires depuis la 7.0 : la barre reste visible, « Retour » ramène à la
-        // destination d'origine.
+        // Routes secondaires depuis la 7.0 : la barre reste visible, une barre Calme avec
+        // retour les coiffe (provisoire, voir SecondaryRoute).
         screen(Routes.RADIOS) {
-            fr.synxio.player.ui.screens.RadiosScreen(
-                viewModel = viewModel,
-            )
+            SecondaryRoute(title = stringResource(R.string.nav_radios), onBack = { navController.back() }) {
+                fr.synxio.player.ui.screens.RadiosScreen(viewModel = viewModel)
+            }
         }
 
         screen(Routes.SETTINGS) {
+            SecondaryRoute(title = stringResource(R.string.nav_settings), onBack = { navController.back() }) {
             SettingsScreen(
                 viewModel = viewModel,
                 onOpenEqualizer = { navController.go(Routes.EQUALIZER) },
@@ -202,8 +205,8 @@ internal fun AppNavHost(
                 onNavigateToAdvancedSearch = { navController.go(Routes.ADVANCED_SEARCH) },
                 onOpenAlarms = { navController.go(Routes.ALARMS) },
             )
+            }
         }
-        
 
         screen(Routes.ALBUM) { entry ->
             val id = entry.arguments?.getString("albumId")?.toLongOrNull()
