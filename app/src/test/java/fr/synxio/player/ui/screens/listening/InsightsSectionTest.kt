@@ -75,6 +75,29 @@ class InsightsSectionTest {
     }
 
     @Test
+    fun mois_contre_mois_et_tempo_sont_decrits() {
+        render(insights)
+        val res = org.robolectric.RuntimeEnvironment.getApplication().resources
+        val locale = fr.synxio.player.core.util.AppLocale.current()
+        val dec = java.time.Month.DECEMBER.getDisplayName(java.time.format.TextStyle.FULL, locale)
+        val nov = java.time.Month.NOVEMBER.getDisplayName(java.time.format.TextStyle.FULL, locale)
+        val songs = { n: Int -> res.getQuantityString(R.plurals.common_songs_count, n, n) }
+        // 600 min (10 h 00) contre 300 min (5 h 00) : +5 h 00 par rapport à novembre.
+        val month = str(R.string.stats_insights_month_summary_artist, dec, "10 h 00", songs(40), "Alice") + ". " +
+            str(R.string.stats_insights_month_summary_artist, nov, "5 h 00", songs(25), "Bob") + ". " +
+            str(R.string.stats_insights_month_more, "5 h 00", nov)
+        scrollTo(str(R.string.stats_insights_month_title))
+        rule.onNodeWithContentDescription(month).assertIsDisplayed()
+        // 118 BPM contre 110 : plus rapide de 8 ; énergie 60 % ; lent 20, moyen 50, rapide 30.
+        val headline = str(
+            R.string.stats_insights_tempo_headline_compared, 118, str(R.string.stats_insights_tempo_faster, 8),
+        )
+        val bands = "${str(R.string.enum_tempoband_slow)} 20 %, ${str(R.string.enum_tempoband_medium)} 50 %, ${str(R.string.enum_tempoband_fast)} 30 %"
+        scrollTo(str(R.string.stats_insights_tempo_title))
+        rule.onNodeWithContentDescription(str(R.string.stats_insights_tempo_description, headline, 60, bands)).assertIsDisplayed()
+    }
+
+    @Test
     fun heatmap_tempo_et_premieres_fois_sont_presents() {
         var played: Pair<List<Song>, Int>? = null
         render(insights) { list, i -> played = list to i }

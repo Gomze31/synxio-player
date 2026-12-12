@@ -18,19 +18,28 @@ import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.tabular
 import androidx.compose.material3.Text
-import java.util.Locale
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
+import fr.synxio.player.R
 
 /** Étiquette de test de la liste d'un écran d'écoute. */
 internal const val LISTENING_LIST_TAG = "listening-list"
 
-/** « 3 h 20 » ou « 48 min » ; « 0 min » sans écoute. */
-internal fun formatMinutes(minutes: Int): String {
+/** « 3 h 20 » ou « 48 min » ; « 0 min » sans écoute. Les formats viennent des ressources (FR/EN). */
+internal fun formatMinutes(context: Context, minutes: Int): String {
     val hours = minutes / 60
-    val rest = minutes % 60
-    return if (hours > 0) String.format(Locale.FRENCH, "%d h %02d", hours, rest) else "$minutes min"
+    return if (hours > 0) {
+        context.getString(R.string.listening_duration_hours_minutes, hours, minutes % 60)
+    } else {
+        context.getString(R.string.listening_duration_minutes, minutes)
+    }
 }
 
+@Composable
+internal fun formatMinutes(minutes: Int): String = formatMinutes(LocalContext.current, minutes)
+
 /** Même format depuis des millisecondes (temps d'écoute d'une période). */
+@Composable
 internal fun formatListening(ms: Long): String = formatMinutes((ms / 60_000).toInt())
 
 /**

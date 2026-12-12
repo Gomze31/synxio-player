@@ -16,7 +16,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -145,10 +147,10 @@ class HistoryViewModel @Inject constructor(
      * fonction « Annuler », qui remet les écoutes avec leur identifiant d'origine.
      */
     fun clearWithUndo(onCleared: (restore: () -> Unit) -> Unit) = viewModelScope.launch {
-        val snapshot = historyRepository.snapshot()
-        if (snapshot.isEmpty()) return@launch
-        historyRepository.clear()
-        onCleared { historyRepository.restore(snapshot) }
+        // Non annulable : quitter l'écran entre le vidage et le message ne doit pas perdre « Annuler ».
+        withContext(NonCancellable) {
+            historyRepository.clearWithUndo()?.let { restore -> onCleared(restore) }
+        }
     }
 
     /**

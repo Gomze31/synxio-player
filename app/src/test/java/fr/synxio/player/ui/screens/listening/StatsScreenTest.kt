@@ -93,6 +93,13 @@ class StatsScreenTest {
     fun graphiques_sont_decrits_pour_talkback() {
         render(loaded)
         rule.onNodeWithContentDescription(str(R.string.stats_genres_summary, "Rock, 8, Jazz, 3")).assertIsDisplayed()
+        // Lundi 4, mardi 0, mercredi 7 : le jour le plus actif est le mercredi (index 2).
+        scrollTo(str(R.string.stats_weekday_title))
+        val day = { i: Int -> weekdayName(i, fr.synxio.player.core.util.AppLocale.current()) }
+        val counts = listOf(4, 0, 7, 0, 0, 0, 0)
+        rule.onNodeWithContentDescription(
+            str(R.string.stats_weekday_summary_busiest, counts.indices.joinToString { "${day(it)} ${counts[it]}" }, day(2)),
+        ).assertIsDisplayed()
         scrollTo(str(R.string.stats_coverage_title))
         rule.onNodeWithContentDescription(str(R.string.stats_coverage_description, 30, 120, 25, 90)).assertIsDisplayed()
     }

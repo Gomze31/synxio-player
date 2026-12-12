@@ -144,6 +144,8 @@
     <string name="stats_history_title">Historique</string>
     <string name="stats_history_clear_action">Effacer l\'historique</string>
     <string name="stats_history_cleared">Historique effacé</string>
+    <string name="listening_duration_hours_minutes">%1$d h %2$02d</string>
+    <string name="listening_duration_minutes">%d min</string>
     <string name="stats_history_empty_title">Aucune écoute enregistrée</string>
     <string name="stats_history_empty_subtitle">Les titres que tu écoutes apparaîtront ici, jour par jour.</string>
     <string name="stats_history_period_empty">Aucune écoute sur cette période.</string>

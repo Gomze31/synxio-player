@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import java.time.Instant
 import java.util.Calendar
 import java.util.concurrent.ConcurrentHashMap
@@ -148,16 +147,10 @@ class HistoryRepository @Inject constructor(
         playHistoryDao.clear()
     }
 
-    /** Toutes les écoutes telles qu'enregistrées (avec leur identifiant), pour pouvoir les remettre. */
-    suspend fun snapshot(): List<PlayHistoryEntity> = playHistoryDao.observeAll().first()
+    private val undoStore = HistoryUndoStore(playHistoryDao, scope)
 
-    /**
-     * Remet des écoutes effacées (« Annuler »). Lancé dans le scope de l'application : l'annulation
-     * se touche dans la barre de messages, souvent après avoir quitté l'écran qui a effacé.
-     */
-    fun restore(entries: List<PlayHistoryEntity>) {
-        scope.launch { playHistoryDao.addAll(entries) }
-    }
+    /** Efface tout et rend la fonction « Annuler » (`null` : rien à effacer). */
+    suspend fun clearWithUndo(): (() -> Unit)? = undoStore.clear()
 
     /**
      * Compte le nombre total d'entrées dans l'historique.

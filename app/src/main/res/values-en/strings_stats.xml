@@ -135,6 +135,8 @@
     <string name="stats_history_title">History</string>
     <string name="stats_history_clear_action">Clear history</string>
     <string name="stats_history_cleared">History cleared</string>
+    <string name="listening_duration_hours_minutes">%1$d h %2$02d</string>
+    <string name="listening_duration_minutes">%d min</string>
     <string name="stats_history_empty_title">No plays recorded</string>
     <string name="stats_history_empty_subtitle">The songs you play will show up here, day by day.</string>
     <string name="stats_history_period_empty">No plays in this period.</string>
