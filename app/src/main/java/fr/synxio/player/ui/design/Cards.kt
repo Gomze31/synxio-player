@@ -1,7 +1,9 @@
 package fr.synxio.player.ui.design
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
@@ -48,6 +50,43 @@ fun MediaCard(
         )
         if (subtitle != null) {
             Text(subtitle, style = CalmTheme.type.caption, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/**
+ * Variante de [MediaCard] qui prend toute la largeur de sa cellule (grilles de la Bibliothèque) :
+ * pochette carrée à la largeur disponible, titre, sous-titre.
+ */
+@Composable
+fun MediaTile(
+    title: String,
+    subtitle: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    artworkModel: Any? = null,
+) {
+    val c = CalmTheme.colors
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val side = maxWidth
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(Radii.medium))
+                .clickable(role = Role.Button, onClick = onClick),
+        ) {
+            Artwork(artworkModel, side, radius = Radii.medium)
+            Text(
+                title,
+                style = CalmTheme.type.bodyStrong,
+                color = c.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = Space.s),
+            )
+            if (subtitle != null) {
+                Text(subtitle, style = CalmTheme.type.caption, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
 }

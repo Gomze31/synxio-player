@@ -1,6 +1,8 @@
 package fr.synxio.player.ui.design
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,8 +31,10 @@ import fr.synxio.player.ui.theme.calm.tabular
 
 /**
  * Ligne de piste : pochette 48 dp, titre, sous-titre, durée ou [trailing] (menu). État « en
- * cours » : titre en accent + `stateDescription` pour les lecteurs d'écran.
+ * cours » : titre en accent + `stateDescription` pour les lecteurs d'écran. [onLongClick] :
+ * appui long facultatif (sélection multiple).
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TrackRow(
     title: String,
@@ -41,13 +45,17 @@ fun TrackRow(
     isCurrent: Boolean = false,
     duration: String? = null,
     trailing: (@Composable () -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val c = CalmTheme.colors
     val nowPlaying = stringResource(R.string.design_now_playing)
     Row(
         modifier
             .fillMaxWidth()
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(
+                if (onLongClick != null) Modifier.combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick)
+                else Modifier.clickable(role = Role.Button, onClick = onClick)
+            )
             .semantics { if (isCurrent) stateDescription = nowPlaying }
             .heightIn(min = 64.dp)
             .padding(horizontal = Space.screen, vertical = Space.xs),
