@@ -24,6 +24,8 @@
     <string name="settings_album_columns_title">Album grid columns</string>
     <string name="settings_album_columns_subtitle">Number of columns in the album grid view</string>
     <string name="settings_text_size_title">Text size</string>
+    <string name="settings_glow_effects_title">Light effects</string>
+    <string name="settings_glow_effects_subtitle">Artwork-coloured aurora, halos and translucent glass. Off: solid surfaces, less work for the GPU.</string>
     <string name="settings_reduce_animations_title">Reduce animations</string>
     <string name="settings_reduce_animations_subtitle">Turns off some animations to improve performance</string>
     <string name="settings_haptics_title">Haptic feedback</string>

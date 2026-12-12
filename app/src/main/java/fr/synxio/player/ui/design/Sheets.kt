@@ -19,10 +19,15 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Lumen
+import fr.synxio.player.ui.theme.calm.lightEdge
 import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.Space
 
-/** Feuille modale : fond `surfaceRaised`, coins hauts `large`, poignée, titre facultatif. */
+/**
+ * Feuille modale Lumen : fond `surfaceRaised` opaque (le texte reste net au-dessus du voile),
+ * liseré de lumière, coins hauts `large`, poignée au dégradé signature, titre facultatif.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalmSheet(
@@ -32,11 +37,13 @@ fun CalmSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = CalmTheme.colors
+    val shape = RoundedCornerShape(topStart = Radii.large, topEnd = Radii.large)
+    val signature = Lumen.signature
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        modifier = modifier,
+        modifier = modifier.lightEdge(shape),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = RoundedCornerShape(topStart = Radii.large, topEnd = Radii.large),
+        shape = shape,
         containerColor = c.surfaceRaised,
         contentColor = c.ink,
         tonalElevation = 0.dp,
@@ -46,7 +53,7 @@ fun CalmSheet(
                 Modifier
                     .padding(vertical = Space.m)
                     .size(width = 36.dp, height = 4.dp)
-                    .background(c.hairline, CircleShape),
+                    .background(signature.horizontal(), CircleShape),
             )
         },
     ) {

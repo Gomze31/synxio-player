@@ -115,10 +115,13 @@ internal fun resolveTheme(prefs: androidx.datastore.preferences.core.Preferences
  *
  * En thème « système », chaque couleur est une paire jour/nuit : c'est le lanceur qui
  * choisit, au moment d'afficher, selon le mode sombre du téléphone. Les valeurs viennent
- * de [WidgetColors] ; l'accent est celui de la pochette quand elle en donne un, sinon le
- * vermillon Synxio.
+ * de [WidgetColors] ; l'accent est celui de la pochette quand elle en donne un, sinon la
+ * braise Synxio, et le bouton lecture prend alors le dégradé du logo ([signature]).
  */
 internal class WidgetPalette(private val theme: WidgetTheme, accentDark: Int, accentLight: Int) {
+
+    /** Bouton lecture au dégradé signature (aucun accent de pochette). */
+    val signature = WidgetColors.usesSignature(accentDark, accentLight)
 
     private val day = WidgetColors.day(accentLight)
     private val night = WidgetColors.night(accentDark, black = theme == WidgetTheme.AMOLED)
@@ -138,8 +141,8 @@ internal class WidgetPalette(private val theme: WidgetTheme, accentDark: Int, ac
     val track = pick { it.track }
     /** Fond d'une pochette absente. */
     val placeholder = pick { it.placeholder }
-    /** Icône posée sur le disque d'accent. */
-    val onAccent = pick { it.onAccent }
+    /** Icône posée sur le disque d'accent, ou sur le dégradé signature. */
+    val onAccent = if (signature) ColorProvider(WidgetColors.onSignature) else pick { it.onAccent }
 
     companion object {
         fun of(s: WidgetSnapshot, theme: WidgetTheme) = WidgetPalette(theme, s.accent, s.accentLight)
@@ -267,7 +270,8 @@ internal fun WidgetProgressSlot(snapshot: WidgetSnapshot, palette: WidgetPalette
 }
 
 /**
- * Bouton lecture/pause : disque uni d'accent, icône contrastée dessus.
+ * Bouton lecture/pause : disque au dégradé signature (ou uni, à l'accent de la pochette), icône
+ * contrastée dessus.
  * Le libellé dit l'action ; il change avec l'état, ce qui l'annonce aussi.
  */
 @Composable
@@ -281,12 +285,20 @@ internal fun PlayPauseButton(isPlaying: Boolean, palette: WidgetPalette, size: D
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Image(
-            provider = ImageProvider(R.drawable.widget_circle),
-            contentDescription = null,
-            colorFilter = ColorFilter.tint(palette.accent),
-            modifier = GlanceModifier.fillMaxSize(),
-        )
+        if (palette.signature) {
+            Image(
+                provider = ImageProvider(R.drawable.widget_play_signature),
+                contentDescription = null,
+                modifier = GlanceModifier.fillMaxSize(),
+            )
+        } else {
+            Image(
+                provider = ImageProvider(R.drawable.widget_circle),
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(palette.accent),
+                modifier = GlanceModifier.fillMaxSize(),
+            )
+        }
         Image(
             provider = ImageProvider(if (isPlaying) R.drawable.ic_widget_pause else R.drawable.ic_widget_play),
             contentDescription = null,

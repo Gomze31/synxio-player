@@ -43,6 +43,8 @@
     <string name="settings_catalog_album_grid_columns_keywords">grid, columns, albums</string>
     <string name="settings_catalog_text_size">Text size</string>
     <string name="settings_catalog_text_size_keywords">font, readability, large text</string>
+    <string name="settings_catalog_glow_effects">Light effects</string>
+    <string name="settings_catalog_glow_effects_keywords">aurora, halo, glow, glass, gradient</string>
     <string name="settings_catalog_reduce_motion">Reduce animations</string>
     <string name="settings_catalog_reduce_motion_keywords">movement, motion, transitions</string>
     <string name="settings_catalog_haptics">Haptic feedback</string>

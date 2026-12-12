@@ -37,7 +37,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -49,6 +48,8 @@ import fr.synxio.player.playback.PlayerConnection
 import fr.synxio.player.ui.SynxioRoot
 import fr.synxio.player.ui.theme.calm.CalmMotion
 import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Lumen
+import fr.synxio.player.ui.theme.calm.halo
 import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.theme.calm.SynxioCalmTheme
 import fr.synxio.player.ui.theme.calm.rememberArtworkColors
@@ -161,6 +162,7 @@ class MainActivity : AppCompatActivity() {
                 accentFixed = settings.accentFixed,
                 artworkColors = artworkColors,
                 reduceAnimations = settings.reduceAnimations,
+                glowEffects = settings.glowEffects,
                 textScale = TextSize.entries.firstOrNull { it.name == settings.textSize }?.scale ?: 1f,
             ) {
                 val stage = when {
@@ -229,9 +231,9 @@ class MainActivity : AppCompatActivity() {
 }
 
 /**
- * Splash Synxio : le logo, teinté de l'accent, se pose en fondu, puis le nom de l'app monte
- * de quelques dp. Fond uni, ni halo ni dégradé ; « Réduire les animations » : tout est affiché
- * d'emblée.
+ * Splash Synxio : le logo (ses cinq barres braise → magenta) se pose en fondu dans un halo de la
+ * couleur signature, puis le nom de l'app monte de quelques dp. « Réduire les animations » : tout
+ * est affiché d'emblée ; « Effets lumineux » coupés : pas de halo.
  *
  * Pas d'indicateur de chargement : le splash disparaît dès que la bibliothèque est
  * prête, un spinner ne ferait qu'annoncer une attente.
@@ -261,9 +263,9 @@ fun SplashScreenContent() {
             Image(
                 painter = painterResource(R.drawable.ic_launcher_foreground),
                 contentDescription = null,
-                colorFilter = ColorFilter.tint(colors.accent),
                 modifier = Modifier
                     .size(132.dp)
+                    .halo(Lumen.signature.center, spread = 0.75f, alpha = 0.35f)
                     .graphicsLayer {
                         val s = 0.92f + 0.08f * logo.value
                         scaleX = s

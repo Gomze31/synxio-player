@@ -7,6 +7,7 @@ import fr.synxio.player.R
 import fr.synxio.player.ui.theme.calm.AccentResolver
 import fr.synxio.player.ui.theme.calm.CalmColors
 import fr.synxio.player.ui.theme.calm.CalmPalettes
+import fr.synxio.player.ui.theme.calm.LumenSignature
 import fr.synxio.player.ui.theme.calm.Space
 
 /*
@@ -37,7 +38,16 @@ internal data class WidgetScheme(
 
 internal object WidgetColors {
 
-    /** Scène claire ; [accent] ARGB tiré de la pochette, 0 pour le vermillon Synxio. */
+    /**
+     * Lumen 2 : sans accent de pochette (0 en jour comme en nuit), le bouton lecture porte le
+     * dégradé du logo (`widget_play_signature`) et une icône encre, lisible sur ses cinq arrêts.
+     */
+    fun usesSignature(accentDark: Int, accentLight: Int): Boolean = accentDark == 0 && accentLight == 0
+
+    /** Icône posée sur le dégradé signature. */
+    val onSignature: Color get() = LumenSignature.Logo.onColor
+
+    /** Scène claire ; [accent] ARGB tiré de la pochette, 0 pour la braise Synxio. */
     fun day(accent: Int): WidgetScheme = scheme(CalmPalettes.Light, accent, track = Color(0xFFC4C0B6), // piste visible (>= 1,5:1) : surfaceSunken ne fait que 1,1:1 sur le fond
         placeholder = CalmPalettes.Light.surfaceSunken, fill = 0.14f)
 

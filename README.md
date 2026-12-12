@@ -21,9 +21,9 @@
 
 ## 🌟 Pourquoi Synxio Player ?
 
-**Synxio Player** a été pensé pour offrir l'expérience d'écoute locale ultime sur Android. Conçu avec **Jetpack Compose** et propulsé par le moteur haute performance **Media3 (ExoPlayer)**, il combine l'interface sobre **« Calme »** (la pochette est la seule image forte, un seul accent de couleur tiré de la pochette en cours) et un ensemble complet d'outils pour audiophiles et mélomanes.
+**Synxio Player** a été pensé pour offrir l'expérience d'écoute locale ultime sur Android. Conçu avec **Jetpack Compose** et propulsé par le moteur haute performance **Media3 (ExoPlayer)**, il combine l'interface **« Lumen 2 »** (une scène encre ou papier qui s'éclaire aux couleurs de la pochette en cours, du verre sur ce qui flotte, le dégradé braise → magenta du logo sur les gestes importants) et un ensemble complet d'outils pour audiophiles et mélomanes.
 
-**Nouveautés de la 7.0** : interface refondue sur un seul système de design (quatre destinations : Accueil, Bibliothèque, Recherche, Toi ; Réglages en sept pages), saveur dédiée au Play Store, effets lumineux, skins et visualiseur supprimés. Voir les [notes de version](docs/release-notes/v7.0.0.md) et le [système de design](docs/DESIGN_CALME.md).
+**Nouveautés de la 7.1** : retour de la lumière Lumen sur la structure de la 7.0 (aurore aux couleurs de la pochette, verre, dégradé signature, polices Bricolage Grotesque et Manrope), avec un réglage « Effets lumineux » pour tout couper. Voir les [notes de version](docs/release-notes/v7.1.0.md) et le [système de design](docs/DESIGN_LUMEN.md). La 7.0 avait refondu la navigation (quatre destinations, Réglages en sept pages) et ajouté la saveur Play Store ([notes 7.0](docs/release-notes/v7.0.0.md)).
 
 ---
 
@@ -44,16 +44,17 @@
 - **Playlists décrites en français** : « une heure de rock calme des années 90 » devient une playlist (chips de ce qui est compris, lecture directe ou en Flow, enregistrement en playlist à règles) ; même analyseur pour Android Auto et l'Assistant.
 - **Insights** : Heatmap de l'année en minutes écoutées, série de jours, horloge des heures, mois contre mois, tempo moyen et « premières fois ».
 
-### 🎨 Interface « Calme » & Personnalisation
-- **Un seul accent** : tiré de la pochette en cours (*Palette*), de Material You (Android 12+) ou choisi parmi huit teintes ; vermillon Synxio par défaut, contraste vérifié.
+### 🎨 Interface « Lumen 2 » & Personnalisation
+- **Aurore et verre** : l'aurore prend les couleurs de la pochette derrière le lecteur et l'en-tête de l'Accueil, et dérive pendant la lecture ; navigation et mini-lecteur en verre. Réglage « Effets lumineux » pour revenir à des surfaces pleines.
+- **Accent** : tiré de la pochette en cours (*Palette*), de Material You (Android 12+) ou choisi parmi huit teintes ; braise Synxio par défaut, contraste vérifié. Le dégradé du logo marque lecture, progression et onglet actif.
 - **Thèmes** : clair, sombre et **Noir AMOLED** (économie de batterie sur OLED), ou suivi du système.
-- **Lecteur sobre** : pochette en grand, fond teinté par la pochette (sans flou, réglable), paroles et file dans le lecteur, deux colonnes sur tablette et en paysage.
-- **« Réduire les animations »** : réglage ou animation système coupée, tout devient un fondu bref.
-- **Police Instrument Sans**, cibles tactiles de 48 dp minimum, français et anglais.
+- **Lecteur** : pochette en grand dans son halo, aurore aux couleurs de la pochette (sans flou), paroles et file dans le lecteur, deux colonnes sur tablette et en paysage.
+- **« Réduire les animations »** : réglage ou animation système coupée, tout devient un fondu bref et l'aurore se fige.
+- **Polices Bricolage Grotesque et Manrope**, cibles tactiles de 48 dp minimum, français et anglais.
 
 ### 🚗 Connectivité & Intégrations
 - **🚗 Android Auto & Google Assistant** : Arborescence complète (Albums, Artistes, Playlists, Favoris) et contrôle vocal au volant.
-- **📱 Widgets Écran d'Accueil** : deux widgets interactifs dans la même identité Calme, avec pochette et contrôles.
+- **📱 Widgets Écran d'Accueil** : deux widgets interactifs dans la même identité Lumen (bouton lecture au dégradé du logo), avec pochette et contrôles.
 - **🎮 Discord** : publication du titre en cours dans un salon par webhook (toutes distributions) ; *Rich Presence* sur votre profil par le client Discord installé (distribution GitHub seulement).
 - **📊 Scrobbling Last.fm et ListenBrainz** : Synchronisation de vos statistiques d'écoute, avec file d'attente hors ligne.
 - **🌍 Français et anglais** : Interface entièrement traduite, langue au choix dans les réglages.
@@ -181,7 +182,7 @@ fr.synxio.player
 │   └── SleepTimer          # Minuterie de sommeil programmable
 ├── store/            # StoreFeatures / StoreScreens : une version par saveur (src/github, src/play)
 ├── ui/
-│   ├── theme/calm/   # Jetons « Calme » : couleurs, typographie, mouvement, accent
+│   ├── theme/calm/   # Jetons Lumen 2 : couleurs, typographie, mouvement, accent, effets (Lumen.kt)
 │   ├── design/       # Composants partagés (lignes, cartes, puces, boutons, feuilles…)
 │   ├── nav/          # Coquille de navigation (4 destinations, barre ou rail)
 │   ├── components/   # Composants applicatifs (mini-lecteur, menu de titre…)

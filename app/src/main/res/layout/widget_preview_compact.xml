@@ -21,7 +21,7 @@
         android:importantForAccessibility="no"
         android:scaleType="center"
         android:src="@drawable/ic_widget_note"
-        android:tint="#FFA19E97" />
+        android:tint="#FFB3ADBE" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -37,7 +37,7 @@
             android:maxLines="1"
             android:text="@string/widget_eyebrow_paused"
             android:textAllCaps="true"
-            android:textColor="#FFA19E97"
+            android:textColor="#FFB3ADBE"
             android:textSize="12sp" />
 
         <TextView
@@ -47,7 +47,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/widget_preview_title"
-            android:textColor="#FFF2F1EE"
+            android:textColor="#FFF4F1F8"
             android:textSize="16sp"
             android:textStyle="normal" />
 
@@ -57,7 +57,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/widget_preview_artist"
-            android:textColor="#FFA19E97"
+            android:textColor="#FFB3ADBE"
             android:textSize="13sp" />
 
         <LinearLayout
@@ -73,7 +73,7 @@
                 android:layout_weight="1"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_widget_previous"
-                android:tint="#FFF2F1EE" />
+                android:tint="#FFF4F1F8" />
 
             <ImageView
                 android:layout_width="48dp"
@@ -87,7 +87,7 @@
                 android:layout_weight="1"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_widget_next"
-                android:tint="#FFF2F1EE" />
+                android:tint="#FFF4F1F8" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

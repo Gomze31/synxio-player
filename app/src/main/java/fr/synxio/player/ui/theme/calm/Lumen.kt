@@ -127,12 +127,6 @@ fun Modifier.glass(
         )
     }
     val specular = Color.White.copy(alpha = if (dark) 0.08f else 0.50f)
-    val edge = remember(dark) {
-        Brush.verticalGradient(
-            if (dark) listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.04f))
-            else listOf(Color.White.copy(alpha = 0.95f), Color.Black.copy(alpha = 0.08f))
-        )
-    }
     this
         .background(fill, shape)
         .drawBehind {
@@ -145,7 +139,24 @@ fun Modifier.glass(
                 )
             )
         }
-        .then(if (border) Modifier.border(1.dp, edge, shape) else Modifier)
+        .then(if (border) Modifier.lightEdge(shape) else Modifier)
+}
+
+/**
+ * Liseré de lumière : 1 dp, vif en haut, qui s'éteint vers le bas, comme le bord d'une vitre.
+ * Pour les surfaces opaques qui flottent (feuilles) ; [glass] le pose déjà. Effets coupés : filet.
+ */
+fun Modifier.lightEdge(shape: Shape): Modifier = composed {
+    val colors = CalmTheme.colors
+    if (!LocalGlowEffects.current) return@composed this.border(1.dp, colors.hairline, shape)
+    val dark = colors.isDark
+    val edge = remember(dark) {
+        Brush.verticalGradient(
+            if (dark) listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.04f))
+            else listOf(Color.White.copy(alpha = 0.95f), Color.Black.copy(alpha = 0.08f))
+        )
+    }
+    this.border(1.dp, edge, shape)
 }
 
 /**
@@ -279,6 +290,15 @@ object Lumen {
         @Composable get() = LocalSignature.current
     val glowEffects: Boolean
         @Composable get() = LocalGlowEffects.current
+
+    /**
+     * Pinceau de texte au dégradé signature, pour un grand titre de marque ou la ligne chantée :
+     * seulement en sombre (les arrêts clairs tombent sous 3:1 sur le papier) et effets allumés.
+     * Nul sinon : le texte garde sa couleur. Passer alors `color = Color.Unspecified` à `Text`,
+     * sinon la couleur remplace le pinceau.
+     */
+    val textBrush: Brush?
+        @Composable get() = if (CalmTheme.colors.isDark && LocalGlowEffects.current) LocalSignature.current.horizontal() else null
 }
 
 /**

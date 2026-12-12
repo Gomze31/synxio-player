@@ -210,8 +210,7 @@ private fun LyricRow(line: LyricLine, active: Boolean, synced: Boolean, adjusted
     } else -1
     // Lumen : en sombre, la ligne chantée prend le dégradé signature (il passe 7:1 sur l'encre) ;
     // en clair, l'accent, seul à tenir le contraste sur le papier.
-    val signature = Lumen.signature
-    val sungBrush = if (c.isDark && Lumen.glowEffects) signature.horizontal() else null
+    val sungBrush = Lumen.textBrush
     val content = remember(line.text, wordByWord, sungChars, c.accent, c.inkFaint, sungBrush) {
         if (!wordByWord) AnnotatedString(line.text.ifBlank { "♪" })
         else buildAnnotatedString {

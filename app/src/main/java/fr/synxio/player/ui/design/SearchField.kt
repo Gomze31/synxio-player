@@ -38,11 +38,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.R
 import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Lumen
 import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.Space
 
 /**
- * Champ de recherche Calme : 48 dp, fond creusé, liseré d'accent au focus, bouton d'effacement
+ * Champ de recherche Lumen : 48 dp, fond creusé, liseré au dégradé signature au focus, bouton d'effacement
  * nommé [clearLabel] quand [value] n'est pas vide, touche « Rechercher » du clavier → [onSearch].
  * [label] décrit le champ aux lecteurs d'écran (le [placeholder] disparaît dès la première frappe).
  */
@@ -60,6 +61,7 @@ fun SearchField(
     val requester = focusRequester ?: remember { FocusRequester() }
     val c = CalmTheme.colors
     val shape = RoundedCornerShape(Radii.medium)
+    val signature = Lumen.signature
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     Row(
@@ -68,7 +70,7 @@ fun SearchField(
             .heightIn(min = Space.touchTarget)
             .padding(horizontal = Space.screen)
             .background(c.surfaceSunken, shape)
-            .border(BorderStroke(if (focused) 2.dp else 1.dp, if (focused) c.accent else c.hairline), shape)
+            .border(if (focused) BorderStroke(2.dp, signature.horizontal()) else BorderStroke(1.dp, c.hairline), shape)
             // Geste sans nœud d'accessibilité : TalkBack n'annonce que le champ lui-même.
             .pointerInput(requester) { detectTapGestures { requester.requestFocus() } }
             .padding(start = Space.l, end = if (value.isEmpty()) Space.s else 0.dp),

@@ -198,6 +198,7 @@ private fun AppearanceRoute(viewModel: AppViewModel, vm: SettingsViewModel, nav:
             override fun setAlbumColumns(value: Int) { vm.setAlbumColumns(value) }
             override fun setKeepScreenOn(value: Boolean) { vm.setKeepScreenOnNowPlaying(value) }
             override fun setReduceAnimations(value: Boolean) { vm.setReduceAnimations(value) }
+            override fun setGlowEffects(value: Boolean) { vm.setGlowEffects(value) }
             override fun setHaptics(value: Boolean) { vm.setHapticsEnabled(value) }
             override fun setLanguage(choice: AppLanguageChoice) {
                 language = choice

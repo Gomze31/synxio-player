@@ -192,6 +192,8 @@ data class Settings(
     
     // Accessibilité
     val reduceAnimations: Boolean = false,
+    /** « Effets lumineux » Lumen 2 : aurore, halos, lueurs et verre translucide. */
+    val glowEffects: Boolean = true,
 
     // Voiture (5.9.0)
     /** Adresses Bluetooth cochées dans « Mes voitures ». */
@@ -250,7 +252,7 @@ class SettingsRepository @Inject constructor(
         val PLAYER_TINT = booleanPreferencesKey("player_tint")
 
         // Anciennes clés d'apparence : lues par AppearanceMigration seulement, jamais écrites.
-        // Les autres (np_skin, show_visualizer, secondary_color, glow_effects, canvas_animated,
+        // Les autres (np_skin, show_visualizer, secondary_color, canvas_animated,
         // scene_reactive, shaders_unavailable) restent dans le fichier, ignorées.
         val LEGACY_BLUR_BACKGROUND = booleanPreferencesKey("blur_background")
         val LEGACY_PRIMARY_COLOR = stringPreferencesKey("primary_color")
@@ -344,6 +346,8 @@ class SettingsRepository @Inject constructor(
         
         // Accessibilité
         val REDUCE_ANIMATIONS = booleanPreferencesKey("reduce_animations")
+        // Clé de la 6.x reprise telle quelle en 7.1 : qui avait coupé les effets les retrouve coupés.
+        val GLOW_EFFECTS = booleanPreferencesKey("glow_effects")
 
         // Voiture
         val CAR_ADDRESSES = stringSetPreferencesKey("car_addresses")
@@ -480,6 +484,7 @@ class SettingsRepository @Inject constructor(
                 
                 // Accessibilité
                 reduceAnimations = p[Keys.REDUCE_ANIMATIONS] ?: false,
+                glowEffects = p[Keys.GLOW_EFFECTS] ?: true,
 
                 carAddresses = p[Keys.CAR_ADDRESSES] ?: emptySet(),
                 carNotify = p[Keys.CAR_NOTIFY] ?: false,
@@ -660,6 +665,7 @@ class SettingsRepository @Inject constructor(
     
     // Accessibilité
     suspend fun setReduceAnimations(value: Boolean) = put(Keys.REDUCE_ANIMATIONS, value)
+    suspend fun setGlowEffects(value: Boolean) = put(Keys.GLOW_EFFECTS, value)
 
     suspend fun setCarAddresses(value: Set<String>) = put(Keys.CAR_ADDRESSES, value)
     suspend fun setCarNotify(value: Boolean) = put(Keys.CAR_NOTIFY, value)

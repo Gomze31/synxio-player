@@ -67,6 +67,8 @@ class SettingsCoverageTest {
         assertTrue("accent_color" in appearance)
         assertTrue("player_tint" in appearance)
         assertTrue("app_language" in appearance)
+        // Retiré en 7.0, revenu en 7.1 avec Lumen 2.
+        assertTrue("glow_effects" in appearance)
     }
 
     @Test
@@ -136,7 +138,7 @@ class SettingsCoverageTest {
             // Apparence
             "theme_mode" to A, "app_colors" to A, "theme_preset" to null, "player_style" to null,
             "blurred_background" to null, "visualizer" to null, "keep_screen_on" to A, "album_grid_columns" to A,
-            "text_size" to A, "reduce_motion" to A, "glow_effects" to null, "reactive_scene" to null,
+            "text_size" to A, "reduce_motion" to A, "glow_effects" to A, "reactive_scene" to null,
             "animated_canvas" to null, "retry_shaders" to null, "haptics" to A, "widget_compact" to A, "widget_large" to A,
             // Lecture et audio
             "crossfade" to P, "crossfade_curve" to P, "energy_align" to P, "skip_silence" to P, "auto_dj" to P,
@@ -175,7 +177,6 @@ class SettingsCoverageTest {
             "player_style" to "quatre skins du lecteur, remplacés par le lecteur Calme unique",
             "blurred_background" to "le lecteur Calme n'a pas de flou (fond teinté à la place : player_tint)",
             "visualizer" to "pas de visualiseur dans le lecteur Calme",
-            "glow_effects" to "plus de halos ni de lueurs dans l'interface Calme (Lumen supprimé en 6.4)",
             "reactive_scene" to "plus d'aurore ni de scène réactive à la musique (Lumen supprimé en 6.4)",
             "animated_canvas" to "pas de canvas derrière la pochette du lecteur Calme",
             "retry_shaders" to "plus aucun shader décoratif à réessayer (Lumen supprimé en 6.4)",

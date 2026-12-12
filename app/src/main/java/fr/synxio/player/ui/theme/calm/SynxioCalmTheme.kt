@@ -34,6 +34,7 @@ fun SynxioCalmTheme(
     accentFixed: Int = 0,
     artworkColors: ArtworkColors = ArtworkColors(),
     reduceAnimations: Boolean = false,
+    glowEffects: Boolean = true,
     textScale: Float = 1f,
     content: @Composable () -> Unit,
 ) {
@@ -50,6 +51,7 @@ fun SynxioCalmTheme(
 
     CompositionLocalProvider(
         LocalArtworkPalette provides artworkColors,
+        LocalGlowEffects provides glowEffects,
         LocalDensity provides scaledDensity,
     ) {
         CalmTheme(

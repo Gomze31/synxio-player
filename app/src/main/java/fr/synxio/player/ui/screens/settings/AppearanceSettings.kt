@@ -61,6 +61,7 @@ interface AppearanceSettingsActions {
     fun setAlbumColumns(value: Int) {}
     fun setKeepScreenOn(value: Boolean) {}
     fun setReduceAnimations(value: Boolean) {}
+    fun setGlowEffects(value: Boolean) {}
     fun setHaptics(value: Boolean) {}
     fun setLanguage(choice: AppLanguageChoice) {}
     fun pinWidget(large: Boolean) {}
@@ -133,6 +134,12 @@ fun AppearanceSettingsScreen(state: AppearanceSettingsState, actions: Appearance
         )
 
         SettingsSection(page, "motion")
+        SwitchRow(
+            title = stringResource(R.string.settings_glow_effects_title),
+            subtitle = stringResource(R.string.settings_glow_effects_subtitle),
+            checked = s.glowEffects,
+            onCheckedChange = actions::setGlowEffects,
+        )
         SwitchRow(
             title = stringResource(R.string.settings_reduce_animations_title),
             subtitle = stringResource(R.string.settings_reduce_animations_subtitle),

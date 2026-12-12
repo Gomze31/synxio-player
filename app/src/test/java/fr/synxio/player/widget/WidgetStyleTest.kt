@@ -146,17 +146,34 @@ class WidgetStyleTest {
     }
 
     @Test
-    fun `les sources et ressources des widgets n ont plus ni degrade ni halo ni Lumen`() {
+    fun `seul le bouton lecture porte un degrade, sans halo ni lueur`() {
         val files = File("src/main/java/fr/synxio/player/widget").listFiles().orEmpty().toList() +
             File("src/main/res/drawable").listFiles().orEmpty().filter { it.name.contains("widget") } +
             File("src/main/res/layout").listFiles().orEmpty().filter { it.name.contains("widget") }
         assertTrue("Fichiers de widgets introuvables depuis ${File(".").absolutePath}", files.size > 10)
-        val forbidden = Regex("""lumen|halo|glow|<gradient|LinearGradient|RadialGradient|backdrop|braise""", RegexOption.IGNORE_CASE)
-        val offences = files.filter { it.isFile && it.name != "WidgetStyleTest.kt" }.flatMap { f ->
+        // Lumen 2 : un seul dégradé (le bouton lecture et son aperçu), jamais d'aurore ni de lueur
+        // (Glance ne les dessine pas, et un widget doit rester lisible sur tout fond d'écran).
+        val gradientFiles = setOf("widget_play_signature.xml", "widget_preview_play.xml")
+        val effects = Regex("""halo|glow|backdrop|aurora|RadialGradient""", RegexOption.IGNORE_CASE)
+        val gradient = Regex("""<gradient|LinearGradient""")
+        val offences = files.filter { it.isFile }.flatMap { f ->
             f.readLines().mapIndexedNotNull { i, l ->
-                if (forbidden.containsMatchIn(l)) "${f.name}:${i + 1} : ${l.trim()}" else null
+                val bad = effects.containsMatchIn(l) || (f.name !in gradientFiles && gradient.containsMatchIn(l))
+                if (bad) "${f.name}:${i + 1} : ${l.trim()}" else null
             }
         }
-        assertTrue("Restes de Lumen :\n" + offences.joinToString("\n"), offences.isEmpty())
+        assertTrue("Effets hors du bouton lecture :\n" + offences.joinToString("\n"), offences.isEmpty())
+        gradientFiles.forEach { assertTrue(it, File("src/main/res/drawable/$it").readText().contains("<gradient")) }
+    }
+
+    @Test
+    fun `sans accent de pochette le bouton lecture prend la signature`() {
+        assertTrue(WidgetColors.usesSignature(0, 0))
+        assertTrue(!WidgetColors.usesSignature(Color(0xFF2266AA).toArgb(), 0))
+        assertTrue(!WidgetColors.usesSignature(0, Color(0xFF2266AA).toArgb()))
+        // L'icône encre tient 4,5:1 sur chaque couleur du dégradé du bouton.
+        listOf(Color(0xFFFFB05C), Color(0xFFFF6A5E), Color(0xFFFF4F8B)).forEach {
+            assertTrue(AccentResolver.contrast(WidgetColors.onSignature, it) >= 4.5)
+        }
     }
 }

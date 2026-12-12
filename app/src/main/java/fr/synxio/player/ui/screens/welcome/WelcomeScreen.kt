@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -31,7 +31,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.R
 import fr.synxio.player.ui.design.PrimaryButton
+import fr.synxio.player.ui.theme.calm.Aurora
 import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Lumen
 import fr.synxio.player.ui.theme.calm.Space
 
 /** Où en est l'accès aux fichiers audio : jamais demandé, refusé, ou refusé pour de bon. */
@@ -62,6 +64,7 @@ fun openAppSettings(context: Context) {
  * musique ». Il remplace l'onboarding de quatre pages et l'écran d'autorisation, et réapparaît tant
  * que l'accès manque. Refusé : une explication et la possibilité de redemander ; refusé pour de bon :
  * l'explication et un bouton vers les réglages système. Aucun mouvement : rien ne change sans action.
+ * Lumen : l'aurore (immobile) éclaire la scène, le nom porte le dégradé signature en sombre.
  */
 @Composable
 fun WelcomeScreen(
@@ -72,13 +75,15 @@ fun WelcomeScreen(
 ) {
     val c = CalmTheme.colors
     val t = CalmTheme.type
-    Box(
-        modifier
+    val nameBrush = Lumen.textBrush
+    Box(modifier.fillMaxSize()) {
+      Aurora(Modifier.matchParentSize())
+      Box(
+        Modifier
             .fillMaxSize()
-            .background(c.background)
             .systemBarsPadding(),
         contentAlignment = Alignment.Center,
-    ) {
+      ) {
         Column(
             Modifier
                 .widthIn(max = 480.dp)
@@ -89,8 +94,8 @@ fun WelcomeScreen(
         ) {
             Text(
                 text = "Synxio",
-                style = t.display,
-                color = c.accent,
+                style = if (nameBrush != null) t.display.copy(brush = nameBrush) else t.display,
+                color = if (nameBrush != null) Color.Unspecified else c.accent,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() },
             )
@@ -130,6 +135,7 @@ fun WelcomeScreen(
                 textAlign = TextAlign.Center,
             )
         }
+      }
     }
 }
 

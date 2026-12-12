@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bouton lecture de l'aperçu : disque d'accent uni, icône contrastée dessus. -->
+<!-- Bouton lecture de l'aperçu : disque au dégradé signature Lumen, icône encre dessus. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="oval">
-            <solid android:color="#FFFF7452" />
+            <gradient
+                android:angle="315"
+                android:startColor="#FFFFB05C"
+                android:centerColor="#FFFF6A5E"
+                android:endColor="#FFFF4F8B"
+                android:type="linear" />
         </shape>
     </item>
     <item

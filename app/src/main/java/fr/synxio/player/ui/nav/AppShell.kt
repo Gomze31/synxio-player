@@ -1,6 +1,8 @@
 package fr.synxio.player.ui.nav
 
 import android.content.Intent
+import kotlin.math.roundToInt
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -161,7 +163,7 @@ private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
     val reduce = CalmTheme.reduceMotion
     val tabs = TopLevel.entries
     val index = tabs.indexOf(selected).coerceAtLeast(0)
-    val position by animateFloatAsState(
+    val positionState = animateFloatAsState(
         targetValue = index.toFloat(),
         animationSpec = if (reduce) snap() else spring(dampingRatio = 0.78f, stiffness = 420f),
         label = "navCapsule",
@@ -180,7 +182,13 @@ private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
             if (selected != null) {
                 Box(
                     Modifier
-                        .offset(x = itemWidth * position + (itemWidth - CAPSULE_WIDTH) / 2, y = CAPSULE_TOP)
+                        // Lu au placement seulement : le glissement ne recompose pas la barre.
+                        .offset {
+                            IntOffset(
+                                ((itemWidth * positionState.value + (itemWidth - CAPSULE_WIDTH) / 2).toPx()).roundToInt(),
+                                CAPSULE_TOP.roundToPx(),
+                            )
+                        }
                         .size(CAPSULE_WIDTH, CAPSULE_HEIGHT)
                         .glow(pill, signature.center, 12.dp)
                         .background(signature.brush(), pill),
