@@ -1,0 +1,56 @@
+package fr.synxio.player.ui.design
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import coil3.compose.AsyncImage
+import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Radii
+
+/**
+ * Pochette carrée, seule image forte de l'interface. Charge [model] via Coil ; tant que l'image
+ * n'est pas là (ou si elle échoue, ou si [model] est nul) on voit l'icône de repli sur fond creusé.
+ * [contentDescription] nul = décorative.
+ */
+@Composable
+fun Artwork(
+    model: Any?,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    radius: Dp = Radii.small,
+    contentDescription: String? = null,
+) {
+    val colors = CalmTheme.colors
+    val shape = RoundedCornerShape(radius)
+    val described = if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier
+    Box(
+        modifier
+            .size(size)
+            .then(described)
+            .clip(shape)
+            .background(colors.surfaceSunken),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = colors.inkFaint, modifier = Modifier.size(size * 0.4f))
+        if (model != null) {
+            AsyncImage(
+                model = model,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(size),
+            )
+        }
+    }
+}

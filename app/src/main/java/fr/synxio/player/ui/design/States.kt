@@ -1,0 +1,110 @@
+package fr.synxio.player.ui.design
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import fr.synxio.player.R
+import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Radii
+import fr.synxio.player.ui.theme.calm.Space
+
+@Composable
+private fun CenteredState(
+    icon: ImageVector,
+    title: String,
+    message: String?,
+    modifier: Modifier,
+    action: @Composable () -> Unit,
+) {
+    val c = CalmTheme.colors
+    Column(
+        modifier.fillMaxSize().padding(horizontal = Space.xxl, vertical = Space.xl),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Space.s, Alignment.CenterVertically),
+    ) {
+        Icon(icon, contentDescription = null, tint = c.inkFaint, modifier = Modifier.size(40.dp))
+        Text(title, style = CalmTheme.type.title, color = c.ink, textAlign = TextAlign.Center)
+        if (message != null) {
+            Text(message, style = CalmTheme.type.body, color = c.inkMuted, textAlign = TextAlign.Center)
+        }
+        action()
+    }
+}
+
+/** État vide : icône, titre, message et action facultatifs. */
+@Composable
+fun EmptyState(
+    title: String,
+    modifier: Modifier = Modifier,
+    icon: ImageVector = Icons.Rounded.MusicNote,
+    message: String? = null,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    CenteredState(icon, title, message, modifier) {
+        if (actionLabel != null && onAction != null) SecondaryButton(actionLabel, onAction)
+    }
+}
+
+/** Erreur avec action « Réessayer ». */
+@Composable
+fun ErrorState(
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    title: String = stringResource(R.string.design_error_title),
+) {
+    CenteredState(Icons.Rounded.ErrorOutline, title, message, modifier) {
+        SecondaryButton(stringResource(R.string.design_retry), onRetry)
+    }
+}
+
+/** Squelette statique (pas de shimmer) : [rows] lignes de piste. Annoncé « Chargement ». */
+@Composable
+fun LoadingList(
+    modifier: Modifier = Modifier,
+    rows: Int = 6,
+) {
+    val c = CalmTheme.colors
+    val label = stringResource(R.string.design_loading)
+    Column(
+        modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = label },
+    ) {
+        repeat(rows) {
+            Row(
+                Modifier.fillMaxWidth().height(64.dp).padding(horizontal = Space.screen, vertical = Space.xs),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Space.m),
+            ) {
+                Box(Modifier.size(48.dp).background(c.surfaceSunken, RoundedCornerShape(Radii.small)))
+                Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                    Box(Modifier.width(160.dp).height(12.dp).background(c.surfaceSunken, RoundedCornerShape(Radii.small)))
+                    Box(Modifier.width(100.dp).height(10.dp).background(c.surfaceSunken, RoundedCornerShape(Radii.small)))
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Calm components (ui/design) -->
+    <string name="design_play">Play</string>
+    <string name="design_pause">Pause</string>
+    <string name="design_shuffle">Shuffle</string>
+    <string name="design_more">More options</string>
+    <string name="design_back">Back</string>
+    <string name="design_see_all">See all</string>
+    <string name="design_retry">Try again</string>
+    <string name="design_now_playing">Now playing</string>
+    <string name="design_loading">Loading</string>
+    <string name="design_error_title">Something went wrong</string>
+</resources>

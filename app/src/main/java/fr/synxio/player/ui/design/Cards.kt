@@ -1,0 +1,53 @@
+package fr.synxio.player.ui.design
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Radii
+import fr.synxio.player.ui.theme.calm.Space
+
+/** Largeur (= côté de la pochette) d'une [MediaCard]. */
+enum class MediaCardSize(val dp: Dp) { S(120.dp), M(148.dp), L(176.dp) }
+
+/** Pochette `medium` carrée, titre, sous-titre. Sans fond ni ombre : c'est la pochette qui porte. */
+@Composable
+fun MediaCard(
+    title: String,
+    subtitle: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    artworkModel: Any? = null,
+    size: MediaCardSize = MediaCardSize.M,
+) {
+    val c = CalmTheme.colors
+    Column(
+        modifier
+            .width(size.dp)
+            .clip(RoundedCornerShape(Radii.medium))
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Artwork(artworkModel, size.dp, radius = Radii.medium)
+        Text(
+            title,
+            style = if (size == MediaCardSize.S) CalmTheme.type.label else CalmTheme.type.bodyStrong,
+            color = c.ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = Space.s),
+        )
+        if (subtitle != null) {
+            Text(subtitle, style = CalmTheme.type.caption, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}

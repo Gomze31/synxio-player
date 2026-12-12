@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Composants Calme (ui/design) -->
+    <string name="design_play">Lecture</string>
+    <string name="design_pause">Pause</string>
+    <string name="design_shuffle">Aléatoire</string>
+    <string name="design_more">Plus d\'options</string>
+    <string name="design_back">Retour</string>
+    <string name="design_see_all">Tout voir</string>
+    <string name="design_retry">Réessayer</string>
+    <string name="design_now_playing">En cours de lecture</string>
+    <string name="design_loading">Chargement</string>
+    <string name="design_error_title">Une erreur est survenue</string>
+</resources>
