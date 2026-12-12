@@ -134,11 +134,7 @@
     <string name="tools_duplicates_trash_hint">Coche les copies à supprimer</string>
     <string name="tools_duplicates_empty_title">Aucun doublon</string>
     <string name="tools_duplicates_empty_subtitle">Chaque morceau de ta bibliothèque n\'existe qu\'en un seul exemplaire.</string>
-    <string name="tools_duplicates_groups_eyebrow">GROUPES</string>
-    <string name="tools_duplicates_reclaimable_eyebrow">RÉCUPÉRABLE</string>
-    <string name="tools_duplicates_scanning_eyebrow">ANALYSE</string>
     <string name="tools_duplicates_scanning_title">Comparaison de la bibliothèque…</string>
-    <string name="tools_duplicates_intro_eyebrow">BIBLIOTHÈQUE</string>
     <string name="tools_duplicates_intro_title">Un morceau, un fichier</string>
     <string name="tools_duplicates_intro_compare">Synxio compare tes fichiers deux à deux : d\'abord les copies strictement identiques (même taille, même durée), puis les morceaux qui portent le même titre et le même artiste avec une durée concordante.</string>
     <string name="tools_duplicates_intro_versions">Un live, un remix ou une version radio ont des durées différentes : ils ne sont jamais regroupés avec l\'original.</string>
@@ -168,10 +164,8 @@
     <string name="tools_repair_writing">Écriture dans les fichiers</string>
     <string name="tools_repair_progress_songs">%1$d / %2$d titres</string>
     <string name="tools_repair_progress_files">%1$d / %2$d fichiers</string>
-    <string name="tools_repair_progress_description">%1$s %2$d sur %3$d</string>
     <string name="tools_repair_empty_title">Rien à écrire</string>
     <string name="tools_repair_empty_subtitle">Tes fichiers ont déjà tout ce que Synxio a retrouvé.</string>
-    <string name="tools_repair_intro_eyebrow">DANS TES FICHIERS</string>
     <string name="tools_repair_intro_title">Ce que Synxio a retrouvé, écrit pour de bon</string>
     <string name="tools_repair_intro_body">Synxio affiche déjà les artistes, albums et pochettes retrouvés. L\'atelier les écrit dans les fichiers eux-mêmes, pour qu\'ils suivent ta musique partout : voiture, ordinateur, autres lecteurs.</string>
     <string name="tools_repair_step_fields_title">Propositions champ par champ</string>
@@ -188,7 +182,6 @@
         <item quantity="other">%d sauvegardes</item>
     </plurals>
     <string name="tools_repair_intro_footnote">Rien n\'est modifié à ce stade : tu verras chaque correction avant d\'écrire.</string>
-    <string name="tools_repair_review_eyebrow">PROPOSITIONS</string>
     <plurals name="tools_repair_corrections_count">
         <item quantity="one">%d correction</item>
         <item quantity="many">%d de corrections</item>
@@ -212,10 +205,8 @@
         <item quantity="many">Écrire dans %d de fichiers</item>
         <item quantity="other">Écrire dans %d fichiers</item>
     </plurals>
-    <string name="tools_repair_becomes">devient</string>
     <string name="tools_repair_artwork_embedded">Intégrée au fichier</string>
     <string name="tools_repair_stop_action">Arrêter</string>
-    <string name="tools_repair_done_eyebrow">TERMINÉ</string>
     <plurals name="tools_repair_done_title">
         <item quantity="one">%d fichier corrigé</item>
         <item quantity="many">%d de fichiers corrigés</item>
@@ -223,9 +214,7 @@
     </plurals>
     <string name="tools_repair_done_backed_up">Les originaux sont sauvegardés (%s). Tu peux tout annuler pendant 30 jours.</string>
     <string name="tools_repair_done_no_backup">Aucune sauvegarde n\'a été faite pour cette séance.</string>
-    <string name="tools_repair_failures_eyebrow">ÉCHECS · %d</string>
     <string name="tools_repair_undo_action">Annuler ces modifications</string>
-    <string name="tools_repair_backups_eyebrow">SAUVEGARDES</string>
     <string name="tools_repair_backups_body">Originaux gardés avant chaque écriture, effacés au bout de 30 jours.</string>
     <string name="tools_repair_backups_empty">Aucune sauvegarde.</string>
     <string name="tools_repair_backup_restore">Remettre ces fichiers comme avant</string>
@@ -329,4 +318,16 @@
     </plurals>
     <string name="tools_sharecard_top_song">TITRE N°1</string>
     <string name="tools_sharecard_top_artists">TOP ARTISTES</string>
+    <!-- 6.3 : outils Calme -->
+    <plurals name="tools_duplicates_confirm_title">
+        <item quantity="one">Mettre %d copie à la corbeille ?</item>
+        <item quantity="other">Mettre %d copies à la corbeille ?</item>
+    </plurals>
+    <string name="tools_duplicates_confirm_action">Mettre à la corbeille</string>
+    <plurals name="tools_duplicates_summary">
+        <item quantity="one">%1$d groupe · %2$s récupérables</item>
+        <item quantity="other">%1$d groupes · %2$s récupérables</item>
+    </plurals>
+    <string name="tools_repair_failures_title">Échecs (%d)</string>
+    <string name="tools_repair_backup_delete_body">Les copies des originaux seront effacées : cette séance ne pourra plus être annulée.</string>
 </resources>

@@ -130,7 +130,6 @@
         <item quantity="one">%d band detected on this device</item>
         <item quantity="other">%d bands detected on this device</item>
     </plurals>
-    <string name="player_eq_curve_eyebrow">Curve</string>
     <string name="player_eq_bands_title">Bands</string>
     <string name="player_eq_reset_flat">Reset to flat</string>
     <string name="player_eq_band_description">Band %s</string>
@@ -140,11 +139,8 @@
     <string name="player_eq_profile_remember">Save current profile</string>
     <string name="player_eq_profile_choose">Pick a listening profile to be able to save it.</string>
     <string name="player_eq_profile_forget">Forget</string>
-    <string name="player_eq_profiles_eyebrow">Profiles</string>
     <string name="player_eq_profiles_title">Listening profiles</string>
-    <string name="player_eq_presets_eyebrow">Device</string>
     <string name="player_eq_presets_title">Manufacturer presets</string>
-    <string name="player_eq_effects_eyebrow">Space</string>
     <string name="player_eq_effects_title">Effects</string>
     <string name="player_eq_bass_boost">Bass boost</string>
     <string name="player_eq_virtualizer">Spatialization</string>

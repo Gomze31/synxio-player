@@ -131,7 +131,6 @@
         <item quantity="many">%d de bandes détectées sur cet appareil</item>
         <item quantity="other">%d bandes détectées sur cet appareil</item>
     </plurals>
-    <string name="player_eq_curve_eyebrow">Courbe</string>
     <string name="player_eq_bands_title">Bandes</string>
     <string name="player_eq_reset_flat">Remettre à plat</string>
     <string name="player_eq_band_description">Bande %s</string>
@@ -141,11 +140,8 @@
     <string name="player_eq_profile_remember">Mémoriser le profil actuel</string>
     <string name="player_eq_profile_choose">Choisis un profil d\'écoute pour pouvoir le mémoriser.</string>
     <string name="player_eq_profile_forget">Oublier</string>
-    <string name="player_eq_profiles_eyebrow">Profils</string>
     <string name="player_eq_profiles_title">Profils d\'écoute</string>
-    <string name="player_eq_presets_eyebrow">Appareil</string>
     <string name="player_eq_presets_title">Préréglages du constructeur</string>
-    <string name="player_eq_effects_eyebrow">Espace</string>
     <string name="player_eq_effects_title">Effets</string>
     <string name="player_eq_bass_boost">Renforcement des basses</string>
     <string name="player_eq_virtualizer">Spatialisation</string>

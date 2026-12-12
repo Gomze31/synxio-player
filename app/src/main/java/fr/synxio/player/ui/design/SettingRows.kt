@@ -105,7 +105,10 @@ fun SwitchRow(
     }
 }
 
-/** Ligne avec curseur : titre et valeur lisible en haut, curseur dessous. */
+/**
+ * Ligne avec curseur : titre et valeur lisible en haut, curseur dessous. TalkBack lit
+ * [contentDescription] (le titre par défaut) puis [valueLabel], jamais la valeur brute.
+ */
 @Composable
 fun SliderRow(
     title: String,
@@ -116,22 +119,25 @@ fun SliderRow(
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     steps: Int = 0,
     onValueChangeFinished: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    contentDescription: String = title,
 ) {
     val c = CalmTheme.colors
     Column(modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.s)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = CalmTheme.type.body, color = c.ink, modifier = Modifier.weight(1f))
+            Text(title, style = CalmTheme.type.body, color = if (enabled) c.ink else c.inkFaint, modifier = Modifier.weight(1f))
             Text(valueLabel, style = CalmTheme.type.caption.tabular(), color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Slider(
             modifier = Modifier.semantics {
-                contentDescription = title
+                this.contentDescription = contentDescription
                 stateDescription = valueLabel
             },
             value = value,
             onValueChange = onValueChange,
             valueRange = valueRange,
             steps = steps,
+            enabled = enabled,
             onValueChangeFinished = onValueChangeFinished,
             colors = SliderDefaults.colors(
                 thumbColor = c.accent,
@@ -139,6 +145,9 @@ fun SliderRow(
                 inactiveTrackColor = c.surfaceSunken,
                 activeTickColor = c.onAccent,
                 inactiveTickColor = c.inkFaint,
+                disabledThumbColor = c.inkFaint,
+                disabledActiveTrackColor = c.inkFaint,
+                disabledInactiveTrackColor = c.surfaceSunken,
             ),
         )
     }

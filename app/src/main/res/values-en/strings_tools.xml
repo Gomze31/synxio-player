@@ -131,11 +131,7 @@
     <string name="tools_duplicates_trash_hint">Check the copies to delete</string>
     <string name="tools_duplicates_empty_title">No duplicates</string>
     <string name="tools_duplicates_empty_subtitle">Every song in your library exists only once.</string>
-    <string name="tools_duplicates_groups_eyebrow">GROUPS</string>
-    <string name="tools_duplicates_reclaimable_eyebrow">RECLAIMABLE</string>
-    <string name="tools_duplicates_scanning_eyebrow">SCANNING</string>
     <string name="tools_duplicates_scanning_title">Comparing your library…</string>
-    <string name="tools_duplicates_intro_eyebrow">LIBRARY</string>
     <string name="tools_duplicates_intro_title">One song, one file</string>
     <string name="tools_duplicates_intro_compare">Synxio compares your files pair by pair: first strictly identical copies (same size, same duration), then songs that share the same title and artist with a matching duration.</string>
     <string name="tools_duplicates_intro_versions">A live take, a remix or a radio edit has a different duration: they\'re never grouped with the original.</string>
@@ -164,10 +160,8 @@
     <string name="tools_repair_writing">Writing to the files</string>
     <string name="tools_repair_progress_songs">%1$d / %2$d songs</string>
     <string name="tools_repair_progress_files">%1$d / %2$d files</string>
-    <string name="tools_repair_progress_description">%1$s %2$d of %3$d</string>
     <string name="tools_repair_empty_title">Nothing to write</string>
     <string name="tools_repair_empty_subtitle">Your files already have everything Synxio found.</string>
-    <string name="tools_repair_intro_eyebrow">IN YOUR FILES</string>
     <string name="tools_repair_intro_title">What Synxio found, written for good</string>
     <string name="tools_repair_intro_body">Synxio already shows the artists, albums and artwork it found. The workshop writes them into the files themselves, so they follow your music everywhere: car, computer, other players.</string>
     <string name="tools_repair_step_fields_title">Suggestions field by field</string>
@@ -183,7 +177,6 @@
         <item quantity="other">%d backups</item>
     </plurals>
     <string name="tools_repair_intro_footnote">Nothing is changed at this point: you\'ll see every fix before writing.</string>
-    <string name="tools_repair_review_eyebrow">SUGGESTIONS</string>
     <plurals name="tools_repair_corrections_count">
         <item quantity="one">%d fix</item>
         <item quantity="other">%d fixes</item>
@@ -204,19 +197,15 @@
         <item quantity="one">Write to %d file</item>
         <item quantity="other">Write to %d files</item>
     </plurals>
-    <string name="tools_repair_becomes">becomes</string>
     <string name="tools_repair_artwork_embedded">Embedded in the file</string>
     <string name="tools_repair_stop_action">Stop</string>
-    <string name="tools_repair_done_eyebrow">DONE</string>
     <plurals name="tools_repair_done_title">
         <item quantity="one">%d file fixed</item>
         <item quantity="other">%d files fixed</item>
     </plurals>
     <string name="tools_repair_done_backed_up">The originals are backed up (%s). You can undo everything for 30 days.</string>
     <string name="tools_repair_done_no_backup">No backup was made for this session.</string>
-    <string name="tools_repair_failures_eyebrow">FAILURES · %d</string>
     <string name="tools_repair_undo_action">Undo these changes</string>
-    <string name="tools_repair_backups_eyebrow">BACKUPS</string>
     <string name="tools_repair_backups_body">Originals kept before each write, deleted after 30 days.</string>
     <string name="tools_repair_backups_empty">No backups.</string>
     <string name="tools_repair_backup_restore">Restore these files</string>
@@ -317,4 +306,16 @@
     </plurals>
     <string name="tools_sharecard_top_song">TOP SONG</string>
     <string name="tools_sharecard_top_artists">TOP ARTISTS</string>
+    <!-- 6.3: Calm tools -->
+    <plurals name="tools_duplicates_confirm_title">
+        <item quantity="one">Move %d copy to the trash?</item>
+        <item quantity="other">Move %d copies to the trash?</item>
+    </plurals>
+    <string name="tools_duplicates_confirm_action">Move to trash</string>
+    <plurals name="tools_duplicates_summary">
+        <item quantity="one">%1$d group · %2$s to reclaim</item>
+        <item quantity="other">%1$d groups · %2$s to reclaim</item>
+    </plurals>
+    <string name="tools_repair_failures_title">Failures (%d)</string>
+    <string name="tools_repair_backup_delete_body">The original copies will be erased: this session can no longer be undone.</string>
 </resources>

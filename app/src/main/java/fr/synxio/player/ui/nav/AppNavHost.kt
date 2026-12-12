@@ -26,8 +26,6 @@ import fr.synxio.player.ui.components.LocalNavAnimatedScope
 import fr.synxio.player.ui.screens.AboutScreen
 import fr.synxio.player.ui.screens.AlarmsScreen
 import fr.synxio.player.ui.screens.BackupScreen
-import fr.synxio.player.ui.screens.DuplicatesScreen
-import fr.synxio.player.ui.screens.EqualizerScreen
 import fr.synxio.player.ui.screens.detail.AlbumDetailRoute
 import fr.synxio.player.ui.screens.detail.ArtistDetailRoute
 import fr.synxio.player.ui.screens.detail.PlaylistDetailRoute
@@ -35,7 +33,6 @@ import fr.synxio.player.ui.screens.home.HomeRoute
 import fr.synxio.player.ui.screens.library.LibraryRoute
 import fr.synxio.player.ui.screens.library.RadiosRoute
 import fr.synxio.player.ui.screens.NaturalPlaylistScreen
-import fr.synxio.player.ui.screens.RepairScreen
 import fr.synxio.player.ui.screens.search.AdvancedSearchRoute
 import fr.synxio.player.ui.screens.search.SearchRoute
 import fr.synxio.player.ui.screens.settings.SettingsHubRoute
@@ -48,6 +45,9 @@ import fr.synxio.player.ui.screens.listening.RecentsRoute
 import fr.synxio.player.ui.screens.listening.StatsRoute
 import fr.synxio.player.ui.screens.listening.StatsTab
 import fr.synxio.player.ui.screens.TagEditorScreen
+import fr.synxio.player.ui.screens.tools.DuplicatesRoute
+import fr.synxio.player.ui.screens.tools.EqualizerRoute
+import fr.synxio.player.ui.screens.tools.RepairRoute
 import fr.synxio.player.ui.theme.LocalReduceMotion
 import fr.synxio.player.ui.theme.Motion
 import fr.synxio.player.ui.screens.you.YouEntry
@@ -228,15 +228,15 @@ internal fun AppNavHost(
         }
 
         screen(Routes.EQUALIZER) {
-            EqualizerScreen(onBack = { navController.back() })
+            EqualizerRoute(onBack = { navController.back() })
         }
 
         screen(Routes.REPAIR) {
-            RepairScreen(onBack = { navController.back() })
+            RepairRoute(onBack = { navController.back() }, onMessage = viewModel::showMessage)
         }
 
         screen(Routes.DUPLICATES) {
-            DuplicatesScreen(onBack = { navController.back() })
+            DuplicatesRoute(onBack = { navController.back() }, onMessage = viewModel::showMessage)
         }
 
         screen(Routes.RECENTS) {
