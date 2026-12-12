@@ -688,15 +688,19 @@ class PlayerConnection @Inject constructor(
         }
     }
 
-    fun removeFromQueue(index: Int) {
-        val c = controller ?: return
-        if (index in 0 until c.mediaItemCount) c.removeMediaItem(index)
+    /** Retire l'élément [index] de la file ; rend l'élément retiré tel quel (pour « Annuler »), nul hors file. */
+    fun removeFromQueue(index: Int): MediaItem? {
+        val c = controller ?: return null
+        if (index !in 0 until c.mediaItemCount) return null
+        val item = c.getMediaItemAt(index)
+        c.removeMediaItem(index)
+        return item
     }
 
-    /** Remet [song] dans la file à [index] (annulation d'un retrait), borné à la taille de la file. */
-    fun insertInQueue(index: Int, song: Song) {
+    /** Remet [item] dans la file à [index] (annulation d'un retrait), borné à la taille de la file. */
+    fun insertInQueue(index: Int, item: MediaItem) {
         val c = controller ?: return
-        c.addMediaItems(index.coerceIn(0, c.mediaItemCount), listOf(song).toMediaItems())
+        c.addMediaItem(index.coerceIn(0, c.mediaItemCount), item)
     }
 
     /** Retire de la file tous les éléments de ces morceaux (fichiers supprimés). */
@@ -714,13 +718,23 @@ class PlayerConnection @Inject constructor(
         }
     }
 
-    fun clearQueue() { controller?.clearMediaItems() }
+    /** Vide la file ; rend ses éléments tels que le lecteur les avait (webradios et fichiers externes compris). */
+    fun clearQueue(): List<MediaItem> {
+        val c = controller ?: return emptyList()
+        val items = queueItems(c)
+        c.clearMediaItems()
+        return items
+    }
 
-    /** Rétablit une file vidée ([QueueSnapshot]) : mêmes titres, même titre en cours, même position. */
+    /**
+     * Rétablit une file vidée ([QueueSnapshot]) : mêmes éléments, même titre en cours, même position.
+     * Ce qui a été ajouté depuis le vidage est gardé, à la suite ([QueueSnapshot.itemsToRestore]).
+     */
     fun restoreQueue(snapshot: QueueSnapshot) {
         whenConnected {
             val c = controller ?: return@whenConnected
-            c.setMediaItems(snapshot.songs.toMediaItems(), snapshot.index, snapshot.positionMs)
+            val items = snapshot.itemsToRestore(addedSince = queueItems(c))
+            c.setMediaItems(items, snapshot.index.coerceIn(items.indices), snapshot.positionMs)
             c.prepare()
             if (snapshot.playing) c.play()
         }
@@ -769,6 +783,9 @@ class PlayerConnection @Inject constructor(
         flow = FlowState(chosen, start, active?.previous ?: items, before + reordered.map { it.mediaId })
         c.replaceMediaItems(start, c.mediaItemCount, reordered)
     }
+
+    private fun queueItems(c: MediaController): List<MediaItem> =
+        (0 until c.mediaItemCount).map(c::getMediaItemAt)
 
     private fun queueIds(c: MediaController): List<String> =
         (0 until c.mediaItemCount).map { c.getMediaItemAt(it).mediaId }

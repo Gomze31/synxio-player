@@ -612,12 +612,13 @@ class AppViewModel @Inject constructor(
      * remet à sa place si la file n'a pas bougé entre-temps, sinon à la fin ([QueueRemoval]).
      */
     fun removeFromQueueWithUndo(index: Int) {
-        val removal = fr.synxio.player.playback.QueueRemoval.of(playerState.value.queue, index) ?: return
-        player.removeFromQueue(index)
+        val listed = fr.synxio.player.playback.QueueRemoval.of(playerState.value.queue, index) ?: return
+        // L'élément du lecteur, pas le morceau : une webradio garde son adresse à l'annulation.
+        val removal = listed.copy(item = player.removeFromQueue(index))
         viewModelScope.launch {
             _actionMessages.emit(
                 ActionMessage(str(R.string.player_queue_removed, removal.song.title), str(R.string.common_action_cancel)) {
-                    player.insertInQueue(removal.reinsertIndex(playerState.value.queue), removal.song)
+                    player.insertInQueue(removal.reinsertIndex(playerState.value.queue), removal.itemToRestore())
                 }
             )
         }
@@ -632,8 +633,7 @@ class AppViewModel @Inject constructor(
         val state = playerState.value
         val snapshot = fr.synxio.player.playback.QueueSnapshot.of(
             state.queue, state.queueIndex, position.value.positionMs, state.isPlaying,
-        ) ?: return
-        player.clearQueue()
+        )?.let { it.copy(items = player.clearQueue()) } ?: return
         viewModelScope.launch {
             _actionMessages.emit(
                 ActionMessage(str(R.string.player_queue_cleared), str(R.string.common_action_cancel)) {
