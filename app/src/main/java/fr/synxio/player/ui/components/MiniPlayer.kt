@@ -1,5 +1,9 @@
 package fr.synxio.player.ui.components
 
+import androidx.compose.ui.draw.clip
+import fr.synxio.player.ui.theme.calm.LocalArtworkPalette
+import fr.synxio.player.ui.theme.calm.Lumen
+import fr.synxio.player.ui.theme.calm.glass
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -77,8 +81,8 @@ private const val DISMISS_FRACTION = 0.4f
 private enum class Axis { Vertical, Horizontal }
 
 /**
- * Mini-lecteur Calme : barre `surfaceRaised` posée au-dessus de la navigation, filet de
- * progression accent en haut, pochette de 40 dp, titre et artiste sur une ligne chacun, lecture
+ * Mini-lecteur Lumen : carte de verre flottante au-dessus de la navigation, teintée par la pochette,
+ * filet de progression au dégradé signature en bas, pochette de 44 dp, titre et artiste sur une ligne chacun, lecture
  * et suivant. La pochette est un élément partagé avec le lecteur plein écran.
  *
  * Gestes : toucher ouvre le lecteur ; balayer vers le haut l'ouvre en suivant le doigt
@@ -123,12 +127,16 @@ fun MiniPlayer(
     val previousLabel = stringResource(R.string.mini_player_previous)
     val returnSpec = tween<Float>(CalmMotion.effective(CalmMotion.QUICK, reduceMotion), easing = CalmMotion.Spatial)
 
+    val art = LocalArtworkPalette.current
+    val cardShape = RoundedCornerShape(Radii.large)
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .padding(horizontal = Space.s, vertical = Space.xs)
             .testTag(MiniPlayerTags.ROOT)
             .graphicsLayer { translationX = dragX.value }
-            .background(c.surfaceRaised)
+            .clip(cardShape)
+            .glass(cardShape, tint = art.dominant, strength = 1f)
             .pointerInput(threshold, reduceMotion) {
                 val tracker = VelocityTracker()
                 // L'axe est fixé au premier mouvement après le seuil tactile : un balayage
@@ -202,9 +210,8 @@ fun MiniPlayer(
                 }
             },
     ) {
-        MiniProgress(position)
         Row(
-            modifier = Modifier.padding(start = Space.l, end = Space.xs, top = Space.s, bottom = Space.s),
+            modifier = Modifier.padding(start = Space.s, end = Space.xs, top = Space.s, bottom = Space.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Changement de piste : fondu court. La clé partagée porte l'id du morceau :
@@ -232,8 +239,8 @@ fun MiniPlayer(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Artwork(
                         model = current.artworkUri,
-                        size = 40.dp,
-                        modifier = Modifier.sharedPlayerElement(SharedKeys.playerArt(current.id), RoundedCornerShape(Radii.small)),
+                        size = 44.dp,
+                        modifier = Modifier.sharedPlayerElement(SharedKeys.playerArt(current.id), RoundedCornerShape(Radii.medium)),
                     )
                     Spacer(Modifier.width(Space.m))
                     Column(Modifier.weight(1f)) {
@@ -267,11 +274,12 @@ fun MiniPlayer(
                 enabled = state.hasNext,
             )
         }
+        MiniProgress(position)
     }
 }
 
 /**
- * Filet de progression accent, 2 dp, en haut de la barre : seul à se recomposer au rythme de la
+ * Filet de progression au dégradé signature, 2 dp, au pied de la carte : seul à se recomposer au rythme de la
  * position. Décoratif pour TalkBack (le lecteur plein écran porte le curseur), mais sa valeur est
  * exposée pour les tests.
  */
@@ -279,15 +287,16 @@ fun MiniPlayer(
 private fun MiniProgress(position: StateFlow<PlayerPosition>) {
     val current by position.collectAsStateWithLifecycle()
     val c = CalmTheme.colors
+    val signature = Lumen.signature
     val progress = current.progress
     Box(
         Modifier
             .fillMaxWidth()
             .height(2.dp)
-            .background(c.hairline)
+            .background(c.ink.copy(alpha = 0.10f))
             .testTag(MiniPlayerTags.PROGRESS)
             .semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) },
     ) {
-        Box(Modifier.fillMaxWidth(progress).height(2.dp).background(c.accent))
+        Box(Modifier.fillMaxWidth(progress).height(2.dp).background(signature.horizontal()))
     }
 }

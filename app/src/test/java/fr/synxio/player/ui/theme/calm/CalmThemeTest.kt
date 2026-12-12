@@ -140,7 +140,7 @@ class CalmThemeTest {
         assertEquals(32.dp, Space.screenWide)
         assertEquals(20.dp, Space.screenFor(400.dp))
         assertEquals(32.dp, Space.screenFor(600.dp))
-        assertEquals(6.dp, Radii.small)
-        assertEquals(16.dp, Radii.large)
+        assertEquals(8.dp, Radii.small)
+        assertEquals(22.dp, Radii.large)
     }
 }

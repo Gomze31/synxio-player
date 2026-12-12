@@ -5,10 +5,11 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Garde-fou de la tâche 6.4 : Lumen (verre, aurore, halos, scènes et shaders décoratifs, pont
- * de compatibilité) a disparu. Aucune source de l'app (`main`, `github`, `play`) ne doit plus
- * y faire référence, sans exception : le thème passe uniquement par `ui/theme/calm` et les
- * composants par `ui/design`.
+ * Garde-fou Lumen 2. L'ancien Lumen 6.x (shaders, scènes, visualiseur, pont de compatibilité,
+ * paquet `ui.theme` hors `calm`) reste supprimé ; la lumière revient, mais d'un seul endroit :
+ * verre, aurore, halo et signature vivent dans `ui/theme/calm/Lumen.kt`. Hors `ui/theme` (et
+ * hors widgets Glance, qui ne voient pas le thème Compose), aucun écran ne dessine son propre
+ * dégradé ni ne code une couleur en dur.
  */
 class NoLumenImportsTest {
 
@@ -31,6 +32,18 @@ class NoLumenImportsTest {
             }
         }
         assertTrue("Lumen encore référencé (${offences.size}) :\n" + offences.joinToString("\n"), offences.isEmpty())
+    }
+
+    @Test
+    fun couleurs_et_degrades_restent_dans_le_theme() {
+        val offences = sources()
+            .filter { "/ui/theme/" !in it.invariantSeparatorsPath && "/widget/" !in it.invariantSeparatorsPath }
+            .flatMap { file ->
+                code(file).flatMap { (number, line) ->
+                    THEME_ONLY.filter { it.containsMatchIn(line) }.map { "${file.invariantSeparatorsPath}:$number : ${line.trim()}" }
+                }
+            }
+        assertTrue("Couleur ou dégradé hors du thème (${offences.size}) :\n" + offences.joinToString("\n"), offences.isEmpty())
     }
 
     @Test
@@ -87,14 +100,19 @@ class NoLumenImportsTest {
             Regex("""fr\.synxio\.player\.ui\.components\.(Lumen|AudioVisualizer|MotionModifiers)\b"""),
             Regex("""\b(LegacyBridge|LumenBridge|LocalCalmBridge|SceneMapper|ScenePulse|LocalScenePulse|rememberScenePulse)\b"""),
             Regex("""\b(SceneUniforms|LocalSceneUniforms|ShaderSupport|LocalShaderSupport|AgslUniforms|ShaderMode)\b"""),
-            Regex("""\b(SynxioAppTheme|LocalArtworkColors|LocalSynxioColors|SynxioColors|LocalGlowEffects|SynxioShape)\b"""),
+            Regex("""\b(SynxioAppTheme|LocalArtworkColors|LocalSynxioColors|SynxioColors|SynxioShape)\b"""),
             Regex("""\b(brandBrush|brandBrushHorizontal|glowShadow|AmbientBackdrop|placeholderBrush|isDarkSurface|synxioTopBarColors)\b"""),
             Regex("""\b(EyebrowTextStyle|LyricsTextStyle|SynxioTypography|SynxioFonts|SynxioShapes)\b"""),
             Regex("""\b(BrandButton|GlassButton|BrandProgressBar|BrandPlayButton|GlassCard|LumenChip|SheetHandle)\b"""),
             Regex("""\b(SkeletonSongRow|SkeletonCard|SynxioSnackbar|ScreenHeader|PlayPauseIcon|AudioVisualizer)\b"""),
             Regex("""\b(pressBounce|enterCascade|pulseAlpha)\b"""),
-            Regex("""\.glass\s*\("""),
             Regex("""\bSynxioTheme\s*\."""),
+        )
+
+        /** Réservé à `ui/theme` : la palette et les dégradés Lumen ne se redessinent pas ailleurs. */
+        val THEME_ONLY = listOf(
+            Regex("""\bBrush\.(radial|linear|vertical|horizontal|sweep)Gradient\b"""),
+            Regex("""\bColor\(0x"""),
         )
     }
 }

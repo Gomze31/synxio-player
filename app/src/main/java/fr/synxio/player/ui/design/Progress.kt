@@ -20,11 +20,13 @@ import fr.synxio.player.R
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Lumen
+import fr.synxio.player.ui.theme.calm.glow
 import fr.synxio.player.ui.theme.calm.Space
 
 /**
- * Curseur de progression : piste de 4 dp `surfaceSunken`, part écoulée en accent, pouce de
- * 12 dp. [valueDescription] : position lisible (ex. « 1:23 sur 3:45 »). La zone tactile (48 dp) déborde la piste. [value] est dans 0..1.
+ * Curseur de progression : piste de 4 dp voilée (l'encre à 18 %, lisible sur l'aurore comme sur la
+ * scène), part écoulée au dégradé signature, pouce de 14 dp avec sa lueur. [valueDescription] : position lisible (ex. « 1:23 sur 3:45 »). La zone tactile (48 dp) déborde la piste. [value] est dans 0..1.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,6 +40,8 @@ fun ProgressSlider(
     valueDescription: String? = null,
 ) {
     val c = CalmTheme.colors
+    val signature = Lumen.signature
+    val rest = c.ink.copy(alpha = 0.18f)
     Slider(
         value = value.coerceIn(0f, 1f),
         onValueChange = onValueChange,
@@ -48,17 +52,19 @@ fun ProgressSlider(
         enabled = enabled,
         onValueChangeFinished = onValueChangeFinished,
         valueRange = 0f..1f,
-        colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent, inactiveTrackColor = c.surfaceSunken),
+        colors = SliderDefaults.colors(thumbColor = c.accent, activeTrackColor = c.accent, inactiveTrackColor = rest),
         thumb = {
-            // Zone tactile de 48 dp ; le pouce visible fait 12 dp.
+            // Zone tactile de 48 dp ; le pouce visible fait 14 dp.
             Box(Modifier.size(Space.touchTarget), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(12.dp).background(if (enabled) c.accent else c.inkFaint, CircleShape))
+                val thumb = if (enabled) signature.stops.last() else c.inkFaint
+                Box(Modifier.size(14.dp).glow(CircleShape, thumb, 8.dp).background(thumb, CircleShape))
             }
         },
         track = { state ->
             val fraction = state.value.coerceIn(0f, 1f)
-            Box(Modifier.fillMaxWidth().height(4.dp).background(c.surfaceSunken, CircleShape), contentAlignment = Alignment.CenterStart) {
-                Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(if (enabled) c.accent else c.inkFaint, CircleShape))
+            Box(Modifier.fillMaxWidth().height(4.dp).background(rest, CircleShape), contentAlignment = Alignment.CenterStart) {
+                val elapsed = Modifier.fillMaxWidth(fraction).fillMaxHeight()
+                Box(if (enabled) elapsed.background(signature.horizontal(), CircleShape) else elapsed.background(c.inkFaint, CircleShape))
             }
         },
     )

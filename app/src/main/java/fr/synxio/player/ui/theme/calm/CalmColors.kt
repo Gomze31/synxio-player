@@ -10,12 +10,13 @@ enum class CalmThemeMode { SYSTEM, LIGHT, DARK, BLACK }
 enum class AccentSource { ARTWORK, MATERIAL_YOU, FIXED }
 
 /**
- * Palette « Calme » : un fond, trois niveaux de surface, trois niveaux d'encre, un accent unique.
- * `accent` et `onAccent` sont ceux de la palette tant qu'aucune graine n'est appliquée ;
- * [CalmTheme] les remplace par l'accent résolu (voir [AccentResolver]).
+ * Palette Lumen 2 : une scène (fond encre ou papier chaud), trois niveaux de surface, trois niveaux
+ * d'encre, un accent. `accent` et `onAccent` sont ceux de la palette tant qu'aucune graine n'est
+ * appliquée ; [CalmTheme] les remplace par l'accent résolu (voir [AccentResolver]).
  */
 @Immutable
 data class CalmColors(
+    /** La scène : encre en sombre, papier chaud en clair. */
     val background: Color,
     /** Cartes, listes. */
     val surface: Color,
@@ -39,55 +40,56 @@ data class CalmColors(
 )
 
 object CalmPalettes {
-    /** Vermillon Synxio, clair : spec #D9482B ajusté pour le contraste (blanc dessus >= 4,5:1). */
-    val VermillonClair = Color(0xFFD54326)
-    private val VermillonSombre = Color(0xFFFF7452)
+    /** Braise Synxio, clair : assombrie pour que du blanc posé dessus tienne 4,5:1. */
+    val EmberLight = Color(0xFFD23F37)
+    /** Braise Synxio, sombre et noir : la couleur centrale du logo. */
+    val EmberDark = Color(0xFFFF6A5E)
 
     val Light = CalmColors(
-        background = Color(0xFFF6F5F2),
+        background = Color(0xFFFAF6F1),
         surface = Color(0xFFFFFFFF),
         surfaceRaised = Color(0xFFFFFFFF),
-        surfaceSunken = Color(0xFFECEAE5),
-        ink = Color(0xFF1A1918),
-        inkMuted = Color(0xFF66635D),
-        inkFaint = Color(0xFF9C988F),
-        hairline = Color(0xFFE2DFD8),
+        surfaceSunken = Color(0xFFF0E9E1),
+        ink = Color(0xFF1B1720),
+        inkMuted = Color(0xFF625B6B),
+        inkFaint = Color(0xFF9A929F),
+        hairline = Color(0xFFE8E1D8),
         danger = Color(0xFFC2341B),
-        accent = VermillonClair,
-        onAccent = AccentResolver.onAccent(VermillonClair),
+        accent = EmberLight,
+        onAccent = AccentResolver.onAccent(EmberLight),
         isDark = false,
     )
 
     val Dark = CalmColors(
-        background = Color(0xFF121212),
-        surface = Color(0xFF1B1B1B),
-        surfaceRaised = Color(0xFF232323),
-        surfaceSunken = Color(0xFF0C0C0C),
-        ink = Color(0xFFF2F1EE),
-        inkMuted = Color(0xFFA19E97),
-        inkFaint = Color(0xFF6E6B65),
-        hairline = Color(0xFF2C2C2C),
+        background = Color(0xFF0C0A10),
+        surface = Color(0xFF16131C),
+        surfaceRaised = Color(0xFF1E1A26),
+        surfaceSunken = Color(0xFF08070B),
+        ink = Color(0xFFF4F1F8),
+        inkMuted = Color(0xFFB3ADBE),
+        inkFaint = Color(0xFF7A7385),
+        hairline = Color(0xFF2A2533),
         danger = Color(0xFFFF7A66),
-        accent = VermillonSombre,
-        onAccent = AccentResolver.onAccent(VermillonSombre),
+        accent = EmberDark,
+        onAccent = AccentResolver.onAccent(EmberDark),
         isDark = true,
     )
 
-    /** Variante AMOLED : fond noir pur, surfaces à peine relevées. */
+    /** Variante AMOLED : scène noire pure, surfaces à peine relevées. */
     val Black = Dark.copy(
         background = Color(0xFF000000),
-        surface = Color(0xFF0E0E0E),
-        surfaceRaised = Color(0xFF161616),
+        surface = Color(0xFF0B0A0E),
+        surfaceRaised = Color(0xFF141219),
         surfaceSunken = Color(0xFF000000),
-        hairline = Color(0xFF222222),
+        hairline = Color(0xFF211D28),
     )
 
     /**
-     * Huit teintes proposées pour l'accent fixe, en paires (clair, sombre). Le vermillon Synxio
+     * Huit teintes proposées pour l'accent fixe, en paires (clair, sombre). La braise Synxio
      * est en premier. Chaque teinte passe 3:1 sur les trois fonds.
      */
     val FixedAccents: List<Pair<Color, Color>> = listOf(
-        VermillonClair to VermillonSombre,
+        EmberLight to EmberDark,
         Color(0xFFB45309) to Color(0xFFFBBF24), // ambre
         Color(0xFF2E7D32) to Color(0xFF66BB6A), // vert
         Color(0xFF0F766E) to Color(0xFF2DD4BF), // sarcelle

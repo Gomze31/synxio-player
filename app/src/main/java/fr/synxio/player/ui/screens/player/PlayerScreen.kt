@@ -50,6 +50,7 @@ import fr.synxio.player.ui.design.ChipRow
 import fr.synxio.player.ui.design.EmptyState
 import fr.synxio.player.ui.design.IconAction
 import fr.synxio.player.ui.theme.calm.CalmMotion
+import fr.synxio.player.ui.theme.calm.Aurora
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Space
 
@@ -69,7 +70,14 @@ fun PlayerScreen(
     position: () -> PlayerPosition = { PlayerPosition() },
 ) {
     val c = CalmTheme.colors
-    Box(modifier.fillMaxSize().background(playerBackground(c.background, state.tint, c.isDark)).testTag(PlayerTags.ROOT)) {
+    Box(modifier.fillMaxSize().testTag(PlayerTags.ROOT)) {
+        // L'aurore Lumen : les couleurs de la pochette éclairent la scène et dérivent pendant la lecture.
+        Aurora(
+            Modifier.matchParentSize(),
+            drifting = state.isPlaying,
+            intensity = 1.35f,
+            base = playerBackground(c.background, state.tint, c.isDark),
+        )
         val song = state.song
         if (song == null) {
             Column(Modifier.fillMaxSize().systemBarsPadding()) {

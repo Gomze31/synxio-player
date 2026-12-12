@@ -27,7 +27,7 @@ object Space {
 
 /** Rayons : puces et petites pochettes, cartes et pochettes de grille, feuilles et grande pochette. */
 object Radii {
-    val small = 6.dp
-    val medium = 10.dp
-    val large = 16.dp
+    val small = 8.dp
+    val medium = 14.dp
+    val large = 22.dp
 }

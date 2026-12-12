@@ -83,7 +83,7 @@ class AccentResolverTest {
     @Test
     fun onAccent_du_vermillon_clair_par_defaut_est_blanc() {
         assertEquals(Color.White, AccentResolver.onAccent(CalmPalettes.Light.accent))
-        assertEquals(Color.White, AccentResolver.onAccent(CalmPalettes.VermillonClair))
+        assertEquals(Color.White, AccentResolver.onAccent(CalmPalettes.EmberLight))
     }
 
     @Test
@@ -94,8 +94,8 @@ class AccentResolverTest {
 
     @Test
     fun vermillon_est_le_premier_accent_fixe() {
-        assertEquals(Color(0xFFD54326), CalmPalettes.FixedAccents.first().first)
-        assertEquals(Color(0xFFFF7452), CalmPalettes.FixedAccents.first().second)
+        assertEquals(Color(0xFFD23F37), CalmPalettes.FixedAccents.first().first)
+        assertEquals(Color(0xFFFF6A5E), CalmPalettes.FixedAccents.first().second)
     }
 
     private fun Color.luminanceApprox() = 0.2126 * red + 0.7152 * green + 0.0722 * blue

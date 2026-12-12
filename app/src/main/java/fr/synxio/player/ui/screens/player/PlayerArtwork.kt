@@ -20,11 +20,17 @@ import fr.synxio.player.ui.components.SharedKeys
 import fr.synxio.player.ui.components.sharedPlayerElement
 import fr.synxio.player.ui.design.Artwork
 import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.LocalArtworkPalette
+import fr.synxio.player.ui.theme.calm.Lumen
+import fr.synxio.player.ui.theme.calm.glow
+import fr.synxio.player.ui.theme.calm.halo
+import androidx.compose.ui.unit.dp
 import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.Space
 
 /**
- * Grande pochette (rayon `large`, sans ombre) : la seule image forte du lecteur. Les pochettes
+ * Grande pochette (rayon `large`) posée dans un halo de sa propre couleur, avec une lueur portée :
+ * la seule image forte du lecteur. Les pochettes
  * de la file défilent à l'horizontale ; s'arrêter sur une autre page passe à ce titre, et un
  * changement de titre venu d'ailleurs fait suivre la page. Seule la pochette en cours est
  * l'élément partagé avec le mini-lecteur. Animations réduites : la page saute sans glisser.
@@ -39,6 +45,8 @@ internal fun PlayerArtwork(
 ) {
     val reduceMotion = CalmTheme.reduceMotion
     val shape = RoundedCornerShape(Radii.large)
+    val light = LocalArtworkPalette.current.let { it.seed ?: it.dominant } ?: Lumen.signature.center
+    val spotlight = Modifier.halo(light, spread = 0.85f, alpha = 0.45f).glow(shape, light, 28.dp)
     if (queue.isEmpty() || queueIndex !in queue.indices) {
         // Radio ou flux sans file : une seule pochette, sans balayage.
         BoxWithConstraints(modifier.fillMaxSize().testTag(PlayerTags.ARTWORK), contentAlignment = Alignment.Center) {
@@ -46,7 +54,7 @@ internal fun PlayerArtwork(
                 model = song.artworkUri,
                 size = min(maxWidth, maxHeight),
                 radius = Radii.large,
-                modifier = Modifier.sharedPlayerElement(SharedKeys.playerArt(song.id), shape),
+                modifier = spotlight.sharedPlayerElement(SharedKeys.playerArt(song.id), shape),
             )
         }
         return
@@ -73,7 +81,7 @@ internal fun PlayerArtwork(
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val side = min(maxWidth, maxHeight)
             Box(
-                if (page == queueIndex) Modifier.sharedPlayerElement(SharedKeys.playerArt(item.id), shape) else Modifier,
+                if (page == queueIndex) spotlight.sharedPlayerElement(SharedKeys.playerArt(item.id), shape) else Modifier,
             ) {
                 Artwork(model = item.artworkUri, size = side, radius = Radii.large)
             }

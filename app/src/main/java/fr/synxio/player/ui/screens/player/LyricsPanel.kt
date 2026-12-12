@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -48,6 +49,7 @@ import fr.synxio.player.ui.design.CalmTextButton
 import fr.synxio.player.ui.design.IconAction
 import fr.synxio.player.ui.theme.calm.CalmMotion
 import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Lumen
 import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.theme.calm.tabular
@@ -206,18 +208,24 @@ private fun LyricRow(line: LyricLine, active: Boolean, synced: Boolean, adjusted
         val sung by remember(line, adjusted) { derivedStateOf { line.sungChars(adjusted()) } }
         sung
     } else -1
-    val content = remember(line.text, wordByWord, sungChars, c.accent, c.inkFaint) {
+    // Lumen : en sombre, la ligne chantée prend le dégradé signature (il passe 7:1 sur l'encre) ;
+    // en clair, l'accent, seul à tenir le contraste sur le papier.
+    val signature = Lumen.signature
+    val sungBrush = if (c.isDark && Lumen.glowEffects) signature.horizontal() else null
+    val content = remember(line.text, wordByWord, sungChars, c.accent, c.inkFaint, sungBrush) {
         if (!wordByWord) AnnotatedString(line.text.ifBlank { "♪" })
         else buildAnnotatedString {
             val cut = sungChars.coerceIn(0, line.text.length)
-            withStyle(SpanStyle(color = c.accent)) { append(line.text, 0, cut) }
+            withStyle(if (sungBrush != null) SpanStyle(brush = sungBrush) else SpanStyle(color = c.accent)) { append(line.text, 0, cut) }
             withStyle(SpanStyle(color = c.inkFaint)) { append(line.text, cut, line.text.length) }
         }
     }
+    val gradientLine = active && synced && !wordByWord && sungBrush != null
     Text(
         content,
-        style = CalmTheme.type.lyrics,
-        color = color,
+        // Une couleur passée à Text remplacerait le pinceau du style : elle reste non définie.
+        style = if (gradientLine) CalmTheme.type.lyrics.copy(brush = sungBrush) else CalmTheme.type.lyrics,
+        color = if (gradientLine) Color.Unspecified else color,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = synced, onClickLabel = stringResource(R.string.player_lyrics_play_from_line), onClick = onClick)

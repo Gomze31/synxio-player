@@ -98,3 +98,22 @@ Hors périmètre : toute fonction d'écoute, la navigation, les saveurs, les don
   les dégradés hors `ui/theme/`.
 - Les tests Compose existants (`ui/design`, écrans) restent verts ; captures de la vitrine régénérées
   (`-Psynxio.screenshots=true`) et relues à l'œil.
+
+## Décisions prises pendant la phase A
+
+- **Paquet `ui/theme/calm` conservé.** 103 fichiers l'importent ; le renommer n'apporte rien au rendu et grossit
+  le diff. Les primitives Lumen vivent dans `ui/theme/calm/Lumen.kt`. Coût si faux : un renommage mécanique plus tard.
+- **Braise claire `#D23F37`** (4,66:1 avec du blanc ; `#D9433A` n'atteignait que 4,36:1). Elle remplace le vermillon en
+  tête des huit teintes fixes ; la braise sombre `#FF6A5E` (7:1 sur l'encre) en est la paire.
+- **Rayons 8 / 14 / 22 dp** (au lieu de 6 / 10 / 16) : Lumen est plus rond. Boutons et puces en pilule.
+- **Signature** : le dégradé du logo tant que l'accent est celui de Synxio ; avec un accent choisi (pochette,
+  Material You, teinte fixe), un dégradé dérivé de cet accent, avec blanc ou encre selon le meilleur contraste.
+- **Ligne de paroles chantée au dégradé en sombre seulement** : en clair, les arrêts clairs du dégradé tombent
+  sous 3:1 sur le papier ; la ligne garde l'accent.
+- **Verre sans flou** : un voile translucide, un reflet et un liseré, lisibles grâce à la scène. Effets coupés :
+  surface opaque et liseré simple.
+- **`NoLumenImportsTest` garde son nom** mais change de règle : l'ancien Lumen 6 (shaders, scènes, visualiseur,
+  paquet `ui.theme` hors `calm`) reste interdit, et `Color(0x…)` comme `Brush.*Gradient` sont interdits hors
+  `ui/theme/` et `widget/` (Glance ne voit pas le thème Compose).
+- **Captures Robolectric en police système** : le fournisseur Google Fonts n'est pas joignable sous Robolectric ;
+  sur un téléphone avec les services Play, Bricolage Grotesque et Manrope se chargent au premier lancement.

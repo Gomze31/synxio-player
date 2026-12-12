@@ -1,5 +1,11 @@
 package fr.synxio.player.ui.screens.home
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import fr.synxio.player.ui.theme.calm.Aurora
+import fr.synxio.player.ui.theme.calm.Radii
+import fr.synxio.player.ui.theme.calm.glass
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -65,12 +71,25 @@ import fr.synxio.player.ui.theme.calm.tabular
 internal const val HOME_RESUME_TAG = "home-resume"
 
 /**
- * Accueil Calme : un en-tête, puis Reprendre, Flow du jour, Mixs du jour, Ajouts récents,
+ * Accueil Lumen : l'aurore de la pochette en cours éclaire le haut de l'écran et se fond dans la
+ * scène sous un voile ; un en-tête, puis Reprendre, Flow du jour, Mixs du jour, Ajouts récents,
  * Écoutés récemment et la carte « Ta semaine ». Sans état : tout vient de [state].
  */
 @Composable
 fun HomeScreen(state: HomeState, actions: HomeActions, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize()) {
+        // Le voile : l'aurore s'efface dans la scène avant les étagères.
+        Aurora(Modifier.fillMaxWidth().height(AuroraHeight), drifting = state.isPlaying, intensity = 1.15f, veil = 0.5f)
+        HomeContent(state, actions)
+    }
+}
+
+/** Hauteur de l'aurore de l'Accueil : l'en-tête et la carte « Reprendre ». */
+private val AuroraHeight = 320.dp
+
+@Composable
+private fun HomeContent(state: HomeState, actions: HomeActions) {
+    Column(Modifier.fillMaxSize()) {
         HomeHeader(state, actions)
         when {
             state.isLoading -> LoadingList()
@@ -241,9 +260,13 @@ private fun ResumeCard(song: Song, state: HomeState, actions: HomeActions) {
     val nowPlaying = stringResource(R.string.design_now_playing)
     val queue = remember(song, state.recentlyPlayed) { listOf(song) + state.recentlyPlayed }
     val onPlay = { actions.onPlay(song, queue) }
+    val shape = RoundedCornerShape(Radii.large)
     Row(
         Modifier
             .fillMaxWidth()
+            .padding(horizontal = Space.screen - Space.xs, vertical = Space.xs)
+            .clip(shape)
+            .glass(shape)
             .testTag(HOME_RESUME_TAG)
             .clickable(
                 role = Role.Button,
@@ -251,11 +274,11 @@ private fun ResumeCard(song: Song, state: HomeState, actions: HomeActions) {
                 onClick = if (isCurrent) actions.onOpenPlayer else onPlay,
             )
             .semantics { if (isCurrent) stateDescription = nowPlaying }
-            .padding(horizontal = Space.screen, vertical = Space.s),
+            .padding(Space.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
-        Artwork(song.artworkUri, 72.dp, contentDescription = stringResource(R.string.home_artwork_of, song.title))
+        Artwork(song.artworkUri, 72.dp, radius = Radii.medium, contentDescription = stringResource(R.string.home_artwork_of, song.title))
         Column(Modifier.weight(1f)) {
             if (isCurrent) {
                 Text(

@@ -1,6 +1,21 @@
 package fr.synxio.player.ui.nav
 
 import android.content.Intent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.Role
+import fr.synxio.player.ui.theme.calm.Lumen
+import fr.synxio.player.ui.theme.calm.Radii
+import fr.synxio.player.ui.theme.calm.glass
+import fr.synxio.player.ui.theme.calm.glow
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionLayout
@@ -25,12 +40,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
@@ -39,7 +50,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -122,7 +132,7 @@ fun AppShell(
                     Column {
                         bottomAccessory()
                         if (showNav && !onRail) {
-                            // `NavigationBar` absorbe déjà l'encoche de navigation système.
+                            // La barre absorbe déjà l'encoche de navigation système (navigationBarsPadding).
                             CalmNavBar(selected, onSelect)
                         } else {
                             // Sans elle (écran plein, ou navigation sur le rail), plus rien
@@ -139,36 +149,78 @@ fun AppShell(
     }
 }
 
-/** Barre basse : quatre destinations, fond `background` sous un filet, sans lueur. */
+/**
+ * Barre basse Lumen : quatre destinations sur une plaque de verre ; la capsule au dégradé signature
+ * glisse d'onglet en onglet (ressort, coupé par « Réduire les animations »).
+ */
 @Composable
 private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
     val c = CalmTheme.colors
     val haptics = LocalSynxioHaptics.current
-    val colors = NavigationBarItemDefaults.colors(
-        selectedIconColor = c.ink,
-        selectedTextColor = c.ink,
-        indicatorColor = c.accent.copy(alpha = 0.16f),
-        unselectedIconColor = c.inkMuted,
-        unselectedTextColor = c.inkMuted,
+    val signature = Lumen.signature
+    val reduce = CalmTheme.reduceMotion
+    val tabs = TopLevel.entries
+    val index = tabs.indexOf(selected).coerceAtLeast(0)
+    val position by animateFloatAsState(
+        targetValue = index.toFloat(),
+        animationSpec = if (reduce) snap() else spring(dampingRatio = 0.78f, stiffness = 420f),
+        label = "navCapsule",
     )
-    Column(Modifier.testTag(AppShellTags.BAR)) {
-        HorizontalDivider(thickness = 1.dp, color = c.hairline)
-        NavigationBar(containerColor = c.background, contentColor = c.ink, tonalElevation = 0.dp) {
-            TopLevel.entries.forEach { tab ->
-                NavigationBarItem(
-                    selected = tab == selected,
-                    onClick = {
-                        if (tab != selected) haptics.tap()
-                        onSelect(tab)
-                    },
-                    icon = { Icon(tab.icon, contentDescription = null) },
-                    label = { NavLabel(tab) },
-                    colors = colors,
+    val plate = RoundedCornerShape(topStart = Radii.large, topEnd = Radii.large)
+    val pill = RoundedCornerShape(percent = 50)
+    Box(
+        Modifier
+            .testTag(AppShellTags.BAR)
+            .fillMaxWidth()
+            .glass(plate, strength = 1f)
+            .navigationBarsPadding(),
+    ) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(NAV_HEIGHT)) {
+            val itemWidth = maxWidth / tabs.size
+            if (selected != null) {
+                Box(
+                    Modifier
+                        .offset(x = itemWidth * position + (itemWidth - CAPSULE_WIDTH) / 2, y = CAPSULE_TOP)
+                        .size(CAPSULE_WIDTH, CAPSULE_HEIGHT)
+                        .glow(pill, signature.center, 12.dp)
+                        .background(signature.brush(), pill),
                 )
+            }
+            Row(Modifier.fillMaxSize()) {
+                tabs.forEach { tab ->
+                    val isSelected = tab == selected
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .selectable(selected = isSelected, role = Role.Tab) {
+                                if (!isSelected) haptics.tap()
+                                onSelect(tab)
+                            },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Spacer(Modifier.height(CAPSULE_TOP + (CAPSULE_HEIGHT - 24.dp) / 2))
+                        Icon(
+                            tab.icon,
+                            contentDescription = null,
+                            tint = if (isSelected) signature.onColor else c.inkMuted,
+                            modifier = Modifier.size(24.dp),
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        CompositionLocalProvider(LocalContentColor provides if (isSelected) c.ink else c.inkMuted) {
+                            NavLabel(tab)
+                        }
+                    }
+                }
             }
         }
     }
 }
+
+private val NAV_HEIGHT = 76.dp
+private val CAPSULE_TOP = 10.dp
+private val CAPSULE_WIDTH = 60.dp
+private val CAPSULE_HEIGHT = 34.dp
 
 /** Rail des grands écrans : mêmes destinations, filet vertical à droite. */
 @Composable
@@ -176,14 +228,18 @@ private fun CalmNavRail(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
     val c = CalmTheme.colors
     val haptics = LocalSynxioHaptics.current
     val colors = NavigationRailItemDefaults.colors(
-        selectedIconColor = c.ink,
+        selectedIconColor = Lumen.signature.onColor,
         selectedTextColor = c.ink,
-        indicatorColor = c.accent.copy(alpha = 0.16f),
+        indicatorColor = Lumen.signature.center,
         unselectedIconColor = c.inkMuted,
         unselectedTextColor = c.inkMuted,
     )
     Row(Modifier.fillMaxHeight().testTag(AppShellTags.RAIL)) {
-        NavigationRail(containerColor = c.background, contentColor = c.ink) {
+        NavigationRail(
+            containerColor = Color.Transparent,
+            contentColor = c.ink,
+            modifier = Modifier.glass(RoundedCornerShape(topEnd = Radii.large, bottomEnd = Radii.large), strength = 1f),
+        ) {
             TopLevel.entries.forEach { tab ->
                 NavigationRailItem(
                     selected = tab == selected,
@@ -197,7 +253,6 @@ private fun CalmNavRail(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
                 )
             }
         }
-        VerticalDivider(thickness = 1.dp, color = c.hairline)
     }
 }
 

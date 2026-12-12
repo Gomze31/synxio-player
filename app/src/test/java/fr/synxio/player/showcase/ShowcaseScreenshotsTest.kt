@@ -1,5 +1,11 @@
 package fr.synxio.player.showcase
 
+import androidx.compose.foundation.layout.PaddingValues
+import fr.synxio.player.playback.PlayerUiState
+import fr.synxio.player.ui.components.MiniPlayer
+import fr.synxio.player.ui.nav.AppShell
+import fr.synxio.player.ui.nav.TopLevel
+import kotlinx.coroutines.flow.MutableStateFlow
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -137,9 +143,31 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
     @Test fun library_dark() = libraryShot(true)
     @Test fun library_light() = libraryShot(false)
 
-    private fun homeShot(dark: Boolean) = shoot("home", dark) { HomeScreen(homeState(), HomeActions()) }
+    private fun homeShot(dark: Boolean) = shoot("home", dark, art = coverArt) {
+        WithShell(TopLevel.HOME) { HomeScreen(homeState(), HomeActions(), Modifier.padding(it)) }
+    }
 
-    private fun playerShot(dark: Boolean) = shoot("player", dark, tint = Color(0xFFE8744F)) {
+    /** Couleurs de la pochette en cours (celle de « Les Nuits Claires ») : elles éclairent l'aurore. */
+    private val coverArt = ArtworkColors(seed = Color(0xFFE8744F), dominant = Color(0xFF9A6A2C))
+
+    /** La coquille de l'app : barre de navigation et mini-lecteur, comme sur le téléphone. */
+    @Composable
+    private fun WithShell(tab: TopLevel, content: @Composable (PaddingValues) -> Unit) {
+        AppShell(
+            selected = tab,
+            onSelect = {},
+            bottomAccessory = {
+                MiniPlayer(
+                    state = PlayerUiState(currentSong = songs[0], isPlaying = true, hasNext = true),
+                    position = MutableStateFlow(PlayerPosition(positionMs = 72_000, durationMs = 225_000)),
+                    onExpand = {}, onPlayPause = {}, onNext = {},
+                )
+            },
+            content = content,
+        )
+    }
+
+    private fun playerShot(dark: Boolean) = shoot("player", dark, tint = Color(0xFFE8744F), art = coverArt) {
         PlayerScreen(
             state = PlayerState(
                 song = songs[0], isPlaying = true, isFavorite = true, hasNext = true,
@@ -150,11 +178,14 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
         )
     }
 
-    private fun libraryShot(dark: Boolean) = shoot("library", dark) {
-        LibraryScreen(
-            LibraryState(chip = LibraryChip.ALBUMS, grid = true, albums = albums, songs = songs, favoriteIds = setOf(1L, 3L)),
-            LibraryActions(),
-        )
+    private fun libraryShot(dark: Boolean) = shoot("library", dark, art = coverArt) {
+        WithShell(TopLevel.LIBRARY) {
+            LibraryScreen(
+                LibraryState(chip = LibraryChip.ALBUMS, grid = true, albums = albums, songs = songs, favoriteIds = setOf(1L, 3L)),
+                LibraryActions(),
+                Modifier.padding(it),
+            )
+        }
     }
 
     private fun homeState() = HomeState(
@@ -172,7 +203,7 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
         recentlyPlayed = songs.take(8),
     )
 
-    private fun shoot(base: String, dark: Boolean, tint: Color? = null, content: @Composable () -> Unit) {
+    private fun shoot(base: String, dark: Boolean, tint: Color? = null, art: ArtworkColors = ArtworkColors(), content: @Composable () -> Unit) {
         assumeTrue("Générateur de captures : -Psynxio.screenshots=true", System.getProperty("synxio.screenshots") == "true")
         outDir.mkdirs()
         val context = RuntimeEnvironment.getApplication()
@@ -191,7 +222,7 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
         rule.setContent {
             SynxioCalmTheme(
                 themeMode = if (dark) CalmThemeMode.DARK else CalmThemeMode.LIGHT,
-                artworkColors = ArtworkColors(),
+                artworkColors = art,
                 reduceAnimations = true,
             ) {
                 Box(Modifier.fillMaxSize().background(playerBackground(CalmTheme.colors.background, tint, CalmTheme.colors.isDark)).padding(top = 28.dp)) { content() }

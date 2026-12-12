@@ -62,6 +62,10 @@ fun CalmTheme(
     // onAccent vient de la cible : la couleur du texte ne bascule pas au milieu du fondu.
     val onAccent = remember(targetAccent) { AccentResolver.onAccent(targetAccent) }
     val colors = remember(palette, accent, onAccent) { palette.copy(accent = accent, onAccent = onAccent) }
+    // Signature : le logo tant que l'accent est celui de Synxio, sinon dérivée de l'accent choisi.
+    val signature = remember(accentSeed, targetAccent) {
+        if (accentSeed == null) LumenSignature.Logo else LumenSignature.from(targetAccent)
+    }
     val type = remember { CalmTypography.create() }
     val materialColors = remember(colors) { colors.toMaterial() }
     val materialType = remember(type) { type.toMaterial() }
@@ -70,6 +74,7 @@ fun CalmTheme(
         LocalCalmColors provides colors,
         LocalCalmType provides type,
         LocalReduceMotion provides reduceMotion,
+        LocalSignature provides signature,
         LocalContentColor provides colors.ink,
     ) {
         MaterialTheme(

@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -28,7 +29,7 @@ import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.Space
 
 /**
- * Puce de filtre ou de choix. Sélection = fond `ink`, texte `background`. La zone tactile fait
+ * Puce de filtre ou de choix, en pilule. Sélection = voile d'accent, liseré accent, texte encre. La zone tactile fait
  * 48 dp, la puce visible 36 dp. [role] : RadioButton (choix unique, défaut) ou Checkbox (multiple).
  */
 @Composable
@@ -40,7 +41,8 @@ fun CalmChip(
     role: Role = Role.RadioButton,
 ) {
     val c = CalmTheme.colors
-    val shape = RoundedCornerShape(Radii.small)
+    val shape = RoundedCornerShape(percent = 50)
+    val selectedFill = lerp(c.surface, c.accent, if (c.isDark) 0.22f else 0.14f)
     Box(
         modifier
             .heightIn(min = Space.touchTarget)
@@ -52,12 +54,12 @@ fun CalmChip(
         Box(
             Modifier
                 .defaultMinSize(minHeight = 36.dp)
-                .background(if (selected) c.ink else c.surface, shape)
-                .border(BorderStroke(1.dp, if (selected) c.ink else c.hairline), shape)
-                .padding(horizontal = Space.m),
+                .background(if (selected) selectedFill else c.surface, shape)
+                .border(BorderStroke(1.dp, if (selected) c.accent else c.hairline), shape)
+                .padding(horizontal = Space.l),
             contentAlignment = Alignment.Center,
         ) {
-            Text(label, style = CalmTheme.type.label, color = if (selected) c.background else c.ink, maxLines = 1)
+            Text(label, style = CalmTheme.type.label, color = c.ink, maxLines = 1)
         }
     }
 }

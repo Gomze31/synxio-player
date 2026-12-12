@@ -74,6 +74,7 @@ import fr.synxio.player.ui.design.ProgressSlider
 import fr.synxio.player.ui.text.resolve
 import fr.synxio.player.ui.text.resolveOrEmpty
 import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Sparks
 import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.theme.calm.tabular
 
@@ -107,13 +108,17 @@ internal fun TrackInfo(song: Song, isFavorite: Boolean, actions: PlayerActions) 
             )
         }
         val favoriteState = stringResource(if (isFavorite) R.string.favorite_state_on else R.string.favorite_state_off)
-        IconAction(
-            icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-            contentDescription = stringResource(if (isFavorite) R.string.favorite_action_remove else R.string.favorite_action_add),
-            onClick = actions.onToggleFavorite,
-            tint = if (isFavorite) c.accent else c.ink,
-            modifier = Modifier.semantics { stateDescription = favoriteState },
-        )
+        Box(contentAlignment = Alignment.Center) {
+            IconAction(
+                icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                contentDescription = stringResource(if (isFavorite) R.string.favorite_action_remove else R.string.favorite_action_add),
+                onClick = actions.onToggleFavorite,
+                tint = if (isFavorite) c.accent else c.ink,
+                modifier = Modifier.semantics { stateDescription = favoriteState },
+            )
+            // Le cœur qui s'allume lance ses étincelles (décoratif).
+            Sparks(isFavorite, Modifier.matchParentSize())
+        }
     }
 }
 

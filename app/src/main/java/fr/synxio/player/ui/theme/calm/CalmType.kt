@@ -27,17 +27,24 @@ private val provider = GoogleFont.Provider(
 )
 
 /**
- * Instrument Sans via le fournisseur Google Fonts (rien dans l'APK). Sans services Play ou avant
- * le premier téléchargement, Compose retombe sur la police système `sans-serif`.
+ * Police Google Fonts [name] via le fournisseur (rien dans l'APK). Sans services Play ou avant le
+ * premier téléchargement, Compose retombe sur la police système `sans-serif`.
  */
-val InstrumentSans: FontFamily = run {
-    val font = GoogleFont("Instrument Sans")
-    val weights = listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold)
-    FontFamily(
+private fun googleFamily(name: String, weights: List<FontWeight>): FontFamily {
+    val font = GoogleFont(name)
+    return FontFamily(
         weights.map { GoogleFontFont(googleFont = font, fontProvider = provider, weight = it) } +
             weights.map { Font(DeviceFontFamilyName(FontFamily.SansSerif.name), weight = it) },
     )
 }
+
+/** Titres Lumen : Bricolage Grotesque, une grotesque à caractère. */
+val BricolageGrotesque: FontFamily =
+    googleFamily("Bricolage Grotesque", listOf(FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold))
+
+/** Texte Lumen : Manrope, très lisible en petit. */
+val Manrope: FontFamily =
+    googleFamily("Manrope", listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold))
 
 /**
  * Les neuf styles de la spec. `overline` est prévu pour du texte en majuscules : l'appelant passe
@@ -56,8 +63,8 @@ data class CalmTypography(
     val lyrics: TextStyle,
 ) {
     companion object {
-        fun create(family: FontFamily = InstrumentSans): CalmTypography {
-            fun style(size: Int, line: Int, weight: FontWeight, tracking: TextUnit = TextUnit.Unspecified) =
+        fun create(display: FontFamily = BricolageGrotesque, text: FontFamily = Manrope): CalmTypography {
+            fun style(family: FontFamily, size: Int, line: Int, weight: FontWeight, tracking: TextUnit = TextUnit.Unspecified) =
                 TextStyle(
                     fontFamily = family,
                     fontSize = size.sp,
@@ -66,15 +73,15 @@ data class CalmTypography(
                     letterSpacing = tracking,
                 )
             return CalmTypography(
-                display = style(34, 40, FontWeight.SemiBold, (-0.5).sp),
-                headline = style(24, 30, FontWeight.SemiBold, (-0.3).sp),
-                title = style(18, 24, FontWeight.SemiBold),
-                body = style(16, 22, FontWeight.Normal),
-                bodyStrong = style(16, 22, FontWeight.Medium),
-                label = style(14, 20, FontWeight.Medium),
-                caption = style(13, 18, FontWeight.Normal),
-                overline = style(12, 16, FontWeight.Medium, 0.6.sp),
-                lyrics = style(26, 34, FontWeight.SemiBold),
+                display = style(display, 36, 40, FontWeight.Bold, (-0.8).sp),
+                headline = style(display, 26, 30, FontWeight.Bold, (-0.4).sp),
+                title = style(display, 19, 24, FontWeight.SemiBold, (-0.1).sp),
+                body = style(text, 16, 22, FontWeight.Normal),
+                bodyStrong = style(text, 16, 22, FontWeight.SemiBold),
+                label = style(text, 14, 20, FontWeight.SemiBold),
+                caption = style(text, 13, 18, FontWeight.Medium),
+                overline = style(text, 12, 16, FontWeight.Bold, 1.2.sp),
+                lyrics = style(display, 27, 34, FontWeight.Bold, (-0.3).sp),
             )
         }
     }
