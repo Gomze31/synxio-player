@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-label="Synxio">
+  <rect width="108" height="108" rx="26" fill="#0C0A10"/>
+  <g transform="translate(27 27)" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M6 20V34" stroke="#FFB05C"/>
+    <path d="M17 12V42" stroke="#FF8A4C"/>
+    <path d="M28 4V50" stroke="#FF6A5E"/>
+    <path d="M39 12V42" stroke="#FF5873"/>
+    <path d="M50 20V34" stroke="#FF4F8B"/>
+  </g>
+</svg>

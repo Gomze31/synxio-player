@@ -1,0 +1,231 @@
+package fr.synxio.player.showcase
+
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.dp
+import fr.synxio.player.R
+import fr.synxio.player.data.model.Album
+import fr.synxio.player.data.model.DailyMix
+import fr.synxio.player.data.model.DailyMixKind
+import fr.synxio.player.data.model.Song
+import fr.synxio.player.playback.PlayerPosition
+import fr.synxio.player.ui.screens.home.HomeActions
+import fr.synxio.player.ui.screens.home.HomeScreen
+import fr.synxio.player.ui.screens.home.HomeState
+import fr.synxio.player.ui.screens.library.LibraryActions
+import fr.synxio.player.ui.screens.library.LibraryChip
+import fr.synxio.player.ui.screens.library.LibraryScreen
+import fr.synxio.player.ui.screens.library.LibraryState
+import fr.synxio.player.ui.screens.player.PlayerActions
+import fr.synxio.player.ui.screens.player.PlayerScreen
+import fr.synxio.player.ui.screens.player.PlayerState
+import fr.synxio.player.ui.screens.player.playerBackground
+import fr.synxio.player.ui.theme.calm.ArtworkColors
+import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.CalmThemeMode
+import fr.synxio.player.ui.theme.calm.SynxioCalmTheme
+import org.junit.Assume.assumeTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.EventListener
+import coil3.request.ErrorResult
+import coil3.request.ImageRequest
+import coil3.request.allowHardware
+import coil3.asImage
+import coil3.decode.DecodeResult
+import coil3.decode.Decoder
+import coil3.decode.ImageSource
+import coil3.fetch.SourceFetchResult
+import coil3.request.Options
+import android.graphics.BitmapFactory
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.awt.GradientPaint
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
+import java.io.File
+import java.io.FileOutputStream
+import javax.imageio.ImageIO
+
+/**
+ * Génère les captures de la page vitrine (dossier site/assets/screens) en rendant les vrais écrans
+ * Compose avec des données inventées et des pochettes abstraites générées sur place (aucune image
+ * protégée). Ignoré hors `-Psynxio.screenshots=true`.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+abstract class ShowcaseScreenshotsBase(private val lang: String) {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val outDir = File("../site/assets/screens/$lang")
+    private val artDir = File(System.getProperty("java.io.tmpdir"), "synxio-showcase-art").apply { mkdirs() }
+
+    // Teintes de départ des pochettes (deux couleurs par dégradé).
+    private val hues = listOf(8f, 28f, 200f, 265f, 150f, 330f, 45f, 220f)
+    private val covers: List<Uri> = hues.mapIndexed { i, h -> cover(i, h) }
+
+    private fun cover(index: Int, hue: Float): Uri {
+        val file = File(artDir, "cover$index.png")
+        val size = 512
+        val img = BufferedImage(size, size, BufferedImage.TYPE_INT_RGB)
+        val g = img.createGraphics()
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+        val c1 = java.awt.Color.getHSBColor(hue / 360f, 0.62f, 0.95f)
+        val c2 = java.awt.Color.getHSBColor(((hue + 48f) % 360f) / 360f, 0.78f, 0.38f)
+        g.paint = GradientPaint(0f, 0f, c1, size.toFloat(), size.toFloat(), c2)
+        g.fillRect(0, 0, size, size)
+        // Quelques formes douces pour que chaque pochette ait son identité.
+        val light = java.awt.Color(255, 255, 255, 46)
+        g.color = light
+        g.fillOval(size / 5 + index * 14, size / 6, size / 2, size / 2)
+        g.color = java.awt.Color(0, 0, 0, 40)
+        g.fillOval(size / 3, size / 2 + index * 6, size / 2 + 40, size / 2)
+        g.dispose()
+        ImageIO.write(img, "png", file)
+        return Uri.fromFile(file)
+    }
+
+    private fun song(id: Long, title: String, artist: String, album: String, albumId: Long, ms: Long, art: Int, track: Int = 1) = Song(
+        id = id, title = title, artist = artist, artistId = albumId, album = album, albumId = albumId,
+        albumArtist = artist, genre = null, durationMs = ms, track = track, disc = 1, year = 2024,
+        dateAddedSec = 1_700_000_000L + id, dateModifiedSec = 1_700_000_000L, sizeBytes = ms * 40,
+        mimeType = "audio/flac", path = "/storage/emulated/0/Music/$album/$title.flac",
+        artworkOverride = covers[art % covers.size],
+    )
+
+    private val songs = listOf(
+        song(1, "Les Nuits Claires", "Marine Oslo", "Aube Lente", 1, 225_000, 0, 1),
+        song(2, "Verre et Soleil", "Marine Oslo", "Aube Lente", 1, 198_000, 0, 2),
+        song(3, "Marée Haute", "Atelier Pâle", "Courants", 2, 241_000, 1, 1),
+        song(4, "Fenêtre sur Cour", "Atelier Pâle", "Courants", 2, 187_000, 1, 2),
+        song(5, "Ligne Claire", "Lou Verdane", "Papier Peint", 3, 212_000, 2, 1),
+        song(6, "Sous la Pluie d'Août", "Lou Verdane", "Papier Peint", 3, 256_000, 2, 2),
+        song(7, "Petit Matin", "Sélène Argos", "Hors-Saison", 4, 203_000, 3, 1),
+        song(8, "Cartes Postales", "Sélène Argos", "Hors-Saison", 4, 179_000, 3, 2),
+        song(9, "Rivage", "Noé Castel", "Terres Basses", 5, 233_000, 4, 1),
+        song(10, "Le Dernier Métro", "Noé Castel", "Terres Basses", 5, 218_000, 4, 2),
+        song(11, "Ciel de Craie", "Juliette Brame", "Sel et Cendre", 6, 194_000, 5, 1),
+        song(12, "Feu Doux", "Juliette Brame", "Sel et Cendre", 6, 247_000, 5, 2),
+    )
+
+    private val albums = songs.groupBy { it.albumId }.map { (id, list) ->
+        Album(id, list.first().album, list.first().artist, id, 2020 + id.toInt(), list, list.first().artworkOverride)
+    }
+
+    // Un test par capture : la règle Compose ne se remonte qu'une fois par test.
+    @Test fun home_dark() = homeShot(true)
+    @Test fun home_light() = homeShot(false)
+    @Test fun player_dark() = playerShot(true)
+    @Test fun player_light() = playerShot(false)
+    @Test fun library_dark() = libraryShot(true)
+    @Test fun library_light() = libraryShot(false)
+
+    private fun homeShot(dark: Boolean) = shoot("home", dark) { HomeScreen(homeState(), HomeActions()) }
+
+    private fun playerShot(dark: Boolean) = shoot("player", dark, tint = Color(0xFFE8744F)) {
+        PlayerScreen(
+            state = PlayerState(
+                song = songs[0], isPlaying = true, isFavorite = true, hasNext = true,
+                queue = songs, queueIndex = 0, tint = Color(0xFFE8744F),
+            ),
+            actions = PlayerActions(),
+            position = { PlayerPosition(positionMs = 72_000, bufferedMs = 130_000, durationMs = 225_000) },
+        )
+    }
+
+    private fun libraryShot(dark: Boolean) = shoot("library", dark) {
+        LibraryScreen(
+            LibraryState(chip = LibraryChip.ALBUMS, grid = true, albums = albums, songs = songs, favoriteIds = setOf(1L, 3L)),
+            LibraryActions(),
+        )
+    }
+
+    private fun homeState() = HomeState(
+        greetingRes = R.string.home_greeting_evening,
+        resume = songs[0],
+        currentSongId = songs[0].id,
+        isPlaying = true,
+        flow = DailyMix("flow", DailyMixKind.FLOW, songs.take(8), bpmStart = 92, bpmPeak = 128, bpmEnd = 96),
+        mixes = listOf(
+            DailyMix("daily", DailyMixKind.DAILY, songs.shuffled(java.util.Random(3)).take(10)),
+            DailyMix("a1", DailyMixKind.ARTIST, songs.filter { it.artist == "Atelier Pâle" }, artist = "Atelier Pâle"),
+            DailyMix("disc", DailyMixKind.DISCOVERY, songs.drop(6)),
+        ),
+        recentlyAdded = songs.reversed().take(8),
+        recentlyPlayed = songs.take(8),
+    )
+
+    private fun shoot(base: String, dark: Boolean, tint: Color? = null, content: @Composable () -> Unit) {
+        assumeTrue("Générateur de captures : -Psynxio.screenshots=true", System.getProperty("synxio.screenshots") == "true")
+        outDir.mkdirs()
+        val context = RuntimeEnvironment.getApplication()
+        SingletonImageLoader.setUnsafe(
+            ImageLoader.Builder(context)
+                .allowHardware(false)
+                .components { add(PlainBitmapDecoder.Factory()) }
+                .eventListener(object : EventListener() {
+                    override fun onError(request: ImageRequest, result: ErrorResult) {
+                        System.err.println("COIL ERROR " + request.data + " : " + result.throwable)
+                    }
+                })
+                .build(),
+        )
+        val name = base + "-" + if (dark) "dark" else "light"
+        rule.setContent {
+            SynxioCalmTheme(
+                themeMode = if (dark) CalmThemeMode.DARK else CalmThemeMode.LIGHT,
+                artworkColors = ArtworkColors(),
+                reduceAnimations = true,
+            ) {
+                Box(Modifier.fillMaxSize().background(playerBackground(CalmTheme.colors.background, tint, CalmTheme.colors.isDark)).padding(top = 28.dp)) { content() }
+            }
+        }
+        // Coil décode hors du fil principal : on laisse les pochettes arriver avant la capture.
+        repeat(25) {
+            rule.waitForIdle()
+            Thread.sleep(120)
+        }
+        rule.waitForIdle()
+        val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
+        FileOutputStream(File(outDir, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+}
+
+@Config(qualifiers = "fr-w411dp-h891dp-xhdpi")
+class ShowcaseScreenshotsFrTest : ShowcaseScreenshotsBase("fr")
+
+@Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+class ShowcaseScreenshotsEnTest : ShowcaseScreenshotsBase("en")
+
+/**
+ * Décodeur de test : BitmapFactory direct. Le décodeur par défaut de Coil passe par ImageDecoder,
+ * que Robolectric ne sait pas lire depuis un fichier sous Windows.
+ */
+private class PlainBitmapDecoder(private val source: ImageSource) : Decoder {
+    override suspend fun decode(): DecodeResult? {
+        val bitmap = source.source().inputStream().use { BitmapFactory.decodeStream(it) } ?: return null
+        return DecodeResult(bitmap.asImage(), false)
+    }
+
+    class Factory : Decoder.Factory {
+        override fun create(result: SourceFetchResult, options: Options, imageLoader: ImageLoader): Decoder =
+            PlainBitmapDecoder(result.source)
+    }
+}

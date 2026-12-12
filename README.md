@@ -11,7 +11,9 @@
 **Un lecteur de musique moderne, fluide et élégant pour Android.**  
 *Sans publicité, sans pistage, sans compte : vos fichiers locaux et vos webradios préférées sublimés.*
 
-[📥 Télécharger l'APK](https://github.com/Gomze31/synxio-player/releases/latest) • [✨ Fonctionnalités](#-fonctionnalités) • [📦 Deux distributions](#-deux-distributions) • [🚀 Démarrage](#-démarrage--compilation) • [🔒 Vie Privée](#-vie-privée--sécurité)
+[🌐 Page du projet](https://gomze31.github.io/synxio-player/) • [📥 Télécharger l'APK](https://github.com/Gomze31/synxio-player/releases/latest) • [✨ Fonctionnalités](#-fonctionnalités) • [📦 Deux distributions](#-deux-distributions) • [🚀 Démarrage](#-démarrage--compilation) • [🔒 Vie Privée](#-vie-privée--sécurité)
+
+<img src="site/assets/screens/fr/home-dark.png" width="240" alt="Accueil">&nbsp;&nbsp;<img src="site/assets/screens/fr/library-dark.png" width="240" alt="Bibliothèque">&nbsp;&nbsp;<img src="site/assets/screens/fr/player-dark.png" width="240" alt="Lecteur">
 
 ---
 
@@ -60,7 +62,7 @@
 ### 📚 Gestion Complète de la Bibliothèque
 - **Bibliothèque instantanée** : Cache local des titres et synchronisation différentielle avec MediaStore (`GENERATION_MODIFIED`) : la bibliothèque s'affiche dès l'ouverture, même avec des milliers de titres, et les ajouts apparaissent sans rescan.
 - **Analyses de fond fiables** : Niveau sonore et empreintes calculés dans WorkManager, reprise après fermeture ou redémarrage, respect de la batterie (« Analyser seulement en charge »).
-- **Recherche dans les Réglages** : Un champ en tête des Réglages, accents et mots-clés compris, saut direct au groupe surligné.
+- **Recherche dans les Réglages** : Un champ en tête des Réglages, accents et mots-clés compris, ouverture directe de la bonne page.
 - **Éditeur de Tags ID3** : Modifiez titre, artiste, album et pochette directement dans l'application.
 - **Paroles Synchronisées (.LRC)** : Affichage automatique des paroles (fichiers `.lrc` locaux ou via l'API [LRCLIB](https://lrclib.net)).
 - **Playlists Intelligentes & Export M3U8** : Créez, triez, dupliquez et exportez vos listes d'écoute facilement.
@@ -88,7 +90,7 @@ Les documents de publication (politique de confidentialité, sécurité des donn
 
 ### Méthode 1 : Téléchargement direct (Recommandé)
 1. Rendez-vous sur la page des [**Dernières Versions (Releases)**](https://github.com/Gomze31/synxio-player/releases/latest).
-2. Téléchargez le fichier `app-release.apk`.
+2. Téléchargez le fichier `synxio-player-vX.Y.Z.apk`.
 3. Ouvrez le fichier sur votre appareil Android et autorisez l'installation depuis des sources inconnues si demandé.
 
 > 💡 **Mises à jour automatiques** : Synxio intègre un vérificateur de mise à jour direct. Vous recevrez une notification dès qu'une nouvelle version est disponible sur GitHub !

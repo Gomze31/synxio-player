@@ -136,6 +136,12 @@ android {
         unitTests.isReturnDefaultValues = true
         // Robolectric : ressources et manifeste Android disponibles pour les tests UI JVM.
         unitTests.isIncludeAndroidResources = true
+        // Génération des captures de la vitrine (-Psynxio.screenshots=true), voir ShowcaseScreenshotsTest.
+        unitTests.all { test ->
+            val shots = providers.gradleProperty("synxio.screenshots").orNull == "true"
+            test.systemProperty("synxio.screenshots", shots.toString())
+            if (shots) test.outputs.upToDateWhen { false }
+        }
     }
 
     bundle {

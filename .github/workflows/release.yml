@@ -142,11 +142,20 @@ jobs:
           done
           ls -l release-artifacts
 
+      # Notes rédigées (docs/release-notes/<tag>.md) en corps de release quand elles existent ;
+      # la liste des changements générée par GitHub s'ajoute à la suite.
+      - name: Find release notes
+        id: notes
+        run: |
+          f="docs/release-notes/${{ steps.tag.outputs.tag_name }}.md"
+          if [ -f "$f" ]; then echo "body_path=$f" >> "$GITHUB_OUTPUT"; fi
+
       - name: Publish Release to GitHub
         uses: softprops/action-gh-release@v2
         with:
           token: ${{ github.token }}
           tag_name: ${{ steps.tag.outputs.tag_name }}
           name: Synxio Player ${{ steps.tag.outputs.tag_name }}
+          body_path: ${{ steps.notes.outputs.body_path }}
           files: release-artifacts/*.apk
           generate_release_notes: true
