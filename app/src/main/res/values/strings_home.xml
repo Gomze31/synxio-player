@@ -27,9 +27,6 @@
     <string name="home_action_resume">Reprendre</string>
     <string name="home_action_edit">Modifier</string>
     <string name="home_action_rescan">Relancer le scan</string>
-    <string name="home_action_see_all">Tout voir</string>
-    <string name="home_action_collapse">Réduire</string>
-    <string name="home_action_back">Retour</string>
     <string name="home_action_play_all">Tout lire</string>
     <!-- Home screen -->
     <string name="home_empty_title">Aucune musique trouvée</string>
@@ -61,7 +58,6 @@
     <string name="home_run_subtitle">La musique suit tes pas.</string>
     <string name="home_describe_title">Décris ta playlist</string>
     <string name="home_describe_subtitle">Une phrase en français, une playlist.</string>
-    <string name="home_eyebrow_your_library">Ta bibliothèque</string>
     <!-- Search (the describe example stays French: the parser grammar is French) -->
     <string name="home_search_title">Rechercher</string>
     <string name="home_search_describe_title">Décris ta playlist…</string>
@@ -70,30 +66,18 @@
     <string name="home_search_download">Télécharger depuis YouTube</string>
     <string name="home_search_none_title">Aucun résultat</string>
     <string name="home_search_none_subtitle">Rien ne correspond à « %1$s » dans ta bibliothèque. Tu peux le chercher sur YouTube et le télécharger.</string>
-    <plurals name="home_search_artists_count">
-        <item quantity="one">%d artiste</item>
-        <item quantity="many">%d d’artistes</item>
-        <item quantity="other">%d artistes</item>
-    </plurals>
-    <plurals name="home_search_genres_count">
-        <item quantity="one">%d genre</item>
-        <item quantity="many">%d de genres</item>
-        <item quantity="other">%d genres</item>
-    </plurals>
+    <string name="home_search_none_subtitle_plain">Rien ne correspond à « %1$s » dans ta bibliothèque.</string>
     <string name="home_search_placeholder">Titre, artiste, album, genre…</string>
     <string name="home_search_field_description">Rechercher dans la bibliothèque</string>
     <string name="home_search_clear">Effacer la recherche</string>
     <string name="home_search_recent_title">Recherches récentes</string>
-    <string name="home_search_recent_eyebrow">Reprendre</string>
     <string name="home_search_recent_clear">Effacer</string>
-    <string name="home_search_browse">Parcourir</string>
+    <string name="home_search_browse">Parcourir par genre</string>
     <string name="home_search_idle_title">Cherche dans ta bibliothèque</string>
     <string name="home_search_idle_subtitle">Titres, artistes, albums ou genres. La recherche ignore les accents et tolère les fautes de frappe.</string>
-    <string name="home_search_loading">Recherche en cours</string>
     <!-- Advanced search -->
     <string name="home_advanced_title">Recherche avancée</string>
     <string name="home_advanced_placeholder">Titre, artiste, album…</string>
-    <string name="home_advanced_loading">Chargement de la bibliothèque</string>
     <string name="home_advanced_empty_title">Bibliothèque vide</string>
     <string name="home_advanced_empty_subtitle">Aucun morceau à filtrer pour l\'instant. Ajoute de la musique sur ton appareil puis relance un scan.</string>
     <string name="home_advanced_none_subtitle">Rien ne correspond à « %1$s ». Vérifie l\'orthographe ou essaie un mot plus court.</string>

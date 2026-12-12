@@ -12,4 +12,5 @@
     <string name="design_loading">Chargement</string>
     <string name="design_error_title">Une erreur est survenue</string>
     <string name="design_progress">Position de lecture</string>
+    <string name="design_search_clear">Effacer le texte</string>
 </resources>

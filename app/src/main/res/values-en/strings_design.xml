@@ -12,4 +12,5 @@
     <string name="design_loading">Loading</string>
     <string name="design_error_title">Something went wrong</string>
     <string name="design_progress">Playback position</string>
+    <string name="design_search_clear">Clear text</string>
 </resources>

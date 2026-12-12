@@ -24,7 +24,6 @@ import androidx.navigation.navArgument
 import fr.synxio.player.store.StoreScreens.storeDestinations
 import fr.synxio.player.ui.components.LocalNavAnimatedScope
 import fr.synxio.player.ui.screens.AboutScreen
-import fr.synxio.player.ui.screens.AdvancedSearchScreen
 import fr.synxio.player.ui.screens.AlarmsScreen
 import fr.synxio.player.ui.screens.AlbumDetailScreen
 import fr.synxio.player.ui.screens.ArtistDetailScreen
@@ -40,7 +39,8 @@ import fr.synxio.player.ui.screens.PlaylistDetailScreen
 import fr.synxio.player.ui.screens.RecapScreen
 import fr.synxio.player.ui.screens.RecentsScreen
 import fr.synxio.player.ui.screens.RepairScreen
-import fr.synxio.player.ui.screens.SearchScreen
+import fr.synxio.player.ui.screens.search.AdvancedSearchRoute
+import fr.synxio.player.ui.screens.search.SearchRoute
 import fr.synxio.player.ui.screens.SettingsScreen
 import fr.synxio.player.ui.screens.StatsScreen
 import fr.synxio.player.ui.screens.StatsTab
@@ -153,13 +153,14 @@ internal fun AppNavHost(
         }
 
         screen(TopLevel.SEARCH.route) {
-            SearchScreen(
+            SearchRoute(
                 viewModel = viewModel,
                 onOpenAlbum = { navController.go(Routes.album(it)) },
                 onOpenArtist = { navController.go(Routes.artist(it)) },
                 onOpenGenre = { navController.go(Routes.genre(it)) },
                 onNavigateToDownload = { navController.go(Routes.DOWNLOAD) },
                 onDescribePlaylist = { navController.go(Routes.NATURAL) },
+                onOpenAdvanced = { navController.go(Routes.ADVANCED_SEARCH) },
             )
         }
 
@@ -344,13 +345,14 @@ internal fun AppNavHost(
         }
 
         screen(Routes.ADVANCED_SEARCH) {
-            AdvancedSearchScreen(
-                viewModel = viewModel,
-                onBack = { navController.back() },
-                onPlaySong = { songs, index -> viewModel.play(songs, index) },
-                onOpenArtist = { navController.go(Routes.artist(it)) },
-                onOpenAlbum = { navController.go(Routes.album(it)) }
-            )
+            SecondaryRoute(title = stringResource(R.string.home_advanced_title), onBack = { navController.back() }) {
+                AdvancedSearchRoute(
+                    viewModel = viewModel,
+                    onPlaySong = { songs, index -> viewModel.play(songs, index) },
+                    onOpenArtist = { navController.go(Routes.artist(it)) },
+                    onOpenAlbum = { navController.go(Routes.album(it)) },
+                )
+            }
         }
 
         // Écrans propres à la saveur (github : téléchargement, découpe ; play : aucun).
