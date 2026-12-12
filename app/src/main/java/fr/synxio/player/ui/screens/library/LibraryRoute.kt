@@ -22,7 +22,6 @@ import fr.synxio.player.data.model.episodeState
 import fr.synxio.player.data.repo.SmartPlaylistId
 import fr.synxio.player.ui.components.AddToPlaylistHost
 import fr.synxio.player.ui.components.SongMenuHost
-import fr.synxio.player.ui.screens.ManageAudiobookFoldersDialog
 import fr.synxio.player.ui.viewmodel.AppViewModel
 
 /**
@@ -195,7 +194,7 @@ fun LibraryRoute(
     )
     AddToPlaylistHost(viewModel, pickerSongs) { pickerSongs = null }
     if (manageFolders) {
-        ManageAudiobookFoldersDialog(
+        ManageAudiobookFoldersSheet(
             folders = audiobookFolders,
             onAdd = viewModel::addAudiobookFolder,
             onRemove = viewModel::removeAudiobookFolder,

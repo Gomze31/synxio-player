@@ -17,10 +17,8 @@
     <string name="home_book_mark_played">Marquer le livre comme lu</string>
     <string name="home_smart_fallback_title">Sélection</string>
     <string name="home_smart_fallback_subtitle">Sélection automatique</string>
-    <string name="home_section_for_you">Pour toi</string>
     <string name="home_rule_fallback_title">Règle</string>
     <string name="home_rule_playlist">Playlist à règles</string>
-    <string name="home_rule_options">Options de la règle</string>
     <string name="home_rule_delete_title">Supprimer la règle</string>
     <string name="home_rule_delete_message">Supprimer « %1$s » ? Cette action ne peut pas être annulée.</string>
     <!-- Shared actions -->

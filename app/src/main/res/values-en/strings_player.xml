@@ -241,6 +241,8 @@
     <!-- Messages (snackbars) -->
     <string name="player_msg_bookmark_added">Bookmark added at %s</string>
     <string name="player_msg_bookmark_file_missing">This bookmark\'s file is no longer in the book.</string>
+    <string name="player_msg_bookmark_deleted">Bookmark deleted</string>
+    <string name="player_msg_playlist_song_removed">Removed “%s” from the playlist</string>
     <string name="player_msg_marked_played">“%s” marked as played</string>
     <string name="player_msg_marked_unplayed">“%s” marked as unplayed</string>
     <string name="player_msg_radio_not_enough_data">Not enough data to build this radio.</string>

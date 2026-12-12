@@ -28,7 +28,6 @@
     <string name="library_action_edit">Modifier</string>
     <string name="library_action_play_all">Tout lire</string>
     <string name="library_action_play">Lecture</string>
-    <string name="library_loading">Chargement de la bibliothèque</string>
     <string name="library_loading_short">Chargement</string>
     <!-- Natural-language playlist (the parser grammar is French: examples stay French) -->
     <string name="library_natural_example_1">Une heure de rock calme des années 90</string>
@@ -130,7 +129,6 @@
     </plurals>
     <!-- Playlists -->
     <string name="library_playlist_name_required">Donne un nom à ta playlist.</string>
-    <string name="library_playlist_name_empty">Le nom ne peut pas être vide.</string>
     <string name="library_playlist_renamed">Playlist renommée</string>
     <string name="library_playlist_rename">Renommer</string>
     <string name="library_playlist_rename_title">Renommer la playlist</string>
@@ -140,7 +138,6 @@
     <string name="library_playlist_label">Playlist</string>
     <string name="library_playlist_missing_title">Playlist introuvable</string>
     <string name="library_playlist_missing_subtitle">Elle a peut-être été supprimée.</string>
-    <string name="library_playlist_options">Options de la playlist</string>
     <string name="library_playlist_reorder">Réorganiser</string>
     <string name="library_playlists_mine_title">Mes playlists</string>
     <string name="library_playlists_empty_text">Crée ta première playlist ou importe un fichier M3U existant.</string>
@@ -153,19 +150,14 @@
     <string name="library_rules_new_from_sentence">Nouvelle à partir d\'une phrase</string>
     <string name="library_rules_empty_text">Compose une playlist qui se met à jour seule à partir de critères : genre, favoris, date d\'ajout…</string>
     <!-- Detail screens -->
-    <string name="library_detail_eyebrow_selection">Sélection</string>
     <string name="library_detail_empty_title">Rien ici</string>
     <string name="library_detail_empty_subtitle">Cette sélection ne contient aucun titre.</string>
     <string name="library_detail_missing_subtitle">Il a peut-être été supprimé depuis le dernier scan.</string>
     <string name="library_album_missing_title">Album introuvable</string>
     <string name="library_album_see_artist">Voir l\'artiste</string>
-    <string name="library_album_add_to_playlist">Ajouter l\'album à une playlist</string>
     <string name="library_album_fetch_info">Récupérer les infos et les pochettes de l\'album</string>
     <string name="library_artist_missing_title">Artiste introuvable</string>
-    <string name="library_artist_add_to_playlist">Ajouter tous les titres de l\'artiste à une playlist</string>
     <string name="library_artist_recent_title">Titres récents</string>
-    <string name="library_artist_recent_eyebrow">Derniers ajouts</string>
-    <string name="library_artist_albums_eyebrow">Discographie</string>
     <!-- Library screen -->
     <string name="library_header_title">Bibliothèque</string>
     <string name="library_sync_description">Synchronisation de la bibliothèque</string>

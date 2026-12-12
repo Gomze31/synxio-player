@@ -17,10 +17,8 @@
     <string name="home_book_mark_played">Mark book as played</string>
     <string name="home_smart_fallback_title">Selection</string>
     <string name="home_smart_fallback_subtitle">Automatic selection</string>
-    <string name="home_section_for_you">For you</string>
     <string name="home_rule_fallback_title">Rule</string>
     <string name="home_rule_playlist">Rule-based playlist</string>
-    <string name="home_rule_options">Rule options</string>
     <string name="home_rule_delete_title">Delete rule</string>
     <string name="home_rule_delete_message">Delete “%1$s”? This can\'t be undone.</string>
     <!-- Shared actions -->

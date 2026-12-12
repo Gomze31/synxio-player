@@ -37,7 +37,6 @@ object SharedKeys {
     fun albumArt(albumId: Long) = "album-art-$albumId"
     fun albumTitle(albumId: Long) = "album-title-$albumId"
     fun artistArt(name: String) = "artist-art-$name"
-    fun playlistArt(id: Long) = "playlist-art-$id"
     fun playerArt(songId: Long) = "player-art-$songId"
     fun playerTitle(songId: Long) = "player-title-$songId"
 }

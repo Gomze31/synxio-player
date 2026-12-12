@@ -116,7 +116,6 @@
     <string name="playlist_sheet_new_title">Nouvelle playlist</string>
     <string name="playlist_sheet_name">Nom</string>
     <string name="common_action_create">Créer</string>
-    <string name="reorder_header">ORDRE DE LECTURE</string>
     <string name="reorder_move_up">Monter</string>
     <string name="reorder_move_down">Descendre</string>
     <string name="rating_none">Pas de note</string>
@@ -134,9 +133,6 @@
     <string name="favorite_action_add">Ajouter aux favoris</string>
     <string name="bookmarks_add_title">Ajouter un signet</string>
     <string name="bookmarks_delete">Supprimer le signet</string>
-    <string name="lists_open_genre">Ouvrir le genre</string>
-    <string name="lists_open_playlist">Ouvrir la playlist</string>
-    <string name="lists_open_folder">Ouvrir le dossier</string>
     <string name="song_sheet_share_chooser">Partager « %s »</string>
     <string name="bookmarks_note_label">Note (facultative)</string>
     <string name="bookmarks_add_confirm">Ajouter</string>
@@ -145,7 +141,6 @@
     <string name="lists_options_for">Options de %s</string>
     <string name="lists_open_album">Ouvrir l\'album</string>
     <string name="lists_open_artist">Ouvrir l\'artiste</string>
-    <string name="lists_options">Options</string>
     <!-- Enums de data/model -->
     <string name="enum_songsort_title">Titre</string>
     <string name="enum_songsort_artist">Artiste</string>
@@ -394,7 +389,6 @@
     <string name="folders_shuffle">Aléatoire</string>
     <string name="folders_direct_songs">Titres de ce dossier</string>
     <string name="artist_featured_on">Apparaît aussi sur</string>
-    <string name="album_queue_menu">File d\'attente</string>
     <string name="album_play_next">Lire l\'album ensuite</string>
     <string name="album_add_to_queue">Ajouter l\'album à la file</string>
     <string name="party_start_failed">Impossible d’ouvrir le serveur (ports 8080 à 8084 occupés)</string>

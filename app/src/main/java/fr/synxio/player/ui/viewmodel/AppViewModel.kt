@@ -226,8 +226,14 @@ class AppViewModel @Inject constructor(
         }
     }
 
-    fun deleteBookmark(id: Long) = viewModelScope.launch {
-        withContext(Dispatchers.IO) { bookmarkDao.delete(id) }
+    /** Supprime un signet et propose « Annuler », qui le remet tel quel (spec 7.0 §3). */
+    fun deleteBookmarkWithUndo(bookmark: fr.synxio.player.data.db.BookmarkEntity) = viewModelScope.launch {
+        withContext(Dispatchers.IO) { bookmarkDao.delete(bookmark.id) }
+        _actionMessages.emit(
+            ActionMessage(str(R.string.player_msg_bookmark_deleted), str(R.string.common_action_cancel)) {
+                viewModelScope.launch { withContext(Dispatchers.IO) { bookmarkDao.insert(bookmark) } }
+            }
+        )
     }
 
     /**
@@ -821,8 +827,17 @@ class AppViewModel @Inject constructor(
         playlistRepository.moveSong(playlistId, from, to)
     }
 
-    fun removeFromPlaylist(playlistId: Long, songId: Long) = viewModelScope.launch {
-        playlistRepository.removeSong(playlistId, songId)
+    /**
+     * Retire [song] de la playlist (toutes ses occurrences) et propose « Annuler », qui rétablit
+     * l'ordre d'avant en gardant ce qui a été ajouté entre-temps (spec 7.0 §3).
+     */
+    fun removeFromPlaylistWithUndo(playlistId: Long, song: Song) = viewModelScope.launch {
+        val before = playlistRepository.removeSong(playlistId, song.id)
+        _actionMessages.emit(
+            ActionMessage(str(R.string.player_msg_playlist_song_removed, song.title), str(R.string.common_action_cancel)) {
+                viewModelScope.launch { playlistRepository.undoRemove(playlistId, before) }
+            }
+        )
     }
 
     fun renamePlaylist(playlistId: Long, name: String) = viewModelScope.launch {

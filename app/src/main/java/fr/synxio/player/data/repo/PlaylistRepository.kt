@@ -103,13 +103,28 @@ class PlaylistRepository @Inject constructor(
         dao.touch(playlistId, System.currentTimeMillis())
     }
 
-    suspend fun removeSong(playlistId: Long, songId: Long) {
+    /** Retire toutes les occurrences de [songId] ; rend les lignes d'avant, pour [undoRemove]. */
+    suspend fun removeSong(playlistId: Long, songId: Long): List<PlaylistSongEntity> {
+        val before = dao.entries(playlistId).sortedBy { it.position }
         dao.removeSong(playlistId, songId)
         // Les positions deviennent trouées : on renumérote pour garder un ordre propre.
         val remaining = dao.entries(playlistId).sortedBy { it.position }
         dao.replaceEntries(
             playlistId,
             remaining.mapIndexed { i, e -> e.copy(rowId = 0, position = i) },
+            System.currentTimeMillis(),
+        )
+        return before
+    }
+
+    /** Annule un [removeSong] : l'ordre d'avant revient, les ajouts faits entre-temps restent en fin. */
+    suspend fun undoRemove(playlistId: Long, before: List<PlaylistSongEntity>) {
+        if (before.isEmpty()) return
+        val current = dao.entries(playlistId).sortedBy { it.position }
+        val restored = restoreRemoved(before, current) { it.songId }
+        dao.replaceEntries(
+            playlistId,
+            restored.mapIndexed { i, e -> e.copy(rowId = 0, position = i) },
             System.currentTimeMillis(),
         )
     }
@@ -242,4 +257,19 @@ internal fun <E> moveVisible(entries: List<E>, isVisible: (E) -> Boolean, from: 
     }
     result.add(insertAt, item)
     return result
+}
+
+/**
+ * Rétablit l'état d'avant un retrait ([snapshot]) et garde à la fin ce que [current] contient en
+ * plus (ajouté pendant que « Annuler » était proposé), en comptant les occurrences par [keyOf].
+ */
+internal fun <E, K> restoreRemoved(snapshot: List<E>, current: List<E>, keyOf: (E) -> K): List<E> {
+    val unclaimed = snapshot.groupingBy(keyOf).eachCount().toMutableMap()
+    val addedMeanwhile = current.filter { entry ->
+        val key = keyOf(entry)
+        val left = unclaimed[key] ?: 0
+        if (left > 0) unclaimed[key] = left - 1
+        left == 0
+    }
+    return snapshot + addedMeanwhile
 }

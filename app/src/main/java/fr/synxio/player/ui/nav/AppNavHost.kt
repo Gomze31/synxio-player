@@ -25,17 +25,17 @@ import fr.synxio.player.store.StoreScreens.storeDestinations
 import fr.synxio.player.ui.components.LocalNavAnimatedScope
 import fr.synxio.player.ui.screens.AboutScreen
 import fr.synxio.player.ui.screens.AlarmsScreen
-import fr.synxio.player.ui.screens.AlbumDetailScreen
-import fr.synxio.player.ui.screens.ArtistDetailScreen
 import fr.synxio.player.ui.screens.BackupScreen
 import fr.synxio.player.ui.screens.DuplicatesScreen
 import fr.synxio.player.ui.screens.EqualizerScreen
 import fr.synxio.player.ui.screens.HistoryScreen
+import fr.synxio.player.ui.screens.detail.AlbumDetailRoute
+import fr.synxio.player.ui.screens.detail.ArtistDetailRoute
+import fr.synxio.player.ui.screens.detail.PlaylistDetailRoute
 import fr.synxio.player.ui.screens.home.HomeRoute
 import fr.synxio.player.ui.screens.library.LibraryRoute
 import fr.synxio.player.ui.screens.library.RadiosRoute
 import fr.synxio.player.ui.screens.NaturalPlaylistScreen
-import fr.synxio.player.ui.screens.PlaylistDetailScreen
 import fr.synxio.player.ui.screens.RecapScreen
 import fr.synxio.player.ui.screens.RecentsScreen
 import fr.synxio.player.ui.screens.RepairScreen
@@ -211,23 +211,12 @@ internal fun AppNavHost(
 
         screen(Routes.ALBUM) { entry ->
             val id = entry.arguments?.getString("albumId")?.toLongOrNull()
-            AlbumDetailScreen(
-                viewModel = viewModel,
-                albumId = id,
-                onBack = { navController.back() },
-                onOpenArtist = { navController.go(Routes.artist(it)) },
-                onEditTags = { navController.go(Routes.tags(it)) },
-            )
+            AlbumDetailRoute(viewModel, id, detailNav(navController))
         }
 
         screen(Routes.ARTIST) { entry ->
             val name = entry.arguments?.getString("artistName")?.let(Routes::decode).orEmpty()
-            ArtistDetailScreen(
-                viewModel = viewModel,
-                artistName = name,
-                onBack = { navController.back() },
-                onOpenAlbum = { navController.go(Routes.album(it)) },
-            )
+            ArtistDetailRoute(viewModel, name, detailNav(navController))
         }
 
         // Genres, dossiers, playlists intelligentes et à règles : LibraryDestinations.kt.
@@ -235,12 +224,7 @@ internal fun AppNavHost(
 
         screen(Routes.PLAYLIST) { entry ->
             val id = entry.arguments?.getString("playlistId")?.toLongOrNull() ?: -1L
-            PlaylistDetailScreen(
-                viewModel = viewModel,
-                playlistId = id,
-                onBack = { navController.back() },
-                onEditTags = { navController.go(Routes.tags(it)) },
-            )
+            PlaylistDetailRoute(viewModel, id, detailNav(navController))
         }
 
         screen(Routes.EQUALIZER) {

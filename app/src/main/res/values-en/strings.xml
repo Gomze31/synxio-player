@@ -111,7 +111,6 @@
     <string name="playlist_sheet_new_title">New playlist</string>
     <string name="playlist_sheet_name">Name</string>
     <string name="common_action_create">Create</string>
-    <string name="reorder_header">PLAY ORDER</string>
     <string name="reorder_move_up">Move up</string>
     <string name="reorder_move_down">Move down</string>
     <string name="rating_none">No rating</string>
@@ -129,9 +128,6 @@
     <string name="favorite_action_add">Add to favorites</string>
     <string name="bookmarks_add_title">Add a bookmark</string>
     <string name="bookmarks_delete">Delete bookmark</string>
-    <string name="lists_open_genre">Open genre</string>
-    <string name="lists_open_playlist">Open playlist</string>
-    <string name="lists_open_folder">Open folder</string>
     <string name="song_sheet_share_chooser">Share “%s”</string>
     <string name="bookmarks_note_label">Note (optional)</string>
     <string name="bookmarks_add_confirm">Add</string>
@@ -140,7 +136,6 @@
     <string name="lists_options_for">Options for %s</string>
     <string name="lists_open_album">Open album</string>
     <string name="lists_open_artist">Open artist</string>
-    <string name="lists_options">Options</string>
     <!-- data/model enums -->
     <string name="enum_songsort_title">Title</string>
     <string name="enum_songsort_artist">Artist</string>
@@ -384,7 +379,6 @@
     <string name="folders_shuffle">Shuffle</string>
     <string name="folders_direct_songs">Songs in this folder</string>
     <string name="artist_featured_on">Also appears on</string>
-    <string name="album_queue_menu">Queue</string>
     <string name="album_play_next">Play album next</string>
     <string name="album_add_to_queue">Add album to queue</string>
     <string name="party_start_failed">Could not start the server (ports 8080–8084 in use)</string>

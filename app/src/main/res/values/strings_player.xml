@@ -242,6 +242,8 @@
     <!-- Messages (snackbars) -->
     <string name="player_msg_bookmark_added">Signet ajouté à %s</string>
     <string name="player_msg_bookmark_file_missing">Le fichier de ce signet n\'est plus dans le livre.</string>
+    <string name="player_msg_bookmark_deleted">Signet supprimé</string>
+    <string name="player_msg_playlist_song_removed">« %s » retiré de la playlist</string>
     <string name="player_msg_marked_played">« %s » marqué comme lu</string>
     <string name="player_msg_marked_unplayed">« %s » marqué comme non lu</string>
     <string name="player_msg_radio_not_enough_data">Pas assez de données pour générer cette radio.</string>

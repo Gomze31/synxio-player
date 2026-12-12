@@ -28,7 +28,6 @@
     <string name="library_action_edit">Edit</string>
     <string name="library_action_play_all">Play all</string>
     <string name="library_action_play">Play</string>
-    <string name="library_loading">Loading the library</string>
     <string name="library_loading_short">Loading</string>
     <!-- Natural-language playlist (the parser grammar is French: examples stay French) -->
     <string name="library_natural_example_1">Une heure de rock calme des années 90</string>
@@ -128,7 +127,6 @@
     </plurals>
     <!-- Playlists -->
     <string name="library_playlist_name_required">Give your playlist a name.</string>
-    <string name="library_playlist_name_empty">The name can\'t be empty.</string>
     <string name="library_playlist_renamed">Playlist renamed</string>
     <string name="library_playlist_rename">Rename</string>
     <string name="library_playlist_rename_title">Rename playlist</string>
@@ -138,7 +136,6 @@
     <string name="library_playlist_label">Playlist</string>
     <string name="library_playlist_missing_title">Playlist not found</string>
     <string name="library_playlist_missing_subtitle">It may have been deleted.</string>
-    <string name="library_playlist_options">Playlist options</string>
     <string name="library_playlist_reorder">Reorder</string>
     <string name="library_playlists_mine_title">My playlists</string>
     <string name="library_playlists_empty_text">Create your first playlist or import an existing M3U file.</string>
@@ -151,19 +148,14 @@
     <string name="library_rules_new_from_sentence">New from a sentence</string>
     <string name="library_rules_empty_text">Build a playlist that updates itself from criteria: genre, favorites, date added…</string>
     <!-- Detail screens -->
-    <string name="library_detail_eyebrow_selection">Selection</string>
     <string name="library_detail_empty_title">Nothing here</string>
     <string name="library_detail_empty_subtitle">This selection has no songs.</string>
     <string name="library_detail_missing_subtitle">It may have been removed since the last scan.</string>
     <string name="library_album_missing_title">Album not found</string>
     <string name="library_album_see_artist">View artist</string>
-    <string name="library_album_add_to_playlist">Add album to a playlist</string>
     <string name="library_album_fetch_info">Fetch album info and covers</string>
     <string name="library_artist_missing_title">Artist not found</string>
-    <string name="library_artist_add_to_playlist">Add all of the artist\'s songs to a playlist</string>
     <string name="library_artist_recent_title">Recent songs</string>
-    <string name="library_artist_recent_eyebrow">Latest additions</string>
-    <string name="library_artist_albums_eyebrow">Discography</string>
     <!-- Library screen -->
     <string name="library_header_title">Library</string>
     <string name="library_sync_description">Syncing the library</string>
