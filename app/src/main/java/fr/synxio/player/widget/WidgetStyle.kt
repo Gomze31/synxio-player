@@ -7,7 +7,6 @@ import fr.synxio.player.R
 import fr.synxio.player.ui.theme.calm.AccentResolver
 import fr.synxio.player.ui.theme.calm.CalmColors
 import fr.synxio.player.ui.theme.calm.CalmPalettes
-import fr.synxio.player.ui.theme.calm.LumenSignature
 import fr.synxio.player.ui.theme.calm.Space
 
 /*
@@ -45,7 +44,7 @@ internal object WidgetColors {
     fun usesSignature(accentDark: Int, accentLight: Int): Boolean = accentDark == 0 && accentLight == 0
 
     /** Icône posée sur le dégradé signature. */
-    val onSignature: Color get() = LumenSignature.Logo.onColor
+    val onSignature: Color = Color(0xFF15111A)
 
     /** Scène claire ; [accent] ARGB tiré de la pochette, 0 pour la braise Synxio. */
     fun day(accent: Int): WidgetScheme = scheme(CalmPalettes.Light, accent, track = Color(0xFFC4C0B6), // piste visible (>= 1,5:1) : surfaceSunken ne fait que 1,1:1 sur le fond

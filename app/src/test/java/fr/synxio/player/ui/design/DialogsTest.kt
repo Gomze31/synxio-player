@@ -98,14 +98,14 @@ class DialogsTest {
 
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
-    fun confirmSheet_ordinaire_confirme_en_encre() {
-        var colors: CalmColors? = null
+    fun confirmSheet_ordinaire_confirme_en_bouton_tonal() {
+        var tonal: Color? = null
         rule.setCalm {
-            colors = CalmTheme.colors
+            tonal = androidx.compose.material3.MaterialTheme.colorScheme.onSecondaryContainer
             ConfirmSheet(title = "Vider ?", message = "Tout part.", confirmLabel = "Vider", onDismiss = {}, onConfirm = {})
         }
         rule.waitForIdle()
-        assertEquals(colors!!.ink, textColor("Vider"))
+        assertEquals(tonal, textColor("Vider"))
     }
 
     private fun textColor(text: String): Color {

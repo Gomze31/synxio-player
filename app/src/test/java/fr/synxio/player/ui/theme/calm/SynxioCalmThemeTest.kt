@@ -72,7 +72,7 @@ class SynxioCalmThemeTest {
         }
         rule.waitForIdle()
         assertEquals(art, palette)
-        assertEquals(CalmPalettes.Light.ink, ink)
+        assertEquals(OndeScheme.of(OndeSeed, dark = false).onSurface, ink)
         assertEquals(ink, content)
         assertTrue(reduce!!)
         assertEquals(baseScale * 1.3f, fontScale, 0.001f)

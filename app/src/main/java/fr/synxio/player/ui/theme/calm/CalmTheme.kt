@@ -1,30 +1,34 @@
 package fr.synxio.player.ui.theme.calm
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import com.materialkolor.PaletteStyle
+import com.materialkolor.dynamicColorScheme
 
 // Non statique : la valeur change à chaque image pendant le fondu d'accent, seuls les lecteurs recomposent.
 private val LocalCalmColors = compositionLocalOf { CalmPalettes.Light }
 private val LocalCalmType = staticCompositionLocalOf { CalmTypography.create() }
 private val LocalReduceMotion = staticCompositionLocalOf { false }
 
-/** Accès aux jetons Calme depuis n'importe quel composable : `CalmTheme.colors.ink`. */
+/** Accès aux jetons (Onde, nom historique Calme) depuis n'importe quel composable : `CalmTheme.colors.ink`. */
 object CalmTheme {
     val colors: CalmColors
         @Composable get() = LocalCalmColors.current
@@ -34,11 +38,14 @@ object CalmTheme {
         @Composable get() = LocalReduceMotion.current
 }
 
+/** Graine Synxio sans pochette ni teinte choisie : la braise du logo. */
+val OndeSeed = Color(0xFFFF6A5E)
+
 /**
- * Thème Calme. [accentSeed] null : accent par défaut de la palette (vermillon) ; sinon la graine est
- * ramenée à un contraste >= 3:1 sur le fond ([AccentResolver.resolve]). Le changement d'accent est
- * fondu sur [CalmMotion.ACCENT_FADE], coupé si [reduceMotion]. Fournit aussi un `MaterialTheme`
- * dérivé pour les composants Material encore présents, et l'encre comme couleur de contenu par défaut.
+ * Thème Onde. Toute la palette Material 3 est générée depuis [accentSeed] (couleur de la pochette,
+ * de Material You ou teinte fixe ; null : [OndeSeed]) par MaterialKolor, style « Vibrant », puis
+ * fondue sur [CalmMotion.SCHEME_FADE] quand la graine change (coupé si [reduceMotion]). Les jetons
+ * Calme ([CalmColors]) en sont dérivés, pour les écrans qui les lisent encore. Noir AMOLED : surfaces noires.
  */
 @Composable
 fun CalmTheme(
@@ -47,92 +54,117 @@ fun CalmTheme(
     reduceMotion: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val palette = when (mode) {
-        CalmThemeMode.LIGHT -> CalmPalettes.Light
-        CalmThemeMode.DARK -> CalmPalettes.Dark
-        CalmThemeMode.BLACK -> CalmPalettes.Black
-        CalmThemeMode.SYSTEM -> if (isSystemInDarkTheme()) CalmPalettes.Dark else CalmPalettes.Light
+    val dark = when (mode) {
+        CalmThemeMode.LIGHT -> false
+        CalmThemeMode.DARK, CalmThemeMode.BLACK -> true
+        CalmThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
-    val targetAccent = if (accentSeed == null) palette.accent else AccentResolver.resolve(accentSeed, palette.background)
-    val accent by animateColorAsState(
-        targetValue = targetAccent,
-        animationSpec = if (reduceMotion) snap() else tween(CalmMotion.ACCENT_FADE, easing = CalmMotion.Fade),
-        label = "calmAccent",
-    )
-    // onAccent vient de la cible : la couleur du texte ne bascule pas au milieu du fondu.
-    val onAccent = remember(targetAccent) { AccentResolver.onAccent(targetAccent) }
-    val colors = remember(palette, accent, onAccent) { palette.copy(accent = accent, onAccent = onAccent) }
-    // Signature : le logo tant que l'accent est celui de Synxio, sinon dérivée de l'accent choisi.
-    val signature = remember(accentSeed, targetAccent) {
-        if (accentSeed == null) LumenSignature.Logo else LumenSignature.from(targetAccent)
-    }
+    val amoled = mode == CalmThemeMode.BLACK
+    val seed = accentSeed ?: OndeSeed
+    val target = remember(seed, dark, amoled) { OndeScheme.of(seed, dark, amoled) }
+    val scheme = animateScheme(target, reduceMotion)
+    val colors = remember(scheme, dark) { scheme.toCalm(dark) }
     val type = remember { CalmTypography.create() }
-    val materialColors = remember(colors) { colors.toMaterial() }
     val materialType = remember(type) { type.toMaterial() }
 
     CompositionLocalProvider(
         LocalCalmColors provides colors,
         LocalCalmType provides type,
         LocalReduceMotion provides reduceMotion,
-        LocalSignature provides signature,
         LocalContentColor provides colors.ink,
     ) {
         MaterialTheme(
-            colorScheme = materialColors,
+            colorScheme = scheme,
             typography = materialType,
+            shapes = OndeShapes,
             content = content,
         )
     }
 }
 
-private fun CalmColors.toMaterial(): ColorScheme {
-    val onDanger = AccentResolver.onAccent(danger)
-    return if (isDark) {
-        darkColorScheme(
-            primary = accent, onPrimary = onAccent,
-            secondary = accent, onSecondary = onAccent,
-            background = background, onBackground = ink,
-            surface = surface, onSurface = ink,
-            surfaceVariant = surfaceSunken, onSurfaceVariant = inkMuted,
-            outline = inkFaint, outlineVariant = hairline,
-            error = danger, onError = onDanger,
-        )
-    } else {
-        lightColorScheme(
-            primary = accent, onPrimary = onAccent,
-            secondary = accent, onSecondary = onAccent,
-            background = background, onBackground = ink,
-            surface = surface, onSurface = ink,
-            surfaceVariant = surfaceSunken, onSurfaceVariant = inkMuted,
-            outline = inkFaint, outlineVariant = hairline,
-            error = danger, onError = onDanger,
-        )
-    }.copy(
-        surfaceContainerLowest = surfaceSunken,
-        surfaceContainerLow = surface,
-        surfaceContainer = surface,
-        surfaceContainerHigh = surfaceRaised,
-        surfaceContainerHighest = surfaceRaised,
-        surfaceBright = surfaceRaised,
-        surfaceDim = surfaceSunken,
-        surfaceTint = Color.Transparent,
-        // Conteneurs : une touche d'accent sur la surface relevée, encre dessus. Sans eux, les
-        // composants Material (puces, boutons tonaux, indicateurs) gardaient le violet par défaut.
-        primaryContainer = lerp(surfaceRaised, accent, 0.18f),
-        onPrimaryContainer = ink,
-        secondaryContainer = lerp(surfaceRaised, accent, 0.12f),
-        onSecondaryContainer = ink,
-        tertiary = accent,
-        onTertiary = onAccent,
-        tertiaryContainer = lerp(surfaceRaised, accent, 0.18f),
-        onTertiaryContainer = ink,
-        errorContainer = lerp(surfaceRaised, danger, 0.18f),
-        onErrorContainer = ink,
-        inverseSurface = ink,
-        inverseOnSurface = background,
-        inversePrimary = accent,
+/** Génération de la palette Onde, fonction pure (testée). */
+object OndeScheme {
+    fun of(seed: Color, dark: Boolean, amoled: Boolean = false): ColorScheme =
+        dynamicColorScheme(seedColor = seed, isDark = dark, isAmoled = amoled, style = PaletteStyle.Vibrant)
+}
+
+/** Formes Material 3 Expressive : 8 / 12 / 20 / 28 / 36 dp. */
+val OndeShapes = Shapes(
+    extraSmall = RoundedCornerShape(Radii.xsmall),
+    small = RoundedCornerShape(Radii.small),
+    medium = RoundedCornerShape(Radii.medium),
+    large = RoundedCornerShape(Radii.large),
+    extraLarge = RoundedCornerShape(Radii.xlarge),
+)
+
+/** Fondu d'une palette à l'autre : une seule animation de 0 à 1, toutes les couleurs interpolées. */
+@Composable
+private fun animateScheme(target: ColorScheme, reduceMotion: Boolean): ColorScheme {
+    var from by remember { mutableStateOf(target) }
+    var to by remember { mutableStateOf(target) }
+    val progress = remember { Animatable(1f) }
+    LaunchedEffect(target, reduceMotion) {
+        if (target == to) return@LaunchedEffect
+        from = lerpScheme(from, to, progress.value)
+        to = target
+        if (reduceMotion) {
+            progress.snapTo(1f)
+        } else {
+            progress.snapTo(0f)
+            progress.animateTo(1f, tween(CalmMotion.SCHEME_FADE, easing = CalmMotion.Spatial))
+        }
+    }
+    val t = progress.value
+    return if (t >= 1f) to else lerpScheme(from, to, t)
+}
+
+internal fun lerpScheme(a: ColorScheme, b: ColorScheme, t: Float): ColorScheme {
+    if (t <= 0f) return a
+    if (t >= 1f) return b
+    fun l(x: Color, y: Color) = lerp(x, y, t)
+    return b.copy(
+        primary = l(a.primary, b.primary), onPrimary = l(a.onPrimary, b.onPrimary),
+        primaryContainer = l(a.primaryContainer, b.primaryContainer),
+        onPrimaryContainer = l(a.onPrimaryContainer, b.onPrimaryContainer),
+        inversePrimary = l(a.inversePrimary, b.inversePrimary),
+        secondary = l(a.secondary, b.secondary), onSecondary = l(a.onSecondary, b.onSecondary),
+        secondaryContainer = l(a.secondaryContainer, b.secondaryContainer),
+        onSecondaryContainer = l(a.onSecondaryContainer, b.onSecondaryContainer),
+        tertiary = l(a.tertiary, b.tertiary), onTertiary = l(a.onTertiary, b.onTertiary),
+        tertiaryContainer = l(a.tertiaryContainer, b.tertiaryContainer),
+        onTertiaryContainer = l(a.onTertiaryContainer, b.onTertiaryContainer),
+        background = l(a.background, b.background), onBackground = l(a.onBackground, b.onBackground),
+        surface = l(a.surface, b.surface), onSurface = l(a.onSurface, b.onSurface),
+        surfaceVariant = l(a.surfaceVariant, b.surfaceVariant),
+        onSurfaceVariant = l(a.onSurfaceVariant, b.onSurfaceVariant),
+        surfaceTint = l(a.surfaceTint, b.surfaceTint),
+        inverseSurface = l(a.inverseSurface, b.inverseSurface),
+        inverseOnSurface = l(a.inverseOnSurface, b.inverseOnSurface),
+        outline = l(a.outline, b.outline), outlineVariant = l(a.outlineVariant, b.outlineVariant),
+        surfaceBright = l(a.surfaceBright, b.surfaceBright), surfaceDim = l(a.surfaceDim, b.surfaceDim),
+        surfaceContainer = l(a.surfaceContainer, b.surfaceContainer),
+        surfaceContainerHigh = l(a.surfaceContainerHigh, b.surfaceContainerHigh),
+        surfaceContainerHighest = l(a.surfaceContainerHighest, b.surfaceContainerHighest),
+        surfaceContainerLow = l(a.surfaceContainerLow, b.surfaceContainerLow),
+        surfaceContainerLowest = l(a.surfaceContainerLowest, b.surfaceContainerLowest),
     )
 }
+
+/** Jetons Calme lus dans la palette Material : la scène, les surfaces tonales, l'encre et l'accent. */
+internal fun ColorScheme.toCalm(dark: Boolean): CalmColors = CalmColors(
+    background = surface,
+    surface = surfaceContainer,
+    surfaceRaised = surfaceContainerHigh,
+    surfaceSunken = surfaceContainerLowest,
+    ink = onSurface,
+    inkMuted = onSurfaceVariant,
+    inkFaint = outline,
+    hairline = outlineVariant,
+    danger = error,
+    accent = primary,
+    onAccent = onPrimary,
+    isDark = dark,
+)
 
 private fun CalmTypography.toMaterial(): Typography = Typography(
     displayLarge = display,

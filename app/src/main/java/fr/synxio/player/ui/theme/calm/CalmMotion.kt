@@ -25,6 +25,9 @@ object CalmMotion {
     /** Fondu de la couleur d'accent au changement de piste. */
     const val ACCENT_FADE = 400
 
+    /** Fondu de toute la palette quand la pochette change. */
+    const val SCHEME_FADE = 700
+
     /** Courbe de l'espace (déplacement, taille). */
     val Spatial: Easing = FastOutSlowInEasing
 

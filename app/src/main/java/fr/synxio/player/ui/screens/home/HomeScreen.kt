@@ -3,7 +3,7 @@ package fr.synxio.player.ui.screens.home
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
-import fr.synxio.player.ui.theme.calm.Aurora
+import fr.synxio.player.ui.theme.calm.Ambience
 import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.glass
 import androidx.compose.foundation.clickable
@@ -71,21 +71,26 @@ import fr.synxio.player.ui.theme.calm.tabular
 internal const val HOME_RESUME_TAG = "home-resume"
 
 /**
- * Accueil Lumen : l'aurore de la pochette en cours éclaire le haut de l'écran et se fond dans la
+ * Accueil Onde : la pochette en cours, floutée, colore le haut de l'écran et se fond dans la
  * scène sous un voile ; un en-tête, puis Reprendre, Flow du jour, Mixs du jour, Ajouts récents,
  * Écoutés récemment et la carte « Ta semaine ». Sans état : tout vient de [state].
  */
 @Composable
 fun HomeScreen(state: HomeState, actions: HomeActions, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize()) {
-        // Le voile : l'aurore s'efface dans la scène avant les étagères.
-        Aurora(Modifier.fillMaxWidth().height(AuroraHeight), drifting = state.isPlaying, intensity = 1.15f, veil = 0.5f)
+        // L'environnement s'efface dans la scène avant les étagères.
+        Ambience(
+            artwork = state.ambienceArtwork,
+            modifier = Modifier.fillMaxWidth().height(AmbienceHeight),
+            drifting = state.isPlaying,
+            veilTop = 0.25f,
+        )
         HomeContent(state, actions)
     }
 }
 
-/** Hauteur de l'aurore de l'Accueil : l'en-tête et la carte « Reprendre ». */
-private val AuroraHeight = 320.dp
+/** Hauteur de l'environnement de l'Accueil : l'en-tête et la carte « Reprendre ». */
+private val AmbienceHeight = 360.dp
 
 @Composable
 private fun HomeContent(state: HomeState, actions: HomeActions) {

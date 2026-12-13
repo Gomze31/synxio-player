@@ -31,9 +31,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.R
 import fr.synxio.player.ui.design.PrimaryButton
-import fr.synxio.player.ui.theme.calm.Aurora
+import fr.synxio.player.ui.theme.calm.Ambience
 import fr.synxio.player.ui.theme.calm.CalmTheme
-import fr.synxio.player.ui.theme.calm.Lumen
 import fr.synxio.player.ui.theme.calm.Space
 
 /** Où en est l'accès aux fichiers audio : jamais demandé, refusé, ou refusé pour de bon. */
@@ -64,7 +63,7 @@ fun openAppSettings(context: Context) {
  * musique ». Il remplace l'onboarding de quatre pages et l'écran d'autorisation, et réapparaît tant
  * que l'accès manque. Refusé : une explication et la possibilité de redemander ; refusé pour de bon :
  * l'explication et un bouton vers les réglages système. Aucun mouvement : rien ne change sans action.
- * Lumen : l'aurore (immobile) éclaire la scène, le nom porte le dégradé signature en sombre.
+ * Onde : le champ de couleur de la palette (sans pochette) éclaire la scène, le nom porte la couleur primaire.
  */
 @Composable
 fun WelcomeScreen(
@@ -75,9 +74,8 @@ fun WelcomeScreen(
 ) {
     val c = CalmTheme.colors
     val t = CalmTheme.type
-    val nameBrush = Lumen.textBrush
     Box(modifier.fillMaxSize()) {
-      Aurora(Modifier.matchParentSize())
+      Ambience(artwork = null, modifier = Modifier.matchParentSize(), veilTop = 0f, veilBottom = 0.6f)
       Box(
         Modifier
             .fillMaxSize()
@@ -94,8 +92,8 @@ fun WelcomeScreen(
         ) {
             Text(
                 text = "Synxio",
-                style = if (nameBrush != null) t.display.copy(brush = nameBrush) else t.display,
-                color = if (nameBrush != null) Color.Unspecified else c.accent,
+                style = t.display,
+                color = c.accent,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() },
             )

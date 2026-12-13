@@ -48,8 +48,6 @@ import fr.synxio.player.playback.PlayerConnection
 import fr.synxio.player.ui.SynxioRoot
 import fr.synxio.player.ui.theme.calm.CalmMotion
 import fr.synxio.player.ui.theme.calm.CalmTheme
-import fr.synxio.player.ui.theme.calm.Lumen
-import fr.synxio.player.ui.theme.calm.halo
 import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.theme.calm.SynxioCalmTheme
 import fr.synxio.player.ui.theme.calm.rememberArtworkColors
@@ -231,9 +229,8 @@ class MainActivity : AppCompatActivity() {
 }
 
 /**
- * Splash Synxio : le logo (ses cinq barres braise → magenta) se pose en fondu dans un halo de la
- * couleur signature, puis le nom de l'app monte de quelques dp. « Réduire les animations » : tout
- * est affiché d'emblée ; « Effets lumineux » coupés : pas de halo.
+ * Splash Synxio : le logo (ses cinq barres braise → magenta) se pose en fondu, puis le nom de
+ * l'app monte de quelques dp. « Réduire les animations » : tout est affiché d'emblée.
  *
  * Pas d'indicateur de chargement : le splash disparaît dès que la bibliothèque est
  * prête, un spinner ne ferait qu'annoncer une attente.
@@ -265,7 +262,6 @@ fun SplashScreenContent() {
                 contentDescription = null,
                 modifier = Modifier
                     .size(132.dp)
-                    .halo(Lumen.signature.center, spread = 0.75f, alpha = 0.35f)
                     .graphicsLayer {
                         val s = 0.92f + 0.08f * logo.value
                         scaleX = s

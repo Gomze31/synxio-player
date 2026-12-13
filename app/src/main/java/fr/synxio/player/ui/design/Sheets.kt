@@ -19,14 +19,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.ui.theme.calm.CalmTheme
-import fr.synxio.player.ui.theme.calm.Lumen
 import fr.synxio.player.ui.theme.calm.lightEdge
 import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.Space
 
 /**
- * Feuille modale Lumen : fond `surfaceRaised` opaque (le texte reste net au-dessus du voile),
- * liseré de lumière, coins hauts `large`, poignée au dégradé signature, titre facultatif.
+ * Feuille modale Onde : fond `surfaceRaised` opaque (le texte reste net au-dessus du voile),
+ * liseré de lumière, coins hauts `large`, poignée tonale, titre facultatif.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,7 +37,6 @@ fun CalmSheet(
 ) {
     val c = CalmTheme.colors
     val shape = RoundedCornerShape(topStart = Radii.large, topEnd = Radii.large)
-    val signature = Lumen.signature
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = modifier.lightEdge(shape),
@@ -53,7 +51,7 @@ fun CalmSheet(
                 Modifier
                     .padding(vertical = Space.m)
                     .size(width = 36.dp, height = 4.dp)
-                    .background(signature.horizontal(), CircleShape),
+                    .background(CalmTheme.colors.inkMuted.copy(alpha = 0.45f), CircleShape),
             )
         },
     ) {

@@ -20,10 +20,11 @@ import fr.synxio.player.ui.components.SharedKeys
 import fr.synxio.player.ui.components.sharedPlayerElement
 import fr.synxio.player.ui.design.Artwork
 import fr.synxio.player.ui.theme.calm.CalmTheme
-import fr.synxio.player.ui.theme.calm.LocalArtworkPalette
-import fr.synxio.player.ui.theme.calm.Lumen
-import fr.synxio.player.ui.theme.calm.glow
-import fr.synxio.player.ui.theme.calm.halo
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.Space
@@ -42,11 +43,23 @@ internal fun PlayerArtwork(
     queueIndex: Int,
     onSkipTo: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    playing: Boolean = true,
 ) {
     val reduceMotion = CalmTheme.reduceMotion
     val shape = RoundedCornerShape(Radii.large)
-    val light = LocalArtworkPalette.current.let { it.seed ?: it.dominant } ?: Lumen.signature.center
-    val spotlight = Modifier.halo(light, spread = 0.85f, alpha = 0.45f).glow(shape, light, 28.dp)
+    // Onde : la pochette avance quand la musique joue et recule d'un pas en pause (ressort), posée
+    // sur une ombre neutre décalée vers le bas. Jamais de halo coloré.
+    val scale by animateFloatAsState(
+        targetValue = if (playing) 1f else 0.86f,
+        animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.6f, stiffness = 260f),
+        label = "artworkPresence",
+    )
+    val spotlight = Modifier
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .shadow(elevation = 20.dp, shape = shape, clip = false)
     if (queue.isEmpty() || queueIndex !in queue.indices) {
         // Radio ou flux sans file : une seule pochette, sans balayage.
         BoxWithConstraints(modifier.fillMaxSize().testTag(PlayerTags.ARTWORK), contentAlignment = Alignment.Center) {

@@ -49,7 +49,6 @@ import fr.synxio.player.ui.design.CalmTextButton
 import fr.synxio.player.ui.design.IconAction
 import fr.synxio.player.ui.theme.calm.CalmMotion
 import fr.synxio.player.ui.theme.calm.CalmTheme
-import fr.synxio.player.ui.theme.calm.Lumen
 import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.theme.calm.tabular
@@ -208,23 +207,19 @@ private fun LyricRow(line: LyricLine, active: Boolean, synced: Boolean, adjusted
         val sung by remember(line, adjusted) { derivedStateOf { line.sungChars(adjusted()) } }
         sung
     } else -1
-    // Lumen : en sombre, la ligne chantée prend le dégradé signature (il passe 7:1 sur l'encre) ;
-    // en clair, l'accent, seul à tenir le contraste sur le papier.
-    val sungBrush = Lumen.textBrush
-    val content = remember(line.text, wordByWord, sungChars, c.accent, c.inkFaint, sungBrush) {
+    // Onde : la part chantée prend la couleur primaire de la palette, la suite reste effacée.
+    val content = remember(line.text, wordByWord, sungChars, c.accent, c.inkFaint) {
         if (!wordByWord) AnnotatedString(line.text.ifBlank { "♪" })
         else buildAnnotatedString {
             val cut = sungChars.coerceIn(0, line.text.length)
-            withStyle(if (sungBrush != null) SpanStyle(brush = sungBrush) else SpanStyle(color = c.accent)) { append(line.text, 0, cut) }
+            withStyle(SpanStyle(color = c.accent)) { append(line.text, 0, cut) }
             withStyle(SpanStyle(color = c.inkFaint)) { append(line.text, cut, line.text.length) }
         }
     }
-    val gradientLine = active && synced && !wordByWord && sungBrush != null
     Text(
         content,
-        // Une couleur passée à Text remplacerait le pinceau du style : elle reste non définie.
-        style = if (gradientLine) CalmTheme.type.lyrics.copy(brush = sungBrush) else CalmTheme.type.lyrics,
-        color = if (gradientLine) Color.Unspecified else color,
+        style = CalmTheme.type.lyrics,
+        color = color,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = synced, onClickLabel = stringResource(R.string.player_lyrics_play_from_line), onClick = onClick)

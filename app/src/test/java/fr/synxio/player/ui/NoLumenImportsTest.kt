@@ -5,9 +5,10 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Garde-fou Lumen 2. L'ancien Lumen 6.x (shaders, scènes, visualiseur, pont de compatibilité,
- * paquet `ui.theme` hors `calm`) reste supprimé ; la lumière revient, mais d'un seul endroit :
- * verre, aurore, halo et signature vivent dans `ui/theme/calm/Lumen.kt`. Hors `ui/theme` (et
+ * Garde-fou Onde. L'ancien Lumen 6.x (shaders, scènes, visualiseur, pont de compatibilité,
+ * paquet `ui.theme` hors `calm`) et Lumen 2 (aurore, halos, signature) restent supprimés ; les
+ * effets vivent d'un seul endroit : verre, environnement de pochette et onde dans
+ * `ui/theme/calm/Onde.kt`. Hors `ui/theme` (et
  * hors widgets Glance, qui ne voient pas le thème Compose), aucun écran ne dessine son propre
  * dégradé ni ne code une couleur en dur.
  */
@@ -78,6 +79,7 @@ class NoLumenImportsTest {
     private companion object {
         val DELETED = listOf(
             "components/Lumen.kt",
+            "theme/calm/Lumen.kt",
             "components/AudioVisualizer.kt",
             "components/MotionModifiers.kt",
             "theme/Glass.kt",
@@ -98,6 +100,9 @@ class NoLumenImportsTest {
             // shaders…), en import comme en nom qualifié : seul `ui.theme.calm` subsiste.
             Regex("""fr\.synxio\.player\.ui\.theme\.(?!calm\b)"""),
             Regex("""fr\.synxio\.player\.ui\.components\.(Lumen|AudioVisualizer|MotionModifiers)\b"""),
+            // Lumen 2, remplacé par Onde en 8.0.
+            Regex("""\b(Aurora|LumenSignature|LocalSignature|Sparks)\b"""),
+            Regex("""\bLumen\.(signature|textBrush)\b|\.(glow|halo)\("""),
             Regex("""\b(LegacyBridge|LumenBridge|LocalCalmBridge|SceneMapper|ScenePulse|LocalScenePulse|rememberScenePulse)\b"""),
             Regex("""\b(SceneUniforms|LocalSceneUniforms|ShaderSupport|LocalShaderSupport|AgslUniforms|ShaderMode)\b"""),
             Regex("""\b(SynxioAppTheme|LocalArtworkColors|LocalSynxioColors|SynxioColors|SynxioShape)\b"""),

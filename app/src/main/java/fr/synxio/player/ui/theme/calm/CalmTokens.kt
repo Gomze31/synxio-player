@@ -25,9 +25,11 @@ object Space {
     fun screenFor(width: Dp): Dp = if (width >= 600.dp) screenWide else screen
 }
 
-/** Rayons : puces et petites pochettes, cartes et pochettes de grille, feuilles et grande pochette. */
+/** Rayons Material 3 Expressive : 8 / 12 / 20 / 28 / 36 dp (petites pochettes 12, cartes 20, grande pochette 28). */
 object Radii {
-    val small = 8.dp
-    val medium = 14.dp
-    val large = 22.dp
+    val xsmall = 8.dp
+    val small = 12.dp
+    val medium = 20.dp
+    val large = 28.dp
+    val xlarge = 36.dp
 }

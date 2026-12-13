@@ -68,13 +68,13 @@ import fr.synxio.player.data.model.remainingText
 import fr.synxio.player.playback.AudioOutputKind
 import fr.synxio.player.playback.PlayerPosition
 import fr.synxio.player.ui.design.IconAction
+import fr.synxio.player.ui.design.TonalIconAction
 import fr.synxio.player.ui.design.PlayButton
 import fr.synxio.player.ui.design.PlayButtonSize
 import fr.synxio.player.ui.design.ProgressSlider
 import fr.synxio.player.ui.text.resolve
 import fr.synxio.player.ui.text.resolveOrEmpty
 import fr.synxio.player.ui.theme.calm.CalmTheme
-import fr.synxio.player.ui.theme.calm.Sparks
 import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.theme.calm.tabular
 
@@ -116,8 +116,6 @@ internal fun TrackInfo(song: Song, isFavorite: Boolean, actions: PlayerActions) 
                 tint = if (isFavorite) c.accent else c.ink,
                 modifier = Modifier.semantics { stateDescription = favoriteState },
             )
-            // Le cœur qui s'allume lance ses étincelles (décoratif).
-            Sparks(isFavorite, Modifier.matchParentSize())
         }
     }
 }
@@ -128,7 +126,7 @@ internal fun TrackInfo(song: Song, isFavorite: Boolean, actions: PlayerActions) 
  * saute qu'au relâcher. Seul ce bloc se recompose au tic de la position.
  */
 @Composable
-internal fun SeekSection(fallbackDurationMs: Long, position: () -> PlayerPosition, onSeek: (Long) -> Unit) {
+internal fun SeekSection(fallbackDurationMs: Long, position: () -> PlayerPosition, onSeek: (Long) -> Unit, playing: Boolean = false) {
     val c = CalmTheme.colors
     val current = position()
     val durationMs = effectiveDuration(current.durationMs, fallbackDurationMs)
@@ -147,6 +145,7 @@ internal fun SeekSection(fallbackDurationMs: Long, position: () -> PlayerPositio
                 onSeek((durationMs * dragValue).toLong())
                 dragging = false
             },
+            playing = playing && !dragging,
             contentDescription = stringResource(R.string.player_seek_description),
             valueDescription = stringResource(R.string.player_seek_state, elapsed, durationMs.asDuration()),
             modifier = Modifier.fillMaxWidth().testTag(PlayerTags.SEEK),
@@ -199,7 +198,7 @@ internal fun TransportRow(state: PlayerState, actions: PlayerActions) {
             tint = if (state.shuffle) c.accent else c.inkMuted,
             modifier = Modifier.semantics { stateDescription = shuffleState },
         )
-        IconAction(Icons.Rounded.SkipPrevious, stringResource(R.string.mini_player_previous), actions.onPrevious)
+        TonalIconAction(Icons.Rounded.SkipPrevious, stringResource(R.string.mini_player_previous), actions.onPrevious)
         Box(contentAlignment = Alignment.Center) {
             // Mise en mémoire tampon : un anneau fin autour du bouton, rien d'autre ne bouge.
             if (state.isBuffering) {
@@ -207,7 +206,7 @@ internal fun TransportRow(state: PlayerState, actions: PlayerActions) {
             }
             PlayButton(state.isPlaying, actions.onPlayPause, size = PlayButtonSize.Large)
         }
-        IconAction(Icons.Rounded.SkipNext, stringResource(R.string.mini_player_next), actions.onNext, enabled = state.hasNext)
+        TonalIconAction(Icons.Rounded.SkipNext, stringResource(R.string.mini_player_next), actions.onNext, enabled = state.hasNext)
         IconAction(
             if (state.repeatMode == RepeatMode.ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
             stringResource(R.string.player_repeat_label),

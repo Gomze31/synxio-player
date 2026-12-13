@@ -44,7 +44,10 @@ data class HomeState(
     val recentlyAdded: List<Song> = emptyList(),
     val recentlyPlayed: List<Song> = emptyList(),
     val insights: Insights? = null,
-)
+) {
+    /** Pochette de l'environnement de l'en-tête : celle de « Reprendre ». */
+    val ambienceArtwork: Any? get() = resume?.artworkUri
+}
 
 @Immutable
 data class HomeActions(

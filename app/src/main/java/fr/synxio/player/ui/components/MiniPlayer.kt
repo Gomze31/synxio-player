@@ -2,7 +2,7 @@ package fr.synxio.player.ui.components
 
 import androidx.compose.ui.draw.clip
 import fr.synxio.player.ui.theme.calm.LocalArtworkPalette
-import fr.synxio.player.ui.theme.calm.Lumen
+import fr.synxio.player.ui.design.WaveLine
 import fr.synxio.player.ui.theme.calm.glass
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -81,8 +81,8 @@ private const val DISMISS_FRACTION = 0.4f
 private enum class Axis { Vertical, Horizontal }
 
 /**
- * Mini-lecteur Lumen : carte de verre flottante au-dessus de la navigation, teintée par la pochette,
- * filet de progression au dégradé signature en bas, pochette de 44 dp, titre et artiste sur une ligne chacun, lecture
+ * Mini-lecteur Onde : carte de verre flottante au-dessus de la navigation (flou réel du contenu,
+ * voile teinté par la pochette), l'onde de progression en bas, pochette de 44 dp, titre et artiste sur une ligne chacun, lecture
  * et suivant. La pochette est un élément partagé avec le lecteur plein écran.
  *
  * Gestes : toucher ouvre le lecteur ; balayer vers le haut l'ouvre en suivant le doigt
@@ -274,29 +274,25 @@ fun MiniPlayer(
                 enabled = state.hasNext,
             )
         }
-        MiniProgress(position)
+        MiniProgress(position, playing = state.isPlaying)
     }
 }
 
 /**
- * Filet de progression au dégradé signature, 2 dp, au pied de la carte : seul à se recomposer au rythme de la
- * position. Décoratif pour TalkBack (le lecteur plein écran porte le curseur), mais sa valeur est
- * exposée pour les tests.
+ * L'onde de progression, fine, au pied de la carte : elle ondule pendant la lecture. Seule à lire la
+ * position (au dessin). Décorative pour TalkBack (le lecteur plein écran porte le curseur), mais sa
+ * valeur est exposée pour les tests.
  */
 @Composable
-private fun MiniProgress(position: StateFlow<PlayerPosition>) {
+private fun MiniProgress(position: StateFlow<PlayerPosition>, playing: Boolean) {
     val current by position.collectAsStateWithLifecycle()
-    val c = CalmTheme.colors
-    val signature = Lumen.signature
     val progress = current.progress
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(2.dp)
-            .background(c.ink.copy(alpha = 0.10f))
+    WaveLine(
+        progress = { progress },
+        playing = playing,
+        modifier = Modifier
+            .padding(horizontal = Space.m)
             .testTag(MiniPlayerTags.PROGRESS)
             .semantics { progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f) },
-    ) {
-        Box(Modifier.fillMaxWidth(progress).height(2.dp).background(signature.horizontal()))
-    }
+    )
 }

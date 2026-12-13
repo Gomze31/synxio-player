@@ -2,7 +2,6 @@ package fr.synxio.player.ui.theme.calm
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextStyle
-import androidx.annotation.FontRes
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
@@ -20,23 +19,37 @@ val TabularNumbers: TextStyle = TextStyle(fontFeatureSettings = "tnum")
 fun TextStyle.tabular(): TextStyle = merge(TabularNumbers)
 
 /**
- * Police variable embarquée [res] (`res/font`, licence OFL dans `assets/licenses`), une instance par
- * graisse via l'axe `wght`. Rien à télécharger : même rendu avec ou sans services Google Play,
- * hors ligne dès le premier lancement.
+ * Google Sans Flex embarquée (`res/font`, police variable OFL de Material 3 Expressive, non modifiée ;
+ * licence et marques dans `assets/licenses`). Une instance par graisse, avec les axes fixés par
+ * famille : largeur (`wdth`), rondeur (`ROND`) et taille optique (`opsz`). Rien à télécharger.
  */
-private fun variableFamily(@FontRes res: Int, weights: List<FontWeight>): FontFamily = FontFamily(
-    weights.map { weight ->
-        Font(res, weight = weight, variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)))
-    },
+private fun sansFlex(weights: List<FontWeight>, width: Float, round: Float, opticalSize: Float): FontFamily =
+    FontFamily(
+        weights.map { weight ->
+            Font(
+                R.font.google_sans_flex,
+                weight = weight,
+                variationSettings = FontVariation.Settings(
+                    FontVariation.weight(weight.weight),
+                    FontVariation.width(width),
+                    FontVariation.Setting("ROND", round),
+                    FontVariation.Setting("opsz", opticalSize),
+                ),
+            )
+        },
+    )
+
+/** Titres Onde : Google Sans Flex large et arrondie, taille optique d'affichage. */
+val OndeDisplay: FontFamily = sansFlex(
+    listOf(FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.ExtraBold),
+    width = 112f, round = 100f, opticalSize = 40f,
 )
 
-/** Titres Lumen : Bricolage Grotesque, une grotesque à caractère. */
-val BricolageGrotesque: FontFamily =
-    variableFamily(R.font.bricolage_grotesque, listOf(FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold))
-
-/** Texte Lumen : Manrope, très lisible en petit. */
-val Manrope: FontFamily =
-    variableFamily(R.font.manrope, listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold))
+/** Texte Onde : Google Sans Flex droite, taille optique de lecture. */
+val OndeText: FontFamily = sansFlex(
+    listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold),
+    width = 100f, round = 0f, opticalSize = 14f,
+)
 
 /**
  * Les neuf styles de la spec. `overline` est prévu pour du texte en majuscules : l'appelant passe
@@ -55,7 +68,7 @@ data class CalmTypography(
     val lyrics: TextStyle,
 ) {
     companion object {
-        fun create(display: FontFamily = BricolageGrotesque, text: FontFamily = Manrope): CalmTypography {
+        fun create(display: FontFamily = OndeDisplay, text: FontFamily = OndeText): CalmTypography {
             fun style(family: FontFamily, size: Int, line: Int, weight: FontWeight, tracking: TextUnit = TextUnit.Unspecified) =
                 TextStyle(
                     fontFamily = family,
@@ -65,15 +78,15 @@ data class CalmTypography(
                     letterSpacing = tracking,
                 )
             return CalmTypography(
-                display = style(display, 36, 40, FontWeight.Bold, (-0.8).sp),
-                headline = style(display, 26, 30, FontWeight.Bold, (-0.4).sp),
-                title = style(display, 19, 24, FontWeight.SemiBold, (-0.1).sp),
-                body = style(text, 16, 22, FontWeight.Normal),
-                bodyStrong = style(text, 16, 22, FontWeight.SemiBold),
-                label = style(text, 14, 20, FontWeight.SemiBold),
-                caption = style(text, 13, 18, FontWeight.Medium),
-                overline = style(text, 12, 16, FontWeight.Bold, 1.2.sp),
-                lyrics = style(display, 27, 34, FontWeight.Bold, (-0.3).sp),
+                display = style(display, 40, 44, FontWeight.ExtraBold, (-1.0).sp),
+                headline = style(display, 28, 34, FontWeight.Bold, (-0.5).sp),
+                title = style(display, 20, 26, FontWeight.SemiBold, (-0.2).sp),
+                body = style(text, 16, 24, FontWeight.Normal),
+                bodyStrong = style(text, 16, 24, FontWeight.SemiBold),
+                label = style(text, 14, 20, FontWeight.Medium, 0.1.sp),
+                caption = style(text, 12, 16, FontWeight.Medium, 0.2.sp),
+                overline = style(text, 11, 16, FontWeight.Bold, 1.0.sp),
+                lyrics = style(display, 28, 36, FontWeight.Bold, (-0.4).sp),
             )
         }
     }

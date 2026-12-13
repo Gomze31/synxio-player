@@ -78,6 +78,6 @@ class ButtonsTest {
             .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
         assertEquals(48.dp, PlayButtonSize.Small.dp)
         assertEquals(64.dp, PlayButtonSize.Medium.dp)
-        assertEquals(72.dp, PlayButtonSize.Large.dp)
+        assertEquals(84.dp, PlayButtonSize.Large.dp)
     }
 }

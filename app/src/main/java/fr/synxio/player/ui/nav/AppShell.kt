@@ -14,10 +14,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.semantics.Role
-import fr.synxio.player.ui.theme.calm.Lumen
+import androidx.compose.material3.MaterialTheme
+import dev.chrisbanes.haze.rememberHazeState
+import fr.synxio.player.ui.theme.calm.LocalHazeState
 import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.glass
-import fr.synxio.player.ui.theme.calm.glow
+import fr.synxio.player.ui.theme.calm.glassSource
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SharedTransitionLayout
@@ -123,6 +125,9 @@ fun AppShell(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val onRail = LocalConfiguration.current.screenWidthDp >= WindowLayoutPolicy.MEDIUM_WIDTH_DP
+    // Onde : le contenu est la source du verre ; navigation et mini-lecteur le floutent.
+    val haze = rememberHazeState()
+    CompositionLocalProvider(LocalHazeState provides haze) {
     Box(modifier.fillMaxSize()) {
         Row(Modifier.fillMaxSize()) {
             if (onRail && showNav) CalmNavRail(selected, onSelect)
@@ -144,28 +149,30 @@ fun AppShell(
                         }
                     }
                 },
-                content = content,
+                content = { padding -> Box(Modifier.fillMaxSize().glassSource()) { content(padding) } },
             )
         }
         overlay()
     }
+    }
 }
 
 /**
- * Barre basse Lumen : quatre destinations sur une plaque de verre ; la capsule au dégradé signature
- * glisse d'onglet en onglet (ressort, coupé par « Réduire les animations »).
+ * Barre basse Onde : quatre destinations sur une plaque de verre qui floute le contenu ; l'indicateur
+ * Material (pilule au conteneur secondaire) glisse d'onglet en onglet sur un ressort Expressive et
+ * s'étire en chemin (coupé par « Réduire les animations »).
  */
 @Composable
 private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
     val c = CalmTheme.colors
     val haptics = LocalSynxioHaptics.current
-    val signature = Lumen.signature
+    val scheme = MaterialTheme.colorScheme
     val reduce = CalmTheme.reduceMotion
     val tabs = TopLevel.entries
     val index = tabs.indexOf(selected).coerceAtLeast(0)
     val positionState = animateFloatAsState(
         targetValue = index.toFloat(),
-        animationSpec = if (reduce) snap() else spring(dampingRatio = 0.78f, stiffness = 420f),
+        animationSpec = if (reduce) snap() else spring(dampingRatio = 0.62f, stiffness = 380f),
         label = "navCapsule",
     )
     val plate = RoundedCornerShape(topStart = Radii.large, topEnd = Radii.large)
@@ -190,8 +197,12 @@ private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
                             )
                         }
                         .size(CAPSULE_WIDTH, CAPSULE_HEIGHT)
-                        .glow(pill, signature.center, 12.dp)
-                        .background(signature.brush(), pill),
+                        // S'étire pendant le glissement (jusqu'à +40 %), revient au repos.
+                        .graphicsLayer {
+                            val travel = kotlin.math.abs(positionState.value - index)
+                            scaleX = 1f + 0.4f * travel.coerceAtMost(1f)
+                        }
+                        .background(scheme.secondaryContainer, pill),
                 )
             }
             Row(Modifier.fillMaxSize()) {
@@ -211,7 +222,7 @@ private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
                         Icon(
                             tab.icon,
                             contentDescription = null,
-                            tint = if (isSelected) signature.onColor else c.inkMuted,
+                            tint = if (isSelected) scheme.onSecondaryContainer else c.inkMuted,
                             modifier = Modifier.size(24.dp),
                         )
                         Spacer(Modifier.height(10.dp))
@@ -227,7 +238,7 @@ private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
 
 private val NAV_HEIGHT = 76.dp
 private val CAPSULE_TOP = 10.dp
-private val CAPSULE_WIDTH = 60.dp
+private val CAPSULE_WIDTH = 64.dp
 private val CAPSULE_HEIGHT = 34.dp
 
 /** Rail des grands écrans : mêmes destinations, filet vertical à droite. */
@@ -236,9 +247,9 @@ private fun CalmNavRail(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
     val c = CalmTheme.colors
     val haptics = LocalSynxioHaptics.current
     val colors = NavigationRailItemDefaults.colors(
-        selectedIconColor = Lumen.signature.onColor,
+        selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
         selectedTextColor = c.ink,
-        indicatorColor = Lumen.signature.center,
+        indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
         unselectedIconColor = c.inkMuted,
         unselectedTextColor = c.inkMuted,
     )
