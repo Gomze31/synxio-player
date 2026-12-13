@@ -91,7 +91,7 @@ Les documents de publication (politique de confidentialité, sécurité des donn
 
 ### Méthode 1 : Téléchargement direct (Recommandé)
 1. Rendez-vous sur la page des [**Dernières Versions (Releases)**](https://github.com/Gomze31/synxio-player/releases/latest).
-2. Téléchargez le fichier `synxio-player-vX.Y.Z.apk`.
+2. Téléchargez l'APK de votre processeur : `synxio-player-vX.Y.Z-arm64-v8a.apk` pour presque tous les téléphones récents (~75 Mo), `-armeabi-v7a` pour les anciens téléphones 32 bits. Dans le doute, `synxio-player-vX.Y.Z.apk` fonctionne partout (~235 Mo). La mise à jour intégrée choisit seule le bon fichier.
 3. Ouvrez le fichier sur votre appareil Android et autorisez l'installation depuis des sources inconnues si demandé.
 
 > 💡 **Mises à jour automatiques** : Synxio intègre un vérificateur de mise à jour direct. Vous recevrez une notification dès qu'une nouvelle version est disponible sur GitHub !

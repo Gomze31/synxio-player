@@ -133,16 +133,31 @@ jobs:
         run: |
           echo "tag_name=${GITHUB_REF_NAME}" >> $GITHUB_OUTPUT
 
+      # Un APK par processeur (app-github-<abi>-release.apk) plus l'universel
+      # (app-github-universal-release.apk). L'universel part seul dans release-artifacts/first :
+      # les versions jusqu'à la 7.1 téléchargent le premier .apk de la release, il doit
+      # être publié avant les autres.
       - name: Prepare Release APK Artifact
         run: |
-          mkdir -p release-artifacts
-          for f in app/build/outputs/apk/github/release/*.apk; do
-            [ -f "$f" ] && cp "$f" "release-artifacts/synxio-player-${{ steps.tag.outputs.tag_name }}.apk"
+          tag="${{ steps.tag.outputs.tag_name }}"
+          mkdir -p release-artifacts/first release-artifacts/more
+          for f in app/build/outputs/apk/github/release/app-github-*-release.apk; do
+            [ -f "$f" ] || continue
+            abi="$(basename "$f")"; abi="${abi#app-github-}"; abi="${abi%-release.apk}"
+            if [ "$abi" = "universal" ]; then
+              cp "$f" "release-artifacts/first/synxio-player-$tag.apk"
+            else
+              cp "$f" "release-artifacts/more/synxio-player-$tag-$abi.apk"
+            fi
           done
           for f in wear/build/outputs/apk/release/*.apk; do
-            [ -f "$f" ] && cp "$f" "release-artifacts/synxio-player-wear-${{ steps.tag.outputs.tag_name }}.apk"
+            [ -f "$f" ] && cp "$f" "release-artifacts/more/synxio-player-wear-$tag.apk"
           done
-          ls -l release-artifacts
+          if [ ! -f "release-artifacts/first/synxio-player-$tag.apk" ]; then
+            echo "::error title=APK universel absent::app-github-universal-release.apk introuvable."
+            exit 1
+          fi
+          ls -l release-artifacts/first release-artifacts/more
 
       # Notes rédigées (docs/release-notes/<tag>.md) en corps de release quand elles existent ;
       # la liste des changements générée par GitHub s'ajoute à la suite.
@@ -159,5 +174,10 @@ jobs:
           tag_name: ${{ steps.tag.outputs.tag_name }}
           name: Synxio Player ${{ steps.tag.outputs.tag_name }}
           body_path: ${{ steps.notes.outputs.body_path }}
-          files: release-artifacts/*.apk
+          files: release-artifacts/first/*.apk
           generate_release_notes: true
+
+      - name: Attach per-ABI and watch APKs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ steps.tag.outputs.tag_name }}" release-artifacts/more/*.apk --repo "$GITHUB_REPOSITORY"

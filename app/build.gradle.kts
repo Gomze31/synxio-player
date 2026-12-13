@@ -21,6 +21,9 @@ val releaseKeyPresent = keystoreProperties.getProperty("storeFile")
 // Le module wear applique la même règle, par ex. `gradlew bundlePlayRelease -Psynxio.unsigned=true`.
 val unsignedAllowed = !releaseKeyPresent && providers.gradleProperty("synxio.unsigned").orNull == "true"
 
+/** Processeurs publiés en APK séparés ; même liste que ReleaseAssets.ABIS côté application. */
+val releaseAbis = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+
 android {
     namespace = "fr.synxio.player"
     // Les bibliothèques AndroidX et Compose de 2026 exigent de compiler contre l'API 37.2.
@@ -117,6 +120,21 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    // Un APK par processeur en plus de l'universel, pour les builds release seulement : les
+    // binaires natifs (Python, FFmpeg) pèsent ~55 Mo par ABI, l'universel les porte tous (~235 Mo).
+    // La mise à jour intégrée choisit l'APK de l'appareil (ReleaseAssets). Sans effet sur l'App
+    // Bundle de la saveur play, que Google Play découpe lui-même. Les builds debug restent universels.
+    splits {
+        abi {
+            isEnable = gradle.startParameter.taskNames.any {
+                it.contains("assemble", ignoreCase = true) && it.contains("Release", ignoreCase = true)
+            }
+            reset()
+            include(*releaseAbis.toTypedArray())
+            isUniversalApk = true
+        }
     }
 
     packaging {
@@ -221,7 +239,6 @@ dependencies {
     implementation(libs.androidx.compose.foundation)
     // Polices Google téléchargées par le fournisseur des services Google Play : rien
     // d'embarqué dans l'APK, repli automatique sur la police système sans GMS.
-    implementation(libs.androidx.compose.ui.text.google.fonts)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     implementation(libs.androidx.navigation.compose)

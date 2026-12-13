@@ -103,22 +103,19 @@ class UpdateRepository @Inject constructor(
         val json = JSONObject(body)
         val assets = json.getJSONArray("assets")
 
-        var apkUrl: String? = null
-        var size = 0L
-        for (i in 0 until assets.length()) {
-            val asset = assets.optJSONObject(i) ?: continue
-            if (asset.optString("name").endsWith(".apk", ignoreCase = true)) {
-                apkUrl = asset.optString("browser_download_url")
-                size = asset.optLong("size")
-                break
+        val files = (0 until assets.length()).mapNotNull { i ->
+            assets.optJSONObject(i)?.let {
+                ReleaseAsset(it.optString("name"), it.optString("browser_download_url"), it.optLong("size"))
             }
         }
+        // L'APK du processeur de l'appareil (~70 Mo) plutôt que l'universel (~250 Mo).
+        val apk = ReleaseAssets.pick(files, Build.SUPPORTED_ABIS.toList()) ?: return null
 
         Release(
             versionName = json.optString("tag_name").removePrefix("v").trim(),
             notes = json.optString("body").trim(),
-            apkUrl = apkUrl ?: return null,
-            sizeBytes = size,
+            apkUrl = apk.url,
+            sizeBytes = apk.size,
             publishedAt = json.optString("published_at").take(10),
         )
     }.getOrNull()

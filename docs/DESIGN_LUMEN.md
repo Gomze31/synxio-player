@@ -81,7 +81,7 @@ tombent sous 3:1 sur le papier, le texte garde l'accent.
 
 ## Typographie
 
-Deux familles via le fournisseur Google Fonts (rien dans l'APK ; repli `sans-serif` sans services Play) :
+Deux polices variables embarquées dans `res/font` (licence OFL, texte dans `assets/licenses`), une instance par graisse via l'axe `wght` ; même rendu avec ou sans services Google Play :
 **Bricolage Grotesque** pour les titres et les paroles, **Manrope** pour le texte. Chiffres tabulaires pour durées,
 compteurs et BPM.
 

@@ -2,12 +2,11 @@ package fr.synxio.player.ui.theme.calm
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.DeviceFontFamilyName
+import androidx.annotation.FontRes
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.googlefonts.Font as GoogleFontFont
-import androidx.compose.ui.text.googlefonts.GoogleFont
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import fr.synxio.player.R
@@ -20,31 +19,24 @@ val TabularNumbers: TextStyle = TextStyle(fontFeatureSettings = "tnum")
 
 fun TextStyle.tabular(): TextStyle = merge(TabularNumbers)
 
-private val provider = GoogleFont.Provider(
-    providerAuthority = "com.google.android.gms.fonts",
-    providerPackage = "com.google.android.gms",
-    certificates = R.array.com_google_android_gms_fonts_certs,
-)
-
 /**
- * Police Google Fonts [name] via le fournisseur (rien dans l'APK). Sans services Play ou avant le
- * premier téléchargement, Compose retombe sur la police système `sans-serif`.
+ * Police variable embarquée [res] (`res/font`, licence OFL dans `assets/licenses`), une instance par
+ * graisse via l'axe `wght`. Rien à télécharger : même rendu avec ou sans services Google Play,
+ * hors ligne dès le premier lancement.
  */
-private fun googleFamily(name: String, weights: List<FontWeight>): FontFamily {
-    val font = GoogleFont(name)
-    return FontFamily(
-        weights.map { GoogleFontFont(googleFont = font, fontProvider = provider, weight = it) } +
-            weights.map { Font(DeviceFontFamilyName(FontFamily.SansSerif.name), weight = it) },
-    )
-}
+private fun variableFamily(@FontRes res: Int, weights: List<FontWeight>): FontFamily = FontFamily(
+    weights.map { weight ->
+        Font(res, weight = weight, variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)))
+    },
+)
 
 /** Titres Lumen : Bricolage Grotesque, une grotesque à caractère. */
 val BricolageGrotesque: FontFamily =
-    googleFamily("Bricolage Grotesque", listOf(FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold))
+    variableFamily(R.font.bricolage_grotesque, listOf(FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold))
 
 /** Texte Lumen : Manrope, très lisible en petit. */
 val Manrope: FontFamily =
-    googleFamily("Manrope", listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold))
+    variableFamily(R.font.manrope, listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold))
 
 /**
  * Les neuf styles de la spec. `overline` est prévu pour du texte en majuscules : l'appelant passe
