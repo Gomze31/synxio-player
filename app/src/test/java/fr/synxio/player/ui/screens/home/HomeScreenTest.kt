@@ -1,6 +1,8 @@
 package fr.synxio.player.ui.screens.home
 
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -65,6 +67,7 @@ class HomeScreenTest {
     /** Les sections basses d'une liste paresseuse n'existent qu'une fois défilées jusqu'à elles. */
     private fun scrolled(text: String): SemanticsNodeInteraction {
         rule.onAllNodes(hasScrollAction())[0].performScrollToNode(hasText(text))
+        rule.waitForIdle()
         return rule.onNodeWithText(text)
     }
 
@@ -87,7 +90,7 @@ class HomeScreenTest {
     fun etat_charge_montre_toutes_les_sections() {
         render(loaded)
         listOf(
-            R.string.home_resume_title, R.string.home_flow_title, R.string.home_mixes_title,
+            R.string.home_resume_title, R.string.mix_flow_title, R.string.home_mixes_title,
             R.string.home_added_title, R.string.home_recent_title, R.string.home_week_title,
         ).forEach { scrolled(str(it)).assertIsDisplayed() }
     }
@@ -142,12 +145,21 @@ class HomeScreenTest {
     }
 
     @Test
-    fun toucher_un_mix_ou_le_flow_le_lance() {
+    fun toucher_un_mix_le_lance() {
         val mixes = mutableListOf<DailyMix>()
         render(loaded, HomeActions(onPlayMix = { mixes += it }))
-        scrolled(str(R.string.mix_daily_title)).performClick()
+        // Le bandeau Flow repousse l'étagère sous le bord de la petite fenêtre de test : on passe
+        // par l'action d'accessibilité du toucher, celle qu'utilise TalkBack.
+        scrolled(str(R.string.mix_daily_title)).performSemanticsAction(SemanticsActions.OnClick)
+        assertEquals(listOf(daily), mixes)
+    }
+
+    @Test
+    fun toucher_le_bandeau_flow_le_lance() {
+        val mixes = mutableListOf<DailyMix>()
+        render(loaded, HomeActions(onPlayMix = { mixes += it }))
         scrolled(str(R.string.mix_flow_title)).performClick()
-        assertEquals(listOf(daily, flow), mixes)
+        assertEquals(listOf(flow), mixes)
     }
 
     @Test

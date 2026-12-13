@@ -1,6 +1,10 @@
 package fr.synxio.player.ui.screens.home
 
 import androidx.compose.foundation.layout.Box
+import fr.synxio.player.ui.theme.calm.lightEdge
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import fr.synxio.player.ui.theme.calm.Ambience
@@ -135,11 +139,13 @@ private fun HomeSections(state: HomeState, actions: HomeActions, modifier: Modif
         }
         if (state.flow != null || state.showRun) {
             item(key = "flow") {
-                SectionHeader(stringResource(R.string.home_flow_title))
-                state.flow?.let { flow ->
-                    Row(Modifier.padding(horizontal = Space.screen)) {
-                        MixCard(flow, MediaCardSize.L, actions.onPlayMix)
-                    }
+                // Le bandeau porte déjà son titre : l'en-tête de section ne sert qu'à la course seule.
+                val flow = state.flow
+                if (flow != null) {
+                    Spacer(Modifier.height(Space.l))
+                    FlowHero(flow, actions.onPlayMix)
+                } else {
+                    SectionHeader(stringResource(R.string.home_flow_title))
                 }
                 if (state.showRun) {
                     NavRow(
@@ -240,6 +246,100 @@ private fun MixCard(mix: DailyMix, size: MediaCardSize, onPlay: (DailyMix) -> Un
         size = size,
         onClick = { onPlay(mix) },
     )
+}
+
+/**
+ * Flow du jour, en grand : sa pochette floutée en fond, trois pochettes superposées, et l'arc de
+ * tempo (départ, pic, fin) dessiné comme l'onde du lecteur. Toute la carte lance le Flow ; le
+ * bouton lecture en est le repère visuel. Sans tempo analysé, l'onde est une houle régulière.
+ */
+@Composable
+private fun FlowHero(mix: DailyMix, onPlay: (DailyMix) -> Unit) {
+    val c = CalmTheme.colors
+    val shape = RoundedCornerShape(Radii.xlarge)
+    val title = mix.title.resolve()
+    val subtitle = mix.subtitle.resolve()
+    val covers = mix.artworkUris
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Space.screen - Space.xs, vertical = Space.xs)
+            .height(FlowHeroHeight)
+            .clip(shape)
+            .lightEdge(shape)
+            .clickable(role = Role.Button, onClickLabel = title) { onPlay(mix) },
+    ) {
+        Ambience(artwork = covers.firstOrNull(), modifier = Modifier.matchParentSize(), veilTop = 0.10f, veilBottom = 0.70f)
+        Column(Modifier.matchParentSize().padding(Space.l)) {
+            Row(verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f).padding(end = Space.s)) {
+                    Text(title, style = CalmTheme.type.headline, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(subtitle, style = CalmTheme.type.caption, color = c.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                CoverStack(covers.take(3))
+            }
+            Spacer(Modifier.weight(1f))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TempoArc(mix, Modifier.weight(1f).height(48.dp))
+                Spacer(Modifier.width(Space.m))
+                PlayButton(isPlaying = false, onClick = { onPlay(mix) }, size = PlayButtonSize.Medium)
+            }
+        }
+    }
+}
+
+private val FlowHeroHeight = 208.dp
+
+/** Pochettes en éventail : chacune recouvre la précédente de moitié, la première au-dessus. */
+@Composable
+private fun CoverStack(covers: List<Any?>) {
+    Box {
+        covers.reversed().forEachIndexed { i, model ->
+            val rank = covers.size - 1 - i
+            Artwork(
+                model,
+                56.dp,
+                radius = Radii.small,
+                modifier = Modifier
+                    .padding(start = (rank * 28).dp)
+                    .shadow(6.dp, RoundedCornerShape(Radii.small), clip = false),
+            )
+        }
+    }
+}
+
+/**
+ * Arc de tempo du Flow : une onde dont la hauteur suit le BPM du départ, du pic et de la fin
+ * (lissée), et dont l'amplitude grandit avec lui. Décoratif : le sous-titre donne les chiffres.
+ */
+@Composable
+private fun TempoArc(mix: DailyMix, modifier: Modifier) {
+    val accent = CalmTheme.colors.accent
+    val known = mix.bpmStart > 0 && mix.bpmPeak > 0 && mix.bpmEnd > 0
+    Canvas(modifier) {
+        val stroke = 3.dp.toPx()
+        val w = size.width
+        val mid = size.height / 2f
+        val lo = if (known) minOf(mix.bpmStart, mix.bpmEnd, mix.bpmPeak) - 8f else 0f
+        val hi = if (known) mix.bpmPeak + 8f else 1f
+        fun energy(x: Float): Float {
+            if (!known) return 0.5f
+            // Départ, pic aux 3/5, fin : interpolation en cosinus entre les trois points.
+            val (a, b, t) = if (x < 0.6f) Triple(mix.bpmStart, mix.bpmPeak, x / 0.6f) else Triple(mix.bpmPeak, mix.bpmEnd, (x - 0.6f) / 0.4f)
+            val k = (1f - kotlin.math.cos(t * Math.PI.toFloat())) / 2f
+            return ((a + (b - a) * k) - lo) / (hi - lo)
+        }
+        val path = androidx.compose.ui.graphics.Path()
+        val wavelength = 22.dp.toPx()
+        var x = 0f
+        while (x <= w) {
+            val e = energy(x / w)
+            val y = mid - (e - 0.5f) * size.height * 0.5f + kotlin.math.sin(x / wavelength * 2f * Math.PI.toFloat()) * (2.dp.toPx() + 5.dp.toPx() * e)
+            if (x == 0f) path.moveTo(x, y) else path.lineTo(x, y)
+            x += 2f
+        }
+        drawPath(path, accent, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+    }
 }
 
 /** « 4 jours d'affilée · 3 h 20 cette semaine », réduit à ce qui existe. */

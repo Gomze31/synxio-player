@@ -1,6 +1,20 @@
 package fr.synxio.player.ui.screens.search
 
 import androidx.compose.foundation.interaction.DragInteraction
+import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.rememberNamedTone
+import fr.synxio.player.ui.theme.calm.Radii
+import fr.synxio.player.ui.design.RowGroup
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -177,29 +191,60 @@ private fun IdlePane(
                     )
                 }
             }
-            items(state.recent, key = { "recent-$it" }) { query ->
-                NavRow(Icons.Rounded.History, query, onClick = { actions.onPickRecent(query) })
+            item(key = "recent") {
+                RowGroup {
+                    state.recent.forEach { query -> NavRow(Icons.Rounded.History, query, onClick = { actions.onPickRecent(query) }) }
+                }
             }
         }
         if (state.genres.isNotEmpty()) {
             item(key = "genres-header") { SectionHeader(stringResource(R.string.home_search_browse)) }
-            item(key = "genres") {
-                ChipRow(Modifier.selectableGroup()) {
-                    state.genres.forEach { name -> CalmChip(name, selected = false, onClick = { actions.onOpenGenre(name) }) }
-                }
+            item(key = "genres") { GenreTiles(state.genres, actions.onOpenGenre) }
+        }
+        item(key = "more") {
+            RowGroup(Modifier.padding(top = Space.l)) {
+                NavRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = stringResource(R.string.home_search_describe_title),
+                    subtitle = stringResource(R.string.home_search_describe_example),
+                    onClick = actions.onDescribePlaylist,
+                )
+                NavRow(Icons.Rounded.Tune, stringResource(R.string.home_advanced_title), onClick = actions.onOpenAdvanced)
             }
         }
-        item(key = "describe") {
-            NavRow(
-                icon = Icons.Rounded.AutoAwesome,
-                title = stringResource(R.string.home_search_describe_title),
-                subtitle = stringResource(R.string.home_search_describe_example),
-                onClick = actions.onDescribePlaylist,
-                modifier = Modifier.padding(top = Space.s),
-            )
-        }
-        item(key = "advanced") {
-            NavRow(Icons.Rounded.Tune, stringResource(R.string.home_advanced_title), onClick = actions.onOpenAdvanced)
+    }
+}
+
+/**
+ * Genres à parcourir : tuiles de 72 dp sur deux colonnes, chacune dans une teinte stable tirée du
+ * nom ([rememberNamedTone]), texte au contraste garanti. Un toucher ouvre le genre.
+ */
+@Composable
+private fun GenreTiles(genres: List<String>, onOpen: (String) -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = Space.screen).selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(Space.s),
+    ) {
+        genres.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+                pair.forEach { name ->
+                    val (container, content) = rememberNamedTone(name)
+                    val shape = RoundedCornerShape(Radii.medium)
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .height(72.dp)
+                            .clip(shape)
+                            .background(container, shape)
+                            .clickable(role = Role.Button) { onOpen(name) }
+                            .padding(horizontal = Space.l),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        Text(name, style = CalmTheme.type.title, color = content, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
         }
     }
 }

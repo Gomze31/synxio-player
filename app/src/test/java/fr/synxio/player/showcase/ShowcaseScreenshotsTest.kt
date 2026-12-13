@@ -195,7 +195,7 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
             EqualizerState(
                 capabilities = EqualizerCapabilities(
                     available = true,
-                    bands = listOf(60, 230, 910, 3600, 14000).mapIndexed { i, f -> BandInfo(i, f * 1000, 0) },
+                    bands = listOf(60, 230, 910, 3600, 14000).mapIndexed { i, f -> BandInfo(i, f, 0) },
                     presets = listOf("Normal", "Rock", "Jazz"),
                     bassBoostSupported = true, virtualizerSupported = true,
                 ),

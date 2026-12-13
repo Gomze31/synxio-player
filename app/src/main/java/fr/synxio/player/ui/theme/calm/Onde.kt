@@ -172,6 +172,21 @@ fun Modifier.fadeEdges(top: Dp = 32.dp, bottom: Dp = 56.dp): Modifier = this
         )
     }
 
+/**
+ * Couleurs d'une tuile qui porte un nom (genre, humeur) : une teinte stable tirée du nom, passée
+ * dans le même moteur que la palette ([OndeScheme]) pour garder le contraste du texte posé dessus.
+ * Renvoie le conteneur et la couleur du texte.
+ */
+@Composable
+fun rememberNamedTone(name: String): Pair<Color, Color> {
+    val dark = CalmTheme.colors.isDark
+    return remember(name, dark) {
+        val hue = ((name.lowercase().hashCode() % 360) + 360) % 360
+        val scheme = OndeScheme.of(Color.hsv(hue.toFloat(), 0.65f, 0.85f), dark)
+        scheme.primaryContainer to scheme.onPrimaryContainer
+    }
+}
+
 /** Saturation renforcée de l'image d'environnement : la pochette floutée garde ses couleurs. */
 private val Saturated = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1.5f) })
 

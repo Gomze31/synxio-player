@@ -1,6 +1,20 @@
 package fr.synxio.player.ui.screens.tools
 
 import androidx.compose.foundation.layout.Arrangement
+import fr.synxio.player.ui.theme.calm.tabular
+import fr.synxio.player.ui.theme.calm.Radii
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
@@ -134,6 +148,7 @@ fun EqualizerScreen(
             )
             val min = caps.minLevel.toFloat()
             val max = caps.maxLevel.toFloat()
+            EqCurveCard(state, locale, onBand = actions.onBand)
             caps.bands.forEachIndexed { index, band ->
                 val frequency = formatFrequency(band.centerFreqHz, locale)
                 val level = state.level(index)
@@ -159,6 +174,100 @@ fun EqualizerScreen(
             }
             EffectsSection(state, actions, locale)
             Spacer(Modifier.height(Space.xxxl))
+        }
+    }
+}
+
+/**
+ * Courbe de l'égaliseur : les niveaux des bandes reliés par une courbe lissée, l'aire dessous
+ * teintée, un point par bande et sa fréquence dessous. Glisser verticalement près d'une bande la
+ * règle (la plus proche du doigt). Doublon visuel des curseurs, qui restent le chemin accessible :
+ * la courbe est cachée à TalkBack. Égaliseur coupé : courbe grisée, sans geste.
+ */
+@Composable
+private fun EqCurveCard(state: EqualizerState, locale: Locale, onBand: (Int, Short) -> Unit) {
+    val c = CalmTheme.colors
+    val caps = state.capabilities
+    val bands = caps.bands
+    if (bands.isEmpty()) return
+    val min = caps.minLevel.toFloat()
+    val max = caps.maxLevel.toFloat()
+    val line = if (state.enabled) c.accent else c.inkFaint
+    val zero = c.hairline
+    val latestBand by rememberUpdatedState(onBand)
+    val levels = bands.indices.map { state.level(it).toFloat() }
+    val shape = RoundedCornerShape(Radii.large)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Space.m, vertical = Space.s)
+            .clip(shape)
+            .background(c.surface, shape)
+            .padding(Space.l)
+            .clearAndSetSemantics {},
+    ) {
+        Canvas(
+            Modifier
+                .fillMaxWidth()
+                .height(160.dp)
+                .pointerInput(state.enabled, bands.size, min, max) {
+                    if (!state.enabled) return@pointerInput
+                    var band = 0
+                    fun levelAt(y: Float): Short {
+                        val t = 1f - (y / size.height).coerceIn(0f, 1f)
+                        return (min + (max - min) * t).roundToInt().toShort()
+                    }
+                    fun bandAt(x: Float): Int {
+                        val step = size.width / bands.size
+                        return (x / step).toInt().coerceIn(0, bands.size - 1)
+                    }
+                    detectDragGestures(
+                        onDragStart = { o -> band = bandAt(o.x); latestBand(band, levelAt(o.y)) },
+                        onDrag = { change, _ -> change.consume(); latestBand(band, levelAt(change.position.y)) },
+                    )
+                },
+        ) {
+            val step = size.width / bands.size
+            fun x(i: Int) = step * (i + 0.5f)
+            fun y(level: Float) = size.height * (1f - (level - min) / (max - min))
+            val mid = y(0f)
+            drawLine(zero, androidx.compose.ui.geometry.Offset(0f, mid), androidx.compose.ui.geometry.Offset(size.width, mid), 1.dp.toPx())
+            val points = levels.mapIndexed { i, l -> androidx.compose.ui.geometry.Offset(x(i), y(l)) }
+            val curve = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f, points.first().y)
+                lineTo(points.first().x, points.first().y)
+                for (i in 1 until points.size) {
+                    val a = points[i - 1]
+                    val b = points[i]
+                    val cx = (a.x + b.x) / 2f
+                    cubicTo(cx, a.y, cx, b.y, b.x, b.y)
+                }
+                lineTo(size.width, points.last().y)
+            }
+            val area = androidx.compose.ui.graphics.Path().apply {
+                addPath(curve)
+                lineTo(size.width, size.height)
+                lineTo(0f, size.height)
+                close()
+            }
+            drawPath(area, line.copy(alpha = 0.16f))
+            drawPath(curve, line, style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+            points.forEach { p ->
+                drawCircle(c.surface, 7.dp.toPx(), p)
+                drawCircle(line, 5.dp.toPx(), p)
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = Space.s)) {
+            bands.forEach { band ->
+                Text(
+                    formatFrequency(band.centerFreqHz, locale),
+                    style = CalmTheme.type.caption.tabular(),
+                    color = c.inkMuted,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }
