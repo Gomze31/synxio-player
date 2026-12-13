@@ -146,14 +146,14 @@ class WidgetStyleTest {
     }
 
     @Test
-    fun `seul le bouton lecture porte un degrade, sans halo ni lueur`() {
+    fun `aucun degrade, halo ni lueur dans les widgets`() {
         val files = File("src/main/java/fr/synxio/player/widget").listFiles().orEmpty().toList() +
             File("src/main/res/drawable").listFiles().orEmpty().filter { it.name.contains("widget") } +
             File("src/main/res/layout").listFiles().orEmpty().filter { it.name.contains("widget") }
         assertTrue("Fichiers de widgets introuvables depuis ${File(".").absolutePath}", files.size > 10)
-        // Lumen 2 : un seul dégradé (le bouton lecture et son aperçu), jamais d'aurore ni de lueur
-        // (Glance ne les dessine pas, et un widget doit rester lisible sur tout fond d'écran).
-        val gradientFiles = setOf("widget_play_signature.xml", "widget_preview_play.xml")
+        // Onde : aucun dégradé, aurore ni lueur (Glance ne les dessine pas, et un widget doit
+        // rester lisible sur tout fond d'écran) ; le bouton lecture est un disque plein.
+        val gradientFiles = emptySet<String>()
         val effects = Regex("""halo|glow|backdrop|aurora|RadialGradient""", RegexOption.IGNORE_CASE)
         val gradient = Regex("""<gradient|LinearGradient""")
         val offences = files.filter { it.isFile }.flatMap { f ->
@@ -162,18 +162,15 @@ class WidgetStyleTest {
                 if (bad) "${f.name}:${i + 1} : ${l.trim()}" else null
             }
         }
-        assertTrue("Effets hors du bouton lecture :\n" + offences.joinToString("\n"), offences.isEmpty())
-        gradientFiles.forEach { assertTrue(it, File("src/main/res/drawable/$it").readText().contains("<gradient")) }
+        assertTrue("Effets dans les widgets :\n" + offences.joinToString("\n"), offences.isEmpty())
+        assertTrue(!File("src/main/res/drawable/widget_play_signature.xml").exists())
     }
 
     @Test
-    fun `sans accent de pochette le bouton lecture prend la signature`() {
-        assertTrue(WidgetColors.usesSignature(0, 0))
-        assertTrue(!WidgetColors.usesSignature(Color(0xFF2266AA).toArgb(), 0))
-        assertTrue(!WidgetColors.usesSignature(0, Color(0xFF2266AA).toArgb()))
-        // L'icône encre tient 4,5:1 sur chaque couleur du dégradé du bouton.
-        listOf(Color(0xFFFFB05C), Color(0xFFFF6A5E), Color(0xFFFF4F8B)).forEach {
-            assertTrue(AccentResolver.contrast(WidgetColors.onSignature, it) >= 4.5)
+    fun `sans accent de pochette le bouton lecture reste lisible`() {
+        // Accent 0 : la braise Synxio ; l'icône tient 4,5:1 sur le disque, de jour comme de nuit.
+        listOf(WidgetColors.day(0), WidgetColors.night(0, black = false), WidgetColors.night(0, black = true)).forEach {
+            assertTrue(AccentResolver.contrast(it.onAccent, it.accent) >= 4.5)
         }
     }
 }

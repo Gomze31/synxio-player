@@ -192,7 +192,7 @@ data class Settings(
     
     // Accessibilité
     val reduceAnimations: Boolean = false,
-    /** « Effets lumineux » Lumen 2 : aurore, halos, lueurs et verre translucide. */
+    /** « Effets visuels » Onde (clé historique glow_effects) : pochette floutée en fond et verre flouté. */
     val glowEffects: Boolean = true,
 
     // Voiture (5.9.0)

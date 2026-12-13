@@ -1,14 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Bouton lecture de l'aperçu : disque au dégradé signature Lumen, icône encre dessus. -->
+<!-- Bouton lecture de l'aperçu : disque plein à la braise Synxio, icône encre dessus (Onde). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="oval">
-            <gradient
-                android:angle="315"
-                android:startColor="#FFFFB05C"
-                android:centerColor="#FFFF6A5E"
-                android:endColor="#FFFF4F8B"
-                android:type="linear" />
+            <solid android:color="#FFFF6A5E" />
         </shape>
     </item>
     <item

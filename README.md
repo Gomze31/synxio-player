@@ -21,9 +21,9 @@
 
 ## 🌟 Pourquoi Synxio Player ?
 
-**Synxio Player** a été pensé pour offrir l'expérience d'écoute locale ultime sur Android. Conçu avec **Jetpack Compose** et propulsé par le moteur haute performance **Media3 (ExoPlayer)**, il combine l'interface **« Lumen 2 »** (une scène encre ou papier qui s'éclaire aux couleurs de la pochette en cours, du verre sur ce qui flotte, le dégradé braise → magenta du logo sur les gestes importants) et un ensemble complet d'outils pour audiophiles et mélomanes.
+**Synxio Player** a été pensé pour offrir l'expérience d'écoute locale ultime sur Android. Conçu avec **Jetpack Compose** et propulsé par le moteur haute performance **Media3 (ExoPlayer)**, il combine l'interface **« Onde »** (glassmorphism et Material 3 Expressive : la pochette en cours, floutée, en fond, des couleurs tirées d'elle partout, du verre sur ce qui flotte, une progression qui ondule) et un ensemble complet d'outils pour audiophiles et mélomanes.
 
-**Nouveautés de la 7.1** : retour de la lumière Lumen sur la structure de la 7.0 (aurore aux couleurs de la pochette, verre, dégradé signature, polices Bricolage Grotesque et Manrope), avec un réglage « Effets lumineux » pour tout couper. Voir les [notes de version](docs/release-notes/v7.1.0.md) et le [système de design](docs/DESIGN_LUMEN.md). La 7.0 avait refondu la navigation (quatre destinations, Réglages en sept pages) et ajouté la saveur Play Store ([notes 7.0](docs/release-notes/v7.0.0.md)).
+**Nouveautés de la 8.0** : nouvelle identité « Onde » (pochette floutée en fond, couleurs de la pochette sur tout le schéma, verre réel, onde de progression, bouton lecture qui change de forme, Google Sans Flex), réglage « Effets visuels » pour tout couper. Voir les [notes de version](docs/release-notes/v8.0.0.md) et le [système de design](docs/DESIGN_ONDE.md). La 7.0 avait refondu la navigation (quatre destinations, Réglages en sept pages) et ajouté la saveur Play Store ([notes 7.0](docs/release-notes/v7.0.0.md)).
 
 ---
 
@@ -44,13 +44,13 @@
 - **Playlists décrites en français** : « une heure de rock calme des années 90 » devient une playlist (chips de ce qui est compris, lecture directe ou en Flow, enregistrement en playlist à règles) ; même analyseur pour Android Auto et l'Assistant.
 - **Insights** : Heatmap de l'année en minutes écoutées, série de jours, horloge des heures, mois contre mois, tempo moyen et « premières fois ».
 
-### 🎨 Interface « Lumen 2 » & Personnalisation
-- **Aurore et verre** : l'aurore prend les couleurs de la pochette derrière le lecteur et l'en-tête de l'Accueil, et dérive pendant la lecture ; navigation et mini-lecteur en verre. Réglage « Effets lumineux » pour revenir à des surfaces pleines.
-- **Accent** : tiré de la pochette en cours (*Palette*), de Material You (Android 12+) ou choisi parmi huit teintes ; braise Synxio par défaut, contraste vérifié. Le dégradé du logo marque lecture, progression et onglet actif.
+### 🎨 Interface « Onde » & Personnalisation
+- **Pochette et verre** : la pochette en cours, floutée, remplit le lecteur, l'en-tête de l'Accueil, des albums et des playlists ; navigation et mini-lecteur en verre réel (Android 12+). Réglage « Effets visuels » pour revenir à des surfaces pleines.
+- **Accent** : tiré de la pochette en cours (*Palette*), de Material You (Android 12+) ou choisi parmi huit teintes ; braise Synxio par défaut ; tout le schéma de couleurs en découle, en fondu, contrastes vérifiés.
 - **Thèmes** : clair, sombre et **Noir AMOLED** (économie de batterie sur OLED), ou suivi du système.
-- **Lecteur** : pochette en grand dans son halo, aurore aux couleurs de la pochette (sans flou), paroles et file dans le lecteur, deux colonnes sur tablette et en paysage.
-- **« Réduire les animations »** : réglage ou animation système coupée, tout devient un fondu bref et l'aurore se fige.
-- **Polices Bricolage Grotesque et Manrope**, cibles tactiles de 48 dp minimum, français et anglais.
+- **Lecteur** : pochette en grand sur son environnement flouté, progression en onde, bouton lecture Material 3 Expressive qui change de forme, paroles et file dans le lecteur, deux colonnes sur tablette et en paysage.
+- **« Réduire les animations »** : réglage ou animation système coupée, tout devient un fondu bref, l'onde se met à plat et la pochette se fige.
+- **Police Google Sans Flex** (embarquée), cibles tactiles de 48 dp minimum, français et anglais.
 
 ### 🚗 Connectivité & Intégrations
 - **🚗 Android Auto & Google Assistant** : Arborescence complète (Albums, Artistes, Playlists, Favoris) et contrôle vocal au volant.
@@ -182,7 +182,7 @@ fr.synxio.player
 │   └── SleepTimer          # Minuterie de sommeil programmable
 ├── store/            # StoreFeatures / StoreScreens : une version par saveur (src/github, src/play)
 ├── ui/
-│   ├── theme/calm/   # Jetons Lumen 2 : couleurs, typographie, mouvement, accent, effets (Lumen.kt)
+│   ├── theme/calm/   # Jetons Onde : couleurs, typographie, mouvement, accent, effets (Onde.kt)
 │   ├── design/       # Composants partagés (lignes, cartes, puces, boutons, feuilles…)
 │   ├── nav/          # Coquille de navigation (4 destinations, barre ou rail)
 │   ├── components/   # Composants applicatifs (mini-lecteur, menu de titre…)

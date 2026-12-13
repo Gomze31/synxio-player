@@ -43,8 +43,8 @@
     <string name="settings_catalog_album_grid_columns_keywords">grille, colonnes, albums</string>
     <string name="settings_catalog_text_size">Taille du texte</string>
     <string name="settings_catalog_text_size_keywords">police, lisibilité, grand texte</string>
-    <string name="settings_catalog_glow_effects">Effets lumineux</string>
-    <string name="settings_catalog_glow_effects_keywords">aurore, halo, lueur, verre, glow, dégradé</string>
+    <string name="settings_catalog_glow_effects">Effets visuels</string>
+    <string name="settings_catalog_glow_effects_keywords">flou, verre, pochette, transparence, effets, glow</string>
     <string name="settings_catalog_reduce_motion">Réduire les animations</string>
     <string name="settings_catalog_reduce_motion_keywords">mouvement, motion, transitions</string>
     <string name="settings_catalog_haptics">Retour haptique</string>

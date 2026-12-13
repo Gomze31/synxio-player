@@ -24,8 +24,8 @@
     <string name="settings_album_columns_title">Colonnes de la grille d\'albums</string>
     <string name="settings_album_columns_subtitle">Nombre de colonnes dans la vue grille des albums</string>
     <string name="settings_text_size_title">Taille du texte</string>
-    <string name="settings_glow_effects_title">Effets lumineux</string>
-    <string name="settings_glow_effects_subtitle">Aurore aux couleurs de la pochette, halos et verre translucide. Coupés : surfaces pleines, moins de calcul.</string>
+    <string name="settings_glow_effects_title">Effets visuels</string>
+    <string name="settings_glow_effects_subtitle">Pochette floutée en fond et verre qui floute le contenu. Coupés : surfaces pleines, moins de calcul.</string>
     <string name="settings_reduce_animations_title">Réduire les animations</string>
     <string name="settings_reduce_animations_subtitle">Désactive certaines animations pour améliorer les performances</string>
     <string name="settings_haptics_title">Retour haptique</string>
