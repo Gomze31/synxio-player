@@ -22,6 +22,12 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.R
 import fr.synxio.player.data.model.Album
+import fr.synxio.player.data.model.Artist
+import fr.synxio.player.data.model.Genre
+import fr.synxio.player.data.model.Playlist
+import fr.synxio.player.data.model.raw
+import fr.synxio.player.data.repo.SmartPlaylist
+import fr.synxio.player.data.repo.SmartPlaylistId
 import fr.synxio.player.data.model.DailyMix
 import fr.synxio.player.data.model.DailyMixKind
 import fr.synxio.player.data.model.Song
@@ -248,6 +254,55 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
         WithShell(TopLevel.LIBRARY) {
             LibraryScreen(
                 LibraryState(chip = LibraryChip.SONGS, songs = songs, favoriteIds = setOf(1L, 3L)),
+                LibraryActions(),
+                Modifier.padding(it),
+            )
+        }
+    }
+
+    @Test fun audit_playlists_dark() = audit("playlists", true) {
+        WithShell(TopLevel.LIBRARY) {
+            LibraryScreen(
+                LibraryState(
+                    chip = LibraryChip.PLAYLISTS,
+                    favorites = songs.take(4),
+                    playlists = listOf(
+                        Playlist(1, "Dimanche lent", 0, 0, songs.take(6)),
+                        Playlist(2, "Route de nuit", 0, 0, songs.drop(4).take(5)),
+                        Playlist(3, "Café", 0, 0, songs.drop(8)),
+                    ),
+                    smartPlaylists = listOf(
+                        SmartPlaylist(SmartPlaylistId.ON_REPEAT, "En boucle".raw(), "Tes titres du moment".raw(), songs.take(5)),
+                        SmartPlaylist(SmartPlaylistId.HIDDEN_GEMS, "Pépites cachées".raw(), "Peu écoutés, bien notés".raw(), songs.drop(6)),
+                    ),
+                ),
+                LibraryActions(),
+                Modifier.padding(it),
+            )
+        }
+    }
+
+    @Test fun audit_artists_dark() = audit("artists", true) {
+        WithShell(TopLevel.LIBRARY) {
+            LibraryScreen(
+                LibraryState(
+                    chip = LibraryChip.ARTISTS,
+                    artists = albums.mapIndexed { i, a -> Artist(i.toLong(), a.artist, listOf(a)) },
+                ),
+                LibraryActions(),
+                Modifier.padding(it),
+            )
+        }
+    }
+
+    @Test fun audit_genres_light() = audit("genres", false) {
+        WithShell(TopLevel.LIBRARY) {
+            LibraryScreen(
+                LibraryState(
+                    chip = LibraryChip.GENRES,
+                    genres = listOf("Pop", "Jazz", "Électro", "Folk", "Rock", "Classique")
+                        .mapIndexed { i, g -> Genre(g, songs.drop(i * 2).take(2)) },
+                ),
                 LibraryActions(),
                 Modifier.padding(it),
             )

@@ -1,6 +1,28 @@
 package fr.synxio.player.ui.screens.library
 
 import androidx.compose.foundation.layout.PaddingValues
+import fr.synxio.player.ui.theme.calm.Radii
+import fr.synxio.player.ui.design.ArtworkMosaic
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -51,14 +73,12 @@ internal fun PlaylistsPage(state: LibraryState, actions: LibraryActions, modifie
         item(key = "mine-title") { SectionHeader(stringResource(R.string.library_playlists_mine_title)) }
         item(key = "favorites") {
             val favorites = state.favorites
-            TrackRow(
-                title = stringResource(R.string.library_favorites_title),
+            FavoritesCard(
                 subtitle = if (favorites.isEmpty()) {
                     stringResource(R.string.library_favorites_empty_hint)
                 } else {
                     "${songsCount(favorites.size)} · ${favorites.sumOf { it.durationMs }.asDuration()}"
                 },
-                artworkModel = favorites.firstOrNull()?.artworkUri,
                 onClick = actions.onPlayFavorites,
             )
         }
@@ -69,7 +89,7 @@ internal fun PlaylistsPage(state: LibraryState, actions: LibraryActions, modifie
             TrackRow(
                 title = playlist.name,
                 subtitle = "${songsCount(playlist.songCount)} · ${playlist.durationMs.asDuration()}",
-                artworkModel = playlist.artworkUris.firstOrNull(),
+                leading = { ArtworkMosaic(playlist.artworkUris, 48.dp) },
                 onClick = { actions.onOpenPlaylist(playlist.id) },
                 trailing = { OptionsButton(playlist.name) { menuFor = playlist } },
             )
@@ -101,13 +121,20 @@ internal fun PlaylistsPage(state: LibraryState, actions: LibraryActions, modifie
 
         if (state.smartPlaylists.isNotEmpty()) {
             item(key = "smart-title") { SectionHeader(stringResource(R.string.library_smart_section_title)) }
-            items(state.smartPlaylists, key = { "smart-${it.id.name}" }, contentType = { "row" }) { smart ->
-                TrackRow(
-                    title = smart.title.resolve(),
-                    subtitle = "${songsCount(smart.songCount)} · ${smart.description.resolve()}",
-                    artworkModel = smart.artworkUris.firstOrNull(),
-                    onClick = { actions.onOpenSmartPlaylist(smart.id) },
-                )
+            item(key = "smart-shelf", contentType = "shelf") {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = Space.screen),
+                    horizontalArrangement = Arrangement.spacedBy(Space.m),
+                ) {
+                    items(state.smartPlaylists, key = { it.id.name }, contentType = { "smart" }) { smart ->
+                        SmartCard(
+                            title = smart.title.resolve(),
+                            subtitle = "${songsCount(smart.songCount)} · ${smart.description.resolve()}",
+                            artwork = smart.artworkUris,
+                            onClick = { actions.onOpenSmartPlaylist(smart.id) },
+                        )
+                    }
+                }
             }
         }
     }
@@ -175,6 +202,74 @@ internal fun PlaylistsPage(state: LibraryState, actions: LibraryActions, modifie
         )
     }
 }
+
+/**
+ * Favoris en carte de tête : conteneur primaire de la palette, cœur sur disque plein. Toucher lance
+ * les favoris (comme l'ancienne ligne).
+ */
+@Composable
+private fun FavoritesCard(subtitle: String, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(Radii.large)
+    Row(
+        Modifier
+            .padding(horizontal = Space.m, vertical = Space.xs)
+            .fillMaxWidth()
+            .clip(shape)
+            .background(scheme.primaryContainer, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(Space.l),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.l),
+    ) {
+        Box(
+            Modifier.size(56.dp).background(scheme.primary, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Favorite, contentDescription = null, tint = scheme.onPrimary, modifier = Modifier.size(28.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.library_favorites_title),
+                style = CalmTheme.type.title,
+                color = scheme.onPrimaryContainer,
+                maxLines = 1,
+            )
+            Text(
+                subtitle,
+                style = CalmTheme.type.caption,
+                color = scheme.onPrimaryContainer.copy(alpha = 0.8f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** Sélection calculée par Synxio, en carte d'étagère : mosaïque de pochettes, titre, description. */
+@Composable
+private fun SmartCard(title: String, subtitle: String, artwork: List<Any?>, onClick: () -> Unit) {
+    val c = CalmTheme.colors
+    Column(
+        Modifier
+            .width(SmartCardWidth)
+            .clip(RoundedCornerShape(Radii.medium))
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        ArtworkMosaic(artwork, SmartCardWidth, radius = Radii.medium)
+        Text(
+            title,
+            style = CalmTheme.type.bodyStrong,
+            color = c.ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = Space.s),
+        )
+        Text(subtitle, style = CalmTheme.type.caption, color = c.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+private val SmartCardWidth = 148.dp
 
 /** Phrase d'aide sous une section vide. */
 @Composable

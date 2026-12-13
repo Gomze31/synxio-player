@@ -1,6 +1,12 @@
 package fr.synxio.player.ui.design
 
 import androidx.compose.foundation.clickable
+import fr.synxio.player.ui.theme.calm.rememberNamedTone
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -73,8 +79,11 @@ fun MediaTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     artworkModel: Any? = null,
+    /** Visuel rond et texte centré : la convention des artistes (une personne, pas un disque). */
+    circle: Boolean = false,
 ) {
     val c = CalmTheme.colors
+    val align = if (circle) TextAlign.Center else TextAlign.Start
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val side = maxWidth
         Column(
@@ -82,19 +91,60 @@ fun MediaTile(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(Radii.medium))
                 .clickable(role = Role.Button, onClick = onClick),
+            horizontalAlignment = if (circle) Alignment.CenterHorizontally else Alignment.Start,
         ) {
-            Artwork(artworkModel, side, radius = Radii.medium)
+            Artwork(artworkModel, side, radius = if (circle) side / 2 else Radii.medium)
             Text(
                 title,
                 style = CalmTheme.type.bodyStrong,
                 color = c.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = Space.s),
+                textAlign = align,
+                modifier = Modifier.fillMaxWidth().padding(top = Space.s),
             )
             if (subtitle != null) {
-                Text(subtitle, style = CalmTheme.type.caption, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    subtitle,
+                    style = CalmTheme.type.caption,
+                    color = c.inkMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = align,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
+        }
+    }
+}
+
+/**
+ * Tuile de couleur nommée (genres) : teinte stable tirée du nom ([rememberNamedTone]), texte au
+ * contraste garanti, sous-titre facultatif. Recherche au repos et page Genres.
+ */
+@Composable
+fun ToneTile(
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    height: Dp = 72.dp,
+) {
+    val (container, content) = rememberNamedTone(title)
+    val shape = RoundedCornerShape(Radii.medium)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .height(height)
+            .clip(shape)
+            .background(container, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = Space.l, vertical = Space.m),
+        verticalArrangement = Arrangement.Bottom,
+    ) {
+        Text(title, style = CalmTheme.type.title, color = content, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (subtitle != null) {
+            Text(subtitle, style = CalmTheme.type.caption, color = content.copy(alpha = 0.8f), maxLines = 1)
         }
     }
 }

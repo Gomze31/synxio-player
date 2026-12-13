@@ -182,7 +182,7 @@ fun rememberNamedTone(name: String): Pair<Color, Color> {
     val dark = CalmTheme.colors.isDark
     return remember(name, dark) {
         val hue = ((name.lowercase().hashCode() % 360) + 360) % 360
-        val scheme = OndeScheme.of(Color.hsv(hue.toFloat(), 0.65f, 0.85f), dark)
+        val scheme = OndeScheme.of(Color.hsv(hue.toFloat(), 0.45f, 0.75f), dark) // graine douce : pas de vert fluo
         scheme.primaryContainer to scheme.onPrimaryContainer
     }
 }

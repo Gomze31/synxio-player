@@ -1,8 +1,11 @@
 package fr.synxio.player.ui.screens.library
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.runtime.Composable
@@ -12,11 +15,14 @@ import androidx.compose.ui.res.stringResource
 import fr.synxio.player.R
 import fr.synxio.player.ui.design.EmptyState
 import fr.synxio.player.ui.design.LoadingList
-import fr.synxio.player.ui.design.TrackRow
+import fr.synxio.player.ui.design.ToneTile
 import fr.synxio.player.ui.text.songsCount
 import fr.synxio.player.ui.theme.calm.Space
 
-/** Page Genres : un genre par ligne, qui ouvre son écran. */
+/** Largeur minimale d'une tuile de genre (deux colonnes sur téléphone). */
+private val GenreMinCell = 156.dp
+
+/** Page Genres : tuiles de couleur nommée en grille, chacune ouvre son genre. */
 @Composable
 internal fun GenresPage(state: LibraryState, actions: LibraryActions, modifier: Modifier) {
     when {
@@ -29,13 +35,19 @@ internal fun GenresPage(state: LibraryState, actions: LibraryActions, modifier: 
             onAction = actions.onRescan,
             modifier = modifier,
         )
-        else -> LazyColumn(modifier.testTag(LIBRARY_LIST_TAG), contentPadding = PaddingValues(bottom = Space.xxl)) {
-            items(state.genres, key = { it.name }) { genre ->
-                TrackRow(
-                    title = genre.name,
-                    subtitle = songsCount(genre.songCount),
-                    artworkModel = genre.artworkUris.firstOrNull(),
+        else -> LazyVerticalGrid(
+            columns = GridCells.Adaptive(GenreMinCell),
+            modifier = modifier.testTag(LIBRARY_GRID_TAG),
+            contentPadding = PaddingValues(start = Space.screen, end = Space.screen, top = Space.s, bottom = Space.xxl),
+            horizontalArrangement = Arrangement.spacedBy(Space.s),
+            verticalArrangement = Arrangement.spacedBy(Space.s),
+        ) {
+            items(state.genres, key = { it.name }, contentType = { "genre" }) { genre ->
+                ToneTile(
+                    genre.name,
                     onClick = { actions.onOpenGenre(genre.name) },
+                    subtitle = songsCount(genre.songCount),
+                    height = 96.dp,
                 )
             }
         }

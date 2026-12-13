@@ -48,7 +48,13 @@ internal fun ArtistsPage(state: LibraryState, actions: LibraryActions, modifier:
             val cells = if (LocalSynxioLayout.current.isWide) GridCells.Adaptive(ArtistMinCell) else GridCells.Fixed(ARTIST_COLUMNS)
             LibraryGrid(cells, artists.size, onPlay, onShuffle, modifier) {
                 items(artists, key = { it.name }, contentType = { "artist" }) { artist ->
-                    MediaTile(artist.name, albumsCount(artist.albumCount), { actions.onOpenArtist(artist.name) }, artworkModel = artist.artworkUri)
+                    MediaTile(
+                        artist.name,
+                        albumsCount(artist.albumCount),
+                        { actions.onOpenArtist(artist.name) },
+                        artworkModel = artist.artworkUri,
+                        circle = true,
+                    )
                 }
             }
         }

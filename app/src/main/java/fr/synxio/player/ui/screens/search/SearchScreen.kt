@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.screens.search
 
 import androidx.compose.foundation.interaction.DragInteraction
+import fr.synxio.player.ui.design.ToneTile
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.rememberNamedTone
 import fr.synxio.player.ui.theme.calm.Radii
@@ -228,20 +229,7 @@ private fun GenreTiles(genres: List<String>, onOpen: (String) -> Unit) {
         genres.chunked(2).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 pair.forEach { name ->
-                    val (container, content) = rememberNamedTone(name)
-                    val shape = RoundedCornerShape(Radii.medium)
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .height(72.dp)
-                            .clip(shape)
-                            .background(container, shape)
-                            .clickable(role = Role.Button) { onOpen(name) }
-                            .padding(horizontal = Space.l),
-                        contentAlignment = Alignment.CenterStart,
-                    ) {
-                        Text(name, style = CalmTheme.type.title, color = content, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    }
+                    ToneTile(name, onClick = { onOpen(name) }, modifier = Modifier.weight(1f))
                 }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
