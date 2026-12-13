@@ -1,7 +1,17 @@
 package fr.synxio.player.ui.design
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.Dp
+import fr.synxio.player.ui.theme.calm.Radii
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +39,41 @@ import fr.synxio.player.R
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.theme.calm.tabular
+
+/**
+ * Marge horizontale des lignes (navigation, réglages) : la marge d'écran, ou celle de la carte
+ * quand la ligne est posée dans un [RowGroup].
+ */
+val LocalRowInset = compositionLocalOf<Dp> { Space.screen }
+
+/**
+ * Groupe de lignes Onde : une carte tonale (conteneur de surface, coins de 28 dp) en retrait de
+ * 12 dp des bords, qui rassemble les lignes d'une même section, comme les listes Material 3
+ * Expressive. Les lignes posées dedans prennent la marge de la carte ([LocalRowInset]).
+ */
+@Composable
+fun RowGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(Radii.large)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = Space.m)
+            .clip(shape)
+            .background(CalmTheme.colors.surface, shape)
+            .padding(vertical = Space.xs),
+    ) {
+        CompositionLocalProvider(LocalRowInset provides Space.l) { content() }
+    }
+}
+
+/** Pastille d'icône des lignes de navigation : disque tonal de 40 dp, icône de 22 dp. */
+@Composable
+fun IconBadge(icon: ImageVector, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Box(modifier.size(40.dp).background(scheme.secondaryContainer, CircleShape), contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(22.dp))
+    }
+}
 
 /**
  * Ligne de piste : pochette 48 dp, titre, sous-titre, durée ou [trailing] (menu). État « en
@@ -90,7 +135,7 @@ fun TrackRow(
     }
 }
 
-/** Ligne de navigation : icône, titre, sous-titre facultatif, chevron. */
+/** Ligne de navigation : pastille d'icône, titre, sous-titre facultatif, chevron. */
 @Composable
 fun NavRow(
     icon: ImageVector,
@@ -104,12 +149,12 @@ fun NavRow(
         modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = 56.dp)
-            .padding(horizontal = Space.screen, vertical = Space.s),
+            .heightIn(min = 64.dp)
+            .padding(horizontal = LocalRowInset.current, vertical = Space.s),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.l),
     ) {
-        Icon(icon, contentDescription = null, tint = c.inkMuted, modifier = Modifier.size(24.dp))
+        IconBadge(icon)
         Column(Modifier.weight(1f)) {
             Text(title, style = CalmTheme.type.body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) {

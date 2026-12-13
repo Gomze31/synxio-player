@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.screens.settings
 
 import androidx.annotation.StringRes
+import fr.synxio.player.ui.design.LocalRowInset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -84,96 +85,101 @@ fun AppearanceSettingsScreen(state: AppearanceSettingsState, actions: Appearance
     val s = state.settings
     val page = SettingsPage.APPEARANCE
     SettingsPageScaffold(stringResource(page.titleRes), actions::onBack, modifier) {
-        SettingsSection(page, "theme")
-        val modes = CalmThemeMode.entries
-        ChipsSetting(
-            title = stringResource(R.string.settings_theme_mode_title),
-            options = modes.map { it.label() },
-            selectedIndex = modes.indexOf(s.themeMode),
-            onSelect = { actions.setThemeMode(modes[it]) },
-        )
-        val sources = AccentSource.entries.filter { it != AccentSource.MATERIAL_YOU || state.materialYouAvailable }
-        ChipsSetting(
-            title = stringResource(R.string.settings_accent_title),
-            options = sources.map { it.label() },
-            selectedIndex = sources.indexOf(s.accentSource),
-            onSelect = { actions.setAccentSource(sources[it]) },
-        )
-        if (s.accentSource == AccentSource.FIXED) {
-            FixedAccentPicker(selected = s.accentFixed, onSelect = actions::setAccentFixed)
+        SettingsSection(page, "theme") {
+            val modes = CalmThemeMode.entries
+            ChipsSetting(
+                title = stringResource(R.string.settings_theme_mode_title),
+                options = modes.map { it.label() },
+                selectedIndex = modes.indexOf(s.themeMode),
+                onSelect = { actions.setThemeMode(modes[it]) },
+            )
+            val sources = AccentSource.entries.filter { it != AccentSource.MATERIAL_YOU || state.materialYouAvailable }
+            ChipsSetting(
+                title = stringResource(R.string.settings_accent_title),
+                options = sources.map { it.label() },
+                selectedIndex = sources.indexOf(s.accentSource),
+                onSelect = { actions.setAccentSource(sources[it]) },
+            )
+            if (s.accentSource == AccentSource.FIXED) {
+                FixedAccentPicker(selected = s.accentFixed, onSelect = actions::setAccentFixed)
+            }
+            SwitchRow(
+                title = stringResource(R.string.settings_player_tint_title),
+                subtitle = stringResource(R.string.settings_player_tint_subtitle),
+                checked = s.playerTint,
+                onCheckedChange = actions::setPlayerTint,
+            )
         }
-        SwitchRow(
-            title = stringResource(R.string.settings_player_tint_title),
-            subtitle = stringResource(R.string.settings_player_tint_subtitle),
-            checked = s.playerTint,
-            onCheckedChange = actions::setPlayerTint,
-        )
 
-        SettingsSection(page, "display")
-        val sizes = TextSize.entries
-        ChipsSetting(
-            title = stringResource(R.string.settings_text_size_title),
-            options = sizes.map { it.label() },
-            selectedIndex = sizes.indexOfFirst { it.name == s.textSize }.takeIf { it >= 0 } ?: sizes.indexOf(TextSize.NORMAL),
-            onSelect = { actions.setTextSize(sizes[it]) },
-        )
-        SliderRow(
-            title = stringResource(R.string.settings_album_columns_title),
-            value = s.albumGridColumns.toFloat(),
-            onValueChange = { actions.setAlbumColumns(it.toInt()) },
-            valueLabel = pluralStringResource(R.plurals.settings_album_columns_count, s.albumGridColumns, s.albumGridColumns),
-            valueRange = 2f..4f,
-            steps = 1,
-        )
-        SettingNote(stringResource(R.string.settings_album_columns_subtitle))
-        SwitchRow(
-            title = stringResource(R.string.settings_keep_screen_on_title),
-            subtitle = stringResource(R.string.settings_keep_screen_on_subtitle),
-            checked = s.keepScreenOnNowPlaying,
-            onCheckedChange = actions::setKeepScreenOn,
-        )
+        SettingsSection(page, "display") {
+            val sizes = TextSize.entries
+            ChipsSetting(
+                title = stringResource(R.string.settings_text_size_title),
+                options = sizes.map { it.label() },
+                selectedIndex = sizes.indexOfFirst { it.name == s.textSize }.takeIf { it >= 0 } ?: sizes.indexOf(TextSize.NORMAL),
+                onSelect = { actions.setTextSize(sizes[it]) },
+            )
+            SliderRow(
+                title = stringResource(R.string.settings_album_columns_title),
+                value = s.albumGridColumns.toFloat(),
+                onValueChange = { actions.setAlbumColumns(it.toInt()) },
+                valueLabel = pluralStringResource(R.plurals.settings_album_columns_count, s.albumGridColumns, s.albumGridColumns),
+                valueRange = 2f..4f,
+                steps = 1,
+            )
+            SettingNote(stringResource(R.string.settings_album_columns_subtitle))
+            SwitchRow(
+                title = stringResource(R.string.settings_keep_screen_on_title),
+                subtitle = stringResource(R.string.settings_keep_screen_on_subtitle),
+                checked = s.keepScreenOnNowPlaying,
+                onCheckedChange = actions::setKeepScreenOn,
+            )
+        }
 
-        SettingsSection(page, "motion")
-        SwitchRow(
-            title = stringResource(R.string.settings_glow_effects_title),
-            subtitle = stringResource(R.string.settings_glow_effects_subtitle),
-            checked = s.glowEffects,
-            onCheckedChange = actions::setGlowEffects,
-        )
-        SwitchRow(
-            title = stringResource(R.string.settings_reduce_animations_title),
-            subtitle = stringResource(R.string.settings_reduce_animations_subtitle),
-            checked = s.reduceAnimations,
-            onCheckedChange = actions::setReduceAnimations,
-        )
-        SwitchRow(
-            title = stringResource(R.string.settings_haptics_title),
-            subtitle = stringResource(R.string.settings_haptics_subtitle),
-            checked = s.hapticsEnabled,
-            onCheckedChange = actions::setHaptics,
-        )
+        SettingsSection(page, "motion") {
+            SwitchRow(
+                title = stringResource(R.string.settings_glow_effects_title),
+                subtitle = stringResource(R.string.settings_glow_effects_subtitle),
+                checked = s.glowEffects,
+                onCheckedChange = actions::setGlowEffects,
+            )
+            SwitchRow(
+                title = stringResource(R.string.settings_reduce_animations_title),
+                subtitle = stringResource(R.string.settings_reduce_animations_subtitle),
+                checked = s.reduceAnimations,
+                onCheckedChange = actions::setReduceAnimations,
+            )
+            SwitchRow(
+                title = stringResource(R.string.settings_haptics_title),
+                subtitle = stringResource(R.string.settings_haptics_subtitle),
+                checked = s.hapticsEnabled,
+                onCheckedChange = actions::setHaptics,
+            )
+        }
 
-        SettingsSection(page, "language")
-        val languages = AppLanguageChoice.entries
-        ChipsSetting(
-            title = stringResource(R.string.settings_language_title),
-            subtitle = stringResource(languageDescription(state.language)),
-            options = languages.map { stringResource(languageLabel(it)) },
-            selectedIndex = languages.indexOf(state.language),
-            onSelect = { actions.setLanguage(languages[it]) },
-        )
+        SettingsSection(page, "language") {
+            val languages = AppLanguageChoice.entries
+            ChipsSetting(
+                title = stringResource(R.string.settings_language_title),
+                subtitle = stringResource(languageDescription(state.language)),
+                options = languages.map { stringResource(languageLabel(it)) },
+                selectedIndex = languages.indexOf(state.language),
+                onSelect = { actions.setLanguage(languages[it]) },
+            )
+        }
 
-        SettingsSection(page, "widgets")
-        LinkRow(
-            title = stringResource(R.string.settings_widget_compact_title),
-            subtitle = stringResource(R.string.settings_widget_compact_subtitle),
-            onClick = { actions.pinWidget(large = false) },
-        )
-        LinkRow(
-            title = stringResource(R.string.settings_widget_large_title),
-            subtitle = stringResource(R.string.settings_widget_large_subtitle),
-            onClick = { actions.pinWidget(large = true) },
-        )
+        SettingsSection(page, "widgets") {
+            LinkRow(
+                title = stringResource(R.string.settings_widget_compact_title),
+                subtitle = stringResource(R.string.settings_widget_compact_subtitle),
+                onClick = { actions.pinWidget(large = false) },
+            )
+            LinkRow(
+                title = stringResource(R.string.settings_widget_large_title),
+                subtitle = stringResource(R.string.settings_widget_large_subtitle),
+                onClick = { actions.pinWidget(large = true) },
+            )
+        }
     }
 }
 
@@ -199,7 +205,7 @@ private fun FixedAccentPicker(selected: Int, onSelect: (Int) -> Unit) {
     FlowRow(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = Space.screen, vertical = Space.s)
+            .padding(horizontal = LocalRowInset.current, vertical = Space.s)
             .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(Space.xs),
     ) {

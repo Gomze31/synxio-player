@@ -32,32 +32,35 @@ fun PrivacySettingsScreen(
 ) {
     val page = SettingsPage.PRIVACY
     SettingsPageScaffold(stringResource(page.titleRes), actions::onBack, modifier) {
-        SettingsSection(page, "backup")
-        LinkRow(
-            title = stringResource(R.string.settings_backup_title),
-            subtitle = stringResource(R.string.settings_backup_subtitle),
-            onClick = actions::openBackup,
-        )
-        LinkRow(
-            title = stringResource(R.string.settings_history_title),
-            subtitle = stringResource(R.string.settings_history_subtitle),
-            onClick = actions::openHistory,
-        )
+        SettingsSection(page, "backup") {
+            LinkRow(
+                title = stringResource(R.string.settings_backup_title),
+                subtitle = stringResource(R.string.settings_backup_subtitle),
+                onClick = actions::openBackup,
+            )
+            LinkRow(
+                title = stringResource(R.string.settings_history_title),
+                subtitle = stringResource(R.string.settings_history_subtitle),
+                onClick = actions::openHistory,
+            )
 
-        updates()
+            updates()
+        }
 
-        SettingsSection(page, "maintenance")
-        LinkRow(
-            title = stringResource(R.string.settings_caches_title),
-            subtitle = stringResource(R.string.settings_caches_subtitle),
-            onClick = actions::clearCaches,
-        )
+        SettingsSection(page, "maintenance") {
+            LinkRow(
+                title = stringResource(R.string.settings_caches_title),
+                subtitle = stringResource(R.string.settings_caches_subtitle),
+                onClick = actions::clearCaches,
+            )
+        }
 
-        SettingsSection(page, "about")
-        LinkRow(
-            title = stringResource(R.string.settings_about_title),
-            subtitle = stringResource(R.string.settings_about_subtitle, state.versionName, state.versionCode),
-            onClick = actions::openAbout,
-        )
+        SettingsSection(page, "about") {
+            LinkRow(
+                title = stringResource(R.string.settings_about_title),
+                subtitle = stringResource(R.string.settings_about_subtitle, state.versionName, state.versionCode),
+                onClick = actions::openAbout,
+            )
+        }
     }
 }

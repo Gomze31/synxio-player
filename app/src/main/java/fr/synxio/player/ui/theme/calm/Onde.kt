@@ -1,6 +1,10 @@
 package fr.synxio.player.ui.theme.calm
 
 import android.os.Build
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -144,6 +148,29 @@ fun Modifier.lightEdge(shape: Shape): Modifier = composed {
     }
     this.border(1.dp, edge, shape)
 }
+
+/**
+ * Bords fondus d'une liste qui défile (paroles, file) : le contenu s'efface sur [top] en haut et
+ * [bottom] en bas au lieu d'être coupé net. Calque hors écran, masque en dégradé (DstIn).
+ */
+fun Modifier.fadeEdges(top: Dp = 32.dp, bottom: Dp = 56.dp): Modifier = this
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        val h = size.height
+        if (h <= 0f) return@drawWithContent
+        val t = (top.toPx() / h).coerceIn(0f, 0.5f)
+        val b = (bottom.toPx() / h).coerceIn(0f, 0.5f)
+        drawRect(
+            Brush.verticalGradient(
+                0f to Color.Transparent,
+                t to Color.Black,
+                1f - b to Color.Black,
+                1f to Color.Transparent,
+            ),
+            blendMode = BlendMode.DstIn,
+        )
+    }
 
 /** Saturation renforcée de l'image d'environnement : la pochette floutée garde ses couleurs. */
 private val Saturated = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1.5f) })

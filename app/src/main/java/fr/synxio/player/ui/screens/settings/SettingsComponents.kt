@@ -48,6 +48,8 @@ import fr.synxio.player.ui.design.SectionHeader
 import fr.synxio.player.ui.design.SettingRow
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Space
+import fr.synxio.player.ui.design.LocalRowInset
+import fr.synxio.player.ui.design.RowGroup
 import fr.synxio.player.ui.theme.calm.tabular
 
 /**
@@ -70,11 +72,15 @@ internal fun SettingsPageScaffold(
     }
 }
 
-/** Titre d'une section de [page], tiré du catalogue (la recherche affiche le même). */
+/**
+ * Section de [page] : titre tiré du catalogue (la recherche affiche le même), puis ses lignes
+ * rassemblées dans une carte tonale ([RowGroup]).
+ */
 @Composable
-internal fun SettingsSection(page: SettingsPage, key: String) {
+internal fun SettingsSection(page: SettingsPage, key: String, content: @Composable ColumnScope.() -> Unit) {
     Spacer(Modifier.height(Space.l))
     SectionHeader(title = stringResource(SettingsCatalog.sectionTitleRes(page, key)))
+    RowGroup(content = content)
 }
 
 /** Ligne qui mène ailleurs (écran, feuille) : titre, sous-titre, chevron. */
@@ -102,15 +108,15 @@ internal fun ChipsSetting(
 ) {
     val c = CalmTheme.colors
     Column(Modifier.fillMaxWidth().padding(vertical = Space.s)) {
-        Text(title, style = CalmTheme.type.body, color = c.ink, modifier = Modifier.padding(horizontal = Space.screen))
+        Text(title, style = CalmTheme.type.body, color = c.ink, modifier = Modifier.padding(horizontal = LocalRowInset.current))
         if (subtitle != null) {
-            Text(subtitle, style = CalmTheme.type.caption, color = c.inkMuted, modifier = Modifier.padding(horizontal = Space.screen))
+            Text(subtitle, style = CalmTheme.type.caption, color = c.inkMuted, modifier = Modifier.padding(horizontal = LocalRowInset.current))
         }
         Spacer(Modifier.height(Space.xs))
         // Toutes les options visibles, sur plusieurs lignes au besoin : pas de rangée défilante
         // dans une page qui défile déjà.
         FlowRow(
-            Modifier.fillMaxWidth().padding(horizontal = Space.screen).selectableGroup(),
+            Modifier.fillMaxWidth().padding(horizontal = LocalRowInset.current).selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(Space.s),
         ) {
             options.forEachIndexed { index, label ->
@@ -127,7 +133,7 @@ internal fun SettingNote(text: String) {
         text,
         style = CalmTheme.type.caption,
         color = CalmTheme.colors.inkMuted,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.xs),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = LocalRowInset.current, vertical = Space.xs),
     )
 }
 
@@ -138,7 +144,7 @@ internal fun SettingNote(text: String) {
 @Composable
 internal fun ProgressRow(label: String, fraction: Float, actionLabel: String, onAction: () -> Unit) {
     val c = CalmTheme.colors
-    Column(Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.s)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = LocalRowInset.current, vertical = Space.s)) {
         Text(label, style = CalmTheme.type.body.tabular(), color = c.ink)
         Spacer(Modifier.height(Space.s))
         LinearProgressIndicator(
@@ -185,7 +191,7 @@ internal fun ValueEntrySheet(
     var draft by remember { mutableStateOf(initial) }
     val invalid = !isValid(draft)
     CalmSheet(onDismiss = onDismiss, title = title) {
-        Column(Modifier.padding(horizontal = Space.screen)) {
+        Column(Modifier.padding(horizontal = LocalRowInset.current)) {
             Text(help, style = CalmTheme.type.caption, color = c.inkMuted)
             Spacer(Modifier.height(Space.l))
             OutlinedTextField(

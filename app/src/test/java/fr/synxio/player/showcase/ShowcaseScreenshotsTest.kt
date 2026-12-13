@@ -26,6 +26,28 @@ import fr.synxio.player.data.model.DailyMix
 import fr.synxio.player.data.model.DailyMixKind
 import fr.synxio.player.data.model.Song
 import fr.synxio.player.playback.PlayerPosition
+import fr.synxio.player.data.model.LyricLine
+import fr.synxio.player.data.model.Lyrics
+import fr.synxio.player.data.repo.SearchResults
+import fr.synxio.player.playback.BandInfo
+import fr.synxio.player.playback.EqualizerCapabilities
+import fr.synxio.player.ui.screens.detail.DetailActions
+import fr.synxio.player.ui.screens.detail.DetailScreen
+import fr.synxio.player.ui.screens.detail.DetailState
+import fr.synxio.player.ui.screens.player.PlayerPanel
+import fr.synxio.player.ui.screens.search.SearchActions
+import fr.synxio.player.ui.screens.search.SearchScreen
+import fr.synxio.player.ui.screens.search.SearchState
+import fr.synxio.player.ui.screens.settings.SettingsHubActions
+import fr.synxio.player.ui.screens.settings.SettingsHubScreen
+import fr.synxio.player.ui.screens.settings.SettingsHubState
+import fr.synxio.player.ui.screens.tools.EqualizerActions
+import fr.synxio.player.ui.screens.tools.EqualizerScreen
+import fr.synxio.player.ui.screens.tools.EqualizerState
+import fr.synxio.player.ui.screens.you.YouActions
+import fr.synxio.player.ui.screens.you.YouScreen
+import fr.synxio.player.ui.screens.you.YouState
+import fr.synxio.player.ui.viewmodel.LyricsUiState
 import fr.synxio.player.ui.screens.home.HomeActions
 import fr.synxio.player.ui.screens.home.HomeScreen
 import fr.synxio.player.ui.screens.home.HomeState
@@ -143,6 +165,100 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
     @Test fun library_dark() = libraryShot(true)
     @Test fun library_light() = libraryShot(false)
 
+    // Galerie d'audit (app/build/design-audit) : tous les écrans, en français seulement.
+    @Test fun audit_search_dark() = audit("search", true) {
+        WithShell(TopLevel.SEARCH) {
+            SearchScreen(
+                SearchState(query = "ma", results = SearchResults(songs = songs.take(5), albums = albums.take(3))),
+                SearchActions(),
+                Modifier.padding(it),
+            )
+        }
+    }
+    @Test fun audit_search_idle_light() = audit("search-idle", false) {
+        WithShell(TopLevel.SEARCH) {
+            SearchScreen(
+                SearchState(recent = listOf("Marine Oslo", "Courants", "Feu Doux"), genres = listOf("Pop", "Jazz", "Électro", "Folk", "Classique", "Hip-hop")),
+                SearchActions(),
+                Modifier.padding(it),
+            )
+        }
+    }
+    @Test fun audit_you_dark() = audit("you", true) {
+        WithShell(TopLevel.YOU) { YouScreen(YouState(showDownload = false), YouActions {}, Modifier.padding(it)) }
+    }
+    @Test fun audit_settings_dark() = audit("settings", true) {
+        SettingsHubScreen(SettingsHubState(), SettingsHubActions())
+    }
+    @Test fun audit_equalizer_dark() = audit("equalizer", true) {
+        EqualizerScreen(
+            EqualizerState(
+                capabilities = EqualizerCapabilities(
+                    available = true,
+                    bands = listOf(60, 230, 910, 3600, 14000).mapIndexed { i, f -> BandInfo(i, f * 1000, 0) },
+                    presets = listOf("Normal", "Rock", "Jazz"),
+                    bassBoostSupported = true, virtualizerSupported = true,
+                ),
+                bandLevels = listOf<Short>(400, 150, -100, 250, 500),
+                enabled = true,
+                bassBoost = 300,
+            ),
+            EqualizerActions(),
+        )
+    }
+    @Test fun audit_queue_dark() = audit("queue", true, tint = Color(0xFFE8744F)) {
+        PlayerScreen(
+            state = PlayerState(song = songs[0], isPlaying = true, hasNext = true, queue = songs, queueIndex = 0, tint = Color(0xFFE8744F), panel = PlayerPanel.QUEUE),
+            actions = PlayerActions(),
+            position = { PlayerPosition(positionMs = 72_000, durationMs = 225_000) },
+        )
+    }
+    @Test fun audit_lyrics_dark() = audit("lyrics", true, tint = Color(0xFFE8744F)) {
+        val lines = listOf("Les nuits claires tombent sur la ville", "On marche au bord des quais", "La lumière reste accrochée aux vitres", "Et rien ne presse encore", "On compte les fenêtres allumées", "Jusqu'au matin")
+            .mapIndexed { i, t -> LyricLine(i * 8_000L + 60_000L, t) }
+        PlayerScreen(
+            state = PlayerState(
+                song = songs[0], isPlaying = true, hasNext = true, queue = songs, queueIndex = 0, tint = Color(0xFFE8744F),
+                panel = PlayerPanel.LYRICS, lyrics = LyricsUiState(lyrics = Lyrics(lines, synced = true, source = "lrc"), songId = 1),
+            ),
+            actions = PlayerActions(),
+            position = { PlayerPosition(positionMs = 77_000, durationMs = 225_000) },
+        )
+    }
+    @Test fun audit_player_paused_light() = audit("player-paused", false, tint = Color(0xFFE8744F)) {
+        PlayerScreen(
+            state = PlayerState(song = songs[0], isPlaying = false, hasNext = true, queue = songs, queueIndex = 0, tint = Color(0xFFE8744F)),
+            actions = PlayerActions(),
+            position = { PlayerPosition(positionMs = 72_000, durationMs = 225_000) },
+        )
+    }
+    @Test fun audit_album_dark() = audit("album", true) {
+        WithShell(TopLevel.LIBRARY) {
+            DetailScreen(
+                DetailState(
+                    title = "Aube Lente", subtitle = "Marine Oslo", meta = "2021 · 2 titres · 7 min",
+                    artwork = covers[0], songs = songs.take(2) + songs.drop(4).take(4), showTrackNumbers = true, currentSongId = 1,
+                ),
+                DetailActions(),
+                Modifier.padding(it),
+            )
+        }
+    }
+    @Test fun audit_songs_dark() = audit("songs", true) {
+        WithShell(TopLevel.LIBRARY) {
+            LibraryScreen(
+                LibraryState(chip = LibraryChip.SONGS, songs = songs, favoriteIds = setOf(1L, 3L)),
+                LibraryActions(),
+                Modifier.padding(it),
+            )
+        }
+    }
+
+    private fun audit(base: String, dark: Boolean, tint: Color? = null, content: @Composable () -> Unit) {
+        assumeTrue("Audit en français seulement", lang == "fr")
+        shoot(base, dark, tint, coverArt, File("build/design-audit"), content)
+    }
+
     private fun homeShot(dark: Boolean) = shoot("home", dark, art = coverArt) {
         WithShell(TopLevel.HOME) { HomeScreen(homeState(), HomeActions(), Modifier.padding(it)) }
     }
@@ -203,9 +319,16 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
         recentlyPlayed = songs.take(8),
     )
 
-    private fun shoot(base: String, dark: Boolean, tint: Color? = null, art: ArtworkColors = ArtworkColors(), content: @Composable () -> Unit) {
+    private fun shoot(
+        base: String,
+        dark: Boolean,
+        tint: Color? = null,
+        art: ArtworkColors = ArtworkColors(),
+        dir: File = outDir,
+        content: @Composable () -> Unit,
+    ) {
         assumeTrue("Générateur de captures : -Psynxio.screenshots=true", System.getProperty("synxio.screenshots") == "true")
-        outDir.mkdirs()
+        dir.mkdirs()
         val context = RuntimeEnvironment.getApplication()
         SingletonImageLoader.setUnsafe(
             ImageLoader.Builder(context)
@@ -235,7 +358,7 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
         }
         rule.waitForIdle()
         val bitmap = rule.onRoot().captureToImage().asAndroidBitmap()
-        FileOutputStream(File(outDir, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(File(dir, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }
 

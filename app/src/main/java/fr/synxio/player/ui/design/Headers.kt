@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.design
 
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
@@ -87,10 +88,12 @@ fun DetailHeader(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Space.xs),
     ) {
+        // Onde : la pochette flotte au-dessus de son environnement, sur une ombre neutre.
+        val lifted = Modifier.shadow(18.dp, RoundedCornerShape(Radii.large), clip = false)
         if (artworkModel is List<*>) {
-            ArtworkMosaic(artworkModel, artworkSize, radius = Radii.large)
+            ArtworkMosaic(artworkModel, artworkSize, radius = Radii.large, modifier = lifted)
         } else {
-            Artwork(artworkModel, artworkSize, radius = Radii.large)
+            Artwork(artworkModel, artworkSize, radius = Radii.large, modifier = lifted)
         }
         Text(
             title,

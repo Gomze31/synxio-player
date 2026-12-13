@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.screens.settings
 
 import androidx.compose.foundation.clickable
+import fr.synxio.player.ui.design.LocalRowInset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -90,43 +91,50 @@ fun ConnectionsSettingsScreen(state: ConnectionsSettingsState, actions: Connecti
     val page = SettingsPage.CONNECTIONS
     SettingsPageScaffold(stringResource(page.titleRes), actions::onBack, modifier) {
         if (state.lastFmAvailable) {
-            SettingsSection(page, "lastfm")
+            SettingsSection(page, "lastfm") {
+                SwitchRow(
+                    title = stringResource(R.string.settings_lastfm_scrobble_title),
+                    subtitle = s.lastFmUsername.takeIf { it.isNotBlank() }
+                        ?.let { stringResource(R.string.settings_lastfm_connected_as, it) }
+                        ?: stringResource(R.string.settings_lastfm_connect_hint),
+                    checked = s.scrobbleEnabled,
+                    onCheckedChange = actions::setScrobbleEnabled,
+                )
+            }
+        }
+
+        SettingsSection(page, "listenbrainz") {
+            ListenBrainzSettings(state, actions)
+        }
+
+        SettingsSection(page, "discord") {
+            DiscordSettings(state.discord, actions)
+        }
+
+        SettingsSection(page, "cars") {
+            CarsSettings(state, actions)
+        }
+        SettingsSection(page, "car-connect") {
+            CarConnectSettings(state, actions)
+        }
+        SettingsSection(page, "car-disconnect") {
             SwitchRow(
-                title = stringResource(R.string.settings_lastfm_scrobble_title),
-                subtitle = s.lastFmUsername.takeIf { it.isNotBlank() }
-                    ?.let { stringResource(R.string.settings_lastfm_connected_as, it) }
-                    ?: stringResource(R.string.settings_lastfm_connect_hint),
-                checked = s.scrobbleEnabled,
-                onCheckedChange = actions::setScrobbleEnabled,
+                title = stringResource(R.string.settings_car_exit_title),
+                subtitle = stringResource(R.string.settings_car_exit_subtitle),
+                checked = s.carExitWithCar,
+                onCheckedChange = actions::setCarExitWithCar,
+            )
+            SwitchRow(
+                title = stringResource(R.string.settings_car_pause_title),
+                subtitle = stringResource(R.string.settings_car_pause_subtitle),
+                checked = s.carPauseOnDisconnect,
+                onCheckedChange = actions::setCarPauseOnDisconnect,
             )
         }
 
-        SettingsSection(page, "listenbrainz")
-        ListenBrainzSettings(state, actions)
-
-        SettingsSection(page, "discord")
-        DiscordSettings(state.discord, actions)
-
-        SettingsSection(page, "cars")
-        CarsSettings(state, actions)
-        SettingsSection(page, "car-connect")
-        CarConnectSettings(state, actions)
-        SettingsSection(page, "car-disconnect")
-        SwitchRow(
-            title = stringResource(R.string.settings_car_exit_title),
-            subtitle = stringResource(R.string.settings_car_exit_subtitle),
-            checked = s.carExitWithCar,
-            onCheckedChange = actions::setCarExitWithCar,
-        )
-        SwitchRow(
-            title = stringResource(R.string.settings_car_pause_title),
-            subtitle = stringResource(R.string.settings_car_pause_subtitle),
-            checked = s.carPauseOnDisconnect,
-            onCheckedChange = actions::setCarPauseOnDisconnect,
-        )
-
-        SettingsSection(page, "buds")
-        BudsSettings(state, actions)
+        SettingsSection(page, "buds") {
+            BudsSettings(state, actions)
+        }
     }
 }
 
@@ -168,7 +176,7 @@ private fun ListenBrainzSettings(state: ConnectionsSettingsState, actions: Conne
         modifier = Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = actions::openListenBrainzHelp)
-            .padding(horizontal = Space.screen, vertical = Space.m),
+            .padding(horizontal = LocalRowInset.current, vertical = Space.m),
     )
 
     if (editing) {

@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.screens.settings
 
 import androidx.compose.foundation.layout.Column
+import fr.synxio.player.ui.design.LocalRowInset
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -72,105 +73,110 @@ fun LibrarySettingsScreen(state: LibrarySettingsState, actions: LibrarySettingsA
     val s = state.settings
     val page = SettingsPage.LIBRARY
     SettingsPageScaffold(stringResource(page.titleRes), actions::onBack, modifier) {
-        SettingsSection(page, "index")
-        SliderRow(
-            title = stringResource(R.string.settings_min_duration_title),
-            value = s.minDurationSec.toFloat(),
-            onValueChange = { actions.setMinDuration(it.toInt()) },
-            valueLabel = if (s.minDurationSec < 1) stringResource(R.string.settings_min_duration_none) else "${s.minDurationSec} s",
-            valueRange = 0f..120f,
-            steps = 11,
-        )
-        SettingNote(stringResource(R.string.settings_min_duration_subtitle))
-        val tabs = LibraryTab.entries
-        ChipsSetting(
-            title = stringResource(R.string.settings_default_tab_title),
-            options = tabs.map { it.label() },
-            selectedIndex = tabs.indexOf(s.defaultTab),
-            onSelect = { actions.setDefaultTab(tabs[it]) },
-        )
-
-        SettingsSection(page, "tools")
-        val lastSync = state.lastScanAt?.takeIf { it > 0 }?.let {
-            DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it))
+        SettingsSection(page, "index") {
+            SliderRow(
+                title = stringResource(R.string.settings_min_duration_title),
+                value = s.minDurationSec.toFloat(),
+                onValueChange = { actions.setMinDuration(it.toInt()) },
+                valueLabel = if (s.minDurationSec < 1) stringResource(R.string.settings_min_duration_none) else "${s.minDurationSec} s",
+                valueRange = 0f..120f,
+                steps = 11,
+            )
+            SettingNote(stringResource(R.string.settings_min_duration_subtitle))
+            val tabs = LibraryTab.entries
+            ChipsSetting(
+                title = stringResource(R.string.settings_default_tab_title),
+                options = tabs.map { it.label() },
+                selectedIndex = tabs.indexOf(s.defaultTab),
+                onSelect = { actions.setDefaultTab(tabs[it]) },
+            )
         }
-        LinkRow(
-            title = stringResource(R.string.settings_rescan_title),
-            subtitle = listOfNotNull(
-                "${songsCount(state.songCount)} · ${longDuration(state.totalDurationMs)}",
-                lastSync?.let { stringResource(R.string.settings_scan_last_sync, it) },
-            ).joinToString("\n"),
-            onClick = actions::rescan,
-        )
-        LinkRow(
-            title = stringResource(R.string.settings_tag_workshop_title),
-            subtitle = stringResource(R.string.settings_tag_workshop_subtitle),
-            onClick = actions::openTagWorkshop,
-        )
-        LinkRow(
-            title = stringResource(R.string.settings_duplicates_title),
-            subtitle = stringResource(R.string.settings_duplicates_subtitle),
-            onClick = actions::openDuplicates,
-        )
-        LinkRow(
-            title = stringResource(R.string.settings_advanced_search_title),
-            subtitle = stringResource(R.string.settings_advanced_search_subtitle),
-            onClick = actions::openAdvancedSearch,
-        )
 
-        SettingsSection(page, "metadata")
-        MetadataStatus(state.metadata, state.metadataStats)
-        SwitchRow(
-            title = stringResource(R.string.settings_online_metadata_title),
-            subtitle = stringResource(R.string.settings_online_metadata_subtitle),
-            checked = s.onlineMetadataEnabled,
-            onCheckedChange = actions::setOnlineMetadata,
-        )
-        if (state.needsImagePermission) {
+        SettingsSection(page, "tools") {
+            val lastSync = state.lastScanAt?.takeIf { it > 0 }?.let {
+                DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it))
+            }
             LinkRow(
-                title = stringResource(R.string.settings_folder_images_title),
-                subtitle = stringResource(R.string.settings_folder_images_subtitle),
-                onClick = actions::requestImages,
+                title = stringResource(R.string.settings_rescan_title),
+                subtitle = listOfNotNull(
+                    "${songsCount(state.songCount)} · ${longDuration(state.totalDurationMs)}",
+                    lastSync?.let { stringResource(R.string.settings_scan_last_sync, it) },
+                ).joinToString("\n"),
+                onClick = actions::rescan,
+            )
+            LinkRow(
+                title = stringResource(R.string.settings_tag_workshop_title),
+                subtitle = stringResource(R.string.settings_tag_workshop_subtitle),
+                onClick = actions::openTagWorkshop,
+            )
+            LinkRow(
+                title = stringResource(R.string.settings_duplicates_title),
+                subtitle = stringResource(R.string.settings_duplicates_subtitle),
+                onClick = actions::openDuplicates,
+            )
+            LinkRow(
+                title = stringResource(R.string.settings_advanced_search_title),
+                subtitle = stringResource(R.string.settings_advanced_search_subtitle),
+                onClick = actions::openAdvancedSearch,
             )
         }
-        LinkRow(
-            title = stringResource(R.string.settings_reanalyse_title),
-            subtitle = stringResource(R.string.settings_reanalyse_subtitle),
-            onClick = actions::reanalyseMetadata,
-        )
 
-        SettingsSection(page, "radio")
-        when (workStage(state.fingerprints.running, state.pendingFingerprints)) {
-            WorkStage.RUNNING -> ProgressRow(
-                label = stringResource(R.string.settings_fingerprint_progress, state.fingerprints.done, state.fingerprints.total),
-                fraction = state.fingerprints.fraction,
-                actionLabel = stringResource(R.string.settings_action_stop),
-                onAction = actions::cancelFingerprints,
+        SettingsSection(page, "metadata") {
+            MetadataStatus(state.metadata, state.metadataStats)
+            SwitchRow(
+                title = stringResource(R.string.settings_online_metadata_title),
+                subtitle = stringResource(R.string.settings_online_metadata_subtitle),
+                checked = s.onlineMetadataEnabled,
+                onCheckedChange = actions::setOnlineMetadata,
             )
-            WorkStage.PENDING -> SettingRow(
-                title = pluralStringResource(R.plurals.settings_fingerprint_analyse_count, state.pendingFingerprints, state.pendingFingerprints),
-                subtitle = stringResource(R.string.settings_fingerprint_pending_subtitle),
-                onClick = actions::analyseFingerprints,
-            )
-            WorkStage.DONE -> SettingRow(
-                title = stringResource(R.string.settings_fingerprint_done_title),
-                subtitle = stringResource(R.string.settings_fingerprint_done_subtitle),
-                onClick = actions::resetFingerprints,
+            if (state.needsImagePermission) {
+                LinkRow(
+                    title = stringResource(R.string.settings_folder_images_title),
+                    subtitle = stringResource(R.string.settings_folder_images_subtitle),
+                    onClick = actions::requestImages,
+                )
+            }
+            LinkRow(
+                title = stringResource(R.string.settings_reanalyse_title),
+                subtitle = stringResource(R.string.settings_reanalyse_subtitle),
+                onClick = actions::reanalyseMetadata,
             )
         }
-        SwitchRow(
-            title = stringResource(R.string.settings_analyse_charging_title),
-            subtitle = stringResource(R.string.settings_analyse_charging_subtitle),
-            checked = s.analyseOnlyWhenCharging,
-            onCheckedChange = actions::setAnalyseOnlyWhenCharging,
-        )
 
-        SettingsSection(page, "stats")
-        LinkRow(
-            title = stringResource(R.string.settings_stats_title),
-            subtitle = stringResource(R.string.settings_stats_subtitle),
-            onClick = actions::openStats,
-        )
+        SettingsSection(page, "radio") {
+            when (workStage(state.fingerprints.running, state.pendingFingerprints)) {
+                WorkStage.RUNNING -> ProgressRow(
+                    label = stringResource(R.string.settings_fingerprint_progress, state.fingerprints.done, state.fingerprints.total),
+                    fraction = state.fingerprints.fraction,
+                    actionLabel = stringResource(R.string.settings_action_stop),
+                    onAction = actions::cancelFingerprints,
+                )
+                WorkStage.PENDING -> SettingRow(
+                    title = pluralStringResource(R.plurals.settings_fingerprint_analyse_count, state.pendingFingerprints, state.pendingFingerprints),
+                    subtitle = stringResource(R.string.settings_fingerprint_pending_subtitle),
+                    onClick = actions::analyseFingerprints,
+                )
+                WorkStage.DONE -> SettingRow(
+                    title = stringResource(R.string.settings_fingerprint_done_title),
+                    subtitle = stringResource(R.string.settings_fingerprint_done_subtitle),
+                    onClick = actions::resetFingerprints,
+                )
+            }
+            SwitchRow(
+                title = stringResource(R.string.settings_analyse_charging_title),
+                subtitle = stringResource(R.string.settings_analyse_charging_subtitle),
+                checked = s.analyseOnlyWhenCharging,
+                onCheckedChange = actions::setAnalyseOnlyWhenCharging,
+            )
+        }
+
+        SettingsSection(page, "stats") {
+            LinkRow(
+                title = stringResource(R.string.settings_stats_title),
+                subtitle = stringResource(R.string.settings_stats_subtitle),
+                onClick = actions::openStats,
+            )
+        }
     }
 }
 
@@ -203,7 +209,7 @@ private fun MetadataStatus(progress: EnrichProgress, stats: MetadataStats?) {
         }.joinToString(" · ")
     }
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.m).semantics(mergeDescendants = true) {},
+        Modifier.fillMaxWidth().padding(horizontal = LocalRowInset.current, vertical = Space.m).semantics(mergeDescendants = true) {},
     ) {
         Text(heading, style = CalmTheme.type.body, color = c.ink)
         Text(summary, style = CalmTheme.type.caption, color = c.inkMuted)

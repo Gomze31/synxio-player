@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.screens.settings
 
 import androidx.compose.foundation.layout.Spacer
+import fr.synxio.player.ui.design.RowGroup
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -66,13 +67,15 @@ fun SettingsHubScreen(state: SettingsHubState, actions: SettingsHubActions, modi
         )
         Spacer(Modifier.height(Space.m))
         when {
-            state.query.isBlank() -> SettingsPage.entries.forEach { page ->
-                NavRow(
-                    icon = page.icon,
-                    title = stringResource(page.titleRes),
-                    subtitle = stringResource(page.subtitleRes),
-                    onClick = { actions.onOpenPage(page) },
-                )
+            state.query.isBlank() -> RowGroup {
+                SettingsPage.entries.forEach { page ->
+                    NavRow(
+                        icon = page.icon,
+                        title = stringResource(page.titleRes),
+                        subtitle = stringResource(page.subtitleRes),
+                        onClick = { actions.onOpenPage(page) },
+                    )
+                }
             }
             state.results.isEmpty() -> {
                 SectionHeader(title = stringResource(R.string.settings_search_empty_title))
@@ -80,13 +83,15 @@ fun SettingsHubScreen(state: SettingsHubState, actions: SettingsHubActions, modi
             }
             else -> {
                 SectionHeader(title = stringResource(R.string.settings_search_results_title))
-                state.results.forEach { entry ->
-                    NavRow(
-                        icon = entry.page.icon,
-                        title = entry.title,
-                        subtitle = stringResource(R.string.settings_search_result_path, entry.pageTitle, entry.sectionTitle),
-                        onClick = { actions.onOpenPage(entry.page) },
-                    )
+                RowGroup {
+                    state.results.forEach { entry ->
+                        NavRow(
+                            icon = entry.page.icon,
+                            title = entry.title,
+                            subtitle = stringResource(R.string.settings_search_result_path, entry.pageTitle, entry.sectionTitle),
+                            onClick = { actions.onOpenPage(entry.page) },
+                        )
+                    }
                 }
             }
         }

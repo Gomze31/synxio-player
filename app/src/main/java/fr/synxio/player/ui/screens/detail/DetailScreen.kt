@@ -1,6 +1,8 @@
 package fr.synxio.player.ui.screens.detail
 
 import androidx.compose.foundation.layout.Arrangement
+import fr.synxio.player.ui.theme.calm.Ambience
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -69,7 +71,12 @@ fun DetailScreen(
     val listState = rememberLazyListState()
     val headerGone by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
 
-    Column(modifier.fillMaxSize().statusBarsPadding()) {
+    Box(modifier.fillMaxSize()) {
+    // Onde : la pochette, floutée, colore le haut de la page et s'efface avant la liste.
+    if (state.status == DetailStatus.READY) {
+        Ambience(artwork = state.artwork, modifier = Modifier.fillMaxWidth().height(AmbienceHeight), veilTop = 0.2f)
+    }
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
         CalmTopBar(
             title = if (state.status != DetailStatus.READY || headerGone) state.title else "",
             onBack = actions.onBack,
@@ -112,6 +119,7 @@ fun DetailScreen(
             }
         }
     }
+    }
 
     if (showOptions) {
         CalmSheet(onDismiss = { showOptions = false }, title = state.title) {
@@ -126,6 +134,9 @@ fun DetailScreen(
         }
     }
 }
+
+/** Hauteur de l'environnement de pochette : l'en-tête (pochette, titre, boutons). */
+private val AmbienceHeight = 480.dp
 
 private fun LazyListScope.detailContent(state: DetailState, actions: DetailActions) {
     if (state.songs.isEmpty() && state.albums.isEmpty() && state.featured.isEmpty()) {

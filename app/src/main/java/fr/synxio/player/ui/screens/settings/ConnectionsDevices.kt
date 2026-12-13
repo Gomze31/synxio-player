@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.screens.settings
 
 import androidx.compose.foundation.layout.Column
+import fr.synxio.player.ui.design.LocalRowInset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -166,7 +167,7 @@ private fun BudsStatus(buds: BudsState?, permitted: Boolean, onAskPermission: ()
         SettingRow(title = heading, subtitle = summary, onClick = onAskPermission)
     } else {
         val c = CalmTheme.colors
-        Column(Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.m).semantics(mergeDescendants = true) {}) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = LocalRowInset.current, vertical = Space.m).semantics(mergeDescendants = true) {}) {
             Text(heading, style = CalmTheme.type.body, color = c.ink)
             Text(summary, style = CalmTheme.type.caption, color = c.inkMuted)
         }

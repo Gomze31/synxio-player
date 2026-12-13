@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.screens.player
 
 import androidx.compose.animation.animateColorAsState
+import fr.synxio.player.ui.theme.calm.fadeEdges
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -120,7 +121,7 @@ private fun LyricsBody(lyrics: LyricsUiState, position: () -> PlayerPosition, ac
     Column(Modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = Modifier.weight(1f).fillMaxWidth().fadeEdges(),
             contentPadding = PaddingValues(horizontal = Space.screen, vertical = Space.xxxl),
             verticalArrangement = Arrangement.spacedBy(Space.m),
         ) {

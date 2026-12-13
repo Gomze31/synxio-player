@@ -1,6 +1,11 @@
 package fr.synxio.player.ui.screens.player
 
 import androidx.compose.foundation.background
+import fr.synxio.player.ui.theme.calm.fadeEdges
+import fr.synxio.player.ui.theme.calm.Radii
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -110,8 +115,15 @@ internal fun QueuePanel(state: PlayerState, actions: PlayerActions, modifier: Mo
 private fun FlowRow(state: PlayerState, actions: PlayerActions) {
     val c = CalmTheme.colors
     var arcMenu by remember { mutableStateOf(false) }
+    // Onde : Flow est une carte tonale, à part de la liste qu'elle réordonne.
+    val card = RoundedCornerShape(Radii.large)
     Row(
-        Modifier.fillMaxWidth().padding(start = Space.screen, end = Space.s, bottom = Space.s),
+        Modifier
+            .fillMaxWidth()
+            .padding(start = Space.m, end = Space.m, top = Space.xs, bottom = Space.s)
+            .clip(card)
+            .background(c.surface.copy(alpha = 0.72f), card)
+            .padding(start = Space.l, end = Space.xs, top = Space.s, bottom = Space.s),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.xs),
     ) {
@@ -168,7 +180,7 @@ private fun QueueList(state: PlayerState, actions: PlayerActions, modifier: Modi
     )
     val keyed = remember(queue, keys) { keys.zip(queue) }
     val reorder = rememberReorderState(listState = listState, source = keyed, keyOf = { it.first }, onCommit = actions.onMoveInQueue)
-    LazyColumn(state = listState, modifier = modifier.fillMaxWidth()) {
+    LazyColumn(state = listState, modifier = modifier.fillMaxWidth().fadeEdges(top = 12.dp, bottom = 40.dp)) {
         itemsIndexed(reorder.items, key = { _, item -> item.first }) { index, (key, song) ->
             val dragged = reorder.draggingKey == key
             val dismiss = rememberSwipeToDismissBoxState(

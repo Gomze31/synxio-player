@@ -39,70 +39,73 @@ fun SoundSettingsScreen(state: SoundSettingsState, actions: SoundSettingsActions
     val s = state.settings
     val page = SettingsPage.SOUND
     SettingsPageScaffold(stringResource(page.titleRes), actions::onBack, modifier) {
-        SettingsSection(page, "eq")
-        LinkRow(
-            title = stringResource(R.string.settings_eq_open_title),
-            subtitle = stringResource(if (s.equalizerEnabled) R.string.settings_eq_open_subtitle_on else R.string.settings_eq_open_subtitle_off),
-            onClick = actions::openEqualizer,
-        )
-        SettingNote(stringResource(R.string.settings_eq_note))
+        SettingsSection(page, "eq") {
+            LinkRow(
+                title = stringResource(R.string.settings_eq_open_title),
+                subtitle = stringResource(if (s.equalizerEnabled) R.string.settings_eq_open_subtitle_on else R.string.settings_eq_open_subtitle_off),
+                onClick = actions::openEqualizer,
+            )
+            SettingNote(stringResource(R.string.settings_eq_note))
+        }
 
         // Interrupteur, analyse et niveau cible vont ensemble : l'analyse n'est pas une option,
         // c'est la condition pour que l'interrupteur produise un effet.
-        SettingsSection(page, "normalize")
-        SwitchRow(
-            title = stringResource(R.string.settings_normalize_title),
-            subtitle = stringResource(R.string.settings_normalize_subtitle),
-            checked = s.normalizeVolume,
-            onCheckedChange = actions::setNormalizeVolume,
-        )
-        if (s.normalizeVolume) {
-            when (workStage(state.loudness.running, state.pendingLoudness)) {
-                WorkStage.RUNNING -> ProgressRow(
-                    label = stringResource(R.string.settings_normalize_progress, state.loudness.done, state.loudness.total),
-                    fraction = state.loudness.fraction,
-                    actionLabel = stringResource(R.string.settings_normalize_stop),
-                    onAction = actions::cancelLoudness,
-                )
-                WorkStage.PENDING -> SettingRow(
-                    title = pluralStringResource(R.plurals.settings_normalize_analyse_count, state.pendingLoudness, state.pendingLoudness),
-                    subtitle = stringResource(R.string.settings_normalize_pending_subtitle),
-                    onClick = actions::analyseLoudness,
-                )
-                WorkStage.DONE -> SettingRow(
-                    title = stringResource(R.string.settings_normalize_done_title),
-                    subtitle = stringResource(R.string.settings_normalize_done_subtitle),
-                    onClick = actions::resetLoudness,
-                )
-            }
-            SliderRow(
-                title = stringResource(R.string.settings_normalize_target_title),
-                value = s.normalizeTargetDbfs,
-                onValueChange = actions::setNormalizeTargetDbfs,
-                valueLabel = "${s.normalizeTargetDbfs.toInt()} dB",
-                valueRange = -24f..-6f,
-                steps = 17,
+        SettingsSection(page, "normalize") {
+            SwitchRow(
+                title = stringResource(R.string.settings_normalize_title),
+                subtitle = stringResource(R.string.settings_normalize_subtitle),
+                checked = s.normalizeVolume,
+                onCheckedChange = actions::setNormalizeVolume,
             )
-            SettingNote(stringResource(R.string.settings_normalize_target_subtitle))
+            if (s.normalizeVolume) {
+                when (workStage(state.loudness.running, state.pendingLoudness)) {
+                    WorkStage.RUNNING -> ProgressRow(
+                        label = stringResource(R.string.settings_normalize_progress, state.loudness.done, state.loudness.total),
+                        fraction = state.loudness.fraction,
+                        actionLabel = stringResource(R.string.settings_normalize_stop),
+                        onAction = actions::cancelLoudness,
+                    )
+                    WorkStage.PENDING -> SettingRow(
+                        title = pluralStringResource(R.plurals.settings_normalize_analyse_count, state.pendingLoudness, state.pendingLoudness),
+                        subtitle = stringResource(R.string.settings_normalize_pending_subtitle),
+                        onClick = actions::analyseLoudness,
+                    )
+                    WorkStage.DONE -> SettingRow(
+                        title = stringResource(R.string.settings_normalize_done_title),
+                        subtitle = stringResource(R.string.settings_normalize_done_subtitle),
+                        onClick = actions::resetLoudness,
+                    )
+                }
+                SliderRow(
+                    title = stringResource(R.string.settings_normalize_target_title),
+                    value = s.normalizeTargetDbfs,
+                    onValueChange = actions::setNormalizeTargetDbfs,
+                    valueLabel = "${s.normalizeTargetDbfs.toInt()} dB",
+                    valueRange = -24f..-6f,
+                    steps = 17,
+                )
+                SettingNote(stringResource(R.string.settings_normalize_target_subtitle))
+            }
         }
 
-        SettingsSection(page, "limit")
-        SwitchRow(
-            title = stringResource(R.string.settings_volume_limit_title),
-            subtitle = stringResource(R.string.settings_volume_limit_subtitle),
-            checked = s.maxVolumeLimit,
-            onCheckedChange = actions::setMaxVolumeLimit,
-        )
-        if (s.maxVolumeLimit) {
-            SliderRow(
-                title = stringResource(R.string.settings_volume_max_title),
-                value = s.maxVolumeValue,
-                onValueChange = actions::setMaxVolumeValue,
-                valueLabel = "${(s.maxVolumeValue * 100).toInt()}%",
-                valueRange = 0.5f..1f,
-                steps = 5,
+        SettingsSection(page, "limit") {
+            SwitchRow(
+                title = stringResource(R.string.settings_volume_limit_title),
+                subtitle = stringResource(R.string.settings_volume_limit_subtitle),
+                checked = s.maxVolumeLimit,
+                onCheckedChange = actions::setMaxVolumeLimit,
             )
-            SettingNote(stringResource(R.string.settings_volume_max_subtitle))
+            if (s.maxVolumeLimit) {
+                SliderRow(
+                    title = stringResource(R.string.settings_volume_max_title),
+                    value = s.maxVolumeValue,
+                    onValueChange = actions::setMaxVolumeValue,
+                    valueLabel = "${(s.maxVolumeValue * 100).toInt()}%",
+                    valueRange = 0.5f..1f,
+                    steps = 5,
+                )
+                SettingNote(stringResource(R.string.settings_volume_max_subtitle))
+            }
         }
     }
 }

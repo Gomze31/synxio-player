@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.screens.you
 
 import androidx.annotation.StringRes
+import fr.synxio.player.ui.design.RowGroup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -92,10 +93,10 @@ fun YouScreen(state: YouState, actions: YouActions, modifier: Modifier = Modifie
         YouSection.entries.forEach { section ->
             Spacer(Modifier.height(Space.s))
             SectionHeader(title = stringResource(section.titleRes))
-            visible.filter { it.section == section }.forEach { entry -> EntryRow(entry, actions) }
+            RowGroup { visible.filter { it.section == section }.forEach { entry -> EntryRow(entry, actions) } }
         }
         Spacer(Modifier.height(Space.l))
-        visible.filter { it.section == null }.forEach { entry -> EntryRow(entry, actions) }
+        RowGroup { visible.filter { it.section == null }.forEach { entry -> EntryRow(entry, actions) } }
         Spacer(Modifier.height(Space.xxl))
     }
 }
