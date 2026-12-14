@@ -25,6 +25,10 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      # Contrôle avant la lecture de toute clé de signature.
+      - name: Prepare corresponding sources and verify native source record
+        run: node scripts/prepare-distribution.cjs github
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -72,6 +76,9 @@ jobs:
       # Saveur github seulement : la saveur play part sur le Play Store (bundlePlayRelease).
       - name: Build Release APK
         run: ./gradlew :app:assembleGithubRelease :wear:assembleRelease --no-daemon --configuration-cache -x :app:lintVitalGithubRelease -x :wear:lintVitalRelease
+
+      - name: Verify packaged notices
+        run: java scripts/CheckNotices.java github app/build/outputs/apk/github/release/*.apk
 
       - name: Apply signing lineage (APK Signature Scheme v3)
         env:
@@ -165,7 +172,10 @@ jobs:
         id: notes
         run: |
           f="docs/release-notes/${{ steps.tag.outputs.tag_name }}.md"
-          if [ -f "$f" ]; then echo "body_path=$f" >> "$GITHUB_OUTPUT"; fi
+          body="$RUNNER_TEMP/synxio-release-notes.md"
+          if [ -f "$f" ]; then cat "$f" > "$body"; fi
+          printf '\n\n## Sources et licences\n\nLes archives jointes `synxio-%s-source.zip` et `synxio-native-source.zip` fournissent les sources et les instructions de reconstruction. Voir `docs/RELINK.md` et la rubrique Licences et sources de l’application.\n' "$GITHUB_SHA" >> "$body"
+          echo "body_path=$body" >> "$GITHUB_OUTPUT"
 
       - name: Publish Release to GitHub
         uses: softprops/action-gh-release@v2
@@ -174,7 +184,11 @@ jobs:
           tag_name: ${{ steps.tag.outputs.tag_name }}
           name: Synxio Player ${{ steps.tag.outputs.tag_name }}
           body_path: ${{ steps.notes.outputs.body_path }}
-          files: release-artifacts/first/*.apk
+          fail_on_unmatched_files: true
+          files: |
+            release-artifacts/first/*.apk
+            build/distribution/github/synxio-${{ github.sha }}-source.zip
+            build/distribution/github/synxio-native-source.zip
           generate_release_notes: true
 
       - name: Attach per-ABI and watch APKs

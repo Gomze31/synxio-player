@@ -30,10 +30,16 @@ Les POM indiquent 708 entrées Apache 2.0, 14 MIT, 7 BSD à trois clauses, 18 so
 | library-0.18.1.aar | `579b5fb480892b1abc2b218c2089699d52759cc8d7ba256bf876453f0365faef` |
 | jaudiotagger-2.3.15.jar | `f980dca81d80e40c1c179da669f81c60c8e1844a49fabdb0416848b87f1f995b` |
 
+## Mise en œuvre dans Synxio
+
+Les deux variantes du téléphone proposent les textes hors ligne et l’export des sources de jaudiotagger. La variante GitHub ajoute la GPL 3 et les sources des modules Android de youtubedl-android. Le [guide de reconstruction](RELINK.md) décrit le remplacement de la bibliothèque, le contrôle du contenu des APK et les sources qui doivent accompagner les binaires. Le [relevé FFmpeg](ffmpeg-0.18.1.json) couvre les douze fichiers natifs du module ffmpeg.
+
+La CI joint les sources du projet à l’APK de test Play. Elle continue à construire et à vérifier GitHub sans diffuser son APK tant que la correspondance des sources natives reste ouverte. Le workflow de diffusion vérifie cette condition avant de lire les clés de signature.
+
 ## Avant toute distribution
 
 1. Rapprocher les versions natives des sources exactes, correctifs, recettes de compilation et notices. Préparer les sources correspondantes et vérifier les modalités de redistribution de la variante GitHub au regard de la GPL. Vérifier les éléments embarqués dans les archives Python et les dépendances de FFmpeg séparément.
-2. Examiner les possibilités de remplacement ou de réédition de liens de jaudiotagger après optimisation R8. Préparer les mentions et fichiers nécessaires pour les deux variantes.
+2. Vérifier les paquets finaux après R8. Le mécanisme de remplacement substitue le JAR avant compilation et optimisation. Maintenir les sources de la version distribuée accessibles avec ses binaires.
 3. Vérifier les notices présentes dans les paquets finaux après exclusion des fichiers META-INF. Contrôler les mentions d’attribution et les conditions des SDK. La validation de ces obligations pour une diffusion binaire reste ouverte.
 
 ## Reproduire le registre

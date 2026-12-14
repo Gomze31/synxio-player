@@ -49,8 +49,18 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew :app:assembleGithubDebug :app:assemblePlayDebug :wear:assembleDebug --no-daemon --configuration-cache
 
-      - name: Upload Debug APK Artifact
+      - name: Verify packaged texts and source archives
+        run: |
+          java scripts/CheckNotices.java github app/build/outputs/apk/github/debug/*.apk
+          java scripts/CheckNotices.java play app/build/outputs/apk/play/debug/*.apk
+          node scripts/prepare-distribution.cjs play
+
+      # Les deux APK sont construits. Le paquet natif attend ses sources vérifiées.
+      - name: Upload Play debug APK and corresponding project sources
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app/build/outputs/apk/*/debug/*.apk
+          if-no-files-found: error
+          path: |
+            app/build/outputs/apk/play/debug/*.apk
+            build/distribution/play/*-source.zip

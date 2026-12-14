@@ -2,6 +2,9 @@
 
 ## 8.1.0 · Signature Experience · non publiée
 
+- Dans À propos, lire les licences hors ligne et exporter les sources de jaudiotagger et, sur GitHub, des modules youtubedl-android.
+- [Reconstruction avec un JAR modifié](docs/RELINK.md), contrôle des mentions dans les APK et vérification des sources avant diffusion.
+
 - Accès partiel aux photos sur Android 14 et versions ultérieures pour la variante GitHub. Ressources et permissions séparées pour Play.
 - Taille de fenêtre Compose, compatibilité Bluetooth LE et MediaStore, widgets adaptés au niveau Android et catalogue Gradle actualisé.
 - [Registre des licences](docs/LICENCES_8_1.md) et contrôle des déclarations Maven.

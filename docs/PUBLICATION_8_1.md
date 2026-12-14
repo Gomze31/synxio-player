@@ -24,6 +24,10 @@ Le [registre](dependencies-8.1.0.csv) couvre les composants Maven résolus des c
 
 Pour régénérer les coordonnées Gradle depuis un poste sans clé, lancer `./gradlew -Psynxio.unsigned=true -I scripts/release-inventory.gradle :app:signatureInventory :wear:signatureInventory`. Lancer ensuite `node scripts/audit-licenses.cjs` et examiner les différences dans `build/reports/dependencies` avant de mettre à jour le CSV.
 
+## Sources accompagnant les binaires
+
+Suivre le [guide de reconstruction](RELINK.md). Vérifier que les sources disponibles correspondent au code exact de chaque paquet, y compris les bibliothèques natives. Un registre Maven et des liens vers un projet amont sont insuffisants à eux seuls. La publication GitHub reste suspendue tant que le dossier de preuve natif n’est pas validé.
+
 ## Intégrité
 
 Exécuter `node scripts/verify-signature.cjs`. Le script examine les fichiers suivis, certains motifs de secrets, les paires de langues, les dépendances interdites du module graphique, les couleurs du Web et les liens locaux. Il n’inspecte ni les secrets de GitHub Actions ni l'intégralité de l’historique. Une ancienne clé de développement publique est retirée du suivi. Ne pas l’utiliser en production. Les services qui requièrent un paramètre privé restent dépendants de la configuration de la compilation.
