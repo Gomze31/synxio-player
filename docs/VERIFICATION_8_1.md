@@ -4,7 +4,34 @@
 
 Les rendus ont servi à revoir la composition des écrans et les états de lecture. Les résultats ci-dessous distinguent la couverture sur poste de développement des contrôles encore nécessaires sur les appareils.
 
-## Vérifications automatiques
+## Vérifications après correction Lint
+
+Les quatre cibles Debug ont été réanalysées avec Android Gradle Plugin 9.5.3. Les rapports GitHub, Play, Wear et synxio-design indiquent zéro erreur et zéro avertissement. Les avertissements de dépréciation du compilateur Kotlin et de Gradle sont distincts et restent visibles. Aucune nouvelle désactivation globale ni baseline Lint n’a été ajoutée.
+
+| Suite | Réussis | Conditionnels ignorés | Échecs et erreurs |
+| --- | ---: | ---: | ---: |
+| GitHub | 1 205 | 110 | 0 |
+| Play | 1 155 | 108 | 0 |
+| Wear OS | 21 | 5 | 0 |
+| Protocole | 19 | 0 | 0 |
+| Kit | 7 | 0 | 0 |
+
+Les trois APK Debug ont été assemblés. Les tests incluent l’affichage du choix partiel des images et le contrôle du manifeste Play fusionné. Les générateurs de captures sont exclus de ce décompte de réussites. Les ressources FR/EN comptent 1 797 clés partagées, 87 propres à GitHub et 18 sur montre. La dernière modification de ressources précise à Lint la langue française du fichier GitHub. Les binaires de production et les captures de la première passe sont antérieurs à cette mise à niveau.
+
+Le catalogue utilise Kotlin 2.5.0. Les modules téléphone et montre conservent le niveau de langage 2.4 compatible avec le lecteur de métadonnées de Hilt 2.61. Les curseurs et le sélecteur d’heure utilisent les API Material 3 de la nouvelle BOM. Le [rapport de licences](LICENCES_8_1.md) décrit les 760 entrées contrôlées et les conditions de diffusion encore à vérifier.
+
+### Exceptions locales documentées
+
+- **Radios HTTP**. L’autorisation réseau en clair par défaut subsiste pour les serveurs de flux dont les domaines sont inconnus à la compilation. L’exception InsecureBaseConfiguration porte uniquement sur cette déclaration. Les domaines des API codés en HTTPS sont contrôlés par scripts/verify-signature.cjs. Les URL construites dynamiquement ou redirigées restent hors de ce contrôle. Un flux HTTP peut être intercepté ou modifié.
+- **Wear**. La capacité android_wear_capabilities est découverte par nom par le Data Layer. Conserver cette ressource et exclure ce tableau précis du contrôle UnusedResources.
+- **Pochettes**. Le chemin /sdcard/ est un alias historique reçu en entrée pour les URI de fichiers. L’exception SdCardPath s’applique à la liste des racines acceptées.
+- **Préférences GitHub**. La restauration de la version de yt-dlp utilise le résultat booléen de commit(). L’extension KTX edit ne fournit pas ce résultat. L’exception UseKtx porte sur cette fonction.
+
+Les contrôles matériels et la signature de publication restent ouverts. La branche ne déclenche aucun workflow de diffusion.
+
+## Mesures initiales avant la correction Lint
+
+Les résultats qui suivent concernent le commit 98bd4d4 et les binaires de cette première passe.
 
 | Suite | Réussis | Ignorés | Échecs et erreurs |
 | --- | ---: | ---: | ---: |
