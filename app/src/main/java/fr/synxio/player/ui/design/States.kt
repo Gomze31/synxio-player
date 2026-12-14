@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.design
 
+import fr.synxio.player.ui.theme.calm.Fluid
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ErrorOutline
@@ -44,7 +44,15 @@ private fun CenteredState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Space.s, Alignment.CenterVertically),
     ) {
-        Icon(icon, contentDescription = null, tint = c.inkFaint, modifier = Modifier.size(40.dp))
+        Box(
+            Modifier.size(76.dp).background(Fluid.Signature, Fluid.Control),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(72.dp).background(c.surface, Fluid.Control), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = if (icon == Icons.Rounded.ErrorOutline) c.danger else c.accent,
+                    modifier = Modifier.size(36.dp))
+            }
+        }
         Text(title, style = CalmTheme.type.title, color = c.ink, textAlign = TextAlign.Center)
         if (message != null) {
             Text(message, style = CalmTheme.type.body, color = c.inkMuted, textAlign = TextAlign.Center)
@@ -98,10 +106,10 @@ fun LoadingList(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.m),
             ) {
-                Box(Modifier.size(48.dp).background(c.surfaceSunken, RoundedCornerShape(Radii.small)))
+                Box(Modifier.size(48.dp).background(c.surfaceRaised, Fluid.Control))
                 Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-                    Box(Modifier.width(160.dp).height(12.dp).background(c.surfaceSunken, RoundedCornerShape(Radii.small)))
-                    Box(Modifier.width(100.dp).height(10.dp).background(c.surfaceSunken, RoundedCornerShape(Radii.small)))
+                    Box(Modifier.fillMaxWidth(if (it % 2 == 0) 0.68f else 0.52f).height(12.dp).background(c.hairline, RoundedCornerShape(Radii.small)))
+                    Box(Modifier.fillMaxWidth(0.35f).height(10.dp).background(c.hairline, RoundedCornerShape(Radii.small)))
                 }
             }
         }

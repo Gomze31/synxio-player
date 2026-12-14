@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.design
 
+import fr.synxio.player.ui.theme.calm.Fluid
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.MaterialTheme
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,7 +26,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.ui.theme.calm.CalmTheme
-import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.Space
 
 /**
@@ -43,7 +42,7 @@ fun CalmChip(
     role: Role = Role.RadioButton,
 ) {
     val c = CalmTheme.colors
-    val shape = RoundedCornerShape(percent = 50)
+    val shape = Fluid.Control
     val scheme = MaterialTheme.colorScheme
     Box(
         modifier

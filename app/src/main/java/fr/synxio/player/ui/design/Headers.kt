@@ -1,6 +1,8 @@
 package fr.synxio.player.ui.design
 
+import fr.synxio.player.ui.theme.calm.Fluid
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -48,11 +50,18 @@ fun DestinationHeader(
         modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = Space.screen),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = null,
+            modifier = Modifier.padding(end = Space.s).size(40.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Fluid.Graphite),
+        )
         Text(
             title,
             style = CalmTheme.type.display,
             color = CalmTheme.colors.ink,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
@@ -89,7 +98,7 @@ fun DetailHeader(
         verticalArrangement = Arrangement.spacedBy(Space.xs),
     ) {
         // Onde : la pochette flotte au-dessus de son environnement, sur une ombre neutre.
-        val lifted = Modifier.shadow(18.dp, RoundedCornerShape(Radii.large), clip = false)
+        val lifted = Modifier.shadow(Fluid.Depth.Focus, RoundedCornerShape(Radii.large), clip = false)
         if (artworkModel is List<*>) {
             ArtworkMosaic(artworkModel, artworkSize, radius = Radii.large, modifier = lifted)
         } else {
@@ -177,11 +186,15 @@ fun SectionHeader(
         modifier.fillMaxWidth().heightIn(min = Space.touchTarget).padding(horizontal = Space.screen),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        androidx.compose.foundation.layout.Spacer(
+            Modifier.padding(end = Space.s).size(5.dp, 18.dp)
+                .background(Fluid.Signature, RoundedCornerShape(3.dp)),
+        )
         Text(
             title,
             style = CalmTheme.type.title,
             color = CalmTheme.colors.ink,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f).semantics { heading() },
         )

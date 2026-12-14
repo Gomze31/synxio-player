@@ -111,26 +111,36 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
     private val outDir = File("../site/assets/screens/$lang")
     private val artDir = File(System.getProperty("java.io.tmpdir"), "synxio-showcase-art").apply { mkdirs() }
 
-    // Teintes de départ des pochettes (deux couleurs par dégradé).
-    private val hues = listOf(8f, 28f, 200f, 265f, 150f, 330f, 45f, 220f)
+    // Jeu de démonstration autonome. Aucune pochette issue de la bibliothèque de l'utilisateur.
+    private val hues = listOf(202f, 268f, 162f, 338f, 22f, 223f, 197f, 287f)
     private val covers: List<Uri> = hues.mapIndexed { i, h -> cover(i, h) }
 
     private fun cover(index: Int, hue: Float): Uri {
-        val file = File(artDir, "cover$index.png")
+        val file = File(artDir, "fluid-$index.png")
         val size = 512
         val img = BufferedImage(size, size, BufferedImage.TYPE_INT_RGB)
         val g = img.createGraphics()
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-        val c1 = java.awt.Color.getHSBColor(hue / 360f, 0.62f, 0.95f)
-        val c2 = java.awt.Color.getHSBColor(((hue + 48f) % 360f) / 360f, 0.78f, 0.38f)
-        g.paint = GradientPaint(0f, 0f, c1, size.toFloat(), size.toFloat(), c2)
+        fun tone(delta: Float, s: Float, v: Float) = java.awt.Color.getHSBColor((hue + delta) / 360f, s, v)
+        val horizon = 300 + index % 3 * 24
+        g.paint = GradientPaint(0f, 0f, tone(42f, 0.76f, 0.24f), 95f, horizon.toFloat(), tone(68f, 0.45f, 1f))
         g.fillRect(0, 0, size, size)
-        // Quelques formes douces pour que chaque pochette ait son identité.
-        val light = java.awt.Color(255, 255, 255, 46)
-        g.color = light
-        g.fillOval(size / 5 + index * 14, size / 6, size / 2, size / 2)
-        g.color = java.awt.Color(0, 0, 0, 40)
-        g.fillOval(size / 3, size / 2 + index * 6, size / 2 + 40, size / 2)
+        val sun = 156 + index * 75 % 220
+        g.color = tone(-15f, 0.19f, 1f)
+        g.fillOval(sun - 66, horizon - 158, 132, 132)
+        for (i in 0..24) {
+            val ridge = java.awt.geom.Path2D.Double()
+            val y = horizon + 16.0 * i
+            ridge.moveTo(0.0, y + 32)
+            ridge.curveTo(180.0, y - 150 + 6 * i, 320.0, y + 75 - 6 * i, 512.0, y - 100)
+            ridge.lineTo(512.0, 700.0)
+            ridge.lineTo(0.0, 700.0)
+            ridge.closePath()
+            g.color = tone(36f, 0.70f, 0.25f - 0.006f * i)
+            g.fill(ridge)
+            g.color = tone(-14f, 0.54f, 1f - 0.027f * i)
+            g.draw(ridge)
+        }
         g.dispose()
         ImageIO.write(img, "png", file)
         return Uri.fromFile(file)
@@ -212,28 +222,28 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
             EqualizerActions(),
         )
     }
-    @Test fun audit_queue_dark() = audit("queue", true, tint = Color(0xFFE8744F)) {
+    @Test fun audit_queue_dark() = audit("queue", true, tint = Color(0xFF54E5FF)) {
         PlayerScreen(
-            state = PlayerState(song = songs[0], isPlaying = true, hasNext = true, queue = songs, queueIndex = 0, tint = Color(0xFFE8744F), panel = PlayerPanel.QUEUE),
+            state = PlayerState(song = songs[0], isPlaying = true, hasNext = true, queue = songs, queueIndex = 0, tint = Color(0xFF54E5FF), panel = PlayerPanel.QUEUE),
             actions = PlayerActions(),
             position = { PlayerPosition(positionMs = 72_000, durationMs = 225_000) },
         )
     }
-    @Test fun audit_lyrics_dark() = audit("lyrics", true, tint = Color(0xFFE8744F)) {
+    @Test fun audit_lyrics_dark() = audit("lyrics", true, tint = Color(0xFF54E5FF)) {
         val lines = listOf("Les nuits claires tombent sur la ville", "On marche au bord des quais", "La lumière reste accrochée aux vitres", "Et rien ne presse encore", "On compte les fenêtres allumées", "Jusqu'au matin")
             .mapIndexed { i, t -> LyricLine(i * 8_000L + 60_000L, t) }
         PlayerScreen(
             state = PlayerState(
-                song = songs[0], isPlaying = true, hasNext = true, queue = songs, queueIndex = 0, tint = Color(0xFFE8744F),
+                song = songs[0], isPlaying = true, hasNext = true, queue = songs, queueIndex = 0, tint = Color(0xFF54E5FF),
                 panel = PlayerPanel.LYRICS, lyrics = LyricsUiState(lyrics = Lyrics(lines, synced = true, source = "lrc"), songId = 1),
             ),
             actions = PlayerActions(),
             position = { PlayerPosition(positionMs = 77_000, durationMs = 225_000) },
         )
     }
-    @Test fun audit_player_paused_light() = audit("player-paused", false, tint = Color(0xFFE8744F)) {
+    @Test fun audit_player_paused_light() = audit("player-paused", false, tint = Color(0xFF54E5FF)) {
         PlayerScreen(
-            state = PlayerState(song = songs[0], isPlaying = false, hasNext = true, queue = songs, queueIndex = 0, tint = Color(0xFFE8744F)),
+            state = PlayerState(song = songs[0], isPlaying = false, hasNext = true, queue = songs, queueIndex = 0, tint = Color(0xFF54E5FF)),
             actions = PlayerActions(),
             position = { PlayerPosition(positionMs = 72_000, durationMs = 225_000) },
         )
@@ -319,7 +329,7 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
     }
 
     /** Couleurs de la pochette en cours (celle de « Les Nuits Claires ») : elles éclairent l'aurore. */
-    private val coverArt = ArtworkColors(seed = Color(0xFFE8744F), dominant = Color(0xFF9A6A2C))
+    private val coverArt = ArtworkColors(seed = Color(0xFF54E5FF), dominant = Color(0xFF7068CD))
 
     /** La coquille de l'app : barre de navigation et mini-lecteur, comme sur le téléphone. */
     @Composable
@@ -338,11 +348,11 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
         )
     }
 
-    private fun playerShot(dark: Boolean) = shoot("player", dark, tint = Color(0xFFE8744F), art = coverArt) {
+    private fun playerShot(dark: Boolean) = shoot("player", dark, tint = Color(0xFF54E5FF), art = coverArt) {
         PlayerScreen(
             state = PlayerState(
                 song = songs[0], isPlaying = true, isFavorite = true, hasNext = true,
-                queue = songs, queueIndex = 0, tint = Color(0xFFE8744F),
+                queue = songs, queueIndex = 0, tint = Color(0xFF54E5FF),
             ),
             actions = PlayerActions(),
             position = { PlayerPosition(positionMs = 72_000, bufferedMs = 130_000, durationMs = 225_000) },

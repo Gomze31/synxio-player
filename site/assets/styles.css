@@ -1,23 +1,22 @@
-/* Synxio Player — page publique, identité « Onde » (docs/DESIGN_ONDE.md). Aucune ressource tierce. */
+/* Synxio Player — page publique, identité Synxio Fluid Experience. Aucune ressource tierce. */
 
 :root {
-  --bg: #FAF6F1;
+  --bg: #F6F6FE;
   --surface: #FFFFFF;
-  --sunken: #F0E9E1;
-  --ink: #1B1720;
-  --ink-muted: #625B6B;
+  --sunken: #EAEAF8;
+  --ink: #131426;
+  --ink-muted: #585970;
   --ink-faint: #9A929F;
-  --hairline: #E8E1D8;
-  --accent: #D23F37;
-  /* Texte en accent : il se pose sur l'aurore du héros, où le papier rosit (pire cas #FBD3C5).
-     La braise claire n'y fait que 4,3:1 ; celle-ci tient 5,3:1. */
-  --accent-ink: #A02C26;
-  /* Le dégradé signature (les cinq barres du logo) et l'encre posée dessus (>= 4,5:1 sur chaque arrêt). */
-  --signature: linear-gradient(120deg, #FFB05C, #FF8A4C 25%, #FF6A5E 50%, #FF5873 75%, #FF4F8B);
+  --hairline: #DEDFF0;
+  --accent: #4542AC;
+
+  --accent-ink: #363492;
+  /* Le dégradé signature (les rubans du logo) et l'encre posée dessus (>= 4,5:1 sur chaque arrêt). */
+  --signature: linear-gradient(115deg, #818CFF, #C09BFF 48%, #54E5FF);
   --on-signature: #15111A;
-  --aurora-a: rgb(255 106 94 / 22%);
-  --aurora-b: rgb(255 176 92 / 18%);
-  --aurora-c: rgb(255 79 139 / 14%);
+  --aurora-a: rgb(84 229 255 / 22%);
+  --aurora-b: rgb(126 147 255 / 18%);
+  --aurora-c: rgb(192 155 255 / 14%);
   --radius-s: 8px;
   --radius-m: 14px;
   --radius-l: 24px;
@@ -30,19 +29,19 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0C0A10;
-    --surface: #16131C;
-    --sunken: #08070B;
+    --bg: #101118;
+    --surface: #191A2D;
+    --sunken: #090A14;
     --ink: #F4F1F8;
-    --ink-muted: #B3ADBE;
+    --ink-muted: #B8BBD3;
     --ink-faint: #7A7385;
-    --hairline: #2A2533;
-    --accent: #FF6A5E;
-    /* Sur l'aurore sombre (pire cas #5F2B2B) la braise ne fait que 3,3:1 : texte en braise pâle, 6,6:1. */
-    --accent-ink: #FFB3A8;
-    --aurora-a: rgb(255 106 94 / 34%);
-    --aurora-b: rgb(255 176 92 / 22%);
-    --aurora-c: rgb(255 79 139 / 26%);
+    --hairline: #303148;
+    --accent: #54E5FF;
+
+    --accent-ink: #94EEFF;
+    --aurora-a: rgb(84 229 255 / 34%);
+    --aurora-b: rgb(126 147 255 / 22%);
+    --aurora-c: rgb(192 155 255 / 26%);
     --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 48px rgb(0 0 0 / 45%);
   }
 }
@@ -131,7 +130,7 @@ h1 { font-family: var(--display); font-size: clamp(40px, 6vw, 68px); line-height
 
 /* Téléphones */
 .phone {
-  border-radius: 38px; padding: 10px; background: #0C0A10;
+  border-radius: 38px; padding: 10px; background: #101118;
   box-shadow: var(--shadow); width: 100%; max-width: 340px; margin-inline: auto;
 }
 .phone img { border-radius: 29px; width: 100%; height: auto; aspect-ratio: 411 / 891; object-fit: cover; background: var(--sunken); }

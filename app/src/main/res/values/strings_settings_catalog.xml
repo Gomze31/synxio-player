@@ -34,7 +34,7 @@
     <string name="settings_catalog_theme_mode">Mode de thème</string>
     <string name="settings_catalog_theme_mode_keywords">sombre, clair, amoled, noir, système</string>
     <string name="settings_catalog_accent_color">Couleur d\'accent</string>
-    <string name="settings_catalog_accent_color_keywords">accent, couleur, teinte, pochette, material you, fixe, vermillon, personnalisé</string>
+    <string name="settings_catalog_accent_color_keywords">accent, couleur, teinte, pochette, material you, fixe, synxio, indigo, cyan, personnalisé</string>
     <string name="settings_catalog_player_tint">Fond teinté par la pochette</string>
     <string name="settings_catalog_player_tint_keywords">fond, teinte, lecteur, pochette, couleur, flou</string>
     <string name="settings_catalog_keep_screen_on">Maintenir l\'écran allumé</string>

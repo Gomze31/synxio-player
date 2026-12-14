@@ -40,20 +40,20 @@ data class CalmColors(
 )
 
 object CalmPalettes {
-    /** Braise Synxio, clair : assombrie pour que du blanc posé dessus tienne 4,5:1. */
-    val EmberLight = Color(0xFFD23F37)
-    /** Braise Synxio, sombre et noir : la couleur centrale du logo. */
-    val EmberDark = Color(0xFFFF6A5E)
+    /** Accent Synxio, clair : assombrie pour que du blanc posé dessus tienne 4,5:1. */
+    val EmberLight = Fluid.LightAccent
+    /** Accent Synxio, sombre et noir : la couleur centrale du logo. */
+    val EmberDark = Fluid.Cyan
 
     val Light = CalmColors(
-        background = Color(0xFFFAF6F1),
+        background = Color(0xFFF6F6FE),
         surface = Color(0xFFFFFFFF),
         surfaceRaised = Color(0xFFFFFFFF),
-        surfaceSunken = Color(0xFFF0E9E1),
-        ink = Color(0xFF1B1720),
-        inkMuted = Color(0xFF625B6B),
+        surfaceSunken = Color(0xFFEAEAF8),
+        ink = Color(0xFF131426),
+        inkMuted = Color(0xFF585970),
         inkFaint = Color(0xFF9A929F),
-        hairline = Color(0xFFE8E1D8),
+        hairline = Color(0xFFDEDFF0),
         danger = Color(0xFFC2341B),
         accent = EmberLight,
         onAccent = AccentResolver.onAccent(EmberLight),
@@ -61,14 +61,14 @@ object CalmPalettes {
     )
 
     val Dark = CalmColors(
-        background = Color(0xFF0C0A10),
-        surface = Color(0xFF16131C),
-        surfaceRaised = Color(0xFF1E1A26),
-        surfaceSunken = Color(0xFF08070B),
+        background = Fluid.Graphite,
+        surface = Color(0xFF191A2D),
+        surfaceRaised = Color(0xFF24253B),
+        surfaceSunken = Color(0xFF090A14),
         ink = Color(0xFFF4F1F8),
-        inkMuted = Color(0xFFB3ADBE),
+        inkMuted = Color(0xFFB8BBD3),
         inkFaint = Color(0xFF7A7385),
-        hairline = Color(0xFF2A2533),
+        hairline = Color(0xFF303148),
         danger = Color(0xFFFF7A66),
         accent = EmberDark,
         onAccent = AccentResolver.onAccent(EmberDark),
@@ -85,7 +85,7 @@ object CalmPalettes {
     )
 
     /**
-     * Huit teintes proposées pour l'accent fixe, en paires (clair, sombre). La braise Synxio
+     * Huit teintes proposées pour l'accent fixe, en paires (clair, sombre). La signature Synxio
      * est en premier. Chaque teinte passe 3:1 sur les trois fonds.
      */
     val FixedAccents: List<Pair<Color, Color>> = listOf(

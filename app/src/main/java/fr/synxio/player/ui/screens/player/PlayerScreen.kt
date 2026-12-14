@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens.player
 
+import fr.synxio.player.ui.theme.calm.LocalGlowEffects
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -75,7 +76,7 @@ fun PlayerScreen(
             artwork = state.song?.artworkUri,
             modifier = Modifier.matchParentSize(),
             drifting = state.isPlaying,
-            veilTop = 0.35f,
+            veilTop = if (state.panel == PlayerPanel.LYRICS) 0.76f else 0.58f,
             veilBottom = 0.80f,
         )
         val song = state.song
@@ -200,6 +201,11 @@ private fun ControlsBlock(
     Column(modifier.fillMaxWidth().padding(horizontal = Space.screen)) {
         Spacer(Modifier.height(Space.s))
         TrackInfo(song, state.isFavorite, actions)
+        if (LocalSpectrum.current != null && !CalmTheme.reduceMotion && LocalGlowEffects.current) {
+            Box(Modifier.fillMaxWidth().height(22.dp)) {
+                FluidSpectrum(state.isPlaying, Modifier.matchParentSize())
+            }
+        }
         state.book?.let { BookControls(it, song, position, actions) }
         Spacer(Modifier.height(Space.s))
         SeekSection(song.durationMs, position, actions.onSeek, playing = state.isPlaying)

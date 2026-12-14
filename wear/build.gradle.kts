@@ -85,7 +85,6 @@ android {
 kotlin {
     compilerOptions {
         optIn.addAll(
-            "androidx.wear.compose.material3.ExperimentalWearMaterial3Api",
             "androidx.compose.foundation.ExperimentalFoundationApi",
             "kotlinx.coroutines.ExperimentalCoroutinesApi",
         )

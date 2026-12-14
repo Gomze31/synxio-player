@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.design
 
+import fr.synxio.player.ui.theme.calm.Fluid
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.lightEdge
-import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.Space
 
 /**
@@ -36,7 +35,7 @@ fun CalmSheet(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = CalmTheme.colors
-    val shape = RoundedCornerShape(topStart = Radii.large, topEnd = Radii.large)
+    val shape = Fluid.Sheet
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = modifier.lightEdge(shape),
@@ -44,14 +43,14 @@ fun CalmSheet(
         shape = shape,
         containerColor = c.surfaceRaised,
         contentColor = c.ink,
-        tonalElevation = 0.dp,
+        tonalElevation = Fluid.Depth.Rest,
         scrimColor = if (c.isDark) c.background.copy(alpha = 0.7f) else c.ink.copy(alpha = 0.32f),
         dragHandle = {
             Box(
                 Modifier
                     .padding(vertical = Space.m)
                     .size(width = 36.dp, height = 4.dp)
-                    .background(CalmTheme.colors.inkMuted.copy(alpha = 0.45f), CircleShape),
+                    .background(Fluid.Signature, CircleShape),
             )
         },
     ) {

@@ -207,4 +207,6 @@
         <item quantity="other">%d complétés en ligne</item>
         <item quantity="many">%d complétés en ligne</item>
     </plurals>
+    <string name="fluid_spectrum">Spectre audio</string>
+    <string name="fluid_spectrum_hint">32 bandes en direct dans le lecteur. Nécessite les effets visuels et les animations.</string>
 </resources>

@@ -19,7 +19,6 @@ coil = "3.6.3"
 palette = "1.1.0"
 haze = "2.2.0"
 materialKolor = "5.0.1"
-graphicsShapes = "1.1.0"
 glance = "1.2.0"
 accompanistPermissions = "0.37.3"
 jaudiotagger = "2.3.15"
@@ -57,7 +56,6 @@ androidx-compose-material3 = { group = "androidx.compose.material3", name = "mat
 haze = { group = "dev.chrisbanes.haze", name = "haze", version.ref = "haze" }
 haze-blur = { group = "dev.chrisbanes.haze", name = "haze-blur", version.ref = "haze" }
 material-kolor = { group = "com.materialkolor", name = "material-kolor", version.ref = "materialKolor" }
-androidx-graphics-shapes = { group = "androidx.graphics", name = "graphics-shapes", version.ref = "graphicsShapes" }
 androidx-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
 androidx-compose-animation = { group = "androidx.compose.animation", name = "animation" }
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }

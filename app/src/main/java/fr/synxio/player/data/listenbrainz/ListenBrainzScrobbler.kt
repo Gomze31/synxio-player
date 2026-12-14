@@ -66,7 +66,7 @@ class ListenBrainzScrobbler @Inject constructor(
     /** Enregistre (ou efface, si vide) le jeton ; un nouveau jeton repart sans soupçon. */
     suspend fun setToken(token: String) {
         val clean = token.trim()
-        settings.setListenBrainzToken(clean)
+        if (!settings.setListenBrainzToken(clean)) return
         clearRejection()
         // Jeton retiré : les écoutes en attente appartenaient à ce compte, pas au suivant.
         // Un jeton simplement remplacé (régénéré après un refus) garde la file.

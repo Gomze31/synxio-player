@@ -203,4 +203,6 @@
         <item quantity="one">%d completed online</item>
         <item quantity="other">%d completed online</item>
     </plurals>
+    <string name="fluid_spectrum">Audio spectrum</string>
+    <string name="fluid_spectrum_hint">32 live bands in the player. Requires visual effects and motion.</string>
 </resources>

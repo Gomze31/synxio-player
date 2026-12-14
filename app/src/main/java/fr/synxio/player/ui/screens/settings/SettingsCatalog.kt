@@ -189,6 +189,7 @@ object SettingsCatalog {
         add(d("text_size", a, "display", R.string.settings_catalog_text_size, R.string.settings_catalog_text_size_keywords))
         add(d("album_grid_columns", a, "display", R.string.settings_catalog_album_grid_columns, R.string.settings_catalog_album_grid_columns_keywords))
         add(d("keep_screen_on", a, "display", R.string.settings_catalog_keep_screen_on, R.string.settings_catalog_keep_screen_on_keywords))
+        add(d("fluid_spectrum", a, "motion", R.string.fluid_spectrum, R.string.fluid_spectrum_hint))
         add(d("glow_effects", a, "motion", R.string.settings_catalog_glow_effects, R.string.settings_catalog_glow_effects_keywords))
         add(d("reduce_motion", a, "motion", R.string.settings_catalog_reduce_motion, R.string.settings_catalog_reduce_motion_keywords))
         add(d("haptics", a, "motion", R.string.settings_catalog_haptics, R.string.settings_catalog_haptics_keywords))

@@ -20,7 +20,7 @@
 
     <!-- Apparence -->
     <string name="settings_accent_title">Couleur d\'accent</string>
-    <string name="settings_accent_color_vermillon">Vermillon</string>
+    <string name="settings_accent_color_vermillon">Synxio · Indigo et cyan</string>
     <string name="settings_accent_color_amber">Ambre</string>
     <string name="settings_accent_color_green">Vert</string>
     <string name="settings_accent_color_teal">Sarcelle</string>

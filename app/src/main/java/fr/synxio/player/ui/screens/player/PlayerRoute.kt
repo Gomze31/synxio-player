@@ -173,7 +173,10 @@ fun PlayerRoute(
         )
     }
 
-    PlayerScreen(state, actions, modifier, position = { positionState.value })
+    val spectrum = if (settings.spectrumEnabled && song?.isAudiobook == false) viewModel.spectrum else null
+    androidx.compose.runtime.CompositionLocalProvider(LocalSpectrum provides spectrum) {
+        PlayerScreen(state, actions, modifier, position = { positionState.value })
+    }
 
     if (showSongMenu && song != null) {
         PlayerSongMenuSheet(

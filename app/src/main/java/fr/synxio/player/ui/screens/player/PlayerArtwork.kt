@@ -1,6 +1,9 @@
 package fr.synxio.player.ui.screens.player
 
+import fr.synxio.player.ui.theme.calm.Fluid
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
+import kotlin.math.absoluteValue
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,11 +50,12 @@ internal fun PlayerArtwork(
 ) {
     val reduceMotion = CalmTheme.reduceMotion
     val shape = RoundedCornerShape(Radii.large)
-    // Onde : la pochette avance quand la musique joue et recule d'un pas en pause (ressort), posée
-    // sur une ombre neutre décalée vers le bas. Jamais de halo coloré.
+    // Le liseré reprend l'accent de la pochette sans masquer l'illustration.
+    val colors = CalmTheme.colors
+    val rim = androidx.compose.runtime.remember(colors) { Fluid.coverRim(colors) }
     val scale by animateFloatAsState(
         targetValue = if (playing) 1f else 0.86f,
-        animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.6f, stiffness = 260f),
+        animationSpec = if (reduceMotion) snap() else spring(dampingRatio = Fluid.Motion.Damping, stiffness = Fluid.Motion.Stiffness),
         label = "artworkPresence",
     )
     val spotlight = Modifier
@@ -59,7 +63,8 @@ internal fun PlayerArtwork(
             scaleX = scale
             scaleY = scale
         }
-        .shadow(elevation = 20.dp, shape = shape, clip = false)
+        .shadow(elevation = Fluid.Depth.Focus, shape = shape, clip = false)
+        .border(1.dp, rim, shape)
     if (queue.isEmpty() || queueIndex !in queue.indices) {
         // Radio ou flux sans file : une seule pochette, sans balayage.
         BoxWithConstraints(modifier.fillMaxSize().testTag(PlayerTags.ARTWORK), contentAlignment = Alignment.Center) {
@@ -91,7 +96,16 @@ internal fun PlayerArtwork(
         key = { page -> "${queue.getOrNull(page)?.id}#$page" },
     ) { page ->
         val item = queue[page]
-        BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        // Lecture dans la couche graphique pour éviter une recomposition à chaque pixel.
+        val slide = if (reduceMotion) Modifier else Modifier.graphicsLayer {
+            val offset = ((page - pager.currentPage) - pager.currentPageOffsetFraction).coerceIn(-1f, 1f)
+            val distance = offset.absoluteValue
+            scaleX = 1f - 0.12f * distance
+            scaleY = scaleX
+            rotationZ = offset * Fluid.Motion.ArtTilt
+            alpha = 1f - 0.35f * distance
+        }
+        BoxWithConstraints(Modifier.fillMaxSize().then(slide), contentAlignment = Alignment.Center) {
             val side = min(maxWidth, maxHeight)
             Box(
                 if (page == queueIndex) spotlight.sharedPlayerElement(SharedKeys.playerArt(item.id), shape) else Modifier,

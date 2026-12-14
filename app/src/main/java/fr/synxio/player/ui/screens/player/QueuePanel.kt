@@ -243,7 +243,11 @@ private fun QueueRow(
         onClick = onClick,
         artworkModel = song.artworkUri,
         isCurrent = isCurrent,
-        modifier = Modifier.background(if (dragged) c.surfaceRaised else c.background),
+        modifier = Modifier.background(when {
+            dragged -> c.surfaceRaised
+            isCurrent -> androidx.compose.ui.graphics.lerp(c.background, c.accent, 0.10f)
+            else -> c.background
+        }),
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(

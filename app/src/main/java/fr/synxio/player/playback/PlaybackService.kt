@@ -259,6 +259,9 @@ class PlaybackService : MediaLibraryService() {
 
     override fun onCreate() {
         super.onCreate()
+        setMediaNotificationProvider(androidx.media3.session.DefaultMediaNotificationProvider(this).apply {
+            setSmallIcon(R.drawable.ic_stat_music)
+        })
         isRunning = true
         _stopRequested.value = false
 
