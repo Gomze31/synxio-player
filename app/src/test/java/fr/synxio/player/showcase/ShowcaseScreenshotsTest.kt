@@ -1,5 +1,17 @@
 package fr.synxio.player.showcase
 
+import fr.synxio.player.ui.screens.settings.*
+import fr.synxio.player.ui.screens.library.*
+import fr.synxio.player.ui.screens.modes.*
+import fr.synxio.player.ui.screens.tools.*
+import fr.synxio.player.ui.screens.welcome.*
+import fr.synxio.player.ui.screens.search.*
+import fr.synxio.player.ui.screens.listening.*
+import fr.synxio.player.ui.viewmodel.*
+import fr.synxio.player.data.model.*
+import fr.synxio.player.data.meta.EnrichProgress
+import fr.synxio.player.playback.RunState
+import fr.synxio.player.core.prefs.Settings
 import androidx.compose.foundation.layout.PaddingValues
 import fr.synxio.player.playback.PlayerUiState
 import fr.synxio.player.ui.components.MiniPlayer
@@ -319,6 +331,165 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
         }
     }
 
+    @Test fun audit_welcome() = audit("welcome", true) {
+        WelcomeScreen(WelcomeState.NotAsked, {}, {})
+    }
+
+    @Test fun audit_denied() = audit("denied", true) {
+        WelcomeScreen(WelcomeState.PermanentlyDenied, {}, {})
+    }
+
+    @Test fun audit_stats() = audit("stats", true) {
+        StatsScreen(StatsState(allTimePlays = 411, periodPlays = 184, periodListenedMs = 35340000L, librarySize = 738, mostPlayed = songs, genres = listOf("Ambient" to 48, "Jazz" to 28, "Pop" to 14)), StatsActions())
+    }
+
+    @Test fun audit_recents() = audit("recents", true) {
+        RecentsScreen(RecentsState(sections = listOf(RecentsSection(R.string.home_added_title, songs))), RecentsActions())
+    }
+
+    @Test fun audit_history() = audit("history", true) {
+        val entries = songs.mapIndexed { i, s -> HistoryViewModel.HistoryEntry("p$i", PlayHistory(s, java.time.Instant.EPOCH, 150000L), "14:" + (50 - i)) }
+        val day = HistoryViewModel.HistoryDay("day", "Mercredi", entries)
+        HistoryScreen(HistoryState(days = listOf(day), totalCount = entries.size, filteredCount = entries.size), HistoryActions())
+    }
+
+    @Test fun audit_recap() = audit("recap", true) {
+        val recap = Recap(RecapPeriod.MONTH, 184, 35340000L, 72, listOf(RecapRank(songs.first(), 9, 2150000L)), emptyList(), null, null, 16, 20)
+        RecapScreen(RecapState(recap), RecapActions())
+    }
+
+    @Test fun audit_alarms() = audit("alarms", false) {
+        AlarmsScreen(AlarmsState(), AlarmsActions())
+    }
+
+    @Test fun audit_drive() = audit("drive", true) {
+        DriveModeContent(DriveState(songs.first(), isPlaying = true, upNext = songs.withIndex().drop(1)), DriveActions())
+    }
+
+    @Test fun audit_natural() = audit("natural", true) {
+        NaturalPlaylistScreen(NaturalPlaylistState(), NaturalActions())
+    }
+
+    @Test fun audit_party() = audit("party", true) {
+        PartyScreen(PartyState(), PartyActions())
+    }
+
+    @Test fun audit_rules() = audit("rules", true) {
+        RulePlaylistEditorScreen(RulePlaylistEditorState(), false, RuleEditorActions())
+    }
+
+    @Test fun audit_run() = audit("run", true) {
+        RunContent(RunScreenState(RunState(active = true, cadence = 154f, stable = true, currentBpm = 152f), currentTitle = songs.first().title, currentArtist = songs.first().artist), RunActions())
+    }
+
+    @Test fun audit_advanced() = audit("advanced", false) {
+        AdvancedSearchScreen(AdvancedSearchState(), AdvancedSearchActions())
+    }
+
+    @Test fun audit_about() = audit("about", true) {
+        AboutScreen(AboutState("8.1.0", "Gomze31/synxio-player", false, 0L, 0), AboutActions())
+    }
+
+    @Test fun audit_backup() = audit("backup", false) {
+        BackupScreen(BackupScreenState(), BackupActions())
+    }
+
+    @Test fun audit_duplicates() = audit("duplicates", true) {
+        DuplicatesScreen(DuplicatesUiState(), DuplicatesActions())
+    }
+
+    @Test fun audit_repair() = audit("repair", true) {
+        RepairScreen(WorkshopUiState(), EnrichProgress(), RepairActions())
+    }
+
+    @Test fun audit_tags() = audit("tags", true) {
+        TagEditorScreen(TagEditorUiState(loading = false, song = songs.first()), 4, TagEditorActions())
+    }
+
+    @Test fun audit_folders() = audit("folders", true) {
+        LibraryScreen(LibraryState(chip = LibraryChip.FOLDERS, folders = FolderNode("/", "Musique", songs, emptyList())), LibraryActions())
+    }
+
+    @Test fun audit_books() = audit("books", true) {
+        LibraryScreen(LibraryState(chip = LibraryChip.AUDIOBOOKS, hasAudiobookFolders = true, books = listOf(LibraryBook("/livre", "Sous les étoiles", songs.take(3), 615000L))), LibraryActions())
+    }
+
+    @Test fun audit_radios() = audit("radios", true) {
+        val stations = listOf("Radio Azur", "Météore", "Onde Libre").map { RadioStation(it, it, "", "", "", "", "jazz", "France", "fr", 0, "MP3", 128, 0) }
+        LibraryScreen(LibraryState(chip = LibraryChip.RADIOS), LibraryActions()) { RadiosPage(RadiosState(stations = stations), RadiosActions()) }
+    }
+
+    @Test fun audit_empty() = audit("empty", false) {
+        HomeScreen(HomeState(isEmpty = true), HomeActions())
+    }
+
+    @Test fun audit_loading() = audit("loading", true) {
+        HomeScreen(HomeState(isLoading = true), HomeActions())
+    }
+
+    @Test fun audit_error() = audit("error", true) {
+        fr.synxio.player.ui.design.ErrorState("La bibliothèque est indisponible.", {})
+    }
+
+    @Test fun audit_components() = audit("components", true) {
+        androidx.compose.foundation.layout.Column(Modifier.padding(20.dp)) {
+            fr.synxio.design.FoldSurface(CalmTheme.colors.surfaceRaised) {
+                androidx.compose.foundation.layout.Column {
+                    fr.synxio.player.ui.design.SectionHeader("Collection")
+                    fr.synxio.player.ui.design.TrackRow(title = songs.first().title, subtitle = songs.first().artist, artworkModel = songs.first().artworkUri, onClick = {})
+                    fr.synxio.player.ui.design.SwitchRow("Mode silencieux", true, {})
+                    fr.synxio.player.ui.design.SliderRow("Intensité", 0.6f, {}, "60 %")
+                    fr.synxio.player.ui.design.PrimaryButton("Continuer", {})
+                }
+            }
+            fr.synxio.player.ui.design.CalmSnackbar("Sélection enregistrée", "Annuler", {})
+        }
+    }
+
+    @Config(qualifiers = "fr-w1220dp-h800dp-mdpi")
+    @Test fun audit_tablet() = audit("tablet", true) {
+        androidx.compose.runtime.CompositionLocalProvider(fr.synxio.player.ui.layout.LocalSynxioLayout provides fr.synxio.player.ui.layout.WindowLayoutPolicy(1220, 800)) {
+            WithShell(TopLevel.HOME) { HomeScreen(homeState(), HomeActions(), Modifier.padding(it)) }
+        }
+    }
+
+    @Config(qualifiers = "fr-w1220dp-h800dp-mdpi")
+    @Test fun audit_split() = audit("split", true) {
+        PlayerScreen(PlayerState(song = songs.first(), isPlaying = true, queue = songs, queueIndex = 0, hasNext = true, wide = true, panel = PlayerPanel.QUEUE), PlayerActions())
+    }
+
+    @Test fun audit_large() = audit("large", true) {
+        HomeScreen(homeState(), HomeActions())
+    }
+
+    @Test fun audit_settings_appearance() = audit("settings-appearance", true) {
+        AppearanceSettingsScreen(AppearanceSettingsState(Settings()), object : AppearanceSettingsActions {})
+    }
+
+    @Test fun audit_settings_library() = audit("settings-library", false) {
+        LibrarySettingsScreen(LibrarySettingsState(Settings()), object : LibrarySettingsActions {})
+    }
+
+    @Test fun audit_settings_playback() = audit("settings-playback", true) {
+        PlaybackSettingsScreen(PlaybackSettingsState(Settings(), hasTraits = true), object : PlaybackSettingsActions {})
+    }
+
+    @Test fun audit_settings_privacy() = audit("settings-privacy", true) {
+        PrivacySettingsScreen(PrivacySettingsState("8.1.0", 20270301), object : PrivacySettingsActions {})
+    }
+
+    @Test fun audit_settings_connections() = audit("settings-connections", true) {
+        ConnectionsSettingsScreen(ConnectionsSettingsState(Settings()), object : ConnectionsSettingsActions {})
+    }
+
+    @Test fun audit_settings_lyrics() = audit("settings-lyrics", false) {
+        LyricsSettingsScreen(LyricsSettingsState(Settings()), object : LyricsSettingsActions {})
+    }
+
+    @Test fun audit_settings_sound() = audit("settings-sound", true) {
+        SoundSettingsScreen(SoundSettingsState(Settings()), object : SoundSettingsActions {})
+    }
+
     private fun audit(base: String, dark: Boolean, tint: Color? = null, content: @Composable () -> Unit) {
         assumeTrue("Audit en français seulement", lang == "fr")
         shoot(base, dark, tint, coverArt, File("build/design-audit"), content)
@@ -412,12 +583,13 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
                 themeMode = if (dark) CalmThemeMode.DARK else CalmThemeMode.LIGHT,
                 artworkColors = art,
                 reduceAnimations = true,
+                textScale = if (base == "large") 1.8f else 1f,
             ) {
                 Box(Modifier.fillMaxSize().background(playerBackground(CalmTheme.colors.background, tint, CalmTheme.colors.isDark)).padding(top = 28.dp)) { content() }
             }
         }
         // Coil décode hors du fil principal : on laisse les pochettes arriver avant la capture.
-        repeat(25) {
+        repeat(10) {
             rule.waitForIdle()
             Thread.sleep(120)
         }
