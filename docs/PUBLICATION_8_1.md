@@ -2,6 +2,17 @@
 
 **État local uniquement.** Ne pas publier les APK de développement, les APK non signés ou le bundle non signé. La capacité à construire un paquet ne certifie pas la prise en charge d'une mise à jour.
 
+## Construire les paquets sans signature
+
+Sur une copie sans clé de production, lancer deux commandes Gradle séparées à la racine du dépôt.
+
+```powershell
+.\gradlew.bat "-Psynxio.unsigned=true" :app:assembleGithubRelease :wear:assembleRelease
+.\gradlew.bat "-Psynxio.unsigned=true" :app:bundlePlayRelease
+```
+
+La première commande active la génération par architecture. Dans une invocation commune, le module téléphone applique aussi ce découpage aux ressources Play et Gradle rejette les cinq jeux de ressources lors de la construction du bundle. La seconde commande laisse Play gérer le découpage. Ne pas réunir ces tâches dans une même invocation.
+
 ## Dépendances
 
 Le [registre](dependencies-8.1.0.csv) couvre les composants Maven résolus des configurations de production GitHub (299), Play (289) et Wear (168). Les 756 entrées représentent 362 coordonnées distinctes. Les libellés de licence proviennent du POM résolu, du cache Gradle ou du POM parent. Ce registre ne couvre pas automatiquement les composants imbriqués dans des binaires natifs ou téléchargés après installation.
