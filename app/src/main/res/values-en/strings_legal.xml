@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="legal_title">Licenses and sources</string>
+    <string name="legal_summary">Notices, offline license texts and rebuilding</string>
+    <string name="legal_mit">MIT License</string>
+    <string name="legal_project">© 2026 Synxio Player Contributors. The MIT license covers Synxio’s own code. Each third-party component retains its terms.</string>
+    <string name="legal_tagger">jaudiotagger 2.3.15</string>
+    <string name="legal_tagger_rights">© 2015 Paul Taylor. Synxio uses this library for audio metadata. The library and its use are covered by GNU LGPL 2.1 or later. You may modify the software for your own use, replace the library, relink it and reverse engineer it to debug your modifications. There is no warranty.</string>
+    <string name="legal_lgpl">GNU LGPL 2.1</string>
+    <string name="legal_notice">Original jaudiotagger notice</string>
+    <string name="legal_tagger_source">jaudiotagger source</string>
+    <string name="legal_ffmpeg">FFmpeg 7.1.1</string>
+    <string name="legal_ffmpeg_rights">© 2000–2025 The FFmpeg developers. Trimming uses FFmpeg and FFprobe under GNU GPL 3 or later, with x264 and x265. The common, library and ffmpeg modules of youtubedl-android 0.18.1 are under GNU GPL 3. You may study, modify and redistribute them under those terms, without warranty. Upstream sources alone do not include all Android patches.</string>
+    <string name="legal_gpl">GNU GPL 3</string>
+    <string name="legal_ffmpeg_source">Upstream FFmpeg source</string>
+    <string name="legal_wrapper_source">youtubedl-android source</string>
+    <string name="legal_rebuild">Rebuild the app</string>
+    <string name="legal_instructions">To replace jaudiotagger, pass the modified JAR to Gradle with -Psynxio.jaudiotaggerJar=path.jar. See docs/RELINK.md for build steps and versioned source archives. Debug builds need no release key.</string>
+    <string name="legal_source_project">Synxio repository and instructions</string>
+    <string name="legal_external">Open on GitHub</string>
+    <string name="legal_type">Google Sans Flex</string>
+    <string name="legal_font">SIL Open Font License 1.1</string>
+    <string name="legal_trademarks">Trademarks and attribution</string>
+    <string name="legal_loading">Reading license…</string>
+    <string name="legal_error">This text is unavailable. See the Synxio repository.</string>
+    <string name="legal_export">Save library source ZIP</string>
+    <string name="legal_saved">Source archive saved</string>
+    <string name="legal_failed">Could not save the archive</string>
+</resources>

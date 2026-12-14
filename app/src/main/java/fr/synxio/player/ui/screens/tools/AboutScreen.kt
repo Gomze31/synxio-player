@@ -85,14 +85,25 @@ class AboutActions(
 /** À propos : logo, nom, version, puis l'essentiel sur les données, les liens et le diagnostic local. */
 @Composable
 fun AboutScreen(state: AboutState, actions: AboutActions, modifier: Modifier = Modifier) {
+    var showLicenses by rememberSaveable { mutableStateOf(false) }
+    val scroll = rememberScrollState()
+    if (showLicenses) {
+        LicensePage(modifier, actions.onOpenUrl) { showLicenses = false }
+        return
+    }
     var confirmExport by rememberSaveable { mutableStateOf(false) }
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     ToolPage(stringResource(R.string.you_about), actions.onBack, modifier) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        Column(Modifier.weight(1f).verticalScroll(scroll)) {
             Hero(state.versionName)
             ToolSection(stringResource(R.string.onboarding_about_group_essentials))
             InfoLine(Icons.Rounded.Lock, stringResource(R.string.onboarding_about_privacy_title), stringResource(R.string.onboarding_about_privacy_text))
             InfoLine(Icons.Rounded.Code, stringResource(R.string.onboarding_about_open_source_title), stringResource(R.string.onboarding_about_open_source_text))
+            SettingRow(
+                title = stringResource(R.string.legal_title),
+                subtitle = stringResource(R.string.legal_summary),
+                onClick = { showLicenses = true },
+            )
             ToolSection(stringResource(R.string.onboarding_about_group_links))
             aboutLinks(state.repo, state.selfUpdate).forEach { link ->
                 val (title, subtitle) = when (link.kind) {

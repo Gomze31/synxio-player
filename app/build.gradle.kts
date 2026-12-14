@@ -284,7 +284,17 @@ dependencies {
     // Coil 3 ne charge plus le http seul : sans ce module, les logos des radios restaient vides.
     implementation(libs.coil.network.okhttp)
     implementation(libs.accompanist.permissions)
-    implementation(libs.jaudiotagger)
+    // LGPL §6. Remplacer le JAR avant D8/R8 sans modifier les sources du lecteur.
+    val replacement = providers.gradleProperty("synxio.jaudiotaggerJar").orNull
+    if (replacement == null) {
+        implementation(libs.jaudiotagger)
+    } else {
+        val jar = rootProject.file(replacement)
+        require(jar.isFile && jar.extension.equals("jar", ignoreCase = true)) {
+            "synxio.jaudiotaggerJar doit désigner un fichier JAR existant"
+        }
+        implementation(files(jar))
+    }
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
     
