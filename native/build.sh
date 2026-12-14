@@ -52,7 +52,12 @@ flags="-O2 -fPIC -ffunction-sections -fdata-sections"
     CFLAGS="$flags -Wno-error=implicit-function-declaration -Wno-error=incompatible-pointer-types" \
         ./configure --host="$target" --prefix=/usr --disable-shared --enable-static \
         --disable-frontend --disable-decoder --disable-nasm --disable-gtktest > "$work/lame.log"
+    # The i686 configure probe injects -mtune=native. Never tune for the CI host.
+    if [[ $abi == x86 ]]; then
+        find libmp3lame -name Makefile -exec sed -i 's/-mtune=native/-mtune=generic/g;s/-march=native/-march=i686/g' {} +
+    fi
     make -j"$jobs" -C libmp3lame >> "$work/lame.log"
+    if grep -Eq -- '-m(arch|tune)=native' "$work/lame.log"; then exit 1; fi
     cp libmp3lame/.libs/libmp3lame.a "$prefix/lib/"
     cp include/lame.h "$prefix/include/lame/"
 )
