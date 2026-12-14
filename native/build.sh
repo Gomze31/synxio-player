@@ -28,7 +28,14 @@ mkdir -p "$prefix/lib/pkgconfig" "$prefix/include/lame"
 jobs=${JOBS:-4}
 for file in "$out"/sources/*.tar.*; do tar xf "$file"; done
 export PKG_CONFIG_LIBDIR="$prefix/lib/pkgconfig" PKG_CONFIG_PATH=
-flags="-O2 -fPIC -ffile-prefix-map=$work=/src -ffunction-sections -fdata-sections"
+flags="-O2 -fPIC -ffunction-sections -fdata-sections"
+(
+    cd zlib-1.4
+    CC="$cc" AR=llvm-ar RANLIB=llvm-ranlib CFLAGS="$flags" ./configure --static --prefix=/usr
+    make -j"$jobs" libz.a
+    cp libz.a "$prefix/lib/"
+    cp zlib.h zconf.h "$prefix/include/"
+)
 (
     cd openssl-3.5.10
     ./Configure "$ssl" -D__ANDROID_API__=28 no-shared no-tests no-module no-dso no-engine \
@@ -50,11 +57,14 @@ flags="-O2 -fPIC -ffile-prefix-map=$work=/src -ffunction-sections -fdata-section
     cp include/lame.h "$prefix/include/lame/"
 )
 cd ffmpeg-7.1.1
+asm=()
+# The i686 MMX scaler uses absolute relocations that cannot be linked into an Android PIE.
+if [[ $abi == x86 ]]; then asm+=(--disable-asm); fi
 ./configure --prefix=/usr --target-os=android --arch="$arch" --enable-cross-compile \
     --cc="$cc" --cxx="$target"28-clang++ --ld="$cc" --ar=llvm-ar --nm=llvm-nm \
     --ranlib=llvm-ranlib --strip=llvm-strip --pkg-config=pkg-config --pkg-config-flags=--static \
-    --extra-cflags="$flags -I$prefix/include" \
-    --extra-ldflags="-L$prefix/lib -pie -Wl,--gc-sections,-z,max-page-size=16384,-z,now,-z,relro" \
+    "${asm[@]}" --extra-cflags="$flags -I../install/include" \
+    --extra-ldflags="-L../install/lib -pie -Wl,--gc-sections,-z,max-page-size=16384,-z,now,-z,relro" \
     --enable-static --disable-shared --enable-pic --enable-gpl --enable-version3 \
     --disable-autodetect --enable-zlib --enable-openssl --enable-libmp3lame \
     --disable-debug --disable-doc --disable-x86asm --disable-ffplay --disable-avdevice \
@@ -67,8 +77,12 @@ for tool in ffmpeg ffprobe; do
     llvm-strip --strip-all "$tool" -o "$file"
     llvm-readelf -h -l -d "$file" > "$out/$tool.elf"
     grep -E 'Machine:|LOAD |NEEDED|interpreter' "$out/$tool.elf"
+    if grep NEEDED "$out/$tool.elf" | grep -Ev '\[lib(c|m|dl|log)\.so\]'; then exit 1; fi
+    grep -q 'Requesting program interpreter: /system/bin/linker' "$out/$tool.elf"
+    awk '$1=="LOAD" {n++; if ($NF != "0x4000" && $NF != "0x10000") exit 1} END{if (!n) exit 1}' "$out/$tool.elf"
 done
 cd "$out"
 sha256sum bin/* > binaries.sha256
-tar --mtime="@$SOURCE_DATE_EPOCH" --sort=name --owner=0 --group=0 -cJf "$abi.tar.xz" -C bin libffmpeg.so libffprobe.so
+tar --mtime="@$SOURCE_DATE_EPOCH" --sort=name --owner=0 --group=0 -cf - -C bin libffmpeg.so libffprobe.so | \
+    xz -T1 -6 --lzma2=dict=64MiB > "$abi.tar.xz"
 ls -lh bin "$abi.tar.xz"
