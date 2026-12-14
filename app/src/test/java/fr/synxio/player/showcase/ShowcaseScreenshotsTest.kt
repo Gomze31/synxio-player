@@ -375,7 +375,12 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
     }
 
     @Test fun audit_rules() = audit("rules", true) {
-        RulePlaylistEditorScreen(RulePlaylistEditorState(), false, RuleEditorActions())
+        val recent = SmartRule(RuleField.YEAR, RuleOperator.GREATER_THAN, "2020")
+        RulePlaylistEditorScreen(
+            RulePlaylistEditorState(loading = false, name = "Depuis 2021", rules = listOf(recent), matchCount = 8),
+            false,
+            RuleEditorActions(),
+        )
     }
 
     @Test fun audit_run() = audit("run", true) {
@@ -383,7 +388,11 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
     }
 
     @Test fun audit_advanced() = audit("advanced", false) {
-        AdvancedSearchScreen(AdvancedSearchState(), AdvancedSearchActions())
+        val artist = songs.first().artist
+        AdvancedSearchScreen(
+            AdvancedSearchState(query = artist, songs = songs.filter { it.artist == artist }),
+            AdvancedSearchActions(),
+        )
     }
 
     @Test fun audit_about() = audit("about", true) {

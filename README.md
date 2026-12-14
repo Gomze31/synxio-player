@@ -1,6 +1,6 @@
 # 🎧 Synxio Player
 
-> **Branche de travail · 8.1.0 Signature Experience** — [Guide du design](SYNXIO_DESIGN_SYSTEM.md) · [Comparatif et audit](docs/SIGNATURE_AUDIT.md) · [Journal](CHANGELOG.md). Les liens publics de téléchargement concernent la dernière version publiée.
+> **Branche de travail · 8.1.0 Signature Experience** — [Guide du design](SYNXIO_DESIGN_SYSTEM.md) · [Comparatif et audit](docs/SIGNATURE_AUDIT.md) · [Authentification](docs/AUTHENTIFICATION.md) · [Vérifications](docs/VERIFICATION_8_1.md) · [Journal](CHANGELOG.md). Les liens publics de téléchargement concernent la dernière version publiée.
 
 <div align="center">
 
