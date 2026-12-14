@@ -1,0 +1,19 @@
+# Moteur de téléchargement Android 0.18.1
+
+Le paquet GitHub combine les modules common et library de youtubedl-android sous GPLv3 avec le code MIT de Synxio. Les sources de ces modules, les notices et les instructions de compilation accompagnent les APK. Les fichiers issus de chaque projet conservent leurs licences. Le kit FFmpeg est séparé.
+
+## Origine et limites
+
+Le paquet Maven library 0.18.1 (SHA-256 579b5fb480892b1abc2b218c2089699d52759cc8d7ba256bf876453f0365faef) fournit les trois fichiers sous jni par ABI. Le contrôle compare les douze empreintes de runtime.sha256 aux fichiers des APK, et vérifie le contenu de la ressource yt-dlp, même après renommage par R8. Les sources du wrapper proviennent de yausername/youtubedl-android, d725d5c9a18c3a99a13ee0308bf78275dc310760.
+
+Les quatre archives indiquent CPython 3.12.11 avec le préfixe Termux standard, GDBM 1.26 construit le 24 août 2025 à 16 h 28 et QuickJS 2025-04-26. Les recettes incluses sont celles de termux/termux-packages au 27 août 2025 (7c74f85f3b36991d07d4cfb0d1be458c1b4f0896), date du Python embarqué. Elles incluent la révision GDBM ee7f26236ab58b99836da32ab0a6ff06e4fd9eab et celle de Readline 8.3 avec le correctif 001 (7417c8f39534796bf9a7844b3156504dcb53fb17). Les sources libcrypt et libandroid-posix-semaphore sont directement dans packages/. Le fichier de licence libc++ accompagne la bibliothèque du NDK r28c. Les archives de zlib et xz sont des instantanés des tags Git. Bzip2 est fourni en tar.gz. Les formats peuvent différer de ceux du cache Termux.
+
+Ce rapprochement de versions, dates, chemins, dépendances et recettes ne démontre pas une reconstruction identique des binaires tiers. Le fournisseur ne publie pas de journal complet de leur compilation. Les outils FFmpeg et FFprobe sont, eux, reconstruits dans chaque workflow.
+
+## Refaire la compilation
+
+1. Depuis le dépôt Synxio avec JDK 21, Node et curl, lancer « node native/runtime.cjs ». Le manifeste épingle les téléchargements. Pour réutiliser le kit hors connexion à cette étape, placer les 23 fichiers nommés dans scripts/runtime.json à plat dans build/runtime/. Le kit fournit les sources du moteur, pas le SDK Android ni le cache Maven.
+2. Extraire scripts/termux-packages.tar.gz sur Linux. Dans ce répertoire, utiliser le conteneur décrit par scripts/run-docker.sh et lancer « ./build-package.sh -a aarch64 python » puis « ./build-package.sh -a aarch64 quickjs ». Répéter avec arm, i686 et x86_64. Conserver le préfixe par défaut. Les recettes packages/*/build.sh décrivent les entrées, les options et les correctifs, dont readline83-001 à appliquer une seule fois. Pour modifier GDBM ou Readline, changer la recette correspondante, puis reconstruire la dépendance et Python. Pour les sources Git de xz, générer configure avec autogen.sh ou utiliser la tarball de la recette.
+3. Extraire les paquets avec dpkg-deb -x. Reconstituer usr/lib (bibliothèques, modules Python et site-packages) et usr/etc/tls/cert.pem selon BUILD_PYTHON.md du wrapper. Ajouter Mutagen 1.47.0 et PyCryptodomex 3.23.0 pour la même ABI. Placer l’exécutable Python sous libpython.so, le ZIP contenant usr/ sous libpython.zip.so et qjs sous libqjs.so dans library/src/main/jniLibs/<abi>/ (aarch64 → arm64-v8a, arm → armeabi-v7a, i686 → x86, x86_64 inchangé).
+4. Pour yt-dlp 2025.11.12, utiliser le Makefile de yt-dlp avec yt-dlp-ejs 0.3.1 dans l’environnement de construction et placer le zipapp obtenu dans library/src/main/res/raw/ytdlp. Les sources du solveur et de ses dépendances astring et meriyah sont incluses. Le code Python distribué est aussi lisible directement dans cette ressource ZIP.
+5. Pour une compilation modifiée, reconstruire le wrapper avec Gradle, substituer son module dans app/build.gradle.kts, puis suivre docs/RELINK.md du projet. Les empreintes de référence contrôlent les APK officiels. Une version modifiée aura ses propres empreintes et sa propre signature.

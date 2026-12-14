@@ -44,6 +44,7 @@ internal enum class LegalText(val file: String, val title: Int) {
     LAME("LGPL-2.0.txt", R.string.legal_lame),
     OPENSSL("Apache-2.0.txt", R.string.legal_openssl),
     ZLIB("zlib.txt", R.string.legal_zlib),
+    RUNTIME("runtime.txt", R.string.legal_runtime),
     FONT("OFL-GoogleSansFlex.txt", R.string.legal_font),
     TRADEMARKS("TRADEMARKS-GoogleSansFlex.md", R.string.legal_trademarks),
     ;
@@ -85,6 +86,7 @@ internal fun LicensePage(modifier: Modifier, openUrl: (String) -> Unit, onBack: 
                 DocumentRow(LegalText.LAME) { selected = it }
                 DocumentRow(LegalText.OPENSSL) { selected = it }
                 DocumentRow(LegalText.ZLIB) { selected = it }
+                DocumentRow(LegalText.RUNTIME) { selected = it }
                 ExportSource("youtubedl-android-0.18.1.zip")
                 SourceRow(R.string.legal_ffmpeg_source, "https://github.com/FFmpeg/FFmpeg/tree/n7.1.1", openUrl)
                 SourceRow(R.string.legal_wrapper_source, WRAPPER, openUrl)

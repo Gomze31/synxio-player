@@ -1,6 +1,6 @@
 # Synxio 8.1 · Licences des composants
 
-Revue du 14 décembre 2026. La [licence MIT](../LICENSE) décrit le code propre du projet. Les conditions des composants intégrés doivent être examinées pour chaque paquet distribué. Ce contrôle technique laisse la diffusion en attente.
+Revue du 14 décembre 2026. La [licence MIT](../LICENSE) décrit le code propre du projet. Les conditions des composants intégrés doivent être examinées pour chaque paquet distribué.
 
 ## Périmètre et méthode
 
@@ -33,7 +33,7 @@ Les POM indiquent 708 entrées Apache 2.0, 14 MIT, 7 BSD à trois clauses, 18 so
 
 Les deux variantes du téléphone proposent les textes hors ligne et l’export des sources de jaudiotagger. La variante GitHub ajoute la GPL 3 et les sources des modules Android de youtubedl-android. Le [guide de reconstruction](RELINK.md) décrit le remplacement de la bibliothèque, le contrôle du contenu des APK et les sources qui doivent accompagner les binaires. Le [relevé historique](ffmpeg-0.18.1.json) couvre les douze fichiers natifs retirés. Voir les [empreintes actuelles](../native/binaries.sha256) des huit exécutables.
 
-La CI joint les sources du projet à l’APK de test Play. Elle continue à construire et à vérifier GitHub sans diffuser son APK en attendant la vérification des autres composants du téléchargement. Le workflow de diffusion vérifie cette condition avant de lire les clés de signature.
+La CI joint les sources du projet à l’APK de test Play. La CI vérifie aussi le [kit Python et QuickJS](../native/RUNTIME.md) et les empreintes des fichiers dans les APK GitHub. Le workflow de diffusion assemble les trois archives avant de lire les clés.
 
 ## Avant toute distribution
 

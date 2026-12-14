@@ -53,7 +53,7 @@ class AboutScreenTest {
         assertEquals(complete, "GPL-3.0.txt" in files)
         assertEquals(complete, "youtubedl-android-0.18.1.zip" in files)
         assertEquals(true, "jaudiotagger-2.3.15.zip" in files)
-        val native = setOf(LegalText.GPL, LegalText.LAME, LegalText.OPENSSL, LegalText.ZLIB)
+        val native = setOf(LegalText.GPL, LegalText.LAME, LegalText.OPENSSL, LegalText.ZLIB, LegalText.RUNTIME)
         native.forEach { assertEquals(complete, it.file in files) }
         LegalText.entries.filter { complete || it !in native }.forEach {
             assertEquals(true, it.read(assets).isNotBlank())

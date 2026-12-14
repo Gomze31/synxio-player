@@ -26,7 +26,7 @@ Pour régénérer les coordonnées Gradle depuis un poste sans clé, lancer `./g
 
 ## Sources accompagnant les binaires
 
-Suivre le [guide de reconstruction](RELINK.md). Vérifier que les sources disponibles correspondent au code exact de chaque paquet, y compris les bibliothèques natives. Un registre Maven et des liens vers un projet amont sont insuffisants à eux seuls. La publication GitHub reste suspendue tant que le dossier de preuve natif n’est pas validé.
+Suivre le [guide de reconstruction](RELINK.md). Vérifier que les sources disponibles correspondent au code exact de chaque paquet, y compris les bibliothèques natives. Un registre Maven et des liens vers un projet amont sont insuffisants à eux seuls. Voir [les contrôles de provenance et leurs limites](../native/RUNTIME.md).
 
 ## Intégrité
 

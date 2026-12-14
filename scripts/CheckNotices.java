@@ -48,16 +48,33 @@ class CheckNotices {
                 if (file.getFileName().toString().contains("universal") || file.getFileName().toString().contains("debug")) {
                     require(entries.size() == 8, "Missing ABI in universal APK");
                 }
+                for (String line : Files.readAllLines(Path.of("native/runtime.sha256"))) {
+                    var fields = line.split("  ", 2);
+                    require(fields.length == 2 && fields[0].matches("[0-9a-f]{64}"), "Invalid runtime checksum");
+                    expected.put(fields[1], fields[0]);
+                }
+                require(expected.size() == 20, "Invalid runtime inventory");
+                boolean ytDlp = false;
+                for (var item : zip.stream().filter(e -> e.getSize() == 3170726L).toList()) {
+                    if (digest(zip.getInputStream(item)).equals(
+                            "89a0d9058ea9018e380b7771898ff46e393a1986dcd13fef331693c87ce1fca4")) ytDlp = true;
+                }
+                require(ytDlp, "Missing or changed yt-dlp");
                 var names = new HashSet<String>();
                 for (var entry : entries) {
                     var name = entry.getName().replaceFirst("^base/", "");
                     require(names.add(name) && digest(zip.getInputStream(entry)).equals(expected.get(name)),
                             "Unknown or changed FFmpeg binary " + name);
                 }
-                for (String name : names) {
-                    String dir = name.substring(0, name.lastIndexOf('/') + 1);
-                    for (String part : List.of("libffmpeg.so", "libffprobe.so")) {
-                        require(names.contains(dir + part), "Missing " + dir + part);
+                var dirs = new HashSet<String>();
+                for (String name : names) dirs.add(name.substring(0, name.lastIndexOf('/') + 1));
+                for (String dir : dirs) {
+                    require(names.contains(dir + "libffmpeg.so") && names.contains(dir + "libffprobe.so"),
+                            "Missing FFmpeg or FFprobe in " + dir);
+                    for (String part : List.of("libpython.so", "libpython.zip.so", "libqjs.so")) {
+                        var item = zip.getEntry(dir + part);
+                        require(item != null && digest(zip.getInputStream(item)).equals(expected.get(dir + part)),
+                                "Missing or changed " + dir + part);
                     }
                 }
             }
