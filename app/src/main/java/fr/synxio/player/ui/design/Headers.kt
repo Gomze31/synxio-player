@@ -50,12 +50,9 @@ fun DestinationHeader(
         modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = Space.screen),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        androidx.compose.foundation.Image(
-            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground),
-            contentDescription = null,
-            modifier = Modifier.padding(end = Space.s).size(40.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .background(Fluid.Graphite),
+        fr.synxio.design.SignatureMark(
+            Modifier.padding(end = Space.m).size(24.dp, 32.dp),
+            CalmTheme.colors.accent,
         )
         Text(
             title,

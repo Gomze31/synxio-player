@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens.player
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -105,6 +106,25 @@ internal fun TrackInfo(song: Song, isFavorite: Boolean, actions: PlayerActions) 
                     .clickable(role = Role.Button, onClickLabel = stringResource(R.string.player_np_open_artist), onClick = actions.onOpenArtist)
                     .heightIn(min = Space.touchTarget)
                     .wrapContentHeight(Alignment.CenterVertically),
+            )
+        }
+        val format = when (song.mimeType.lowercase(java.util.Locale.ROOT)) {
+            "audio/flac", "audio/x-flac" -> "FLAC"
+            "audio/mpeg" -> "MP3"
+            "audio/aac" -> "AAC"
+            "audio/opus" -> "Opus"
+            "audio/wav", "audio/x-wav" -> "WAV"
+            else -> null
+        }
+        if (format != null && androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.2f &&
+            androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 360) {
+            val label = stringResource(R.string.signature_format, format)
+            Text(
+                text = format, style = CalmTheme.type.overline, color = c.ink,
+                modifier = Modifier
+                    .semantics { contentDescription = label }
+                    .background(c.surfaceRaised, fr.synxio.design.Signature.Control)
+                    .padding(horizontal = Space.m, vertical = Space.s),
             )
         }
         val favoriteState = stringResource(if (isFavorite) R.string.favorite_state_on else R.string.favorite_state_off)

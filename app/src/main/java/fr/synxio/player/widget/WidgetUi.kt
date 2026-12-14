@@ -276,13 +276,13 @@ internal fun PlayPauseButton(isPlaying: Boolean, palette: WidgetPalette, size: D
     Box(
         modifier = GlanceModifier
             .size(size)
-            .cornerRadius(size / 2)
+            .cornerRadius(if (isPlaying) size / 2 else size / 4)
             .clickable(mediaKeyAction(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE))
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            provider = ImageProvider(R.drawable.widget_circle),
+            provider = ImageProvider(if (isPlaying) R.drawable.widget_circle else R.drawable.widget_fold),
             contentDescription = null,
             colorFilter = ColorFilter.tint(palette.accent),
             modifier = GlanceModifier.fillMaxSize(),

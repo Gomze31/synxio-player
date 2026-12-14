@@ -16,7 +16,7 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.navigation.NavHostController
 import fr.synxio.player.ui.components.LocalPlayerAnimatedScope
 import fr.synxio.player.ui.components.PlayerSheetState
-import fr.synxio.player.ui.haptics.SynxioHaptics
+import fr.synxio.design.haptics.SynxioHaptics
 import fr.synxio.player.ui.screens.player.PlayerRoute
 import fr.synxio.player.ui.theme.calm.CalmMotion
 import fr.synxio.player.ui.viewmodel.AppViewModel

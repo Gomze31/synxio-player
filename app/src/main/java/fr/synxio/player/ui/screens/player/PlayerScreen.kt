@@ -201,6 +201,18 @@ private fun ControlsBlock(
     Column(modifier.fillMaxWidth().padding(horizontal = Space.screen)) {
         Spacer(Modifier.height(Space.s))
         TrackInfo(song, state.isFavorite, actions)
+        if (!state.wide && state.shown == PlayerPanel.NONE && !state.shuffle && state.hasNext &&
+            state.repeatMode != fr.synxio.player.data.model.RepeatMode.ONE && state.queueIndex >= 0 &&
+            state.book == null && LocalDensity.current.fontScale <= 1.25f &&
+            androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= 800) {
+            state.queue.getOrNull(state.queueIndex + 1)?.let { next ->
+                fr.synxio.player.ui.design.CalmTextButton(
+                    stringResource(R.string.signature_up_next, next.title),
+                    onClick = { actions.onPanel(PlayerPanel.QUEUE) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
         if (LocalSpectrum.current != null && !CalmTheme.reduceMotion && LocalGlowEffects.current) {
             Box(Modifier.fillMaxWidth().height(22.dp)) {
                 FluidSpectrum(state.isPlaying, Modifier.matchParentSize())
@@ -223,8 +235,10 @@ private fun ControlsBlock(
  */
 @Composable
 private fun WideLayout(state: PlayerState, song: Song, actions: PlayerActions, position: () -> PlayerPosition) {
+    val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.toFloat()
+    val lead = fr.synxio.design.AdaptiveLayout.leadFraction(width)
     Row(Modifier.fillMaxSize().systemBarsPadding().displayCutoutPadding().padding(bottom = Space.s)) {
-        BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
+        BoxWithConstraints(Modifier.weight(lead).fillMaxHeight()) {
             val short = maxHeight < ScrollBelow
             val artworkHeight: Dp? = if (short) (maxHeight * 0.42f).coerceIn(120.dp, 320.dp) else null
             Column(if (short) Modifier.fillMaxSize().verticalScroll(rememberScrollState()) else Modifier.fillMaxSize()) {
@@ -242,7 +256,7 @@ private fun WideLayout(state: PlayerState, song: Song, actions: PlayerActions, p
                 ControlsBlock(state, song, actions, position)
             }
         }
-        SidePane(state, song, actions, position, Modifier.weight(1f).fillMaxHeight())
+        SidePane(state, song, actions, position, Modifier.weight(1f - lead).fillMaxHeight())
     }
 }
 
@@ -256,7 +270,12 @@ private fun SidePane(
     modifier: Modifier,
 ) {
     val shown = state.shown
-    Column(modifier.testTag(PlayerTags.SIDE_PANE).padding(top = Space.s)) {
+    Column(
+        modifier.testTag(PlayerTags.SIDE_PANE)
+            .padding(end = Space.s, top = Space.s)
+            .background(CalmTheme.colors.surface.copy(alpha = 0.94f), fr.synxio.design.Signature.Fold)
+            .padding(vertical = Space.s),
+    ) {
         ChipRow {
             SideTab(stringResource(R.string.player_split_tab_lyrics), shown == PlayerPanel.LYRICS) { actions.onPanel(PlayerPanel.LYRICS) }
             SideTab(stringResource(R.string.player_split_tab_queue), shown == PlayerPanel.QUEUE) { actions.onPanel(PlayerPanel.QUEUE) }

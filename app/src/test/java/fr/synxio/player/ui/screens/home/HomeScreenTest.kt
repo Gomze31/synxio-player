@@ -172,6 +172,19 @@ class HomeScreenTest {
     }
 
     @Test
+    fun explorer_le_flow_ne_change_pas_la_file_avant_le_choix() {
+        val calls = mutableListOf<Pair<Song, List<Song>>>()
+        render(HomeState(flow = flow), HomeActions(
+            onPlayMix = { error("Un aperçu ne doit pas démarrer la lecture") },
+            onPlay = { song, queue -> calls += song to queue },
+        ))
+        rule.onNodeWithText(str(R.string.signature_explore_flow)).performClick()
+        assertTrue(calls.isEmpty())
+        rule.onNodeWithText(played[1].title).performClick()
+        assertEquals(listOf(played[1] to played), calls)
+    }
+
+    @Test
     fun toucher_le_bandeau_flow_le_lance() {
         val mixes = mutableListOf<DailyMix>()
         render(loaded, HomeActions(onPlayMix = { mixes += it }))

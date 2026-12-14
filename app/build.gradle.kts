@@ -213,6 +213,7 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+    implementation(project(":synxio-design"))
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     implementation(libs.androidx.core.ktx)

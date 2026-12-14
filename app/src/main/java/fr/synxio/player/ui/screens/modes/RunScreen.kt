@@ -52,7 +52,7 @@ import fr.synxio.player.ui.design.CalmChip
 import fr.synxio.player.ui.design.CalmTopBar
 import fr.synxio.player.ui.design.PrimaryButton
 import fr.synxio.player.ui.design.SecondaryButton
-import fr.synxio.player.ui.haptics.LocalSynxioHaptics
+import fr.synxio.design.haptics.LocalSynxioHaptics
 import fr.synxio.player.ui.screens.tools.ChipFlow
 import fr.synxio.player.ui.screens.tools.ToolNote
 import fr.synxio.player.ui.screens.tools.ToolSection

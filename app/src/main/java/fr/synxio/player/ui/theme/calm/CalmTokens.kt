@@ -14,13 +14,13 @@ object Space {
     val xxxl = 48.dp
 
     /** Marge d'écran, téléphone. */
-    val screen = 20.dp
+    val screen = fr.synxio.design.Signature.Inset
 
     /** Marge d'écran, largeur >= 600 dp. */
-    val screenWide = 32.dp
+    val screenWide = fr.synxio.design.Signature.WideInset
 
     /** Taille minimale d'une cible tactile. */
-    val touchTarget = 48.dp
+    val touchTarget = fr.synxio.design.Signature.Target
 
     fun screenFor(width: Dp): Dp = if (width >= 600.dp) screenWide else screen
 }

@@ -6,14 +6,14 @@ import androidx.compose.ui.graphics.luminance
 import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.MaterialTheme
 
-val Ink = Color(0xFF101118)
-val Ember = Color(0xFF54E5FF)
+val Ink = fr.synxio.design.Signature.Graphite
+val Ember = fr.synxio.design.Signature.Cyan
 
 /** Fluid Experience sur montre : encre partout, accent de la pochette, texte clair. */
 @Composable
 fun WatchTheme(accent: Int, content: @Composable () -> Unit) {
     val primary = if (accent == 0) Ember else Color(accent)
-    val onPrimary = if (primary.luminance() > 0.5f) Ink else Color.White
+    val onPrimary = if (primary.luminance() > 0.19f) Ink else Color.White
     val scheme = ColorScheme(
         primary = primary,
         onPrimary = onPrimary,

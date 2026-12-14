@@ -106,6 +106,14 @@ private fun LyricsBody(lyrics: LyricsUiState, position: () -> PlayerPosition, ac
     val reduceMotion = CalmTheme.reduceMotion
     val text = lyrics.lyrics
     val listState = rememberLazyListState()
+    val following = remember(text) { androidx.compose.runtime.mutableStateOf(true) }
+    LaunchedEffect(listState, text) {
+        listState.interactionSource.interactions.collect { event ->
+            if (text.synced && event is androidx.compose.foundation.interaction.DragInteraction.Start) {
+                following.value = false
+            }
+        }
+    }
     // Le décalage déplace la lecture des paroles, pas celle de l'audio. La position est lue dans
     // un état dérivé : le panneau ne se recompose que lorsque la ligne active change.
     val latestPosition by rememberUpdatedState(position)
@@ -113,8 +121,8 @@ private fun LyricsBody(lyrics: LyricsUiState, position: () -> PlayerPosition, ac
     val adjusted: () -> Long = remember(offsetMs) { { latestPosition().positionMs + offsetMs } }
     val activeIndex by remember(text, adjusted) { derivedStateOf { text.indexAt(adjusted()) } }
     val lead = with(androidx.compose.ui.platform.LocalDensity.current) { 76.dp.roundToPx() }
-    LaunchedEffect(activeIndex, reduceMotion, lead) {
-        if (activeIndex >= 0) {
+    LaunchedEffect(activeIndex, reduceMotion, lead, following.value) {
+        if (following.value && activeIndex >= 0) {
             if (reduceMotion) listState.scrollToItem(activeIndex, scrollOffset = -lead)
             else listState.animateScrollToItem(activeIndex, scrollOffset = -lead)
         }
@@ -133,9 +141,19 @@ private fun LyricsBody(lyrics: LyricsUiState, position: () -> PlayerPosition, ac
                     synced = text.synced,
                     adjusted = adjusted,
                     // Symétrique du décalage : on retombe sur l'instant réel du morceau.
-                    onClick = { line.timeMs?.let { actions.onSeek(it - lyrics.offsetMs) } },
+                    onClick = { line.timeMs?.let {
+                        following.value = true
+                        actions.onSeek((it - lyrics.offsetMs).coerceAtLeast(0L))
+                    } },
                 )
             }
+        }
+        if (text.synced && !following.value) {
+            CalmTextButton(
+                stringResource(R.string.signature_follow),
+                onClick = { following.value = true },
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
         }
         if (text.synced) {
             OffsetBar(

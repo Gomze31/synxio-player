@@ -21,7 +21,7 @@ import fr.synxio.player.watch.ui.theme.WatchTheme
 
 private const val ROUTE_PLAYER = "player"
 private const val ROUTE_LAUNCH = "launch"
-private const val SWIPE_THRESHOLD_PX = 120f
+private const val SWIPE_THRESHOLD_DP = 56f
 
 /**
  * Deux destinations : lecteur (accueil) et lancer. Balayage droit = retour système,
@@ -77,16 +77,17 @@ fun WatchNav(viewModel: PlayerViewModel, now: () -> Long = System::currentTimeMi
 /** Couche transparente qui détecte un glissé vers la gauche et pousse la route « Lancer ». */
 @Composable
 private fun HorizontalSwipeToLaunch(nav: NavHostController) {
+    val threshold = SWIPE_THRESHOLD_DP * androidx.compose.ui.platform.LocalDensity.current.density
     Box(
         Modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
+            .pointerInput(threshold) {
                 var total = 0f
                 detectHorizontalDragGestures(
                     onDragStart = { total = 0f },
                     onHorizontalDrag = { _, dragAmount -> total += dragAmount },
                     onDragEnd = {
-                        if (total < -SWIPE_THRESHOLD_PX && nav.currentDestination?.route == ROUTE_PLAYER) nav.navigate(ROUTE_LAUNCH)
+                        if (total < -threshold && nav.currentDestination?.route == ROUTE_PLAYER) nav.navigate(ROUTE_LAUNCH)
                     },
                 )
             },

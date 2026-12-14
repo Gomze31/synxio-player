@@ -82,7 +82,7 @@ private fun CalmButtonBody(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
-        Text(text, style = CalmTheme.type.label, color = content, maxLines = 1)
+        Text(text, style = CalmTheme.type.label, color = content, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

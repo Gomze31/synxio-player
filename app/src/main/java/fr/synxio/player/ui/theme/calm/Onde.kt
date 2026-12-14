@@ -1,5 +1,9 @@
 package fr.synxio.player.ui.theme.calm
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
+import fr.synxio.design.AmbientEngine
+import fr.synxio.design.FluidGlass
 import android.os.Build
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -101,8 +105,9 @@ fun Modifier.glass(
     val dark = colors.isDark
     val base = scheme.surfaceContainer
     val tinted = if (tint != null) lerp(base, tint, if (dark) 0.22f else 0.10f) else base
-    val blurring = state != null && LocalGlowEffects.current && GlassBlurSupported
-    val veil = (if (dark) 0.70f else 0.76f) - 0.16f * strength.coerceIn(0f, 1f)
+    val large = LocalDensity.current.fontScale > 1.3f
+    val blurring = state != null && LocalGlowEffects.current && GlassBlurSupported && !large
+    val veil = FluidGlass.opacity(dark, strength, large, blurring)
     val clipped = this.clip(shape)
     val filled = if (blurring) {
         val style = remember(tinted, veil) {
@@ -110,7 +115,7 @@ fun Modifier.glass(
                 blurRadius(Fluid.Depth.Glass)
                 backgroundColor(tinted)
                 colorEffects(listOf(HazeColorEffect.tint(tinted.copy(alpha = veil))))
-                noiseFactor(0.05f)
+                noiseFactor(0.015f)
             }
         }
         clipped.hazeBlur(HazeInput.Sources(state), style)
@@ -197,6 +202,8 @@ fun Ambience(
     val effects = LocalGlowEffects.current
     val reduce = CalmTheme.reduceMotion
     val dark = colors.isDark
+    val dominant = LocalArtworkPalette.current.dominant ?: colors.accent
+    val exposure = AmbientEngine.exposure(dark, dominant.luminance(), colors.background == Color.Black)
     Box(modifier.background(colors.background).clipToBounds()) {
         val warm = lerp(Fluid.Indigo, scheme.primaryContainer, 0.6f).copy(alpha = if (dark) 0.66f else 0.4f)
         val cool = lerp(Fluid.Violet, scheme.tertiaryContainer, 0.65f).copy(alpha = if (dark) 0.54f else 0.3f)
@@ -205,7 +212,7 @@ fun Ambience(
             drawRect(Brush.radialGradient(listOf(cool, Color.Transparent), Offset(size.width * 0.95f, size.height * 0.55f), size.maxDimension * 0.70f))
         }
         if (effects && artwork != null && GlassBlurSupported) {
-            val scale = breathing(drifting && !reduce)
+            val scale = breathing(drifting && !reduce && colors.background != Color.Black)
             Crossfade(artwork, animationSpec = tween(if (reduce) 0 else Fluid.Motion.ArtworkMillis), label = "ambience") { model ->
                 AsyncImage(
                     model = model,
@@ -218,7 +225,7 @@ fun Ambience(
                             scaleX = scale.value
                             scaleY = scale.value
                             // Le fond doit rester en retrait même avec une pochette blanche.
-                            alpha = if (dark) 0.46f else 0.32f
+                            alpha = exposure
                         }
                         .blur(Fluid.Depth.Ambient, BlurredEdgeTreatment.Rectangle),
                 )

@@ -31,9 +31,9 @@ data class SynxioLayout(
 /** Politique pure : largeur et hauteur de fenêtre en dp → mise en page. */
 object WindowLayoutPolicy {
 
-    const val MEDIUM_WIDTH_DP = 600
-    const val EXPANDED_WIDTH_DP = 840
-    const val COMPACT_HEIGHT_DP = 480
+    const val MEDIUM_WIDTH_DP = fr.synxio.design.AdaptiveLayout.rail
+    const val EXPANDED_WIDTH_DP = fr.synxio.design.AdaptiveLayout.split
+    const val COMPACT_HEIGHT_DP = fr.synxio.design.AdaptiveLayout.short
 
     operator fun invoke(widthDp: Int, heightDp: Int): SynxioLayout = when {
         widthDp >= EXPANDED_WIDTH_DP -> SynxioLayout(NavPlacement.RAIL, PaneCount.TWO, playerSplit = true)

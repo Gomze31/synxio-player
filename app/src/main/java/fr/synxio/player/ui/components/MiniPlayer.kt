@@ -57,7 +57,7 @@ import fr.synxio.player.ui.design.Artwork
 import fr.synxio.player.ui.design.IconAction
 import fr.synxio.player.ui.design.PlayButton
 import fr.synxio.player.ui.design.PlayButtonSize
-import fr.synxio.player.ui.haptics.LocalSynxioHaptics
+import fr.synxio.design.haptics.LocalSynxioHaptics
 import fr.synxio.player.ui.theme.calm.CalmMotion
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Radii
@@ -271,7 +271,7 @@ fun MiniPlayer(
             IconAction(
                 icon = Icons.Rounded.SkipNext,
                 contentDescription = nextLabel,
-                onClick = onNext,
+                onClick = { haptics.tick(); onNext() },
                 enabled = state.hasNext,
             )
         }

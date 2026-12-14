@@ -98,7 +98,7 @@ internal fun PlayerArtwork(
         val item = queue[page]
         // Lecture dans la couche graphique pour éviter une recomposition à chaque pixel.
         val slide = if (reduceMotion) Modifier else Modifier.graphicsLayer {
-            val offset = ((page - pager.currentPage) - pager.currentPageOffsetFraction).coerceIn(-1f, 1f)
+            val offset = fr.synxio.design.SynxioMotion.offset(page - pager.currentPage - pager.currentPageOffsetFraction, reduceMotion)
             val distance = offset.absoluteValue
             scaleX = 1f - 0.12f * distance
             scaleY = scaleX

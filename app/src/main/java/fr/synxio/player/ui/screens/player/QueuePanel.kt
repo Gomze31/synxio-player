@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens.player
 
+import fr.synxio.player.core.util.asDuration
 import androidx.compose.foundation.background
 import fr.synxio.player.ui.theme.calm.fadeEdges
 import fr.synxio.player.ui.theme.calm.Radii
@@ -70,6 +71,9 @@ import fr.synxio.player.ui.theme.calm.tabular
 internal fun QueuePanel(state: PlayerState, actions: PlayerActions, modifier: Modifier = Modifier) {
     val c = CalmTheme.colors
     val queue = state.queue
+    val remaining = androidx.compose.runtime.remember(queue, state.queueIndex, state.shuffle, state.repeatMode) {
+        remainingQueueDuration(state)
+    }
     Column(modifier.fillMaxSize().testTag(PlayerTags.QUEUE)) {
         Row(
             Modifier.fillMaxWidth().padding(start = Space.screen, end = Space.s),
@@ -93,6 +97,12 @@ internal fun QueuePanel(state: PlayerState, actions: PlayerActions, modifier: Mo
                 CalmTextButton(stringResource(R.string.player_queue_clear), actions.onClearQueue)
             }
         }
+        if (remaining > 0) Text(
+            stringResource(R.string.signature_time_left, remaining.asDuration()),
+            modifier = Modifier.padding(start = Space.screen, bottom = Space.s),
+            style = CalmTheme.type.caption.tabular(),
+            color = c.inkMuted,
+        )
         if (queue.size - state.queueIndex - 1 >= 2) FlowRow(state, actions)
         if (queue.isEmpty()) {
             EmptyState(
@@ -116,7 +126,7 @@ private fun FlowRow(state: PlayerState, actions: PlayerActions) {
     val c = CalmTheme.colors
     var arcMenu by remember { mutableStateOf(false) }
     // Onde : Flow est une carte tonale, à part de la liste qu'elle réordonne.
-    val card = RoundedCornerShape(Radii.large)
+    val card = fr.synxio.design.Signature.Control
     Row(
         Modifier
             .fillMaxWidth()

@@ -87,8 +87,8 @@ import fr.synxio.player.ui.components.LocalSharedTransitionScope
 import fr.synxio.player.ui.components.MetadataProgressPill
 import fr.synxio.player.ui.components.MiniPlayer
 import fr.synxio.player.ui.components.PlayerSheetState
-import fr.synxio.player.ui.haptics.LocalSynxioHaptics
-import fr.synxio.player.ui.haptics.rememberSynxioHaptics
+import fr.synxio.design.haptics.LocalSynxioHaptics
+import fr.synxio.design.haptics.rememberSynxioHaptics
 import fr.synxio.player.ui.layout.WindowLayoutPolicy
 import fr.synxio.player.ui.design.CalmSnackbar
 import fr.synxio.player.ui.theme.calm.CalmMotion

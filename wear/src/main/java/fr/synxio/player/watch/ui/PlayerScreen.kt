@@ -79,8 +79,9 @@ fun PlayerScreen(
     now: () -> Long,
 ) {
     val ambient = LocalAmbient.current
-    val artBitmap = remember(art) { art?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() } }
-    val blurBitmap = remember(artBlurred) { artBlurred?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() } }
+    val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp < 220
+    val artBitmap = if (ambient) null else remember(art) { art?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() } }
+    val blurBitmap = if (ambient) null else remember(artBlurred) { artBlurred?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() } }
 
     // Tick par seconde pour l'anneau, hors ambiant et seulement en lecture.
     var tick by remember { mutableLongStateOf(now()) }
@@ -101,7 +102,7 @@ fun PlayerScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Ink)
+                .background(if (ambient) Color.Black else Ink)
                 .onRotaryScrollEvent { event ->
                     onVolumeStep(if (event.verticalScrollPixels > 0f) 1 else -1)
                     true
@@ -119,7 +120,7 @@ fun PlayerScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.size(64.dp)) {
+                if (!compact || ambient) Box(contentAlignment = Alignment.Center, modifier = Modifier.size(64.dp)) {
                     if (!ui.state.live && ui.state.durationMs > 0L) {
                         CircularProgressIndicator(
                             progress = { progress },
@@ -130,7 +131,7 @@ fun PlayerScreen(
                     if (artBitmap != null && !ambient) {
                         Image(artBitmap, contentDescription = null, modifier = Modifier.size(56.dp).clip(CircleShape))
                     } else {
-                        Box(Modifier.size(56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer))
+                        if (!ambient) fr.synxio.design.SignatureMark(Modifier.size(28.dp), MaterialTheme.colorScheme.primary)
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -139,7 +140,7 @@ fun PlayerScreen(
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.basicMarquee().alpha(if (ambient) 0.7f else 1f),
+                    modifier = Modifier.then(if (ambient) Modifier else Modifier.basicMarquee()).alpha(if (ambient) 0.7f else 1f),
                 )
                 Text(
                     text = ui.state.artist,
@@ -154,7 +155,7 @@ fun PlayerScreen(
                         IconButton(onClick = onPrevious) {
                             Icon(Icons.Filled.SkipPrevious, contentDescription = stringResource(R.string.previous))
                         }
-                        FilledIconButton(onClick = onPlayPause, modifier = Modifier.size(52.dp)) {
+                        FilledIconButton(onClick = onPlayPause, modifier = Modifier.size(if (compact) 48.dp else 52.dp)) {
                             Icon(
                                 if (ui.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                                 contentDescription = stringResource(if (ui.isPlaying) R.string.pause else R.string.play),
