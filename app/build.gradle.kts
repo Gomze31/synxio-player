@@ -1,4 +1,6 @@
+import java.security.MessageDigest
 import java.util.Properties
+import javax.inject.Inject
 
 plugins {
     alias(libs.plugins.android.application)
@@ -20,9 +22,6 @@ val releaseKeyPresent = keystoreProperties.getProperty("storeFile")
 // Échappatoire explicite : un build release non signé, seulement si la clé est absente.
 // Le module wear applique la même règle, par ex. `gradlew bundlePlayRelease -Psynxio.unsigned=true`.
 val unsignedAllowed = !releaseKeyPresent && providers.gradleProperty("synxio.unsigned").orNull == "true"
-
-/** Processeurs publiés en APK séparés ; même liste que ReleaseAssets.ABIS côté application. */
-val releaseAbis = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
 
 android {
     namespace = "fr.synxio.player"
@@ -123,7 +122,7 @@ android {
     }
 
     // Un APK par processeur en plus de l'universel, pour les builds release seulement : les
-    // binaires natifs (Python, FFmpeg) pèsent ~55 Mo par ABI, l'universel les porte tous (~235 Mo).
+    // binaires natifs (Python, FFmpeg) sont regroupés dans l’APK universel.
     // La mise à jour intégrée choisit l'APK de l'appareil (ReleaseAssets). Sans effet sur l'App
     // Bundle de la saveur play, que Google Play découpe lui-même. Les builds debug restent universels.
     splits {
@@ -132,7 +131,7 @@ android {
                 it.contains("assemble", ignoreCase = true) && it.contains("Release", ignoreCase = true)
             }
             reset()
-            include(*releaseAbis.toTypedArray())
+            include("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
             isUniversalApk = true
         }
     }
@@ -141,6 +140,7 @@ android {
         // youtubedl-android exécute Python et FFmpeg comme binaires depuis
         // nativeLibraryDir : ils doivent être extraits de l'APK à l'installation.
         jniLibs.useLegacyPackaging = true
+        jniLibs.keepDebugSymbols += setOf("**/libffmpeg.so", "**/libffprobe.so")
         resources.excludes += setOf(
             "/META-INF/{AL2.0,LGPL2.1}",
             "META-INF/DEPENDENCIES",
@@ -176,10 +176,66 @@ android {
     }
 }
 
+/** Seuls les deux programmes vérifiés sont extraits. Aucune exécution pendant le build. */
+@CacheableTask
+abstract class SynxioNativeTools @Inject constructor(private val commands: ExecOperations) : DefaultTask() {
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val bundles: DirectoryProperty
+
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
+    abstract val manifest: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val binaries: DirectoryProperty
+
+    @TaskAction
+    fun unpack() {
+        val input = bundles.get().asFile
+        val expected = (input.resolve("SHA256SUMS").readLines().filter { it.endsWith(".tar.xz") } +
+            manifest.get().asFile.readLines()).associate {
+            val (digest, name) = it.split("  ", limit = 2)
+            name to digest
+        }
+        fun verify(file: File, name: String) {
+            val digest = MessageDigest.getInstance("SHA-256").digest(file.readBytes())
+                .joinToString("") { "%02x".format(it) }
+            check(digest == expected[name]) { "SHA-256 incorrect pour $name" }
+        }
+        for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")) {
+            val archive = input.resolve("$abi.tar.xz")
+            verify(archive, archive.name)
+            val dir = binaries.dir(abi).get().asFile
+            dir.mkdirs()
+            for (name in listOf("libffmpeg.so", "libffprobe.so")) {
+                val file = dir.resolve(name)
+                file.outputStream().use { output ->
+                    commands.exec {
+                        commandLine("tar", "-xOf", archive.absolutePath, name)
+                        standardOutput = output
+                    }
+                }
+                verify(file, "jni/$abi/$name")
+            }
+        }
+    }
+}
+
+androidComponents.onVariants(androidComponents.selector().withFlavor("store" to "github")) { variant ->
+    val bundlesDir = rootProject.layout.projectDirectory.dir("build/ffmpeg")
+    val hashes = rootProject.layout.projectDirectory.file("native/binaries.sha256")
+    val tools = tasks.register<SynxioNativeTools>("unpack${variant.name.replaceFirstChar { it.uppercase() }}Media") {
+        bundles.set(bundlesDir)
+        manifest.set(hashes)
+    }
+    variant.sources.jniLibs?.addGeneratedSourceDirectory(tools, SynxioNativeTools::binaries)
+}
+
 // Kotlin intégré à AGP 9 : plus de plugin kotlin-android, et jvmTarget suit
 // compileOptions.targetCompatibility.
 kotlin {
     compilerOptions {
+        // Hilt 2.61 lit les métadonnées Kotlin jusqu’à la version 2.4.
+        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4)
         // UnstableApi de Media3 n'est pas un marqueur @RequiresOptIn : c'est du lint,
         // inutile de l'ajouter ici.
         optIn.addAll(
@@ -213,10 +269,11 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+    implementation(project(":synxio-design"))
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     implementation(libs.androidx.core.ktx)
-    implementation("androidx.appcompat:appcompat:1.8.0")
+    implementation(libs.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -224,9 +281,9 @@ dependencies {
 
 
     // ML Kit Translate (+ Task.await(), fourni avant par Firebase en transitif)
-    implementation("com.google.mlkit:translate:17.0.3")
+    implementation(libs.mlkit.translate)
     // Détection de la langue des paroles avant de les traduire
-    implementation("com.google.mlkit:language-id:17.0.6")
+    implementation(libs.mlkit.language)
     implementation(libs.kotlinx.coroutines.play.services)
 
     implementation(platform(libs.androidx.compose.bom))
@@ -234,12 +291,10 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
-    // Style Onde : verre à flou réel (Android 12+), palette Material 3 générée depuis la pochette,
-    // formes morphables du bouton lecture.
+    // Synxio Flux : verre à flou réel (Android 12+) et palette Material 3 issue de la pochette.
     implementation(libs.haze)
     implementation(libs.haze.blur)
     implementation(libs.material.kolor)
-    implementation(libs.androidx.graphics.shapes)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.foundation)
@@ -286,18 +341,27 @@ dependencies {
     // Coil 3 ne charge plus le http seul : sans ce module, les logos des radios restaient vides.
     implementation(libs.coil.network.okhttp)
     implementation(libs.accompanist.permissions)
-    implementation(libs.jaudiotagger)
+    // LGPL §6. Remplacer le JAR avant D8/R8 sans modifier les sources du lecteur.
+    val replacement = providers.gradleProperty("synxio.jaudiotaggerJar").orNull
+    if (replacement == null) {
+        implementation(libs.jaudiotagger)
+    } else {
+        val jar = rootProject.file(replacement)
+        require(jar.isFile && jar.extension.equals("jar", ignoreCase = true)) {
+            "synxio.jaudiotaggerJar doit désigner un fichier JAR existant"
+        }
+        implementation(files(jar))
+    }
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
     
     // Synxio Party (Local Web Server & QR Code)
-    implementation("org.nanohttpd:nanohttpd:2.3.1")
-    implementation("com.google.zxing:core:3.5.4")
+    implementation(libs.nanohttpd)
+    implementation(libs.zxing)
     
-    // Youtube DL (et son FFmpeg, utilisé aussi par la découpe) : saveur github seulement,
+    // Youtube DL et les outils natifs sont réservés à la variante GitHub,
     // le téléchargement depuis YouTube est interdit sur le Play Store.
-    "githubImplementation"("io.github.junkfood02.youtubedl-android:library:0.18.1")
-    "githubImplementation"("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
+    "githubImplementation"(libs.ytdlp.library)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
@@ -314,5 +378,5 @@ dependencies {
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     // Tests de migration Room sur la JVM : vraie base SQLite, schémas exportés relus en JSON.
-    testImplementation("org.xerial:sqlite-jdbc:3.46.1.3")
+    testImplementation(libs.sqlite.jdbc)
 }

@@ -10,7 +10,28 @@ on:
   workflow_dispatch:
 
 jobs:
+  ffmpeg:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/native.yml
+  media-smoke:
+    needs: ffmpeg
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ffmpeg-x86_64
+          path: build/tools
+      - name: Test silent MP3 encoding, stream copy and metadata on Android x86_64
+        run: |
+          if [ ! -w /dev/kvm ]; then sudo setfacl -m "u:$(id -un):rw" /dev/kvm; fi
+          bash native/smoke.sh build/tools/x86_64.tar.xz
   build:
+    needs: ffmpeg
     name: Build APK and Verify
     runs-on: ubuntu-latest
 
@@ -26,14 +47,29 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ffmpeg-*
+          path: build/native
+      - name: Verify the eight native tools and their source archives
+        run: node native/stage.cjs
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Check shared tokens, translation keys and tracked files
+        run: node scripts/verify-signature.cjs
+
+      - name: Check production dependency inventory
+        run: |
+          ./gradlew -Psynxio.unsigned=true -I scripts/release-inventory.gradle :app:signatureInventory :wear:signatureInventory --no-daemon
+          node scripts/audit-licenses.cjs --check
+
       - name: Run Lint
-        run: ./gradlew :app:lintGithubDebug :app:lintPlayDebug :wear:lintDebug --no-daemon --configuration-cache
+        run: ./gradlew :app:lintGithubDebug :app:lintPlayDebug :wear:lintDebug :synxio-design:lintDebug --no-daemon --configuration-cache
 
       - name: Run Unit Tests
         run: ./gradlew test --no-daemon --configuration-cache
@@ -41,8 +77,19 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew :app:assembleGithubDebug :app:assemblePlayDebug :wear:assembleDebug --no-daemon --configuration-cache
 
-      - name: Upload Debug APK Artifact
+      - name: Verify packaged texts and source archives
+        run: |
+          java scripts/CheckNotices.java github app/build/outputs/apk/github/debug/*.apk
+          java scripts/CheckNotices.java play app/build/outputs/apk/play/debug/*.apk
+          node scripts/prepare-distribution.cjs play
+          node native/pack.cjs
+
+      # Le paquet Python attend encore sa revue de distribution.
+      - name: Upload Play debug APK and corresponding project sources
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app/build/outputs/apk/*/debug/*.apk
+          if-no-files-found: error
+          path: |
+            app/build/outputs/apk/play/debug/*.apk
+            build/distribution/play/*-source.zip

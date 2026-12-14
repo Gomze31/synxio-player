@@ -62,6 +62,7 @@ interface AppearanceSettingsActions {
     fun setAlbumColumns(value: Int) {}
     fun setKeepScreenOn(value: Boolean) {}
     fun setReduceAnimations(value: Boolean) {}
+    fun setSpectrum(value: Boolean) {}
     fun setGlowEffects(value: Boolean) {}
     fun setHaptics(value: Boolean) {}
     fun setLanguage(choice: AppLanguageChoice) {}
@@ -142,6 +143,13 @@ fun AppearanceSettingsScreen(state: AppearanceSettingsState, actions: Appearance
                 subtitle = stringResource(R.string.settings_glow_effects_subtitle),
                 checked = s.glowEffects,
                 onCheckedChange = actions::setGlowEffects,
+            )
+            SwitchRow(
+                title = stringResource(R.string.fluid_spectrum),
+                subtitle = stringResource(R.string.fluid_spectrum_hint),
+                checked = s.spectrumEnabled,
+                enabled = s.glowEffects && !CalmTheme.reduceMotion,
+                onCheckedChange = actions::setSpectrum,
             )
             SwitchRow(
                 title = stringResource(R.string.settings_reduce_animations_title),

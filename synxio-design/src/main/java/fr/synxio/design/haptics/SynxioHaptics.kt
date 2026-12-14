@@ -1,4 +1,4 @@
-package fr.synxio.player.ui.haptics
+package fr.synxio.design.haptics
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember

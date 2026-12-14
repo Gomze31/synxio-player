@@ -21,7 +21,7 @@
     <string name="party_web_yours">Your pick</string>
     <string name="party_web_locked">The host locked the party</string>
     <string name="party_web_error_rate">Wait a few seconds before adding another track</string>
-    <string name="party_web_error_pending">You already have %1$d tracks waiting</string>
+    <string name="party_web_error_pending">Queue limit reached (%1$d)</string>
     <string name="party_web_error_queued">This track is already in the queue</string>
     <string name="party_web_error_generic">That didn’t work, try again</string>
 </resources>

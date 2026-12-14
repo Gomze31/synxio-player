@@ -194,6 +194,7 @@ data class Settings(
     val reduceAnimations: Boolean = false,
     /** « Effets visuels » Onde (clé historique glow_effects) : pochette floutée en fond et verre flouté. */
     val glowEffects: Boolean = true,
+    val spectrumEnabled: Boolean = false,
 
     // Voiture (5.9.0)
     /** Adresses Bluetooth cochées dans « Mes voitures ». */
@@ -347,6 +348,7 @@ class SettingsRepository @Inject constructor(
         // Accessibilité
         val REDUCE_ANIMATIONS = booleanPreferencesKey("reduce_animations")
         // Clé de la 6.x reprise telle quelle en 7.1 : qui avait coupé les effets les retrouve coupés.
+        val SPECTRUM = booleanPreferencesKey("fluid_spectrum")
         val GLOW_EFFECTS = booleanPreferencesKey("glow_effects")
 
         // Voiture
@@ -485,6 +487,7 @@ class SettingsRepository @Inject constructor(
                 // Accessibilité
                 reduceAnimations = p[Keys.REDUCE_ANIMATIONS] ?: false,
                 glowEffects = p[Keys.GLOW_EFFECTS] ?: true,
+                spectrumEnabled = p[Keys.SPECTRUM] ?: false,
 
                 carAddresses = p[Keys.CAR_ADDRESSES] ?: emptySet(),
                 carNotify = p[Keys.CAR_NOTIFY] ?: false,
@@ -599,9 +602,10 @@ class SettingsRepository @Inject constructor(
      * Si le Keystore refuse l'écriture, l'échec est journalisé et rien n'est enregistré :
      * [settings] ne reflète alors pas la nouvelle session, c'est le signal visible de l'échec.
      */
-    suspend fun setLastFmSession(sessionKey: String, username: String) {
-        if (!putSecret(SecretStore.Key.LASTFM_SESSION, sessionKey)) return
+    suspend fun setLastFmSession(sessionKey: String, username: String): Boolean {
+        if (!putSecret(SecretStore.Key.LASTFM_SESSION, sessionKey)) return false
         put(Keys.LASTFM_USER, username)
+        return true
     }
 
     suspend fun setListenBrainzEnabled(value: Boolean) = put(Keys.LISTENBRAINZ_ENABLED, value)
@@ -665,6 +669,7 @@ class SettingsRepository @Inject constructor(
     
     // Accessibilité
     suspend fun setReduceAnimations(value: Boolean) = put(Keys.REDUCE_ANIMATIONS, value)
+    suspend fun setSpectrum(value: Boolean) = put(Keys.SPECTRUM, value)
     suspend fun setGlowEffects(value: Boolean) = put(Keys.GLOW_EFFECTS, value)
 
     suspend fun setCarAddresses(value: Set<String>) = put(Keys.CAR_ADDRESSES, value)

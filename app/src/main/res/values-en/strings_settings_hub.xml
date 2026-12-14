@@ -20,7 +20,7 @@
 
     <!-- Appearance -->
     <string name="settings_accent_title">Accent color</string>
-    <string name="settings_accent_color_vermillon">Vermilion</string>
+    <string name="settings_accent_color_vermillon">Synxio · Indigo and cyan</string>
     <string name="settings_accent_color_amber">Amber</string>
     <string name="settings_accent_color_green">Green</string>
     <string name="settings_accent_color_teal">Teal</string>

@@ -22,4 +22,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Synxio Player"
-include(":app", ":wear", ":wear-protocol")
+include(":app", ":wear", ":wear-protocol", ":synxio-design")

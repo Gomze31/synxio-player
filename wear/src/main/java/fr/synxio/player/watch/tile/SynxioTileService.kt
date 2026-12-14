@@ -321,7 +321,7 @@ class SynxioTileService : TileService() {
         private const val SMALL_BUTTON_DP = 36f
         private const val ART_DP = 44f
         private const val INK = 0xFF0C0A10.toInt()
-        private const val EMBER = 0xFFFF6A3D.toInt()
+        private const val EMBER = 0xFF54E5FF.toInt()
         private const val WHITE = 0xFFFFFFFF.toInt()
         /** Voile encre à 70 % sur la pochette floutée : lisible, mais la teinte reste. */
         private const val INK_VEIL = 0xB30C0A10.toInt()

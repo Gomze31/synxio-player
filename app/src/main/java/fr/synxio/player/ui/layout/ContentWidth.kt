@@ -33,8 +33,7 @@ fun Modifier.contentWidth(): Modifier = layout { measurable, constraints ->
  * largeur en contient, espacement compris. Jamais moins d'une.
  */
 fun adaptiveColumns(availableDp: Float, minCellDp: Float, spacingDp: Float = 0f): Int {
-    if (minCellDp <= 0f || availableDp <= 0f) return 1
-    return ((availableDp + spacingDp) / (minCellDp + spacingDp)).toInt().coerceAtLeast(1)
+    return fr.synxio.design.AdaptiveLayout.columns(availableDp, minCellDp, spacingDp)
 }
 
 /**

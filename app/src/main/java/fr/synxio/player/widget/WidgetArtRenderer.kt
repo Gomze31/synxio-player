@@ -1,5 +1,6 @@
 package fr.synxio.player.widget
 
+import androidx.core.graphics.createBitmap
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
@@ -97,7 +98,7 @@ class WidgetArtRenderer @Inject constructor(
     private fun placeholder(seed: Any): Bitmap {
         val (base, _) = PlaceholderPalette.pairFor(seed)
         val side = ART_PIXELS
-        val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(side, side, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         canvas.drawRect(0f, 0f, side.toFloat(), side.toFloat(), Paint().apply { color = base })
         val note = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -113,7 +114,7 @@ class WidgetArtRenderer @Inject constructor(
     /** Rayon proportionnel au côté : la pochette garde la même silhouette à toute taille. */
     private fun roundCorners(square: Bitmap): Bitmap {
         val side = square.width.toFloat()
-        val out = Bitmap.createBitmap(square.width, square.height, Bitmap.Config.ARGB_8888)
+        val out = createBitmap(square.width, square.height, Bitmap.Config.ARGB_8888)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
             shader = BitmapShader(square, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
         }

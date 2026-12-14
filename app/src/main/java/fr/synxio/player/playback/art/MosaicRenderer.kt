@@ -1,5 +1,6 @@
 package fr.synxio.player.playback.art
 
+import androidx.core.graphics.createBitmap
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -33,7 +34,7 @@ class MosaicRenderer @Inject constructor(
         if (tiles.isEmpty()) return null
 
         return runCatching {
-            val out = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+            val out = createBitmap(side, side, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(out)
             for (i in 0 until 4) {
                 // Moins de quatre pochettes : on répète dans l'ordre.

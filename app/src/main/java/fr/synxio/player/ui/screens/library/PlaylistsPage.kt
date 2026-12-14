@@ -210,7 +210,7 @@ internal fun PlaylistsPage(state: LibraryState, actions: LibraryActions, modifie
 @Composable
 private fun FavoritesCard(subtitle: String, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(Radii.large)
+    val shape = fr.synxio.design.Signature.Fold
     Row(
         Modifier
             .padding(horizontal = Space.m, vertical = Space.xs)

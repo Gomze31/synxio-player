@@ -28,6 +28,8 @@
         android:name="android.permission.READ_MEDIA_IMAGES"
         tools:node="remove" />
 
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" tools:node="remove" />
+
     <!-- Discord Rich Presence coupée en play (StoreFeatures.DISCORD_RPC) : plus de visibilité du client. -->
     <queries>
         <package android:name="com.discord" tools:node="remove" />

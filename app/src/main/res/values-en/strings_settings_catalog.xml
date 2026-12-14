@@ -181,12 +181,4 @@
     <string name="discord_test_message">Synxio is connected to this channel.</string>
     <string name="discord_embed_artist">Artist</string>
     <string name="discord_embed_album">Album</string>
-    <!-- Updates -->
-    <string name="update_up_to_date">Synxio is up to date (version %s)</string>
-    <string name="update_permission_needed">Allow Synxio to install apps, then start the update again</string>
-    <string name="update_signature_mismatch">Signature differs from the installed app: update refused</string>
-    <string name="update_download_interrupted">Download interrupted: %s</string>
-    <string name="update_not_configured">No update repository configured</string>
-    <string name="update_server_unreachable">Server unreachable</string>
-    <string name="update_no_apk">Release without an APK file</string>
 </resources>

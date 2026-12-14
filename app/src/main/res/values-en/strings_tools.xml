@@ -63,50 +63,9 @@
     <string name="tools_backup_error_m3u_empty">This file doesn\'t contain any songs</string>
     <string name="tools_backup_error_library_loading">The library is still loading, try again in a moment</string>
     <string name="tools_backup_error_m3u_no_match">None of this playlist\'s songs were found in your library</string>
-    <string name="tools_percent">%d%%</string>
     <string name="tools_error_write_stream">Write stream unavailable</string>
 
     <!-- Downloader -->
-    <string name="tools_download_title">YouTube to MP3</string>
-    <string name="tools_download_clipboard_link">YouTube link picked up from the clipboard</string>
-    <string name="tools_download_only_youtube">Only YouTube links are accepted</string>
-    <string name="tools_download_clipboard_empty">The clipboard is empty</string>
-    <string name="tools_download_open_video_hint">Open a YouTube video to download it</string>
-    <string name="tools_download_page_loading">Loading page</string>
-    <string name="tools_download_progress_ongoing">Downloading… %d%%</string>
-    <string name="tools_download_web_home">Home</string>
-    <string name="tools_download_web_refresh">Refresh</string>
-    <string name="tools_download_web_previous">Previous page</string>
-    <string name="tools_download_web_next">Next page</string>
-    <string name="tools_download_field_placeholder">Search or paste a link</string>
-    <string name="tools_download_field_clear">Clear field</string>
-    <string name="tools_download_field_paste">Paste</string>
-    <string name="tools_download_field_open">Open</string>
-    <string name="tools_download_engine_outdated">yt-dlp may be out of date</string>
-    <string name="tools_download_engine_title">yt-dlp engine</string>
-    <string name="tools_download_engine_version">Version %s · verified on every update</string>
-    <string name="tools_download_engine_version_unknown">Unknown version</string>
-    <string name="tools_download_engine_updating">Updating…</string>
-    <string name="tools_download_engine_update">Update</string>
-    <string name="tools_download_action_download">Download as MP3</string>
-    <string name="tools_download_action_open_video">Open a video</string>
-    <string name="tools_download_status_title">Downloading and converting to MP3</string>
-    <string name="tools_download_done">“%s” added to your library</string>
-    <string name="tools_download_error_invalid_link">Invalid YouTube link</string>
-    <string name="tools_download_error_start">The downloader couldn\'t start (%s)</string>
-    <string name="tools_download_error_no_mp3">No MP3 file was produced</string>
-    <string name="tools_download_error_exit">yt-dlp stopped (code %s)</string>
-    <string name="tools_download_error_create_file">Couldn\'t create the file in Music</string>
-    <string name="tools_ytdlp_reason_start">yt-dlp couldn\'t start</string>
-    <string name="tools_ytdlp_reason_binary_missing">yt-dlp binary not found</string>
-    <string name="tools_ytdlp_reason_backup_failed">backup failed</string>
-    <string name="tools_ytdlp_reason_update_failed">update failed: %s</string>
-    <string name="tools_ytdlp_reason_version_unknown">installed version unknown</string>
-    <string name="tools_ytdlp_reason_sums_unreachable">checksums unreachable for %s</string>
-    <string name="tools_ytdlp_reason_sum_missing">no checksum published for %1$s (%2$s)</string>
-    <string name="tools_ytdlp_reason_sum_mismatch">checksum mismatch (%s)</string>
-    <string name="tools_ytdlp_reason_check_failed">verification failed: %s</string>
-    <string name="tools_ytdlp_reason_lost">restore failed: the bundled binary is reinstalled</string>
 
     <string name="tools_action_rescan">Scan again</string>
 
@@ -146,14 +105,14 @@
         <item quantity="one">%d file restored</item>
         <item quantity="other">%d files restored</item>
     </plurals>
-    <string name="tools_repair_restore_partial">%1$d restored · %2$d failed: %3$s</string>
+    <string name="tools_repair_restore_partial">Restored: %1$d · Failed: %2$d · %3$s</string>
     <string name="tools_repair_backup_deleted">Backup deleted</string>
     <string name="tools_repair_backups_action">Backups of the originals</string>
     <string name="tools_repair_comparing">Comparing with the files</string>
     <string name="tools_repair_restoring">Restoring the originals</string>
     <string name="tools_repair_writing">Writing to the files</string>
-    <string name="tools_repair_progress_songs">%1$d / %2$d songs</string>
-    <string name="tools_repair_progress_files">%1$d / %2$d files</string>
+    <string name="tools_repair_progress_songs">Songs: %1$d/%2$d</string>
+    <string name="tools_repair_progress_files">Files: %1$d/%2$d</string>
     <string name="tools_repair_empty_title">Nothing to write</string>
     <string name="tools_repair_empty_subtitle">Your files already have everything Synxio found.</string>
     <string name="tools_repair_intro_title">What Synxio found, written for good</string>
@@ -263,23 +222,9 @@
     <string name="tools_tags_error_write_failed">Couldn\'t write the tags</string>
     <string name="tools_tags_error_backup_missing">Backup not found</string>
     <string name="tools_tags_error_restore_failed">Couldn\'t restore the file</string>
-    <string name="tools_tags_error_incomplete">Incomplete write (%1$d / %2$d bytes)</string>
+    <string name="tools_tags_error_incomplete">Incomplete write (bytes: %1$d/%2$d)</string>
 
     <!-- Audio trimming -->
-    <string name="tools_trim_title">Trim audio</string>
-    <string name="tools_trim_total_duration">Total length: %1$s</string>
-    <string name="tools_trim_start_earlier">Start one second earlier</string>
-    <string name="tools_trim_start_later">Start one second later</string>
-    <string name="tools_trim_end_earlier">End one second earlier</string>
-    <string name="tools_trim_end_later">End one second later</string>
-    <string name="tools_trim_preview_title">Preview the clip</string>
-    <string name="tools_trim_preview_start">First 3 s</string>
-    <string name="tools_trim_preview_end">Last 3 s</string>
-    <string name="tools_trim_preview_play">Play the clip</string>
-    <string name="tools_trim_preview_stop">Stop the preview</string>
-    <string name="tools_trim_saving">Creating the audio file…</string>
-    <string name="tools_trim_save_action">Save the trimmed clip</string>
-    <string name="tools_trim_range_description">Clip bounds</string>
 
     <!-- Recap share card -->
     <string name="tools_sharecard_recap_share_text">My Synxio recap · %1$s</string>
@@ -307,7 +252,4 @@
     </plurals>
     <string name="tools_repair_failures_title">Failures (%d)</string>
     <string name="tools_repair_backup_delete_body">The original copies will be erased: this session can no longer be undone.</string>
-    <string name="tools_trim_selection_label">Selected clip</string>
-    <string name="tools_trim_start_label">Start</string>
-    <string name="tools_trim_end_label">End</string>
 </resources>

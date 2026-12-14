@@ -86,6 +86,7 @@ class PlayManifestPermissionsTest {
             "android.permission.REQUEST_INSTALL_PACKAGES",
             "android.permission.USE_EXACT_ALARM",
             "android.permission.READ_MEDIA_IMAGES",
+            "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
         )
     }
 }

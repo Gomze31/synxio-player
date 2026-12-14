@@ -58,7 +58,8 @@ class DownloadRepository @Inject constructor(
         // en Error (ExceptionInInitializerError) et faisait planter toute l'application.
         runCatching {
             YoutubeDL.getInstance().init(context)
-            com.yausername.ffmpeg.FFmpeg.getInstance().init(context)
+            val binaries = File(context.applicationInfo.nativeLibraryDir)
+            check(File(binaries, "libffmpeg.so").canExecute() && File(binaries, "libffprobe.so").canExecute())
         }.onFailure {
             Log.w(TAG, "Initialisation de yt-dlp impossible", it)
             return@withContext Result.failure(
@@ -254,6 +255,8 @@ class DownloadRepository @Inject constructor(
     }
 
     /** Remet les préférences de version de la bibliothèque dans leur état d'avant la mise à jour. */
+    // KTX edit(commit = true) ne retourne pas le résultat de commit(), indispensable ici.
+    @android.annotation.SuppressLint("UseKtx")
     private fun restoreLibraryVersion(prefs: android.content.SharedPreferences, version: String?, versionName: String?) {
         runCatching {
             val editor = prefs.edit()

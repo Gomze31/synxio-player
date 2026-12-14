@@ -1,6 +1,22 @@
 package fr.synxio.player.ui.screens.home
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.BoxWithConstraints
+import fr.synxio.player.ui.design.CalmSheet
+import fr.synxio.player.ui.design.CalmTextButton
+import fr.synxio.player.core.util.asDuration
+import fr.synxio.design.AdaptiveLayout
+import fr.synxio.design.Signature
+import fr.synxio.design.haptics.LocalSynxioHaptics
+import fr.synxio.player.ui.theme.calm.Fluid
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import fr.synxio.player.ui.theme.calm.lightEdge
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.width
@@ -110,7 +126,22 @@ private fun HomeContent(state: HomeState, actions: HomeActions) {
                 onAction = actions.onRescan,
                 modifier = Modifier.weight(1f),
             )
-            else -> HomeSections(state, actions, Modifier.weight(1f))
+            else -> BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                if (maxWidth >= AdaptiveLayout.split.dp && maxHeight >= 480.dp && state.flow != null) {
+                    Row(Modifier.fillMaxSize()) {
+                        LazyColumn(Modifier.weight(0.44f), contentPadding = PaddingValues(bottom = Space.xl)) {
+                            item { FlowHero(state.flow, actions) }
+                            state.resume?.let { song ->
+                                item {
+                                    SectionHeader(stringResource(R.string.home_resume_title))
+                                    ResumeCard(song, state, actions)
+                                }
+                            }
+                        }
+                        HomeSections(state.copy(flow = null, resume = null), actions, Modifier.weight(0.56f))
+                    }
+                } else HomeSections(state, actions, Modifier.fillMaxSize())
+            }
         }
     }
 }
@@ -143,7 +174,7 @@ private fun HomeSections(state: HomeState, actions: HomeActions, modifier: Modif
                 val flow = state.flow
                 if (flow != null) {
                     Spacer(Modifier.height(Space.l))
-                    FlowHero(flow, actions.onPlayMix)
+                    FlowHero(flow, actions)
                 } else {
                     SectionHeader(stringResource(R.string.home_flow_title))
                 }
@@ -250,47 +281,74 @@ private fun MixCard(mix: DailyMix, size: MediaCardSize, onPlay: (DailyMix) -> Un
 
 /**
  * Flow du jour, en grand : sa pochette floutée en fond, trois pochettes superposées, et l'arc de
- * tempo (départ, pic, fin) dessiné comme l'onde du lecteur. Toute la carte lance le Flow ; le
- * bouton lecture en est le repère visuel. Sans tempo analysé, l'onde est une houle régulière.
+ * tempo (départ, pic, fin). Toute la carte lance le Flow. Quand le texte est agrandi,
+ * il dispose de toute la largeur. Sans tempo analysé, la courbe reste horizontale.
  */
 @Composable
-private fun FlowHero(mix: DailyMix, onPlay: (DailyMix) -> Unit) {
+private fun FlowHero(mix: DailyMix, actions: HomeActions) {
+    val haptics = LocalSynxioHaptics.current
+    val details = rememberSaveable(mix.key) { mutableStateOf(false) }
+    val start = { haptics.tap(); actions.onPlayMix(mix) }
     val c = CalmTheme.colors
-    val shape = RoundedCornerShape(Radii.xlarge)
+    val shape = Signature.Fold
     val title = mix.title.resolve()
     val subtitle = mix.subtitle.resolve()
-    val covers = mix.artworkUris
-    Box(
+    val covers = remember(mix) { mix.artworkUris }
+    if (details.value) {
+        CalmSheet(onDismiss = { details.value = false }, title = title) {
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 440.dp)) {
+                items(mix.songs) { song ->
+                    TrackRow(
+                        title = song.title, subtitle = song.displayArtist, artworkModel = song.artworkUri,
+                        duration = song.durationMs.takeIf { it > 0L }?.asDuration(),
+                        onClick = {
+                            details.value = false
+                            haptics.tap()
+                            actions.onPlay(song, mix.songs)
+                        },
+                    )
+                }
+            }
+        }
+    }
+    BoxWithConstraints(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = Space.screen - Space.xs, vertical = Space.xs)
-            .height(FlowHeroHeight)
             .clip(shape)
+            .background(c.surface)
             .lightEdge(shape)
-            .clickable(role = Role.Button, onClickLabel = title) { onPlay(mix) },
+            .clickable(role = Role.Button, onClickLabel = title, onClick = start),
     ) {
-        Ambience(artwork = covers.firstOrNull(), modifier = Modifier.matchParentSize(), veilTop = 0.10f, veilBottom = 0.70f)
-        Column(Modifier.matchParentSize().padding(Space.l)) {
-            Row(verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f).padding(end = Space.s)) {
-                    Text(title, style = CalmTheme.type.headline, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(subtitle, style = CalmTheme.type.caption, color = c.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-                CoverStack(covers.take(3))
-            }
-            Spacer(Modifier.weight(1f))
+        val compact = AdaptiveLayout.compact(maxWidth.value, androidx.compose.ui.platform.LocalDensity.current.fontScale)
+        Ambience(artwork = covers.firstOrNull(), modifier = Modifier.matchParentSize(), veilTop = 0.3f, veilBottom = 0.75f)
+        Box(Modifier.matchParentSize().background(remember(c) { Fluid.mixVeil(c) }))
+        Column(Modifier.fillMaxWidth().padding(Space.xl)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TempoArc(mix, Modifier.weight(1f).height(48.dp))
-                Spacer(Modifier.width(Space.m))
-                PlayButton(isPlaying = false, onClick = { onPlay(mix) }, size = PlayButtonSize.Medium)
+                Column(Modifier.weight(1f).padding(end = Space.s)) {
+                    Text(title, style = CalmTheme.type.headline, color = c.ink)
+                    Spacer(Modifier.height(Space.xs))
+                    Text(subtitle, style = CalmTheme.type.caption.tabular(), color = c.inkMuted)
+                }
+                if (!compact) {
+                    CoverStack(covers.take(3))
+                }
+            }
+            Spacer(Modifier.height(Space.s))
+            TempoArc(mix, Modifier.fillMaxWidth().height(44.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CalmTextButton(
+                    stringResource(R.string.signature_explore_flow),
+                    onClick = { haptics.tap(); details.value = true },
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(Space.l))
+                PlayButton(isPlaying = false, onClick = start, size = PlayButtonSize.Medium)
             }
         }
     }
 }
 
-private val FlowHeroHeight = 208.dp
-
-/** Pochettes en éventail : chacune recouvre la précédente de moitié, la première au-dessus. */
 @Composable
 private fun CoverStack(covers: List<Any?>) {
     Box {
@@ -298,47 +356,54 @@ private fun CoverStack(covers: List<Any?>) {
             val rank = covers.size - 1 - i
             Artwork(
                 model,
-                56.dp,
+                68.dp,
                 radius = Radii.small,
                 modifier = Modifier
-                    .padding(start = (rank * 28).dp)
-                    .shadow(6.dp, RoundedCornerShape(Radii.small), clip = false),
+                    .padding(start = (rank * 14).dp)
+                    .rotate(if (covers.size == 1) 0f else rank * 10f - 6f)
+                    .shadow(Fluid.Depth.Card, RoundedCornerShape(Radii.small), clip = false),
             )
         }
     }
 }
 
-/**
- * Arc de tempo du Flow : une onde dont la hauteur suit le BPM du départ, du pic et de la fin
- * (lissée), et dont l'amplitude grandit avec lui. Décoratif : le sous-titre donne les chiffres.
- */
+/** Trois repères de tempo. Le pic est schématique, sans indication de durée. */
 @Composable
 private fun TempoArc(mix: DailyMix, modifier: Modifier) {
     val accent = CalmTheme.colors.accent
-    val known = mix.bpmStart > 0 && mix.bpmPeak > 0 && mix.bpmEnd > 0
+    val known = minOf(mix.bpmStart, mix.bpmPeak, mix.bpmEnd) > 0
     Canvas(modifier) {
-        val stroke = 3.dp.toPx()
-        val w = size.width
-        val mid = size.height / 2f
-        val lo = if (known) minOf(mix.bpmStart, mix.bpmEnd, mix.bpmPeak) - 8f else 0f
-        val hi = if (known) mix.bpmPeak + 8f else 1f
-        fun energy(x: Float): Float {
-            if (!known) return 0.5f
-            // Départ, pic aux 3/5, fin : interpolation en cosinus entre les trois points.
-            val (a, b, t) = if (x < 0.6f) Triple(mix.bpmStart, mix.bpmPeak, x / 0.6f) else Triple(mix.bpmPeak, mix.bpmEnd, (x - 0.6f) / 0.4f)
-            val k = (1f - kotlin.math.cos(t * Math.PI.toFloat())) / 2f
-            return ((a + (b - a) * k) - lo) / (hi - lo)
+        val pad = 6.dp.toPx()
+        val width = size.width - 2 * pad
+        if (width <= 0f) return@Canvas
+        val low = minOf(mix.bpmStart, mix.bpmEnd)
+        val high = maxOf(mix.bpmPeak, mix.bpmStart, mix.bpmEnd)
+        fun y(bpm: Int) = if (!known || high == low) size.height / 2f
+            else size.height * (0.78f - 0.56f * (bpm - low) / (high - low))
+        val start = y(mix.bpmStart)
+        val peak = y(mix.bpmPeak)
+        val end = y(mix.bpmEnd)
+        val pivot = pad + width * 0.6f
+        val line = Path().apply {
+            moveTo(pad, start)
+            cubicTo(pad + width * 0.3f, start, pivot - width * 0.3f, peak, pivot, peak)
+            cubicTo(pivot + width * 0.2f, peak, pad + width * 0.8f, end, pad + width, end)
         }
-        val path = androidx.compose.ui.graphics.Path()
-        val wavelength = 22.dp.toPx()
-        var x = 0f
-        while (x <= w) {
-            val e = energy(x / w)
-            val y = mid - (e - 0.5f) * size.height * 0.5f + kotlin.math.sin(x / wavelength * 2f * Math.PI.toFloat()) * (2.dp.toPx() + 5.dp.toPx() * e)
-            if (x == 0f) path.moveTo(x, y) else path.lineTo(x, y)
-            x += 2f
+        if (known) {
+            val ribbon = Path().apply {
+                addPath(line)
+                lineTo(pad + width, size.height)
+                lineTo(pad, size.height)
+                close()
+            }
+            drawPath(ribbon, Signature.gradient, alpha = 0.14f)
         }
-        drawPath(path, accent, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        drawPath(line, accent, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+        if (known) {
+            drawCircle(accent, 3.dp.toPx(), Offset(pad, start))
+            drawCircle(accent, 5.dp.toPx(), Offset(pivot, peak))
+            drawCircle(accent, 3.dp.toPx(), Offset(pad + width, end))
+        }
     }
 }
 
@@ -365,7 +430,7 @@ private fun ResumeCard(song: Song, state: HomeState, actions: HomeActions) {
     val nowPlaying = stringResource(R.string.design_now_playing)
     val queue = remember(song, state.recentlyPlayed) { listOf(song) + state.recentlyPlayed }
     val onPlay = { actions.onPlay(song, queue) }
-    val shape = RoundedCornerShape(Radii.large)
+    val shape = Signature.Control
     Row(
         Modifier
             .fillMaxWidth()

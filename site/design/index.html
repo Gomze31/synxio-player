@@ -1,0 +1,32 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Synxio · Composants</title><link rel="stylesheet" href="../assets/synxio.css">
+<style>
+*{box-sizing:border-box}body{margin:0}main{max-width:1180px;margin:auto;padding:clamp(16px,4vw,48px)}
+header,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+h1{font-size:clamp(36px,6vw,76px);letter-spacing:-.06em;line-height:1.04;margin:42px 0 14px}h2{font-size:22px;letter-spacing:-.04em;margin:0 0 16px}
+p,small,code{color:var(--sub)}code{font-size:13px;overflow-wrap:anywhere}input[type=range]{width:100%;height:48px}
+strong{font-variant-numeric:tabular-nums}label{min-height:48px;display:inline-flex;align-items:center;gap:10px}
+.swatches{display:flex;height:98px;gap:6px;margin:20px 0}.swatches div{flex:1;display:grid;place-items:center;border-radius:var(--sx-control);color:#101118;font:600 13px monospace}
+.demo{background:linear-gradient(135deg,#3b2b83,#9b75e8,#037991);padding:18px;border-radius:var(--sx-fold)}
+.bars{height:94px;display:flex;align-items:center;gap:4px;margin:16px 0}.bars i{flex:1;border-radius:8px;transition:height 220ms}
+footer{margin-top:24px}#announce{min-height:24px}input[type=checkbox]{width:22px;height:22px}
+</style><body class="sx" data-theme="night"><main>
+<header><strong><span class="sx-mark"></span> &nbsp; SYNXIO &nbsp; / &nbsp; 8.1</strong><div class="line"><select aria-label="Thème" id="theme"><option value="night">Graphite</option><option value="day">Clair</option><option value="black">Noir OLED</option></select><label><input id="reduce" type="checkbox">Mouvement réduit</label></div></header>
+<h1>Signature Experience</h1><p>Composants réutilisables · Adaptation Web sans dépendance</p>
+<div class="grid">
+<section class="sx-card"><h2>Couleurs de marque</h2><div class="swatches"><div style="background:var(--sx-indigo)">818CFF</div><div style="background:var(--sx-violet)">C09BFF</div><div style="background:var(--sx-cyan)">54E5FF</div></div><code>Signature · Indigo / Violet / Cyan</code></section>
+<section class="sx-card"><h2>Surface repliée</h2><div class="demo"><div class="sx-card sx-glass" id="surface"><strong>Nouvelle collection</strong><br><small>12 éléments sélectionnés</small></div></div><label><input type="checkbox" checked id="glass">Transparence</label></section>
+<section class="sx-card"><h2>Actions et retour d’état</h2><div class="line"><button class="primary" id="save">Enregistrer</button><button id="undo">Annuler</button></div><p role="status" id="announce">Aucune modification</p><code>48 px minimum · 120 ms au toucher</code></section>
+<section class="sx-card"><h2>Filtres</h2><div class="line" id="filters"><button aria-pressed="true">Tout</button><button aria-pressed="false">Récents</button><button aria-pressed="false">Favoris</button></div><p id="count" aria-live="polite">12 éléments</p><code>Une sélection · libellé et état accessibles</code></section>
+<section class="sx-card"><h2>Signal</h2><div class="bars" aria-hidden="true"></div><label for="level">Amplitude simulée &nbsp; <strong id="percent"></strong></label><input type="range" min="0" max="100" value="74" id="level"><code>SignalStrip · 32 échantillons de démonstration</code></section>
+<section class="sx-card"><h2>Composition adaptative</h2><strong id="wide"></strong><p id="layout" aria-live="polite"></p><input aria-label="Largeur simulée en dp" id="width" type="range" min="280" max="1460" value="1040"><code>AdaptiveLayout · 600 / 840 / 1 200 dp</code></section>
+</div><footer><small>Les réglages de cette page ne modifient pas les préférences Android. Aucune connexion réseau nécessaire.</small></footer></main>
+<script>
+const q=s=>document.querySelector(s),on=(s,fn)=>q(s).oninput=fn;
+on('#theme',e=>document.body.dataset.theme=e.target.value);on('#reduce',e=>document.body.dataset.reduce=e.target.checked);on('#glass',e=>q('#surface').classList.toggle('sx-glass',e.target.checked))
+q('#save').onclick=()=>q('#announce').textContent='Collection enregistrée';q('#undo').onclick=()=>q('#announce').textContent='Modification annulée'
+const buttons=document.querySelectorAll('#filters button');buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach(a=>a.setAttribute('aria-pressed',String(a===b)));q('#count').textContent=[12,5,3][i]+' éléments'})
+for(let i=0;i<32;i++){const e=document.createElement('i');e.style.background='hsl('+(235+38*Math.sin(i/7)-i*.65)+' 78% 68%)';q('.bars').append(e)}
+function render(){const level=+q('#level').value,w=+q('#width').value;q('#wide').textContent=w+' dp';q('#layout').textContent=w<600?'Barre basse · un volet':w<840?'Rail · contenu principal et lecteur partagé':'Rail · deux volets · '+(w>=1200?'43 / 57':'47 / 53');q('#percent').textContent=level+' %';document.querySelectorAll('.bars i').forEach((el,i)=>el.style.height=level*(.18+.82*Math.abs(Math.sin(i*.68)*Math.cos(i*.11)))+'%')}
+on('#width',render);on('#level',render);render()
+</script></body></html>

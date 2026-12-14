@@ -1,5 +1,6 @@
 package fr.synxio.player.data.repo
 
+import androidx.core.content.edit
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.data.model.RadioStation
@@ -49,7 +50,7 @@ class RadioRepository @Inject constructor(
 
     private fun saveFavoritesToPrefs(list: List<RadioStation>) {
         val raw = json.encodeToString(list)
-        prefs.edit().putString("favorite_stations_json", raw).apply()
+        prefs.edit { putString("favorite_stations_json", raw) }
         _favoriteStations.value = list
     }
 

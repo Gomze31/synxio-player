@@ -27,7 +27,7 @@ import fr.synxio.player.playback.AudioOutput
 import fr.synxio.player.playback.openSystemOutputSwitcher
 import fr.synxio.player.ui.components.AddBookmarkDialog
 import fr.synxio.player.ui.components.AddToPlaylistHost
-import fr.synxio.player.ui.haptics.LocalSynxioHaptics
+import fr.synxio.design.haptics.LocalSynxioHaptics
 import fr.synxio.player.ui.layout.LocalSynxioLayout
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import fr.synxio.player.ui.viewmodel.LyricsViewModel
@@ -147,13 +147,13 @@ fun PlayerRoute(
             onOpenArtist = { current.song?.let { latestArtist(it.displayArtist) } },
             onToggleFavorite = { current.song?.let { haptics.confirm(); viewModel.toggleFavorite(it) } },
             onPlayPause = { haptics.tap(); viewModel.togglePlayPause() },
-            onPrevious = viewModel::previous,
-            onNext = viewModel::next,
+            onPrevious = { haptics.tick(); viewModel.previous() },
+            onNext = { haptics.tick(); viewModel.next() },
             onShuffle = viewModel::toggleShuffle,
             onRepeat = viewModel::cycleRepeat,
             onSeek = { haptics.release(); viewModel.seekTo(it) },
             onSkipTo = viewModel::skipToQueueIndex,
-            onPanel = { panel = togglePanel(current.shown, it, current.wide) },
+            onPanel = { haptics.tap(); panel = togglePanel(current.shown, it, current.wide) },
             onOutput = { openSystemOutputSwitcher(context) },
             onSleepTimer = { showSleepTimer = true },
             onRemoveFromQueue = viewModel::removeFromQueueWithUndo,
@@ -173,7 +173,10 @@ fun PlayerRoute(
         )
     }
 
-    PlayerScreen(state, actions, modifier, position = { positionState.value })
+    val spectrum = if (settings.spectrumEnabled && song?.isAudiobook == false) viewModel.spectrum else null
+    androidx.compose.runtime.CompositionLocalProvider(LocalSpectrum provides spectrum) {
+        PlayerScreen(state, actions, modifier, position = { positionState.value })
+    }
 
     if (showSongMenu && song != null) {
         PlayerSongMenuSheet(

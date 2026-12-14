@@ -5,7 +5,6 @@
     <string name="complication_label">Synxio, now playing</string>
     <string name="paused_on_phone">Synxio is paused on the phone</string>
     <string name="phone_out_of_range">Phone out of range</string>
-    <string name="phone_unreachable">Phone unreachable</string>
     <string name="play_services_required">Play Services required</string>
     <string name="update_phone">Update Synxio on your phone</string>
     <string name="update_watch">Update Synxio on your watch</string>

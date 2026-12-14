@@ -2,12 +2,6 @@
 <resources>
     <!-- Root dialogs -->
     <string name="home_share_chooser">Share</string>
-    <string name="home_update_title">Update available</string>
-    <string name="home_update_message">Version %1$s is available!\n\n%2$s</string>
-    <string name="home_update_confirm">Update</string>
-    <string name="home_update_later">Later</string>
-    <string name="home_update_downloading_title">Downloading…</string>
-    <string name="home_update_downloading_message">Downloading the update.</string>
     <!-- Detail routes hosted by the root -->
     <string name="home_detail_genre">Genre</string>
     <string name="home_detail_folder">Folder</string>

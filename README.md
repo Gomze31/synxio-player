@@ -1,5 +1,7 @@
 # 🎧 Synxio Player
 
+> **Branche de travail · 8.1.0 Signature Experience** — [Guide du design](SYNXIO_DESIGN_SYSTEM.md) · [Comparatif et audit](docs/SIGNATURE_AUDIT.md) · [Authentification](docs/AUTHENTIFICATION.md) · [Vérifications](docs/VERIFICATION_8_1.md) · [Journal](CHANGELOG.md) · [Licences des dépendances](docs/LICENCES_8_1.md). Les liens publics de téléchargement concernent la dernière version publiée.
+
 <div align="center">
 
 ![GitHub Release](https://img.shields.io/github/v/release/Gomze31/synxio-player?color=4CAF50&logo=android&style=for-the-badge)
@@ -132,12 +134,18 @@ montre est appairée par Galaxy Wearable ou Wear OS).
 
 ### Cloner et compiler en local
 
+La variante GitHub nécessite les huit exécutables vérifiés avant Gradle. Le [guide FFmpeg](native/README.md) détaille les commandes Linux et la récupération des artefacts depuis Windows et macOS. Play fonctionne sans ces fichiers.
+
 ```bash
 # 1. Cloner le dépôt
 git clone https://github.com/Gomze31/synxio-player.git
 
 # 2. Accéder au dossier du projet
 cd synxio-player
+
+# Préparer la variante GitHub depuis le workflow de référence, ou recompiler selon native/README.md
+gh run download 49298115827 --repo Gomze31/synxio-player --pattern "ffmpeg-*" --dir build/native
+node native/stage.cjs
 
 # 3. Compiler l'APK de développement (saveur github, complète)
 ./gradlew assembleGithubDebug

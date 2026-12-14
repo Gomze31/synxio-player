@@ -1,7 +1,7 @@
 package fr.synxio.player.watch.data
 
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
 import android.util.Log
 import com.google.android.gms.wearable.Asset
 import com.google.android.gms.wearable.DataClient
@@ -28,7 +28,7 @@ class DataLayerStateReader(
         if (item.uri.path != WearPaths.STATE) return
         val map = DataMapItem.fromDataItem(item).dataMap
         val state = map.getString(WearPaths.KEY_STATE)?.let(WearState::fromJson) ?: return
-        Log.d(TAG, "État reçu : ${state.title} lecture=${state.isPlaying} v=${state.protocolVersion}")
+        Log.d(TAG, "État reçu : lecture=${state.isPlaying} v=${state.protocolVersion}")
         val needArt = !state.isEmpty && (store.current().state?.mediaId != state.mediaId || store.current().art == null)
         val art = if (needArt) map.getAsset(WearPaths.KEY_ART)?.let { read(it) } else null
         val blurred = if (needArt) map.getAsset(WearPaths.KEY_ART_BLURRED)?.let { read(it) } else null
@@ -38,7 +38,7 @@ class DataLayerStateReader(
     /** Relit le `DataItem` courant (démarrage de l'appli, listener manqué). */
     suspend fun refreshFromDataLayer() {
         try {
-            val buffer = dataClient.getDataItems(Uri.parse("wear://*${WearPaths.STATE}"), DataClient.FILTER_LITERAL).await()
+            val buffer = dataClient.getDataItems("wear://*${WearPaths.STATE}".toUri(), DataClient.FILTER_LITERAL).await()
             try {
                 Log.d(TAG, "DataItems ${WearPaths.STATE} : ${buffer.count}")
                 // Un seul téléphone appairé : le dernier item publié gagne.

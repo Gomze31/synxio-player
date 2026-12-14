@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.design
 
+import fr.synxio.player.ui.theme.calm.Fluid
 import androidx.compose.foundation.clickable
 import fr.synxio.player.ui.theme.calm.rememberNamedTone
 import androidx.compose.foundation.layout.height
@@ -45,7 +46,8 @@ fun MediaCard(
     Column(
         modifier
             .width(size.dp)
-            .clip(RoundedCornerShape(Radii.medium))
+            // Garder le bas rectangulaire pour ne pas couper la première lettre du sous-titre.
+            .clip(RoundedCornerShape(topStart = Radii.medium, topEnd = Radii.medium))
             .combinedClickable(
                 role = Role.Button,
                 onLongClickLabel = onLongClickLabel,
@@ -89,7 +91,7 @@ fun MediaTile(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(Radii.medium))
+                .clip(RoundedCornerShape(topStart = Radii.medium, topEnd = Radii.medium))
                 .clickable(role = Role.Button, onClick = onClick),
             horizontalAlignment = if (circle) Alignment.CenterHorizontally else Alignment.Start,
         ) {
@@ -131,7 +133,7 @@ fun ToneTile(
     height: Dp = 72.dp,
 ) {
     val (container, content) = rememberNamedTone(title)
-    val shape = RoundedCornerShape(Radii.medium)
+    val shape = Fluid.Control
     Column(
         modifier
             .fillMaxWidth()

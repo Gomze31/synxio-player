@@ -11,13 +11,9 @@
     <string name="settings_buds_battery">Batterie %d %%</string>
     <string name="settings_normalize_progress">Analyse des fichiers · %1$d / %2$d</string>
     <string name="settings_fingerprint_progress">Écoute de ta bibliothèque · %1$d / %2$d</string>
-    <string name="settings_update_downloading">Téléchargement · %d %%</string>
-    <string name="settings_update_available_title">Mettre à jour vers %s</string>
-    <string name="settings_update_published">Publiée le %s</string>
-    <string name="settings_update_installed">Version installée : %s</string>
     <string name="settings_discord_dialog_help">Dans Discord : clic droit sur le salon → Modifier le salon → Intégrations → Webhooks → Nouveau webhook → Copier l\'URL.</string>
-    <string name="settings_metadata_unknown_artists">%d sans artiste</string>
-    <string name="settings_metadata_no_artwork">%d sans pochette</string>
+    <string name="settings_metadata_unknown_artists">Sans artiste : %d</string>
+    <string name="settings_metadata_no_artwork">Sans pochette : %d</string>
     <string name="settings_theme_mode_title">Mode de thème</string>
     <string name="settings_keep_screen_on_title">Maintenir l\'écran allumé</string>
     <string name="settings_keep_screen_on_subtitle">Garde l\'écran actif tant que le lecteur plein écran est affiché</string>
@@ -162,9 +158,6 @@
     <string name="settings_normalize_done_subtitle">Toucher pour tout remesurer</string>
     <string name="settings_normalize_target_title">Niveau cible</string>
     <string name="settings_normalize_target_subtitle">Plus bas = plus de morceaux alignés, volume général plus faible</string>
-    <string name="settings_updates_title">Mises à jour</string>
-    <string name="settings_update_check_title">Rechercher une mise à jour</string>
-    <string name="settings_update_checking">Vérification…</string>
     <string name="settings_discord_presence_title">Statut d\'activité Discord</string>
     <string name="settings_discord_announce_title">Annoncer sur Discord</string>
     <string name="settings_discord_announce_subtitle">Publie chaque morceau dans un salon via un webhook</string>
@@ -207,4 +200,7 @@
         <item quantity="other">%d complétés en ligne</item>
         <item quantity="many">%d complétés en ligne</item>
     </plurals>
+    <string name="fluid_spectrum">Spectre audio</string>
+    <string name="fluid_spectrum_hint">32 bandes en direct dans le lecteur. Nécessite les effets visuels et les animations.</string>
+    <string name="settings_folder_images_partial">Images sélectionnées uniquement. Touche pour modifier la sélection.</string>
 </resources>

@@ -1,5 +1,6 @@
 package fr.synxio.player.data.model
 
+import androidx.core.net.toUri
 import android.content.ContentUris
 import android.net.Uri
 import android.provider.MediaStore
@@ -11,7 +12,7 @@ import androidx.compose.runtime.Immutable
  * Paresseux : en test JVM, `Uri.parse` rend null et une initialisation au chargement du
  * fichier ferait échouer toute fonction de haut niveau de ce fichier (`splitArtistTag`).
  */
-private val ALBUM_ART_BASE: Uri by lazy { Uri.parse("content://media/external/audio/albumart") }
+private val ALBUM_ART_BASE: Uri by lazy { "content://media/external/audio/albumart".toUri() }
 
 /**
  * Un morceau tel qu'indexé depuis MediaStore.

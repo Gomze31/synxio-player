@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.theme.calm
 
+import androidx.core.graphics.createBitmap
 import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.runtime.Composable
@@ -41,9 +42,10 @@ val LocalArtworkPalette = staticCompositionLocalOf { ArtworkColors() }
 @Composable
 fun rememberArtworkColors(uri: Uri?): State<ArtworkColors> {
     val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val state = remember { mutableStateOf(ArtworkColors()) }
 
-    LaunchedEffect(uri) {
+    LaunchedEffect(uri, resources) {
         if (uri == null) {
             state.value = ArtworkColors()
             return@LaunchedEffect
@@ -57,11 +59,11 @@ fun rememberArtworkColors(uri: Uri?): State<ArtworkColors> {
                 .allowHardware(false)
                 .build()
 
-            val drawable = context.imageLoader.execute(request).image?.asDrawable(context.resources)
+            val drawable = context.imageLoader.execute(request).image?.asDrawable(resources)
                 ?: return@withContext null
             val bitmap = runCatching {
                 (drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap
-                    ?: Bitmap.createBitmap(128, 128, Bitmap.Config.ARGB_8888).also { bmp ->
+                    ?: createBitmap(128, 128, Bitmap.Config.ARGB_8888).also { bmp ->
                         val canvas = android.graphics.Canvas(bmp)
                         drawable.setBounds(0, 0, canvas.width, canvas.height)
                         drawable.draw(canvas)

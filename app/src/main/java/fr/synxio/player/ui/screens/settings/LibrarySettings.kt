@@ -38,6 +38,7 @@ data class LibrarySettingsState(
     val settings: Settings,
     /** Version GitHub sans accès aux images : la ligne « Lire les images des dossiers » est proposée. */
     val needsImagePermission: Boolean = false,
+    val selectedImagesOnly: Boolean = false,
     val songCount: Int = 0,
     val totalDurationMs: Long = 0L,
     /** Dernière synchronisation (epoch ms), nulle si jamais faite. */
@@ -132,7 +133,7 @@ fun LibrarySettingsScreen(state: LibrarySettingsState, actions: LibrarySettingsA
             if (state.needsImagePermission) {
                 LinkRow(
                     title = stringResource(R.string.settings_folder_images_title),
-                    subtitle = stringResource(R.string.settings_folder_images_subtitle),
+                    subtitle = stringResource(if (state.selectedImagesOnly) R.string.settings_folder_images_partial else R.string.settings_folder_images_subtitle),
                     onClick = actions::requestImages,
                 )
             }

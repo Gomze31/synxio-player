@@ -16,9 +16,7 @@ import fr.synxio.player.core.diag.Diagnostics
 import javax.inject.Inject
 
 /**
- * YoutubeDL et FFmpeg ne sont pas initialisés ici : au premier lancement, leur `init`
- * extrait Python et FFmpeg sur le stockage, ce qui bloquait le thread principal au
- * démarrage. `DownloadRepository` (saveur github) les initialise à la demande, sur IO.
+ * DownloadRepository extrait Python à la demande sur IO. Android installe directement FFmpeg.
  */
 @HiltAndroidApp
 class SynxioApp : Application(), SingletonImageLoader.Factory, Configuration.Provider {

@@ -44,7 +44,7 @@
     <string name="library_natural_understood">Compris · appuie pour retirer</string>
     <string name="library_natural_no_match">Aucun titre ne correspond</string>
     <string name="library_natural_needs_analysis">Tempo, énergie et tonalité ne voient que les titres analysés : l\'analyse du son continue en arrière-plan.</string>
-    <string name="library_natural_more">… et %1$d autres</string>
+    <string name="library_natural_more">… et %1$d de plus</string>
     <string name="library_natural_ignored">Ignoré</string>
     <!-- Recently added -->
     <string name="library_recents_title">Ajouts récents</string>
@@ -157,8 +157,8 @@
     <string name="library_moods_empty_subtitle">Ajoute de la musique sur l\'appareil pour générer des ambiances.</string>
     <string name="library_moods_analysis_title">Analyse requise</string>
     <string name="library_moods_analysis_body">Pour composer des ambiances, Synxio analyse l\'empreinte sonore de tes titres (basses, tempo, brillance). Tout se passe sur l\'appareil.</string>
-    <string name="library_moods_analysis_progress">%1$d / %2$d titres analysés</string>
-    <string name="library_moods_analysis_already">%1$d / %2$d titres déjà analysés</string>
+    <string name="library_moods_analysis_progress">Analyse des titres : %1$d/%2$d</string>
+    <string name="library_moods_analysis_already">Titres déjà analysés : %1$d/%2$d</string>
     <string name="library_moods_analysis_start">Lancer l\'analyse</string>
     <string name="library_moods_title">Choisis ton ambiance</string>
     <string name="library_moods_subtitle">Un mix jusqu\'à 50 titres de ta bibliothèque, choisis selon leur son.</string>

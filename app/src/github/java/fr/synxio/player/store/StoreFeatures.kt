@@ -16,6 +16,6 @@ object StoreFeatures {
     const val DISCORD_RPC: Boolean = true
     /** Autorisation READ_MEDIA_IMAGES pour les pochettes des dossiers. */
     const val BROAD_IMAGE_ACCESS: Boolean = true
-    /** Découpe d'un morceau par le FFmpeg de youtubedl-android. */
+    /** Découpe d'un morceau par le FFmpeg compilé par Synxio. */
     const val TRIM: Boolean = true
 }

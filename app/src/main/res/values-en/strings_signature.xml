@@ -1,0 +1,7 @@
+<resources>
+    <string name="signature_explore_flow">Explore tracks</string>
+    <string name="signature_up_next">Next · %1$s</string>
+    <string name="signature_time_left">%1$s after this track</string>
+    <string name="signature_format">Source file · %1$s</string>
+    <string name="signature_follow">Follow lyrics</string>
+</resources>

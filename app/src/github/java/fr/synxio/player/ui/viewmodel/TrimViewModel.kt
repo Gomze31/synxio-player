@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Découpe d'un morceau par le FFmpeg de youtubedl-android (saveur github seulement).
+ * Découpe d'un morceau par le FFmpeg compilé par Synxio (saveur github seulement).
  *
  * Obtenu avec l'activité pour propriétaire (voir `StoreScreens`) : l'écran se ferme dès le
  * lancement, la découpe doit lui survivre.

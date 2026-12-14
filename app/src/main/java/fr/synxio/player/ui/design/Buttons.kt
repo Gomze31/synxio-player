@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.design
 
+import fr.synxio.player.ui.theme.calm.fluxPlayShape
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -41,20 +42,17 @@ import fr.synxio.player.R
 import fr.synxio.player.ui.theme.calm.AccentResolver
 import fr.synxio.player.ui.theme.calm.CalmMotion
 import fr.synxio.player.ui.theme.calm.CalmTheme
-import fr.synxio.player.ui.theme.calm.MorphShape
-import fr.synxio.player.ui.theme.calm.PlayMorph
-import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.Space
 
 /**
- * Onde : boutons en pilule qui se resserrent sous le doigt (coins de 50 % à 30 %, ressort), comme les
+ * Flux : boutons qui se resserrent sous le doigt (coins de 34 % à 20 %, ressort), comme les
  * boutons Material 3 Expressive. « Réduire les animations » : forme fixe.
  */
 @Composable
 private fun pressShape(pressed: Boolean): RoundedCornerShape {
     val reduce = CalmTheme.reduceMotion
     val percent by animateFloatAsState(
-        targetValue = if (pressed && !reduce) 30f else 50f,
+        targetValue = if (pressed && !reduce) 20f else 34f,
         animationSpec = spring(dampingRatio = 0.6f, stiffness = 800f),
         label = "buttonPress",
     )
@@ -84,7 +82,7 @@ private fun CalmButtonBody(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
-        Text(text, style = CalmTheme.type.label, color = content, maxLines = 1)
+        Text(text, style = CalmTheme.type.label, color = content, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
@@ -219,8 +217,8 @@ fun TonalIconAction(
 enum class PlayButtonSize(val dp: Dp) { Small(48.dp), Medium(64.dp), Large(84.dp) }
 
 /**
- * Bouton lecture Onde : couleur primaire de la palette, forme Material 3 Expressive qui passe du
- * « cookie » à neuf lobes (à l'arrêt) au cercle (en lecture), icône lecture/pause qui se transforme,
+ * Bouton Synxio Fluid Experience : deux angles asymétriques qui s'arrondissent en lecture,
+ * icône lecture/pause qui se transforme,
  * léger enfoncement sous le doigt. « Réduire les animations » : changements nets.
  */
 @Composable
@@ -245,7 +243,7 @@ fun PlayButton(
         animationSpec = spring(dampingRatio = 0.5f, stiffness = 700f),
         label = "playPress",
     )
-    val shape = MorphShape(PlayMorph, morph, rotation = 20f * (1f - morph))
+    val shape = fluxPlayShape(morph)
     Box(
         modifier
             .size(size.dp)

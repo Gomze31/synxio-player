@@ -1,0 +1,23 @@
+/* Synxio 8.1 · primitives indépendantes du lecteur */
+:root {
+  --sx-indigo:#818cff; --sx-violet:#c09bff; --sx-cyan:#54e5ff;
+  --sx-line:linear-gradient(112deg,var(--sx-indigo),var(--sx-violet) 48%,var(--sx-cyan));
+  --sx-control:12px 28px; --sx-fold:32px 12px; --sx-target:48px;
+  --sx-fast:120ms; --sx-normal:220ms; --sx-emphasis:320ms;
+}
+.sx,.sx[data-theme=day]{--stage:#f6f6fe;--panel:#fff;--lift:#eaeaf8;--accent:#4542ac;--type:#131426;--sub:#585970;--on:#fff;--line:#d6d7e8}
+.sx[data-theme=night],.sx[data-theme=black]{--stage:#101118;--panel:#191a2d;--lift:#24253b;--accent:var(--sx-cyan);--type:#f4f1f8;--sub:#b8bbd3;--on:#101118;--line:#363750}
+.sx[data-theme=black]{--stage:black;--panel:#0b0a0e;--lift:#151519}
+.sx{font:16px/1.5 system-ui,sans-serif;background:var(--stage);color:var(--type)}
+.sx button,.sx select,.sx input{font:inherit;accent-color:var(--accent)}
+.sx button,.sx select{padding:10px 20px;min-height:var(--sx-target);border-radius:var(--sx-control);color:var(--type);background:var(--lift);border:1px solid var(--line);cursor:pointer;transition:transform var(--sx-fast),border-radius var(--sx-normal)}
+.sx button:active{transform:scale(.97);border-radius:14px}
+.sx button[aria-pressed=true],.sx button.primary{background:var(--accent);color:var(--on);border-color:transparent}
+.sx :focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+.sx-card{border:1px solid var(--line);border-radius:var(--sx-fold);background:var(--panel);padding:24px}
+.sx-glass{background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(24px)}
+.sx-mark,.feature .dot{display:inline-block;width:17px;height:24px;transform:skew(-16deg);border-radius:3px;background:linear-gradient(90deg,currentColor 0 30%,transparent 30% 52%,var(--sx-violet) 52% 82%,transparent 82%);vertical-align:middle}
+.sx[data-reduce=true] *{transition:none!important;animation:none!important;transform:none!important;backdrop-filter:none}
+@media (prefers-reduced-motion:reduce){.sx *{transition:none!important;animation:none!important}.sx button:active{transform:none}}
+@media (prefers-reduced-transparency:reduce){.sx-glass{background:var(--panel);backdrop-filter:none}}
+@media(forced-colors:active){.sx-card,.sx button{border:1px solid CanvasText}}

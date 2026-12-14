@@ -331,6 +331,7 @@ class AppViewModel @Inject constructor(
 
     /** Position de lecture, à collecter seulement là où elle s'affiche. */
     val position: StateFlow<PlayerPosition> = player.position
+    val spectrum get() = player.pulse
 
     private val _miniPlayerHidden = MutableStateFlow(false)
     /** Mini-lecteur balayé vers le bas : masqué jusqu'à la prochaine reprise de la lecture. */

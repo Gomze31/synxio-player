@@ -94,6 +94,7 @@ fun LibraryScreen(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun LibraryChips(selected: LibraryChip, onChip: (LibraryChip) -> Unit) {
+    val haptics = fr.synxio.design.haptics.LocalSynxioHaptics.current
     ChipRow(Modifier.padding(vertical = Space.s).selectableGroup()) {
         LibraryChip.entries.forEach { chip ->
             val requester = remember { BringIntoViewRequester() }
@@ -102,7 +103,10 @@ private fun LibraryChips(selected: LibraryChip, onChip: (LibraryChip) -> Unit) {
             CalmChip(
                 label = stringResource(chip.labelRes),
                 selected = isSelected,
-                onClick = { onChip(chip) },
+                onClick = {
+                    if (!isSelected) haptics.tap()
+                    onChip(chip)
+                },
                 modifier = Modifier.bringIntoViewRequester(requester),
             )
         }

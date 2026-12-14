@@ -140,7 +140,7 @@ internal fun PlayerSongMenuSheet(
                     })
                 }
             }
-            // La découpe passe par le FFmpeg de youtubedl-android : version GitHub seulement.
+            // La découpe passe par le FFmpeg fourni dans l’APK : version GitHub seulement.
             if (StoreFeatures.TRIM) {
                 MenuRow(Icons.Rounded.ContentCut, stringResource(R.string.player_menu_trim)) { run(actions.onTrim) }
             }

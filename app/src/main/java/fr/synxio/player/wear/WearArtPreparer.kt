@@ -1,5 +1,6 @@
 package fr.synxio.player.wear
 
+import androidx.core.graphics.scale
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
@@ -60,12 +61,12 @@ class BitmapWearArtPreparer @Inject constructor(
         val x = (src.width - size) / 2
         val y = (src.height - size) / 2
         val cropped = Bitmap.createBitmap(src, x, y, size, size)
-        return if (size == side) cropped else Bitmap.createScaledBitmap(cropped, side, side, true)
+        return if (size == side) cropped else cropped.scale(side, side, true)
     }
 
     private fun blurred(square: Bitmap): Bitmap {
-        val tiny = Bitmap.createScaledBitmap(square, BLUR_PIXELS, BLUR_PIXELS, true)
-        return Bitmap.createScaledBitmap(tiny, square.width, square.height, true)
+        val tiny = square.scale(BLUR_PIXELS, BLUR_PIXELS, true)
+        return tiny.scale(square.width, square.height, true)
     }
 
     private fun jpeg(bitmap: Bitmap): ByteArray = ByteArrayOutputStream().use { out ->

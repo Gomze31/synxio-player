@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.components
 
+import fr.synxio.player.ui.theme.calm.Fluid
 import androidx.compose.ui.draw.clip
 import fr.synxio.player.ui.theme.calm.LocalArtworkPalette
 import fr.synxio.player.ui.design.WaveLine
@@ -56,7 +57,7 @@ import fr.synxio.player.ui.design.Artwork
 import fr.synxio.player.ui.design.IconAction
 import fr.synxio.player.ui.design.PlayButton
 import fr.synxio.player.ui.design.PlayButtonSize
-import fr.synxio.player.ui.haptics.LocalSynxioHaptics
+import fr.synxio.design.haptics.LocalSynxioHaptics
 import fr.synxio.player.ui.theme.calm.CalmMotion
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Radii
@@ -128,7 +129,7 @@ fun MiniPlayer(
     val returnSpec = tween<Float>(CalmMotion.effective(CalmMotion.QUICK, reduceMotion), easing = CalmMotion.Spatial)
 
     val art = LocalArtworkPalette.current
-    val cardShape = RoundedCornerShape(Radii.large)
+    val cardShape = Fluid.Control
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -136,7 +137,7 @@ fun MiniPlayer(
             .testTag(MiniPlayerTags.ROOT)
             .graphicsLayer { translationX = dragX.value }
             .clip(cardShape)
-            .glass(cardShape, tint = art.dominant, strength = 1f)
+            .glass(cardShape, tint = art.dominant, strength = 0.85f)
             .pointerInput(threshold, reduceMotion) {
                 val tracker = VelocityTracker()
                 // L'axe est fixé au premier mouvement après le seuil tactile : un balayage
@@ -183,9 +184,10 @@ fun MiniPlayer(
                     },
                 ) { change, amount ->
                     change.consume()
-                    if (axis == null) axis = if (abs(amount.y) >= abs(amount.x)) Axis.Vertical else Axis.Horizontal
+                    val direction = axis ?: if (abs(amount.y) >= abs(amount.x)) Axis.Vertical else Axis.Horizontal
+                    axis = direction
                     tracker.addPosition(change.uptimeMillis, change.position)
-                    when (axis) {
+                    when (direction) {
                         Axis.Vertical -> {
                             totalY += amount.y
                             // Borné à 0 : redescendre sous le point de départ referme sans
@@ -198,7 +200,6 @@ fun MiniPlayer(
                             val resisted = if (abs(next) > threshold) dragX.value + amount.x * 0.35f else next
                             scope.launch { dragX.snapTo(resisted) }
                         }
-                        null -> Unit
                     }
                 }
             }
@@ -270,7 +271,7 @@ fun MiniPlayer(
             IconAction(
                 icon = Icons.Rounded.SkipNext,
                 contentDescription = nextLabel,
-                onClick = onNext,
+                onClick = { haptics.tick(); onNext() },
                 enabled = state.hasNext,
             )
         }

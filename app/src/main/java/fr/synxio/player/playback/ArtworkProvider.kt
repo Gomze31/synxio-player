@@ -1,5 +1,6 @@
 package fr.synxio.player.playback
 
+import androidx.core.net.toUri
 import android.content.ContentProvider
 import android.content.ContentResolver
 import android.content.ContentUris
@@ -172,7 +173,7 @@ class ArtworkProvider : ContentProvider() {
         private const val SIZED_CACHE_DIR = "auto-art"
         private const val SIZED_QUALITY = 88
         private const val DEFAULT_MOSAIC_SIDE = 512
-        private val ALBUM_ART_BASE: Uri = Uri.parse("content://media/external/audio/albumart")
+        private val ALBUM_ART_BASE: Uri = "content://media/external/audio/albumart".toUri()
 
         fun albumArtUri(albumId: Long): Uri = ContentUris.withAppendedId(ALBUM_ART_BASE, albumId)
 

@@ -38,11 +38,11 @@ object CalmTheme {
         @Composable get() = LocalReduceMotion.current
 }
 
-/** Graine Synxio sans pochette ni teinte choisie : la braise du logo. */
-val OndeSeed = Color(0xFFFF6A5E)
+/** Graine Synxio sans pochette ni teinte choisie : le cyan du logo. */
+val OndeSeed = Fluid.Cyan
 
 /**
- * Thème Onde. Toute la palette Material 3 est générée depuis [accentSeed] (couleur de la pochette,
+ * Thème Flux. Les accents Material 3 sont générés depuis [accentSeed] (couleur de la pochette,
  * de Material You ou teinte fixe ; null : [OndeSeed]) par MaterialKolor, style « Vibrant », puis
  * fondue sur [CalmMotion.SCHEME_FADE] quand la graine change (coupé si [reduceMotion]). Les jetons
  * Calme ([CalmColors]) en sont dérivés, pour les écrans qui les lisent encore. Noir AMOLED : surfaces noires.
@@ -84,8 +84,27 @@ fun CalmTheme(
 
 /** Génération de la palette Onde, fonction pure (testée). */
 object OndeScheme {
-    fun of(seed: Color, dark: Boolean, amoled: Boolean = false): ColorScheme =
-        dynamicColorScheme(seedColor = seed, isDark = dark, isAmoled = amoled, style = PaletteStyle.Vibrant)
+    fun of(seed: Color, dark: Boolean, amoled: Boolean = false): ColorScheme {
+        val dynamic = dynamicColorScheme(seedColor = seed, isDark = dark, isAmoled = amoled, style = PaletteStyle.Vibrant)
+        val base = when {
+            amoled -> CalmPalettes.Black
+            dark -> CalmPalettes.Dark
+            else -> CalmPalettes.Light
+        }
+        // La pochette pilote les commandes. Les surfaces gardent la teinte encre de Synxio.
+        return dynamic.copy(
+            primary = if (seed == OndeSeed) base.accent else dynamic.primary,
+            onPrimary = if (seed == OndeSeed) base.onAccent else dynamic.onPrimary,
+            surface = base.background, background = base.background,
+            onSurface = base.ink, onBackground = base.ink, onSurfaceVariant = base.inkMuted,
+            surfaceContainerLowest = base.surfaceSunken, surfaceContainerLow = base.background,
+            surfaceContainer = base.surface, surfaceContainerHigh = base.surfaceRaised,
+            surfaceContainerHighest = lerp(base.surfaceRaised, base.ink, 0.06f),
+            outlineVariant = base.hairline,
+            secondaryContainer = if (dark) Color(0xFF393057) else Color(0xFFE9E0FF),
+            onSecondaryContainer = if (dark) Color(0xFFEDE5FF) else Color(0xFF382060),
+        )
+    }
 }
 
 /** Formes Material 3 Expressive : 8 / 12 / 20 / 28 / 36 dp. */

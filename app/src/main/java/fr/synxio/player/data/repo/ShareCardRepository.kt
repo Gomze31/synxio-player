@@ -1,9 +1,9 @@
 package fr.synxio.player.data.repo
 
+import androidx.core.graphics.createBitmap
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -93,7 +93,7 @@ class ShareCardRepository @Inject constructor(
         val artwork = topSong?.let(::loadArtwork)
         val accent = artwork?.let { dominantColor(it) } ?: FALLBACK_ACCENT
 
-        val card = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
+        val card = createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(card)
         drawFlatBackground(canvas, accent)
 
@@ -165,7 +165,7 @@ class ShareCardRepository @Inject constructor(
         val artwork = loadArtwork(song)
         val accent = artwork?.let { dominantColor(it) } ?: FALLBACK_ACCENT
 
-        val card = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
+        val card = createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(card)
 
         drawBackground(canvas, accent)
@@ -223,7 +223,7 @@ class ShareCardRepository @Inject constructor(
                 (artwork.width + side) / 2,
                 (artwork.height + side) / 2,
             )
-            val rounded = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val rounded = createBitmap(size, size, Bitmap.Config.ARGB_8888)
             Canvas(rounded).apply {
                 val clip = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
                 drawRoundRect(

@@ -14,13 +14,13 @@ import kotlin.math.roundToInt
  */
 object CalmMotion {
     /** Pression, changement d'état. */
-    const val QUICK = 120
+    const val QUICK = fr.synxio.design.SynxioMotion.quick
 
     /** Apparition, onglet. */
-    const val STANDARD = 220
+    const val STANDARD = fr.synxio.design.SynxioMotion.standard
 
     /** Ouverture du lecteur. */
-    const val EMPHASIS = 320
+    const val EMPHASIS = fr.synxio.design.SynxioMotion.emphasis
 
     /** Fondu de la couleur d'accent au changement de piste. */
     const val ACCENT_FADE = 400

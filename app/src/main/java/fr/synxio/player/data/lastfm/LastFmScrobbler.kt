@@ -57,13 +57,14 @@ class LastFmScrobbler @Inject constructor(
                 val json = post(params)
                 val sessionKey = json.getJSONObject("session").getString("key")
                 val name = json.getJSONObject("session").optString("name", username)
-                settings.setLastFmSession(sessionKey, name)
+                check(sessionKey.isNotBlank()) { "Empty Last.fm session" }
+                check(settings.setLastFmSession(sessionKey, name)) { "Last.fm session not saved" }
                 sessionKey
             }
         }
 
     suspend fun logout() {
-        settings.setLastFmSession("", "")
+        if (!settings.setLastFmSession("", "")) return
         // Les écoutes en attente appartenaient à ce compte : pas question de les verser au suivant.
         withContext(Dispatchers.IO) { queueMutex.withLock { pendingFile.delete() } }
     }

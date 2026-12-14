@@ -25,6 +25,8 @@ object ArtworkUris {
     private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp")
 
     /** Racines du stockage partagé où peuvent vivre les images de dossier. */
+    // Alias historiques à reconnaître dans les URI reçues, jamais utilisés pour créer des fichiers.
+    @android.annotation.SuppressLint("SdCardPath")
     private val SHARED_ROOTS = listOf("/storage/", "/sdcard/", "/mnt/media_rw/")
 
     /**

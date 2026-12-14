@@ -106,16 +106,25 @@ private fun LyricsBody(lyrics: LyricsUiState, position: () -> PlayerPosition, ac
     val reduceMotion = CalmTheme.reduceMotion
     val text = lyrics.lyrics
     val listState = rememberLazyListState()
+    val following = remember(text) { androidx.compose.runtime.mutableStateOf(true) }
+    LaunchedEffect(listState, text) {
+        listState.interactionSource.interactions.collect { event ->
+            if (text.synced && event is androidx.compose.foundation.interaction.DragInteraction.Start) {
+                following.value = false
+            }
+        }
+    }
     // Le décalage déplace la lecture des paroles, pas celle de l'audio. La position est lue dans
     // un état dérivé : le panneau ne se recompose que lorsque la ligne active change.
     val latestPosition by rememberUpdatedState(position)
     val offsetMs = lyrics.offsetMs
     val adjusted: () -> Long = remember(offsetMs) { { latestPosition().positionMs + offsetMs } }
     val activeIndex by remember(text, adjusted) { derivedStateOf { text.indexAt(adjusted()) } }
-    LaunchedEffect(activeIndex, reduceMotion) {
-        if (activeIndex >= 0) {
-            if (reduceMotion) listState.scrollToItem(activeIndex, scrollOffset = -LeadPx)
-            else listState.animateScrollToItem(activeIndex, scrollOffset = -LeadPx)
+    val lead = with(androidx.compose.ui.platform.LocalDensity.current) { 76.dp.roundToPx() }
+    LaunchedEffect(activeIndex, reduceMotion, lead, following.value) {
+        if (following.value && activeIndex >= 0) {
+            if (reduceMotion) listState.scrollToItem(activeIndex, scrollOffset = -lead)
+            else listState.animateScrollToItem(activeIndex, scrollOffset = -lead)
         }
     }
     Column(Modifier.fillMaxSize()) {
@@ -132,9 +141,19 @@ private fun LyricsBody(lyrics: LyricsUiState, position: () -> PlayerPosition, ac
                     synced = text.synced,
                     adjusted = adjusted,
                     // Symétrique du décalage : on retombe sur l'instant réel du morceau.
-                    onClick = { line.timeMs?.let { actions.onSeek(it - lyrics.offsetMs) } },
+                    onClick = { line.timeMs?.let {
+                        following.value = true
+                        actions.onSeek((it - lyrics.offsetMs).coerceAtLeast(0L))
+                    } },
                 )
             }
+        }
+        if (text.synced && !following.value) {
+            CalmTextButton(
+                stringResource(R.string.signature_follow),
+                onClick = { following.value = true },
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
         }
         if (text.synced) {
             OffsetBar(
@@ -197,7 +216,7 @@ private fun LyricRow(line: LyricLine, active: Boolean, synced: Boolean, adjusted
         targetValue = when {
             !synced -> c.ink
             active -> c.accent
-            else -> c.inkFaint
+            else -> c.inkMuted
         },
         animationSpec = if (reduceMotion) snap() else tween(CalmMotion.STANDARD, easing = CalmMotion.Fade),
         label = "lyricColor",
@@ -209,12 +228,12 @@ private fun LyricRow(line: LyricLine, active: Boolean, synced: Boolean, adjusted
         sung
     } else -1
     // Onde : la part chantée prend la couleur primaire de la palette, la suite reste effacée.
-    val content = remember(line.text, wordByWord, sungChars, c.accent, c.inkFaint) {
+    val content = remember(line.text, wordByWord, sungChars, c.accent, c.inkMuted) {
         if (!wordByWord) AnnotatedString(line.text.ifBlank { "♪" })
         else buildAnnotatedString {
             val cut = sungChars.coerceIn(0, line.text.length)
             withStyle(SpanStyle(color = c.accent)) { append(line.text, 0, cut) }
-            withStyle(SpanStyle(color = c.inkFaint)) { append(line.text, cut, line.text.length) }
+            withStyle(SpanStyle(color = c.inkMuted)) { append(line.text, cut, line.text.length) }
         }
     }
     Text(
@@ -227,6 +246,3 @@ private fun LyricRow(line: LyricLine, active: Boolean, synced: Boolean, adjusted
             .padding(vertical = Space.xs),
     )
 }
-
-/** Recul de la ligne active depuis le haut de la liste, en pixels. */
-private const val LeadPx = 220

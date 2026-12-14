@@ -89,7 +89,7 @@ fun SearchScreen(
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val listState = rememberLazyListState()
-    var filterName by rememberSaveable { mutableStateOf(SearchFilter.ALL.name) }
+    var filterName by rememberSaveable(state.query) { mutableStateOf(SearchFilter.ALL.name) }
     // Chaque nouvelle requête repart sur l'aperçu court des titres.
     var songsExpanded by rememberSaveable(state.query) { mutableStateOf(false) }
 
@@ -226,12 +226,13 @@ private fun GenreTiles(genres: List<String>, onOpen: (String) -> Unit) {
         Modifier.fillMaxWidth().padding(horizontal = Space.screen).selectableGroup(),
         verticalArrangement = Arrangement.spacedBy(Space.s),
     ) {
-        genres.chunked(2).forEach { pair ->
+        val columns = if (fr.synxio.player.ui.layout.LocalSynxioLayout.current.isWide) 3 else 2
+        genres.chunked(columns).forEach { pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
                 pair.forEach { name ->
                     ToneTile(name, onClick = { onOpen(name) }, modifier = Modifier.weight(1f))
                 }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                if (pair.size < columns) Spacer(Modifier.weight((columns - pair.size).toFloat()))
             }
         }
     }

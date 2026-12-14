@@ -1,5 +1,9 @@
 package fr.synxio.player.ui.theme.calm
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalDensity
+import fr.synxio.design.AmbientEngine
+import fr.synxio.design.FluidGlass
 import android.os.Build
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -33,31 +37,19 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.Matrix
-import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.graphics.shapes.CornerRounding
-import androidx.graphics.shapes.Morph
-import androidx.graphics.shapes.RoundedPolygon
-import androidx.graphics.shapes.circle
-import androidx.graphics.shapes.star
-import androidx.graphics.shapes.toPath
 import coil3.compose.AsyncImage
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
@@ -113,19 +105,20 @@ fun Modifier.glass(
     val dark = colors.isDark
     val base = scheme.surfaceContainer
     val tinted = if (tint != null) lerp(base, tint, if (dark) 0.22f else 0.10f) else base
-    val blurring = state != null && LocalGlowEffects.current && GlassBlurSupported
-    val veil = (if (dark) 0.70f else 0.76f) - 0.16f * strength.coerceIn(0f, 1f)
+    val large = LocalDensity.current.fontScale > 1.3f
+    val blurring = state != null && LocalGlowEffects.current && GlassBlurSupported && !large
+    val veil = FluidGlass.opacity(dark, strength, large, blurring)
     val clipped = this.clip(shape)
     val filled = if (blurring) {
         val style = remember(tinted, veil) {
             HazeBlurStyle {
-                blurRadius(28.dp)
+                blurRadius(Fluid.Depth.Glass)
                 backgroundColor(tinted)
                 colorEffects(listOf(HazeColorEffect.tint(tinted.copy(alpha = veil))))
-                noiseFactor(0.05f)
+                noiseFactor(0.015f)
             }
         }
-        clipped.hazeBlur(HazeInput.Sources(state!!), style)
+        clipped.hazeBlur(HazeInput.Sources(state), style)
     } else {
         clipped.background(tinted)
     }
@@ -209,16 +202,18 @@ fun Ambience(
     val effects = LocalGlowEffects.current
     val reduce = CalmTheme.reduceMotion
     val dark = colors.isDark
+    val dominant = LocalArtworkPalette.current.dominant ?: colors.accent
+    val exposure = AmbientEngine.exposure(dark, dominant.luminance(), colors.background == Color.Black)
     Box(modifier.background(colors.background).clipToBounds()) {
-        val warm = scheme.primaryContainer.copy(alpha = if (dark) 0.85f else 0.60f)
-        val cool = scheme.tertiaryContainer.copy(alpha = if (dark) 0.70f else 0.50f)
-        Canvas(Modifier.matchParentSize()) {
+        val warm = lerp(Fluid.Indigo, scheme.primaryContainer, 0.6f).copy(alpha = if (dark) 0.66f else 0.4f)
+        val cool = lerp(Fluid.Violet, scheme.tertiaryContainer, 0.65f).copy(alpha = if (dark) 0.54f else 0.3f)
+        if (effects) Canvas(Modifier.matchParentSize()) {
             drawRect(Brush.radialGradient(listOf(warm, Color.Transparent), Offset(size.width * 0.15f, size.height * 0.08f), size.maxDimension * 0.85f))
             drawRect(Brush.radialGradient(listOf(cool, Color.Transparent), Offset(size.width * 0.95f, size.height * 0.55f), size.maxDimension * 0.70f))
         }
         if (effects && artwork != null && GlassBlurSupported) {
-            val scale = breathing(drifting && !reduce)
-            Crossfade(artwork, animationSpec = tween(if (reduce) 0 else 900), label = "ambience") { model ->
+            val scale = breathing(drifting && !reduce && colors.background != Color.Black)
+            Crossfade(artwork, animationSpec = tween(if (reduce) 0 else Fluid.Motion.ArtworkMillis), label = "ambience") { model ->
                 AsyncImage(
                     model = model,
                     contentDescription = null,
@@ -229,9 +224,10 @@ fun Ambience(
                         .graphicsLayer {
                             scaleX = scale.value
                             scaleY = scale.value
-                            alpha = if (dark) 0.80f else 0.55f
+                            // Le fond doit rester en retrait même avec une pochette blanche.
+                            alpha = exposure
                         }
-                        .blur(72.dp, BlurredEdgeTreatment.Rectangle),
+                        .blur(Fluid.Depth.Ambient, BlurredEdgeTreatment.Rectangle),
                 )
             }
         }
@@ -317,26 +313,8 @@ fun DrawScope.drawWave(
     drawPath(path, color, style = Stroke(strokeWidth, cap = StrokeCap.Round))
 }
 
-// Bouton lecture : « cookie » à neuf lobes à l'arrêt, cercle en lecture (même nombre de sommets).
-private val Cookie = RoundedPolygon.star(
-    numVerticesPerRadius = 9,
-    innerRadius = 0.84f,
-    rounding = CornerRounding(0.32f),
-    innerRounding = CornerRounding(0.32f),
-).normalized()
-private val Round = RoundedPolygon.circle(numVertices = 18).normalized()
-internal val PlayMorph = Morph(Cookie, Round)
-
-/** Forme intermédiaire d'un [Morph] à [progress] (0 : départ, 1 : arrivée), tournée de [rotation] degrés. */
-class MorphShape(private val morph: Morph, private val progress: Float, private val rotation: Float = 0f) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val path = morph.toPath(progress).asComposePath()
-        val m = Matrix()
-        m.translate(size.width / 2f, size.height / 2f)
-        m.rotateZ(rotation)
-        m.translate(-size.width / 2f, -size.height / 2f)
-        m.scale(size.width, size.height)
-        path.transform(m)
-        return Outline.Generic(path)
-    }
+/** Flux : le ressort peut dépasser sa cible, les coins restent dans la zone tactile. */
+internal fun fluxPlayShape(progress: Float): androidx.compose.foundation.shape.RoundedCornerShape {
+    val corner = (28f + 22f * progress.coerceIn(0f, 1f)).toInt()
+    return androidx.compose.foundation.shape.RoundedCornerShape(corner, 50, corner, 50)
 }

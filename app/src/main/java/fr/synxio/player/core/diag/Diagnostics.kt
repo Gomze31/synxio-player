@@ -1,5 +1,6 @@
 package fr.synxio.player.core.diag
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -86,7 +87,7 @@ class Diagnostics @Inject constructor(
     }
 
     fun markCrashesSeen() {
-        prefs.edit().putLong(KEY_CRASH_SEEN, System.currentTimeMillis()).apply()
+        prefs.edit { putLong(KEY_CRASH_SEEN, System.currentTimeMillis()) }
     }
 
     fun summary(): Summary = Summary(logBytes = log.sizeBytes(), crashCount = crashReports().size)

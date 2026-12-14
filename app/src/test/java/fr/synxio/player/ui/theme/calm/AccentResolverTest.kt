@@ -81,7 +81,7 @@ class AccentResolverTest {
     }
 
     @Test
-    fun onAccent_du_vermillon_clair_par_defaut_est_blanc() {
+    fun onAccent_de_l_indigo_clair_par_defaut_est_blanc() {
         assertEquals(Color.White, AccentResolver.onAccent(CalmPalettes.Light.accent))
         assertEquals(Color.White, AccentResolver.onAccent(CalmPalettes.EmberLight))
     }
@@ -93,9 +93,10 @@ class AccentResolverTest {
     }
 
     @Test
-    fun vermillon_est_le_premier_accent_fixe() {
-        assertEquals(Color(0xFFD23F37), CalmPalettes.FixedAccents.first().first)
-        assertEquals(Color(0xFFFF6A5E), CalmPalettes.FixedAccents.first().second)
+    fun la_signature_synxio_est_le_premier_accent_fixe() {
+        assertEquals(Color(0xFF4542AC), CalmPalettes.FixedAccents.first().first)
+        assertEquals(Color(0xFF54E5FF), CalmPalettes.FixedAccents.first().second)
+        assertEquals(OndeSeed, CalmPalettes.FixedAccents.first().second)
     }
 
     private fun Color.luminanceApprox() = 0.2126 * red + 0.7152 * green + 0.0722 * blue

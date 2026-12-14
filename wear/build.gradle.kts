@@ -79,13 +79,20 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
+        val shots = providers.gradleProperty("synxio.screenshots").orNull == "true"
+        unitTests.all { task ->
+            task.systemProperty("synxio.screenshots", shots.toString())
+            if (shots) task.outputs.upToDateWhen { false }
+        }
     }
 }
 
 kotlin {
     compilerOptions {
+        // Hilt 2.61 lit les métadonnées Kotlin jusqu’à la version 2.4.
+        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4)
         optIn.addAll(
-            "androidx.wear.compose.material3.ExperimentalWearMaterial3Api",
             "androidx.compose.foundation.ExperimentalFoundationApi",
             "kotlinx.coroutines.ExperimentalCoroutinesApi",
         )
@@ -93,6 +100,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":synxio-design"))
     implementation(project(":wear-protocol"))
 
     implementation(libs.androidx.core.ktx)
@@ -127,5 +135,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
     testImplementation(libs.kotlinx.coroutines.test)
 }

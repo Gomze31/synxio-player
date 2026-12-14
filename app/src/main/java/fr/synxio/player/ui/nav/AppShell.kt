@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.nav
 
+import fr.synxio.player.ui.theme.calm.Fluid
 import android.content.Intent
 import kotlin.math.roundToInt
 import androidx.compose.ui.unit.IntOffset
@@ -14,10 +15,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.semantics.Role
-import androidx.compose.material3.MaterialTheme
 import dev.chrisbanes.haze.rememberHazeState
 import fr.synxio.player.ui.theme.calm.LocalHazeState
 import fr.synxio.player.ui.theme.calm.Radii
+import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.theme.calm.glass
 import fr.synxio.player.ui.theme.calm.glassSource
 import androidx.activity.compose.PredictiveBackHandler
@@ -69,7 +70,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
@@ -86,8 +86,8 @@ import fr.synxio.player.ui.components.LocalSharedTransitionScope
 import fr.synxio.player.ui.components.MetadataProgressPill
 import fr.synxio.player.ui.components.MiniPlayer
 import fr.synxio.player.ui.components.PlayerSheetState
-import fr.synxio.player.ui.haptics.LocalSynxioHaptics
-import fr.synxio.player.ui.haptics.rememberSynxioHaptics
+import fr.synxio.design.haptics.LocalSynxioHaptics
+import fr.synxio.design.haptics.rememberSynxioHaptics
 import fr.synxio.player.ui.layout.WindowLayoutPolicy
 import fr.synxio.player.ui.design.CalmSnackbar
 import fr.synxio.player.ui.theme.calm.CalmMotion
@@ -124,7 +124,7 @@ fun AppShell(
     overlay: @Composable BoxScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val onRail = LocalConfiguration.current.screenWidthDp >= WindowLayoutPolicy.MEDIUM_WIDTH_DP
+    val onRail = LocalWindowInfo.current.containerDpSize.width.value >= WindowLayoutPolicy.MEDIUM_WIDTH_DP
     // Onde : le contenu est la source du verre ; navigation et mini-lecteur le floutent.
     val haze = rememberHazeState()
     CompositionLocalProvider(LocalHazeState provides haze) {
@@ -158,31 +158,31 @@ fun AppShell(
 }
 
 /**
- * Barre basse Onde : quatre destinations sur une plaque de verre qui floute le contenu ; l'indicateur
- * Material (pilule au conteneur secondaire) glisse d'onglet en onglet sur un ressort Expressive et
+ * Barre basse Flux : quatre destinations sur une plaque de verre qui floute le contenu ; l'indicateur
+ * asymétrique glisse d'onglet en onglet sur un ressort Expressive et
  * s'étire en chemin (coupé par « Réduire les animations »).
  */
 @Composable
 private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
     val c = CalmTheme.colors
     val haptics = LocalSynxioHaptics.current
-    val scheme = MaterialTheme.colorScheme
     val reduce = CalmTheme.reduceMotion
     val tabs = TopLevel.entries
     val index = tabs.indexOf(selected).coerceAtLeast(0)
     val positionState = animateFloatAsState(
         targetValue = index.toFloat(),
-        animationSpec = if (reduce) snap() else spring(dampingRatio = 0.62f, stiffness = 380f),
+        animationSpec = if (reduce) snap() else spring(dampingRatio = Fluid.Motion.Damping, stiffness = Fluid.Motion.Stiffness),
         label = "navCapsule",
     )
-    val plate = RoundedCornerShape(topStart = Radii.large, topEnd = Radii.large)
-    val pill = RoundedCornerShape(percent = 50)
+    val plate = Fluid.Dock
+    val pill = RoundedCornerShape(12.dp, 24.dp, 12.dp, 24.dp)
     Box(
         Modifier
             .testTag(AppShellTags.BAR)
             .fillMaxWidth()
-            .glass(plate, strength = 1f)
-            .navigationBarsPadding(),
+            .navigationBarsPadding()
+            .padding(horizontal = Space.s, vertical = Space.xs)
+            .glass(plate, strength = 0.9f),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().height(NAV_HEIGHT)) {
             val itemWidth = maxWidth / tabs.size
@@ -202,7 +202,7 @@ private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
                             val travel = kotlin.math.abs(positionState.value - index)
                             scaleX = 1f + 0.4f * travel.coerceAtMost(1f)
                         }
-                        .background(scheme.secondaryContainer, pill),
+                        .background(c.accent, pill),
                 )
             }
             Row(Modifier.fillMaxSize()) {
@@ -222,7 +222,7 @@ private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
                         Icon(
                             tab.icon,
                             contentDescription = null,
-                            tint = if (isSelected) scheme.onSecondaryContainer else c.inkMuted,
+                            tint = if (isSelected) c.onAccent else c.inkMuted,
                             modifier = Modifier.size(24.dp),
                         )
                         Spacer(Modifier.height(10.dp))
@@ -238,7 +238,7 @@ private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
 
 private val NAV_HEIGHT = 76.dp
 private val CAPSULE_TOP = 10.dp
-private val CAPSULE_WIDTH = 64.dp
+private val CAPSULE_WIDTH = 54.dp
 private val CAPSULE_HEIGHT = 34.dp
 
 /** Rail des grands écrans : mêmes destinations, filet vertical à droite. */
@@ -247,9 +247,9 @@ private fun CalmNavRail(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
     val c = CalmTheme.colors
     val haptics = LocalSynxioHaptics.current
     val colors = NavigationRailItemDefaults.colors(
-        selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        selectedIconColor = c.onAccent,
         selectedTextColor = c.ink,
-        indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+        indicatorColor = c.accent,
         unselectedIconColor = c.inkMuted,
         unselectedTextColor = c.inkMuted,
     )

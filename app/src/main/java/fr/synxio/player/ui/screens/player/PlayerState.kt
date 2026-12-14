@@ -161,3 +161,15 @@ internal object PlayerTags {
     const val REMAINING = "player-remaining"
     const val SEEK = "player-seek"
 }
+
+/** Sum of the listed durations after this item, never a wall-clock prediction. */
+internal fun remainingQueueDuration(state: PlayerState): Long {
+    if (state.shuffle || state.repeatMode != RepeatMode.OFF || state.queueIndex !in state.queue.indices) return 0L
+    var total = 0L
+    for (i in state.queueIndex + 1 until state.queue.size) {
+        val duration = state.queue[i].durationMs
+        if (duration <= 0L || Long.MAX_VALUE - total < duration) return 0L
+        total += duration
+    }
+    return total
+}

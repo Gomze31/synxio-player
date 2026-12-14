@@ -1,5 +1,6 @@
 package fr.synxio.player.data.meta
 
+import androidx.core.graphics.scale
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -58,7 +59,7 @@ class ArtworkStore @Inject constructor(
         val side = maxOf(bitmap.width, bitmap.height)
         if (side <= MAX_SIDE) return bitmap
         val ratio = MAX_SIDE.toFloat() / side
-        return Bitmap.createScaledBitmap(bitmap, (bitmap.width * ratio).toInt(), (bitmap.height * ratio).toInt(), true)
+        return bitmap.scale((bitmap.width * ratio).toInt(), (bitmap.height * ratio).toInt(), true)
     }
 
     private fun sha1(bytes: ByteArray): String =

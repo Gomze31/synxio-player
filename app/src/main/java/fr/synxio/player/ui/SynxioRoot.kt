@@ -1,5 +1,6 @@
 package fr.synxio.player.ui
 
+import androidx.compose.ui.platform.LocalWindowInfo
 import android.Manifest
 import android.os.Build
 import androidx.compose.foundation.background
@@ -14,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -49,9 +49,9 @@ fun SynxioRoot(viewModel: AppViewModel, openPlayerRequest: Long, openDriveModeRe
     // Mise en page décidée une fois, ici, depuis la taille de la fenêtre : les écrans la
     // lisent par LocalSynxioLayout. La configuration suit la rotation, le pli et le
     // multi-fenêtre (`configChanges` complet au manifeste).
-    val configuration = LocalConfiguration.current
-    val synxioLayout = remember(configuration.screenWidthDp, configuration.screenHeightDp) {
-        WindowLayoutPolicy(configuration.screenWidthDp, configuration.screenHeightDp)
+    val window = LocalWindowInfo.current.containerDpSize
+    val synxioLayout = remember(window) {
+        WindowLayoutPolicy(window.width.value.toInt(), window.height.value.toInt())
     }
 
     // Fond uni commun à toute l'app : les écrans sont transparents par-dessus.

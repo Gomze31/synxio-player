@@ -44,7 +44,7 @@
     <string name="library_natural_understood">Understood · tap to remove</string>
     <string name="library_natural_no_match">No songs match</string>
     <string name="library_natural_needs_analysis">Tempo, energy and key only see analyzed songs: sound analysis continues in the background.</string>
-    <string name="library_natural_more">… and %1$d more</string>
+    <string name="library_natural_more">… +%1$d</string>
     <string name="library_natural_ignored">Ignored</string>
     <!-- Recently added -->
     <string name="library_recents_title">Recently added</string>
@@ -155,8 +155,8 @@
     <string name="library_moods_empty_subtitle">Add music to your device to generate moods.</string>
     <string name="library_moods_analysis_title">Analysis required</string>
     <string name="library_moods_analysis_body">To build moods, Synxio analyzes the sound fingerprint of your songs (bass, tempo, brightness). Everything stays on your device.</string>
-    <string name="library_moods_analysis_progress">%1$d / %2$d songs analyzed</string>
-    <string name="library_moods_analysis_already">%1$d / %2$d songs already analyzed</string>
+    <string name="library_moods_analysis_progress">Analyzing songs: %1$d/%2$d</string>
+    <string name="library_moods_analysis_already">Songs already analyzed: %1$d/%2$d</string>
     <string name="library_moods_analysis_start">Start analysis</string>
     <string name="library_moods_title">Pick your mood</string>
     <string name="library_moods_subtitle">A mix of up to 50 songs from your library, picked by how they sound.</string>

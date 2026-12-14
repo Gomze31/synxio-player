@@ -127,6 +127,7 @@ fun SliderRow(
     contentDescription: String = title,
 ) {
     val c = CalmTheme.colors
+    val haptics = fr.synxio.design.haptics.LocalSynxioHaptics.current
     Column(modifier.fillMaxWidth().padding(horizontal = LocalRowInset.current, vertical = Space.s)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = CalmTheme.type.body, color = if (enabled) c.ink else c.inkFaint, modifier = Modifier.weight(1f))
@@ -142,11 +143,11 @@ fun SliderRow(
             valueRange = valueRange,
             steps = steps,
             enabled = enabled,
-            onValueChangeFinished = onValueChangeFinished,
+            onValueChangeFinished = { haptics.release(); onValueChangeFinished?.invoke() },
             colors = SliderDefaults.colors(
                 thumbColor = c.accent,
                 activeTrackColor = c.accent,
-                inactiveTrackColor = c.surfaceSunken,
+                inactiveTrackColor = c.inkMuted.copy(alpha = 0.48f),
                 activeTickColor = c.onAccent,
                 inactiveTickColor = c.inkFaint,
                 disabledThumbColor = c.inkFaint,

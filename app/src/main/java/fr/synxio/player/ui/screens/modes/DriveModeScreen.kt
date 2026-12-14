@@ -69,7 +69,7 @@ import fr.synxio.player.ui.design.CalmTopBar
 import fr.synxio.player.ui.design.EmptyState
 import fr.synxio.player.ui.design.PlayButton
 import fr.synxio.player.ui.design.PlayButtonSize
-import fr.synxio.player.ui.haptics.LocalSynxioHaptics
+import fr.synxio.design.haptics.LocalSynxioHaptics
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.CalmSystemBars
 import fr.synxio.player.ui.theme.calm.CalmThemeMode

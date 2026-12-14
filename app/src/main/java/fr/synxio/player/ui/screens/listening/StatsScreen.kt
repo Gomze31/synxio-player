@@ -221,14 +221,16 @@ private fun SummaryBlock(period: StatsPeriod, plays: Int, listenedMs: Long, libr
     val time = formatListening(listenedMs)
     val periodLower = period.label().lowercase(AppLocale.current())
     val timeDescription = stringResource(R.string.stats_listening_time_description, time, periodLower)
-    Column(Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.m), verticalArrangement = Arrangement.spacedBy(Space.l)) {
-        Column(Modifier.clearAndSetSemantics { contentDescription = timeDescription }) {
-            Text(stringResource(R.string.stats_listening_time_eyebrow, period.label()), style = CalmTheme.type.caption, color = c.inkMuted, maxLines = 1)
-            Text(time, style = CalmTheme.type.display.tabular(), color = c.ink, maxLines = 1)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.xl)) {
-            Metric("$plays", pluralStringResource(R.plurals.stats_plays_label, plays), Modifier.weight(1f))
-            Metric("$librarySize", pluralStringResource(R.plurals.stats_songs_label, librarySize), Modifier.weight(1f))
+    fr.synxio.design.FoldSurface(c.surfaceRaised, Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.m)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.l)) {
+            Column(Modifier.clearAndSetSemantics { contentDescription = timeDescription }) {
+                Text(stringResource(R.string.stats_listening_time_eyebrow, period.label()), style = CalmTheme.type.caption, color = c.inkMuted, maxLines = 1)
+                Text(time, style = CalmTheme.type.display.tabular(), color = c.ink, maxLines = 1)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.xl)) {
+                Metric("$plays", pluralStringResource(R.plurals.stats_plays_label, plays), Modifier.weight(1f))
+                Metric("$librarySize", pluralStringResource(R.plurals.stats_songs_label, librarySize), Modifier.weight(1f))
+            }
         }
     }
 }

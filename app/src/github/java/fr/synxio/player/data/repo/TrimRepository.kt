@@ -4,7 +4,6 @@ import android.content.Context
 import android.media.MediaScannerConnection
 import android.os.Environment
 import android.util.Log
-import com.yausername.ffmpeg.FFmpeg
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.data.model.Song
 import kotlinx.coroutines.Dispatchers
@@ -17,14 +16,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
 
-/**
- * Découpe audio avec le binaire FFmpeg fourni par youtubedl-android.
- *
- * La bibliothèque n'expose pas d'API pour lancer FFmpeg avec nos propres arguments :
- * on exécute donc le binaire directement. Il vit dans `nativeLibraryDir` (d'où
- * `useLegacyPackaging`), et ses bibliothèques partagées sont extraites par `FFmpeg.init`
- * dans `noBackupFilesDir/youtubedl-android/packages/ffmpeg/usr/lib`.
- */
+/** Exécutable PIE installé par Android, sans extraction de bibliothèques dans les données utilisateur. */
 @Singleton
 class TrimRepository @Inject constructor(
     @ApplicationContext private val context: Context
@@ -40,10 +32,7 @@ class TrimRepository @Inject constructor(
         if (!inputFile.exists()) return@withContext null
 
         val ffmpeg = File(context.applicationInfo.nativeLibraryDir, "libffmpeg.so")
-        val ok = runCatching { FFmpeg.getInstance().init(context) }
-            .onFailure { Log.w(TAG, "Initialisation FFmpeg impossible", it) }
-            .isSuccess
-        if (!ok || !ffmpeg.exists()) return@withContext null
+        if (!ffmpeg.canExecute()) return@withContext null
 
         val extension = inputFile.extension.ifEmpty { "mp3" }
         val baseName = "${inputFile.nameWithoutExtension}_trim"
@@ -79,11 +68,9 @@ class TrimRepository @Inject constructor(
             "-c", "copy",
             output.absolutePath,
         )
-        val libDir = File(context.noBackupFilesDir, "youtubedl-android/packages/ffmpeg/usr/lib")
         return runCatching {
             val builder = ProcessBuilder(command)
                 .redirectErrorStream(true)
-                .apply { environment()["LD_LIBRARY_PATH"] = libDir.absolutePath }
             // Sortie vidée sur un fil séparé : le délai de 2 minutes est réellement appliqué.
             val result = BoundedProcess.run(builder, TimeUnit.MINUTES.toMillis(2))
             if (result.timedOut) {
