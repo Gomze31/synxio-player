@@ -1,0 +1,21 @@
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    [':app', ':wear'].each { id ->
+        def p = root.project(id)
+        def targets = id == ':app' ? ['githubReleaseRuntimeClasspath', 'playReleaseRuntimeClasspath'] : ['releaseRuntimeClasspath']
+        p.tasks.register('signatureInventory') {
+            doLast {
+                targets.each { name ->
+                    def graph = p.configurations.getByName(name).incoming.resolutionResult
+                    def external = graph.allComponents.collect { it.id }.findAll { it instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier }
+                    def missing = graph.allDependencies.findAll { it instanceof org.gradle.api.artifacts.result.UnresolvedDependencyResult }
+                    def output = root.layout.buildDirectory.dir('reports/dependencies').get().asFile
+                    output.mkdirs()
+                    def report = new File(output, name+'.txt')
+                    report.text = external.collect { it.group + ':' + it.module + ':' + it.version }.unique().sort().join('\n')
+                    if (missing) throw new GradleException('Unresolved components: ' + missing.size())
+                }
+            }
+        }
+    }
+}

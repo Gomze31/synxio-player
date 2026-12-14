@@ -1,0 +1,17 @@
+# Journal des modifications
+
+## 8.1.0 · Signature Experience · non publiée
+
+- Nouveau module Android réutilisable `synxio-design` et adaptateur Web. Les couleurs, les surfaces, l’haptique et les seuils de disposition sont partagés.
+- Nouveau signe adaptatif et monochrome. Accueil en deux volets quand l’espace le permet, découverte du Flow avant lecture, résumé d’écoute et favoris regroupés.
+- Format du fichier source à partir des métadonnées, aperçu du titre suivant, estimation conditionnelle de la durée cumulée des titres suivants et suivi des paroles suspendu pendant le défilement manuel.
+- Spectre audio facultatif issu du PCM, contrôle de l’exposition et meilleure lisibilité en grande police. Les effets peuvent être coupés.
+- Wear OS adapte le lecteur à la hauteur, évite le décodage des illustrations en mode ambiant et tient compte de la densité pour le glissement.
+- Corrections du traitement des erreurs d’enregistrement des sessions Last.fm et ListenBrainz, de la découpe des sous-titres et d’un cas de sélection de geste.
+- Retrait de l’ancien keystore de développement du suivi Git. Les nouvelles archives ne l’incluent plus. L’historique n’est pas réécrit.
+
+[Notes du candidat](docs/release-notes/v8.1.0.md) · [Guide du design](SYNXIO_DESIGN_SYSTEM.md)
+
+## 8.0.0 · Onde
+
+[Notes de la version publiée](docs/release-notes/v8.0.0.md)

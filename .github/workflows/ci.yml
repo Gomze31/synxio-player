@@ -32,8 +32,11 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Check shared tokens, translation keys and tracked files
+        run: node scripts/verify-signature.cjs
+
       - name: Run Lint
-        run: ./gradlew :app:lintGithubDebug :app:lintPlayDebug :wear:lintDebug --no-daemon --configuration-cache
+        run: ./gradlew :app:lintGithubDebug :app:lintPlayDebug :wear:lintDebug :synxio-design:lintDebug --no-daemon --configuration-cache
 
       - name: Run Unit Tests
         run: ./gradlew test --no-daemon --configuration-cache

@@ -1,5 +1,7 @@
 # 🎧 Synxio Player
 
+> **Branche de travail · 8.1.0 Signature Experience** — [Guide du design](SYNXIO_DESIGN_SYSTEM.md) · [Comparatif et audit](docs/SIGNATURE_AUDIT.md) · [Journal](CHANGELOG.md). Les liens publics de téléchargement concernent la dernière version publiée.
+
 <div align="center">
 
 ![GitHub Release](https://img.shields.io/github/v/release/Gomze31/synxio-player?color=4CAF50&logo=android&style=for-the-badge)
