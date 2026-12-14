@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens.player
 
+import androidx.compose.ui.platform.LocalWindowInfo
 import fr.synxio.player.ui.theme.calm.LocalGlowEffects
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -204,7 +205,7 @@ private fun ControlsBlock(
         if (!state.wide && state.shown == PlayerPanel.NONE && !state.shuffle && state.hasNext &&
             state.repeatMode != fr.synxio.player.data.model.RepeatMode.ONE && state.queueIndex >= 0 &&
             state.book == null && LocalDensity.current.fontScale <= 1.25f &&
-            androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= 800) {
+            LocalWindowInfo.current.containerDpSize.height.value >= 800) {
             state.queue.getOrNull(state.queueIndex + 1)?.let { next ->
                 fr.synxio.player.ui.design.CalmTextButton(
                     stringResource(R.string.signature_up_next, next.title),
@@ -235,7 +236,7 @@ private fun ControlsBlock(
  */
 @Composable
 private fun WideLayout(state: PlayerState, song: Song, actions: PlayerActions, position: () -> PlayerPosition) {
-    val width = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.toFloat()
+    val width = LocalWindowInfo.current.containerDpSize.width.value
     val lead = fr.synxio.design.AdaptiveLayout.leadFraction(width)
     Row(Modifier.fillMaxSize().systemBarsPadding().displayCutoutPadding().padding(bottom = Space.s)) {
         BoxWithConstraints(Modifier.weight(lead).fillMaxHeight()) {

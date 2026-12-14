@@ -1,12 +1,12 @@
 [versions]
-agp = "9.4.1"
-kotlin = "2.4.21"
+agp = "9.5.3"
+kotlin = "2.5.0"
 ksp = "2.3.12"
-hilt = "2.60.1"
+hilt = "2.61"
 coreKtx = "1.19.1"
-lifecycle = "2.11.0"
+lifecycle = "2.11.1"
 activityCompose = "1.13.0"
-composeBom = "2026.09.00"
+composeBom = "2026.12.00"
 navigation = "2.10.2"
 hiltNavigation = "1.4.0"
 hiltWork = "1.4.0"
@@ -15,7 +15,7 @@ profileinstaller = "1.4.1"
 media3 = "1.11.1"
 room = "2.8.5"
 datastore = "1.3.0"
-coil = "3.6.3"
+coil = "3.7.0"
 palette = "1.1.0"
 haze = "2.2.0"
 materialKolor = "5.0.1"
@@ -23,7 +23,7 @@ glance = "1.2.0"
 accompanistPermissions = "0.37.3"
 jaudiotagger = "2.3.15"
 okhttp = "5.5.1"
-kotlinxSerialization = "1.12.0"
+kotlinxSerialization = "1.13.0"
 junit = "4.13.2"
 robolectric = "4.18.1"
 androidxTestCore = "1.7.0"
@@ -41,6 +41,14 @@ wear = "1.4.0"
 concurrentFutures = "1.3.0"
 
 [libraries]
+appcompat = { module = "androidx.appcompat:appcompat", version = "1.8.0" }
+mlkit-translate = { module = "com.google.mlkit:translate", version = "17.0.3" }
+mlkit-language = { module = "com.google.mlkit:language-id", version = "17.0.6" }
+nanohttpd = { module = "org.nanohttpd:nanohttpd", version = "2.3.1" }
+zxing = { module = "com.google.zxing:core", version = "3.5.4" }
+ytdlp-library = { module = "io.github.junkfood02.youtubedl-android:library", version = "0.18.1" }
+ytdlp-ffmpeg = { module = "io.github.junkfood02.youtubedl-android:ffmpeg", version = "0.18.1" }
+sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version = "3.55.0.0" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }

@@ -129,23 +129,27 @@ private fun LibraryRoute(viewModel: AppViewModel, vm: SettingsViewModel, nav: Se
     fun imagesDenied() = StoreFeatures.BROAD_IMAGE_ACCESS &&
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
         context.checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED
+    fun selectedOnly() = imagesDenied() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+        context.checkSelfPermission(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) == PackageManager.PERMISSION_GRANTED
     var needsImagePermission by remember { mutableStateOf(imagesDenied()) }
+    var selectedImagesOnly by remember { mutableStateOf(selectedOnly()) }
     // L'autorisation peut être accordée ou retirée depuis les paramètres système.
     LifecycleResumeEffect(Unit) {
         needsImagePermission = imagesDenied()
+        selectedImagesOnly = selectedOnly()
         onPauseOrDispose { }
     }
-    val imagePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) {
-            needsImagePermission = false
-            viewModel.reanalyseMetadata()
-        }
+    val imagePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        needsImagePermission = imagesDenied()
+        selectedImagesOnly = selectedOnly()
+        if (!needsImagePermission || selectedImagesOnly) viewModel.reanalyseMetadata()
     }
 
     LibrarySettingsScreen(
         LibrarySettingsState(
             settings = settings,
             needsImagePermission = needsImagePermission,
+            selectedImagesOnly = selectedImagesOnly,
             songCount = library.songs.size,
             totalDurationMs = library.totalDurationMs,
             lastScanAt = scanState?.lastScanAt,
@@ -164,7 +168,12 @@ private fun LibraryRoute(viewModel: AppViewModel, vm: SettingsViewModel, nav: Se
             override fun openAdvancedSearch() = nav.onOpenAdvancedSearch()
             override fun setOnlineMetadata(value: Boolean) { vm.setOnlineMetadata(value) }
             override fun requestImages() {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) imagePermission.launch(Manifest.permission.READ_MEDIA_IMAGES)
+                if (!StoreFeatures.BROAD_IMAGE_ACCESS) return
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    imagePermission.launch(arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED))
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    imagePermission.launch(arrayOf(Manifest.permission.READ_MEDIA_IMAGES))
+                }
             }
             override fun reanalyseMetadata() { viewModel.reanalyseMetadata() }
             override fun analyseFingerprints() { vm.analyseFingerprints() }
@@ -239,8 +248,7 @@ private fun ConnectionsRoute(viewModel: AppViewModel, vm: SettingsViewModel, nav
     val playlists by vm.playlists.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
 
-    fun permittedNow() = vm.hasBluetoothPermission() || Build.VERSION.SDK_INT < Build.VERSION_CODES.S
-    var permitted by remember { mutableStateOf(permittedNow()) }
+    var permitted by remember { mutableStateOf(vm.hasBluetoothPermission()) }
     var bonded by remember { mutableStateOf(vm.bondedDevices()) }
     var checking by remember { mutableStateOf(false) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->

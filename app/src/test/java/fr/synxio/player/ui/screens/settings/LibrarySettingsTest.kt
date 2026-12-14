@@ -57,6 +57,18 @@ class LibrarySettingsTest {
     }
 
     @Test
+    fun acces_partiel_aux_images_permet_de_modifier_la_selection() {
+        var requests = 0
+        render(
+            LibrarySettingsState(Settings(), needsImagePermission = true, selectedImagesOnly = true),
+            object : LibrarySettingsActions { override fun requestImages() { requests++ } },
+        )
+        rule.onNodeWithText(str(R.string.settings_folder_images_partial)).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(str(R.string.settings_folder_images_title)).performScrollTo().performClick()
+        assertEquals(1, requests)
+    }
+
+    @Test
     fun images_des_dossiers_proposees_sans_l_autorisation() {
         var asked = 0
         render(

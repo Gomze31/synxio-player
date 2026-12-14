@@ -1,5 +1,6 @@
 package fr.synxio.player.playback.art
 
+import androidx.core.graphics.scale
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -29,7 +30,7 @@ object ArtBitmaps {
         val y = (src.height - min) / 2
         val cropped = Bitmap.createBitmap(src, x, y, min, min)
         if (min <= side) return cropped
-        val scaled = Bitmap.createScaledBitmap(cropped, side, side, true)
+        val scaled = cropped.scale(side, side, true)
         if (cropped !== src) cropped.recycle()
         return scaled
     }

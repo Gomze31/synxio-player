@@ -3,10 +3,8 @@ package fr.synxio.player.ui.screens.player
 import fr.synxio.player.core.util.asDuration
 import androidx.compose.foundation.background
 import fr.synxio.player.ui.theme.calm.fadeEdges
-import fr.synxio.player.ui.theme.calm.Radii
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -223,7 +221,7 @@ private fun QueueList(state: PlayerState, actions: PlayerActions, modifier: Modi
                     lastIndex = queue.lastIndex,
                     isCurrent = keys.getOrNull(state.queueIndex) == key,
                     dragged = dragged,
-                    handle = Modifier.reorderHandle(reorder, key),
+                    modifier = Modifier.reorderHandle(reorder, key),
                     onClick = { keys.indexOf(key).takeIf { it >= 0 }?.let(actions.onSkipTo) },
                     onMove = actions.onMoveInQueue,
                     onRemove = actions.onRemoveFromQueue,
@@ -240,10 +238,10 @@ private fun QueueRow(
     lastIndex: Int,
     isCurrent: Boolean,
     dragged: Boolean,
-    handle: Modifier,
     onClick: () -> Unit,
     onMove: (Int, Int) -> Unit,
     onRemove: (Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val c = CalmTheme.colors
     var menuOpen by remember { mutableStateOf(false) }
@@ -264,7 +262,7 @@ private fun QueueRow(
                     Icons.Rounded.DragHandle,
                     contentDescription = stringResource(R.string.player_queue_move_item, song.title),
                     tint = if (dragged) c.accent else c.inkMuted,
-                    modifier = Modifier.size(Space.touchTarget).then(handle).padding(Space.m),
+                    modifier = Modifier.size(Space.touchTarget).then(modifier).padding(Space.m),
                 )
                 Box {
                     IconAction(Icons.Rounded.MoreVert, stringResource(R.string.player_queue_item_options, song.title), { menuOpen = true })

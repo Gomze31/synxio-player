@@ -1,12 +1,11 @@
 package fr.synxio.player.core.util
 
+import androidx.core.net.toUri
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.media.RingtoneManager
-import android.net.Uri
-import android.os.Build
 import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Log
@@ -27,7 +26,7 @@ object RingtoneHelper {
     /** Renvoie l'Intent pour ouvrir l'écran de demande d'autorisation système. */
     fun getWriteSettingsIntent(context: Context): Intent {
         return Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS).apply {
-            data = Uri.parse("package:${context.packageName}")
+            data = "package:${context.packageName}".toUri()
         }
     }
 

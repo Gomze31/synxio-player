@@ -1,9 +1,9 @@
 package fr.synxio.player.buds
 
+import androidx.core.net.toUri
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
-import android.net.Uri
 import android.os.Build
 
 /** État du son spatial d'Android (Spatializer, Android 12L+) pour la sortie en cours. */
@@ -55,8 +55,8 @@ object GalaxyWearable {
         val launch = context.packageManager.getLaunchIntentForPackage(PACKAGE)
         val intents = listOfNotNull(
             launch,
-            Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$PACKAGE")),
-            Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$PACKAGE")),
+            Intent(Intent.ACTION_VIEW, "market://details?id=$PACKAGE".toUri()),
+            Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=$PACKAGE".toUri()),
         )
         return intents.any { intent ->
             runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess

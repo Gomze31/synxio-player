@@ -150,7 +150,7 @@
     <string name="player_run_title">To the beat of your steps</string>
     <string name="player_run_no_sensor_long">No step counter on this device: pick your cadence below.</string>
     <string name="player_run_stop">Stop</string>
-    <string name="player_run_cadence_spoken">%d steps per minute</string>
+    <string name="player_run_cadence_spoken">Steps per minute: %d</string>
     <string name="player_run_cadence_unknown">Cadence unknown</string>
     <string name="player_run_cadence_unit">steps / min</string>
     <string name="player_run_hint_denied">Step counter not allowed</string>
@@ -300,15 +300,6 @@
         <item quantity="one">%d song deleted</item>
         <item quantity="other">%d songs deleted</item>
     </plurals>
-    <string name="player_msg_trim_running">Trimming…</string>
-    <string name="player_msg_trim_done">Trim done: %s</string>
-    <string name="player_msg_trim_failed">Trim failed</string>
-    <string name="player_msg_download_starting">Starting download…</string>
-    <string name="player_msg_download_error">Download error: %s</string>
-    <string name="player_msg_ytdlp_updated">yt-dlp updated and verified (%s)</string>
-    <string name="player_msg_ytdlp_up_to_date">yt-dlp is already up to date</string>
-    <string name="player_msg_ytdlp_rejected">Update rejected: %s</string>
-    <string name="player_msg_ytdlp_rejected_kept">Update rejected, previous version kept: %s</string>
 
     <!-- Summary of a manual metadata refetch -->
     <string name="player_refetch_not_found">Song not found in the library</string>
@@ -318,7 +309,7 @@
     <string name="player_refetch_artist_found">artist identified</string>
     <string name="player_refetch_artist_unknown">artist still unknown</string>
     <string name="player_refetch_single">“%1$s”: %2$s, %3$s</string>
-    <string name="player_refetch_many">“%1$s”: %2$d/%3$d artworks, %4$d/%5$d artists</string>
+    <string name="player_refetch_many">“%1$s” · Covers: %2$d/%3$d · Artists: %4$d/%5$d</string>
     <!-- 6.3: Calm modes -->
     <string name="player_up_next">Up next</string>
     <string name="player_run_cadence_label">Cadence</string>

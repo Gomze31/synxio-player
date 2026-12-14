@@ -1,5 +1,6 @@
 package fr.synxio.player.playback
 
+import androidx.core.net.toUri
 import android.content.Context
 import android.util.Log
 import androidx.media3.common.MediaItem
@@ -52,7 +53,7 @@ class CastMediaServer private constructor(
             .setMimeType(song.mimeType.ifBlank { "audio/mpeg" })
             .setMediaMetadata(
                 item.mediaMetadata.buildUpon()
-                    .setArtworkUri(android.net.Uri.parse("$base/art/${song.id}"))
+                    .setArtworkUri("$base/art/${song.id}".toUri())
                     .build()
             )
             .build()

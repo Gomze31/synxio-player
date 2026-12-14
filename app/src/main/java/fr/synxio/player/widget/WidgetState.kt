@@ -1,5 +1,6 @@
 package fr.synxio.player.widget
 
+import androidx.core.content.edit
 import android.content.Context
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
@@ -180,25 +181,25 @@ internal object WidgetSnapshotStore {
     private const val FILE = "synxio_widget_snapshot"
 
     fun save(context: Context, s: WidgetSnapshot) {
-        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
-            .putString("media_id", s.mediaId)
-            .putString("title", s.title)
-            .putString("artist", s.artist)
-            .putString("album", s.album)
-            .putBoolean("playing", s.isPlaying)
-            .putLong("position", s.positionMs)
-            .putLong("duration", s.durationMs)
-            .putLong("captured_at", s.capturedAtMs)
-            .putBoolean("shuffle", s.shuffle)
-            .putInt("repeat", s.repeatMode)
-            .putBoolean("favorite", s.favorite)
-            .putBoolean("has_next", s.hasNext)
-            .putString("art", s.artPath)
-            .putInt("accent", s.accent)
-            .putBoolean("live", s.live)
-            .putInt("accent_light", s.accentLight)
-            .putString("art_uri", s.artUri)
-            .apply()
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit {
+            putString("media_id", s.mediaId)
+            putString("title", s.title)
+            putString("artist", s.artist)
+            putString("album", s.album)
+            putBoolean("playing", s.isPlaying)
+            putLong("position", s.positionMs)
+            putLong("duration", s.durationMs)
+            putLong("captured_at", s.capturedAtMs)
+            putBoolean("shuffle", s.shuffle)
+            putInt("repeat", s.repeatMode)
+            putBoolean("favorite", s.favorite)
+            putBoolean("has_next", s.hasNext)
+            putString("art", s.artPath)
+            putInt("accent", s.accent)
+            putBoolean("live", s.live)
+            putInt("accent_light", s.accentLight)
+            putString("art_uri", s.artUri)
+        }
     }
 
     fun load(context: Context): WidgetSnapshot {

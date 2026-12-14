@@ -15,7 +15,7 @@ data class ReleaseAsset(val name: String, val url: String, val size: Long)
  * publie donc l'universel avant les autres fichiers.
  */
 object ReleaseAssets {
-    /** Processeurs publiés en APK séparés ; même liste que `releaseAbis` dans app/build.gradle.kts. */
+    /** Processeurs publiés en APK séparés ; même liste que `splits.abi` dans app/build.gradle.kts. */
     val ABIS = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
 
     fun pick(assets: List<ReleaseAsset>, deviceAbis: List<String>): ReleaseAsset? {

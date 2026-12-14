@@ -21,7 +21,7 @@
     <string name="party_web_yours">Ton ajout</string>
     <string name="party_web_locked">L’hôte a verrouillé la soirée</string>
     <string name="party_web_error_rate">Patiente quelques secondes avant un nouvel ajout</string>
-    <string name="party_web_error_pending">Tu as déjà %1$d titres en attente</string>
+    <string name="party_web_error_pending">Limite de la file atteinte (%1$d)</string>
     <string name="party_web_error_queued">Ce titre est déjà dans la file</string>
     <string name="party_web_error_generic">Action impossible pour le moment</string>
 </resources>

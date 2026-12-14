@@ -1,5 +1,6 @@
 package fr.synxio.player.playback
 
+import androidx.core.net.toUri
 import android.net.Uri
 import android.os.Bundle
 import androidx.media3.common.MediaItem
@@ -90,7 +91,7 @@ fun RadioStation.toMediaItem(): MediaItem {
         .setSubtitle(tags.split(',').firstOrNull { it.isNotBlank() }?.trim() ?: country)
         .setAlbumTitle("Webradio")
         .setStation(name)
-        .setArtworkUri(if (favicon.isNotBlank()) Uri.parse(favicon) else null)
+        .setArtworkUri(if (favicon.isNotBlank()) favicon.toUri() else null)
         .setIsBrowsable(false)
         .setIsPlayable(true)
         .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)

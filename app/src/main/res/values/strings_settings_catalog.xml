@@ -181,12 +181,4 @@
     <string name="discord_test_message">Synxio est bien connecté à ce salon.</string>
     <string name="discord_embed_artist">Artiste</string>
     <string name="discord_embed_album">Album</string>
-    <!-- Updates -->
-    <string name="update_up_to_date">Synxio est à jour (version %s)</string>
-    <string name="update_permission_needed">Autorise Synxio à installer des applications, puis relance la mise à jour</string>
-    <string name="update_signature_mismatch">Signature différente de l\'app installée : mise à jour refusée</string>
-    <string name="update_download_interrupted">Téléchargement interrompu : %s</string>
-    <string name="update_not_configured">Aucun dépôt de mises à jour configuré</string>
-    <string name="update_server_unreachable">Serveur injoignable</string>
-    <string name="update_no_apk">Publication sans fichier APK</string>
 </resources>

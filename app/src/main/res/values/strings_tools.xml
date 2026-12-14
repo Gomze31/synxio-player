@@ -64,50 +64,9 @@
     <string name="tools_backup_error_m3u_empty">Ce fichier ne contient aucun titre</string>
     <string name="tools_backup_error_library_loading">La bibliothèque est encore en cours de chargement, réessaie dans un instant</string>
     <string name="tools_backup_error_m3u_no_match">Aucun titre de cette playlist n\'a été trouvé dans ta bibliothèque</string>
-    <string name="tools_percent">%d %%</string>
     <string name="tools_error_write_stream">Flux d\'écriture indisponible</string>
 
     <!-- Téléchargeur -->
-    <string name="tools_download_title">YouTube en MP3</string>
-    <string name="tools_download_clipboard_link">Lien YouTube repris du presse-papier</string>
-    <string name="tools_download_only_youtube">Seuls les liens YouTube sont acceptés</string>
-    <string name="tools_download_clipboard_empty">Le presse-papier est vide</string>
-    <string name="tools_download_open_video_hint">Ouvre une vidéo YouTube pour la télécharger</string>
-    <string name="tools_download_page_loading">Chargement de la page</string>
-    <string name="tools_download_progress_ongoing">Téléchargement… %d %%</string>
-    <string name="tools_download_web_home">Accueil</string>
-    <string name="tools_download_web_refresh">Actualiser</string>
-    <string name="tools_download_web_previous">Page précédente</string>
-    <string name="tools_download_web_next">Page suivante</string>
-    <string name="tools_download_field_placeholder">Rechercher ou coller un lien</string>
-    <string name="tools_download_field_clear">Effacer le champ</string>
-    <string name="tools_download_field_paste">Coller</string>
-    <string name="tools_download_field_open">Ouvrir</string>
-    <string name="tools_download_engine_outdated">yt-dlp est peut-être périmé</string>
-    <string name="tools_download_engine_title">Moteur yt-dlp</string>
-    <string name="tools_download_engine_version">Version %s · vérifiée à chaque mise à jour</string>
-    <string name="tools_download_engine_version_unknown">Version inconnue</string>
-    <string name="tools_download_engine_updating">Mise à jour…</string>
-    <string name="tools_download_engine_update">Mettre à jour</string>
-    <string name="tools_download_action_download">Télécharger en MP3</string>
-    <string name="tools_download_action_open_video">Ouvre une vidéo</string>
-    <string name="tools_download_status_title">Téléchargement et conversion en MP3</string>
-    <string name="tools_download_done">« %s » ajouté à ta bibliothèque</string>
-    <string name="tools_download_error_invalid_link">Lien YouTube invalide</string>
-    <string name="tools_download_error_start">Le téléchargeur n\'a pas pu démarrer (%s)</string>
-    <string name="tools_download_error_no_mp3">Aucun fichier MP3 produit</string>
-    <string name="tools_download_error_exit">yt-dlp s\'est arrêté (code %s)</string>
-    <string name="tools_download_error_create_file">Impossible de créer le fichier dans Musique</string>
-    <string name="tools_ytdlp_reason_start">yt-dlp n\'a pas pu démarrer</string>
-    <string name="tools_ytdlp_reason_binary_missing">binaire yt-dlp introuvable</string>
-    <string name="tools_ytdlp_reason_backup_failed">sauvegarde impossible</string>
-    <string name="tools_ytdlp_reason_update_failed">mise à jour échouée : %s</string>
-    <string name="tools_ytdlp_reason_version_unknown">version installée inconnue</string>
-    <string name="tools_ytdlp_reason_sums_unreachable">sommes de contrôle inaccessibles pour %s</string>
-    <string name="tools_ytdlp_reason_sum_missing">aucune somme publiée pour %1$s (%2$s)</string>
-    <string name="tools_ytdlp_reason_sum_mismatch">somme de contrôle différente (%s)</string>
-    <string name="tools_ytdlp_reason_check_failed">vérification impossible : %s</string>
-    <string name="tools_ytdlp_reason_lost">restauration impossible : le binaire embarqué est réinstallé</string>
 
     <string name="tools_action_rescan">Relancer l\'analyse</string>
 
@@ -150,14 +109,14 @@
         <item quantity="many">%d de fichiers remis comme avant</item>
         <item quantity="other">%d fichiers remis comme avant</item>
     </plurals>
-    <string name="tools_repair_restore_partial">%1$d remis · %2$d échec(s) : %3$s</string>
+    <string name="tools_repair_restore_partial">Restaurations : %1$d · Échecs : %2$d · %3$s</string>
     <string name="tools_repair_backup_deleted">Sauvegarde supprimée</string>
     <string name="tools_repair_backups_action">Sauvegardes des originaux</string>
     <string name="tools_repair_comparing">Comparaison avec les fichiers</string>
     <string name="tools_repair_restoring">Restauration des originaux</string>
     <string name="tools_repair_writing">Écriture dans les fichiers</string>
-    <string name="tools_repair_progress_songs">%1$d / %2$d titres</string>
-    <string name="tools_repair_progress_files">%1$d / %2$d fichiers</string>
+    <string name="tools_repair_progress_songs">Titres : %1$d/%2$d</string>
+    <string name="tools_repair_progress_files">Fichiers : %1$d/%2$d</string>
     <string name="tools_repair_empty_title">Rien à écrire</string>
     <string name="tools_repair_empty_subtitle">Tes fichiers ont déjà tout ce que Synxio a retrouvé.</string>
     <string name="tools_repair_intro_title">Ce que Synxio a retrouvé, écrit pour de bon</string>
@@ -273,23 +232,9 @@
     <string name="tools_tags_error_write_failed">Écriture des tags impossible</string>
     <string name="tools_tags_error_backup_missing">Sauvegarde introuvable</string>
     <string name="tools_tags_error_restore_failed">Restauration impossible</string>
-    <string name="tools_tags_error_incomplete">Écriture incomplète (%1$d / %2$d octets)</string>
+    <string name="tools_tags_error_incomplete">Écriture incomplète (octets : %1$d/%2$d)</string>
 
     <!-- Découpage audio -->
-    <string name="tools_trim_title">Découpage audio</string>
-    <string name="tools_trim_total_duration">Durée totale : %1$s</string>
-    <string name="tools_trim_start_earlier">Début une seconde plus tôt</string>
-    <string name="tools_trim_start_later">Début une seconde plus tard</string>
-    <string name="tools_trim_end_earlier">Fin une seconde plus tôt</string>
-    <string name="tools_trim_end_later">Fin une seconde plus tard</string>
-    <string name="tools_trim_preview_title">Pré-écoute de l\'extrait</string>
-    <string name="tools_trim_preview_start">Début 3 s</string>
-    <string name="tools_trim_preview_end">Fin 3 s</string>
-    <string name="tools_trim_preview_play">Écouter l\'extrait</string>
-    <string name="tools_trim_preview_stop">Arrêter la pré-écoute</string>
-    <string name="tools_trim_saving">Création du fichier audio…</string>
-    <string name="tools_trim_save_action">Sauvegarder l\'extrait découpé</string>
-    <string name="tools_trim_range_description">Bornes de l\'extrait</string>
 
     <!-- Carte de partage du récap -->
     <string name="tools_sharecard_recap_share_text">Mon récap Synxio · %1$s</string>
@@ -319,7 +264,4 @@
     </plurals>
     <string name="tools_repair_failures_title">Échecs (%d)</string>
     <string name="tools_repair_backup_delete_body">Les copies des originaux seront effacées : cette séance ne pourra plus être annulée.</string>
-    <string name="tools_trim_selection_label">Extrait sélectionné</string>
-    <string name="tools_trim_start_label">Début</string>
-    <string name="tools_trim_end_label">Fin</string>
 </resources>

@@ -14,6 +14,16 @@ const flags = [
   /\bAKIA[A-Z0-9]{16}\b/,
   /(?:storePassword|keyPassword|lastfmSecret)\s*=\s*["'][^"'$]{12,}["']/i
 ]
+// Public streams can still require HTTP. Keep every literal API host under a TLS-only rule.
+const policy = read('app/src/main/res/xml/network_security_config.xml').replace(/<!--[\s\S]*?-->/g, '')
+const protectedDomains = [...policy.matchAll(/<domain-config cleartextTrafficPermitted="false">([\s\S]*?)<\/domain-config>/g)]
+  .flatMap(block => [...block[1].matchAll(/<domain includeSubdomains="true">([^<]+)<\/domain>/g)].map(m => m[1]))
+assert.ok(protectedDomains.length)
+for (const f of files.filter(f => /^app\/src\/(main|github|play)\/java\/.*\.kt$/.test(f))) {
+  for (const [,host] of read(f).matchAll(/https:\/\/([a-z0-9][a-z0-9.-]*\.[a-z]{2,})/gi)) {
+    assert.ok(protectedDomains.some(domain => host === domain || host.endsWith('.'+domain)), 'Unprotected API host in '+f+': '+host)
+  }
+}
 const keys = {}
 const forbidden = []
 for (const f of files) {
@@ -22,15 +32,15 @@ for (const f of files) {
   const body = read(f)
   if (matches(body,flags)) candidates.push(f)
   if (f.startsWith('synxio-design/src/') && f.endsWith('.kt') && /fr\.synxio\.player\./.test(body)) forbidden.push(f)
-  const folder = f.match(/^(app|wear)\/src\/main\/res\/(values|values-en)\/strings[^/]*\.xml$/)
+  const folder = f.match(/^(app|wear)\/src\/(main|github)\/res\/(values|values-en)\/strings[^/]*\.xml$/)
   if (!folder) continue
-  const group = folder[1] + '/' + folder[2]
+  const group = folder[1] + '/' + folder[2] + '/' + folder[3]
   keys[group] ??= new Set()
   for (const match of body.matchAll(/<(?:string|plurals|string-array)\b[^>]*\bname="([^"]+)"/g)) {
     if (!match[0].includes('translatable="false"')) keys[group].add(match[1])
   }
 }
-for (const mod of ['app','wear']) {
+for (const mod of ['app/main','app/github','wear/main']) {
   const first = keys[mod+'/values'], second = keys[mod+'/values-en']
   assert.ok(first?.size && second?.size)
   assert.deepEqual(first,second,mod+' FR/EN')

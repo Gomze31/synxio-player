@@ -18,7 +18,7 @@
     <string name="stats_weekday_summary">Lectures par jour : %s</string>
     <string name="stats_weekday_summary_busiest">Lectures par jour : %1$s. Jour le plus actif : %2$s</string>
     <string name="stats_coverage_title">Bibliothèque explorée</string>
-    <string name="stats_coverage_description">%1$d titres écoutés sur %2$d, soit %3$d %%. %4$d jamais écoutés.</string>
+    <string name="stats_coverage_description">Titres écoutés : %1$d sur %2$d (%3$d %%). Jamais écoutés : %4$d.</string>
     <string name="stats_coverage_played">écoutés</string>
     <string name="stats_coverage_unplayed">jamais écoutés</string>
     <string name="stats_listening_time_description">%1$s d\'écoute, %2$s</string>

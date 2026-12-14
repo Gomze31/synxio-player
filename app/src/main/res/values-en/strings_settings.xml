@@ -11,13 +11,9 @@
     <string name="settings_buds_battery">Battery %d%%</string>
     <string name="settings_normalize_progress">Analyzing files · %1$d / %2$d</string>
     <string name="settings_fingerprint_progress">Listening to your library · %1$d / %2$d</string>
-    <string name="settings_update_downloading">Downloading · %d%%</string>
-    <string name="settings_update_available_title">Update to %s</string>
-    <string name="settings_update_published">Released on %s</string>
-    <string name="settings_update_installed">Installed version: %s</string>
     <string name="settings_discord_dialog_help">In Discord: right-click the channel → Edit Channel → Integrations → Webhooks → New Webhook → Copy URL.</string>
-    <string name="settings_metadata_unknown_artists">%d with no artist</string>
-    <string name="settings_metadata_no_artwork">%d with no artwork</string>
+    <string name="settings_metadata_unknown_artists">Missing artist: %d</string>
+    <string name="settings_metadata_no_artwork">Missing artwork: %d</string>
     <string name="settings_theme_mode_title">Theme mode</string>
     <string name="settings_keep_screen_on_title">Keep screen on</string>
     <string name="settings_keep_screen_on_subtitle">Keeps the screen awake while the full-screen player is showing</string>
@@ -162,9 +158,6 @@
     <string name="settings_normalize_done_subtitle">Tap to measure everything again</string>
     <string name="settings_normalize_target_title">Target level</string>
     <string name="settings_normalize_target_subtitle">Lower = more songs evened out, lower overall volume</string>
-    <string name="settings_updates_title">Updates</string>
-    <string name="settings_update_check_title">Check for updates</string>
-    <string name="settings_update_checking">Checking…</string>
     <string name="settings_discord_presence_title">Discord activity status</string>
     <string name="settings_discord_announce_title">Announce on Discord</string>
     <string name="settings_discord_announce_subtitle">Posts each song to a channel through a webhook</string>
@@ -205,4 +198,5 @@
     </plurals>
     <string name="fluid_spectrum">Audio spectrum</string>
     <string name="fluid_spectrum_hint">32 live bands in the player. Requires visual effects and motion.</string>
+    <string name="settings_folder_images_partial">Selected images only. Tap to change your selection.</string>
 </resources>

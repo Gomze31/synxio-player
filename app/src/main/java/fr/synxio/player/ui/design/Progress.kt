@@ -1,8 +1,9 @@
 package fr.synxio.player.ui.design
 
+import androidx.compose.runtime.remember
+import androidx.compose.material3.SliderState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -52,8 +53,10 @@ fun ProgressSlider(
     val active = if (enabled) c.accent else c.inkFaint
     val rest = scheme.secondaryContainer
     val wave = rememberWaveMotion(playing && enabled)
+    val slider = remember { SliderState() }
+    slider.value = value.coerceIn(0f, 1f)
     Slider(
-        value = value.coerceIn(0f, 1f),
+        state = slider,
         onValueChange = onValueChange,
         modifier = modifier.semantics {
             this.contentDescription = contentDescription
@@ -61,7 +64,6 @@ fun ProgressSlider(
         },
         enabled = enabled,
         onValueChangeFinished = onValueChangeFinished,
-        valueRange = 0f..1f,
         colors = SliderDefaults.colors(thumbColor = active, activeTrackColor = active, inactiveTrackColor = rest),
         thumb = {
             // Zone tactile de 48 dp ; le pouce visible est une barre de 4 × 28 dp.

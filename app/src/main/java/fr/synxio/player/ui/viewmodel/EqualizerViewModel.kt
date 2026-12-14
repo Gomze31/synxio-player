@@ -1,12 +1,12 @@
 package fr.synxio.player.ui.viewmodel
 
+import fr.synxio.player.playback.AudioOutputs
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.synxio.player.core.prefs.Settings
 import fr.synxio.player.core.prefs.SettingsRepository
 import android.content.Context
-import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.data.db.DeviceProfileDao
@@ -83,7 +83,7 @@ class EqualizerViewModel @Inject constructor(
         }.getOrNull().orEmpty()
 
         _connectedDevice.value = outputs
-            .firstOrNull { it.type in HEADSET_TYPES }
+            .firstOrNull { it.type in AudioOutputs.HEADSET_TYPES }
             ?.productName?.toString()
             .orEmpty()
     }
@@ -182,13 +182,4 @@ class EqualizerViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setLoudnessGain(value) }
     }
 
-    private companion object {
-        val HEADSET_TYPES = setOf(
-            AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
-            AudioDeviceInfo.TYPE_WIRED_HEADSET,
-            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
-            AudioDeviceInfo.TYPE_USB_HEADSET,
-            AudioDeviceInfo.TYPE_BLE_HEADSET,
-        )
-    }
 }

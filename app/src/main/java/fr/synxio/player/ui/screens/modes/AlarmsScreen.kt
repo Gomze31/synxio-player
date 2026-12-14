@@ -247,11 +247,11 @@ private fun AlarmEditorSheet(
                         selectorColor = c.accent,
                         containerColor = c.surface,
                         clockDialSelectedContentColor = c.onAccent,
-                        clockDialUnselectedContentColor = c.ink,
+                        clockDialContentColor = c.ink,
                         timeSelectorSelectedContainerColor = c.accent,
-                        timeSelectorUnselectedContainerColor = c.surfaceSunken,
+                        timeSelectorContainerColor = c.surfaceSunken,
                         timeSelectorSelectedContentColor = c.onAccent,
-                        timeSelectorUnselectedContentColor = c.ink,
+                        timeSelectorContentColor = c.ink,
                     ),
                 )
             }

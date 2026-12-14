@@ -12,14 +12,16 @@
     Seules les autorités de certification du système sont approuvées (pas celles ajoutées
     par l'utilisateur).
 -->
-<network-security-config>
-    <base-config cleartextTrafficPermitted="true">
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <!-- Exception radio. Le contrôle verify-signature vérifie les domaines des API. -->
+    <base-config cleartextTrafficPermitted="true" tools:ignore="InsecureBaseConfiguration">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>
     </base-config>
 
     <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">play.google.com</domain>
         <domain includeSubdomains="true">discord.com</domain>
         <domain includeSubdomains="true">discordapp.com</domain>
         <domain includeSubdomains="true">github.com</domain>

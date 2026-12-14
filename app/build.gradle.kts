@@ -21,9 +21,6 @@ val releaseKeyPresent = keystoreProperties.getProperty("storeFile")
 // Le module wear applique la même règle, par ex. `gradlew bundlePlayRelease -Psynxio.unsigned=true`.
 val unsignedAllowed = !releaseKeyPresent && providers.gradleProperty("synxio.unsigned").orNull == "true"
 
-/** Processeurs publiés en APK séparés ; même liste que ReleaseAssets.ABIS côté application. */
-val releaseAbis = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
-
 android {
     namespace = "fr.synxio.player"
     // Les bibliothèques AndroidX et Compose de 2026 exigent de compiler contre l'API 37.2.
@@ -132,7 +129,7 @@ android {
                 it.contains("assemble", ignoreCase = true) && it.contains("Release", ignoreCase = true)
             }
             reset()
-            include(*releaseAbis.toTypedArray())
+            include("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
             isUniversalApk = true
         }
     }
@@ -180,6 +177,8 @@ android {
 // compileOptions.targetCompatibility.
 kotlin {
     compilerOptions {
+        // Hilt 2.61 lit les métadonnées Kotlin jusqu’à la version 2.4.
+        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4)
         // UnstableApi de Media3 n'est pas un marqueur @RequiresOptIn : c'est du lint,
         // inutile de l'ajouter ici.
         optIn.addAll(
@@ -217,7 +216,7 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     implementation(libs.androidx.core.ktx)
-    implementation("androidx.appcompat:appcompat:1.8.0")
+    implementation(libs.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -225,9 +224,9 @@ dependencies {
 
 
     // ML Kit Translate (+ Task.await(), fourni avant par Firebase en transitif)
-    implementation("com.google.mlkit:translate:17.0.3")
+    implementation(libs.mlkit.translate)
     // Détection de la langue des paroles avant de les traduire
-    implementation("com.google.mlkit:language-id:17.0.6")
+    implementation(libs.mlkit.language)
     implementation(libs.kotlinx.coroutines.play.services)
 
     implementation(platform(libs.androidx.compose.bom))
@@ -290,13 +289,13 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     
     // Synxio Party (Local Web Server & QR Code)
-    implementation("org.nanohttpd:nanohttpd:2.3.1")
-    implementation("com.google.zxing:core:3.5.4")
+    implementation(libs.nanohttpd)
+    implementation(libs.zxing)
     
     // Youtube DL (et son FFmpeg, utilisé aussi par la découpe) : saveur github seulement,
     // le téléchargement depuis YouTube est interdit sur le Play Store.
-    "githubImplementation"("io.github.junkfood02.youtubedl-android:library:0.18.1")
-    "githubImplementation"("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
+    "githubImplementation"(libs.ytdlp.library)
+    "githubImplementation"(libs.ytdlp.ffmpeg)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
@@ -313,5 +312,5 @@ dependencies {
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     // Tests de migration Room sur la JVM : vraie base SQLite, schémas exportés relus en JSON.
-    testImplementation("org.xerial:sqlite-jdbc:3.46.1.3")
+    testImplementation(libs.sqlite.jdbc)
 }

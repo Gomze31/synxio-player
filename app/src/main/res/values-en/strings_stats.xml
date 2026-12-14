@@ -18,7 +18,7 @@
     <string name="stats_weekday_summary">Plays per day: %s</string>
     <string name="stats_weekday_summary_busiest">Plays per day: %1$s. Busiest day: %2$s</string>
     <string name="stats_coverage_title">Library explored</string>
-    <string name="stats_coverage_description">%1$d songs played out of %2$d, that\'s %3$d%%. %4$d never played.</string>
+    <string name="stats_coverage_description">Songs played: %1$d/%2$d (%3$d%%). Never played: %4$d.</string>
     <string name="stats_coverage_played">played</string>
     <string name="stats_coverage_unplayed">never played</string>
     <string name="stats_listening_time_description">%1$s of listening, %2$s</string>

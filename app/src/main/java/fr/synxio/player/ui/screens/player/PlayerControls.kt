@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens.player
 
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -117,7 +118,7 @@ internal fun TrackInfo(song: Song, isFavorite: Boolean, actions: PlayerActions) 
             else -> null
         }
         if (format != null && androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.2f &&
-            androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 360) {
+            LocalWindowInfo.current.containerDpSize.width.value >= 360) {
             val label = stringResource(R.string.signature_format, format)
             Text(
                 text = format, style = CalmTheme.type.overline, color = c.ink,

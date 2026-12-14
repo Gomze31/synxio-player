@@ -1,5 +1,6 @@
 package fr.synxio.player.data.meta
 
+import androidx.core.net.toUri
 import androidx.annotation.StringRes
 import fr.synxio.player.R
 import android.content.Context
@@ -482,7 +483,7 @@ class MetadataEnricher @Inject constructor(
         val version = song.dateModifiedSec
         // Miniature du fichier lui-même, et non de son « album » MediaStore. Le paramètre
         // de version change l'adresse quand le fichier change : Coil ne ressert pas l'ancienne.
-        val perSong = Uri.parse("content://media/external/audio/media/${song.id}/albumart?v=$version")
+        val perSong = "content://media/external/audio/media/${song.id}/albumart?v=$version".toUri()
 
         if (tags?.hasEmbeddedArt == true) {
             if (canOpen(perSong)) return perSong.toString() to ArtSource.EMBEDDED
@@ -496,7 +497,7 @@ class MetadataEnricher @Inject constructor(
             if (canOpen(perSong)) return perSong.toString() to ArtSource.MEDIASTORE
         }
         if (albumTrusted && song.albumId > 0) {
-            val albumArt = Uri.parse("content://media/external/audio/albumart/${song.albumId}?v=$version")
+            val albumArt = "content://media/external/audio/albumart/${song.albumId}?v=$version".toUri()
             if (canOpen(albumArt)) return albumArt.toString() to ArtSource.MEDIASTORE
         }
         // Aucune pochette : l'adresse du fichier échoue proprement et l'interface affiche

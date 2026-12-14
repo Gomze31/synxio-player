@@ -90,6 +90,8 @@ android {
 
 kotlin {
     compilerOptions {
+        // Hilt 2.61 lit les métadonnées Kotlin jusqu’à la version 2.4.
+        languageVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_4)
         optIn.addAll(
             "androidx.compose.foundation.ExperimentalFoundationApi",
             "kotlinx.coroutines.ExperimentalCoroutinesApi",

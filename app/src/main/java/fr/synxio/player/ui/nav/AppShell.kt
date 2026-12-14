@@ -70,7 +70,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
@@ -125,7 +124,7 @@ fun AppShell(
     overlay: @Composable BoxScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val onRail = LocalConfiguration.current.screenWidthDp >= WindowLayoutPolicy.MEDIUM_WIDTH_DP
+    val onRail = LocalWindowInfo.current.containerDpSize.width.value >= WindowLayoutPolicy.MEDIUM_WIDTH_DP
     // Onde : le contenu est la source du verre ; navigation et mini-lecteur le floutent.
     val haze = rememberHazeState()
     CompositionLocalProvider(LocalHazeState provides haze) {

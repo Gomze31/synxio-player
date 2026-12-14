@@ -254,6 +254,8 @@ class DownloadRepository @Inject constructor(
     }
 
     /** Remet les préférences de version de la bibliothèque dans leur état d'avant la mise à jour. */
+    // KTX edit(commit = true) ne retourne pas le résultat de commit(), indispensable ici.
+    @android.annotation.SuppressLint("UseKtx")
     private fun restoreLibraryVersion(prefs: android.content.SharedPreferences, version: String?, versionName: String?) {
         runCatching {
             val editor = prefs.edit()

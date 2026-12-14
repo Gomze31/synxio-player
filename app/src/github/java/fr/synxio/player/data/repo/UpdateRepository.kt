@@ -1,5 +1,6 @@
 package fr.synxio.player.data.repo
 
+import androidx.core.net.toUri
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -224,16 +225,12 @@ class UpdateRepository @Inject constructor(
 
     /** Vrai si l'utilisateur a autorisé l'installation d'applications depuis Synxio. */
     fun canInstall(): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.packageManager.canRequestPackageInstalls()
-        } else {
-            true
-        }
+        context.packageManager.canRequestPackageInstalls()
 
     /** Intent menant au réglage système « Installer des applications inconnues ». */
     fun installPermissionIntent(): Intent =
         Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
-            .setData(android.net.Uri.parse("package:${context.packageName}"))
+            .setData("package:${context.packageName}".toUri())
 
     /** Intent d'installation. Android affiche sa propre confirmation, toujours. */
     fun installIntent(apk: File): Intent {

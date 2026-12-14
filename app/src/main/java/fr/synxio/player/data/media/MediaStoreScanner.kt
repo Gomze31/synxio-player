@@ -119,7 +119,9 @@ class MediaStoreScanner @Inject constructor(
             runCatching { MediaStore.getGeneration(context, MediaStore.VOLUME_EXTERNAL_PRIMARY) }.getOrDefault(0L)
         } else 0L
 
-    fun volumeName(): String = MediaStore.VOLUME_EXTERNAL_PRIMARY
+    fun volumeName(): String = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        MediaStore.VOLUME_EXTERNAL_PRIMARY
+    } else "external"
 
     private fun baseSelection(): String = buildString {
         // Inclure MUSIQUE, PODCAST et AUDIOBOOK natifs. Les fichiers vocaux / alarmes sont souvent IS_MUSIC=0
@@ -160,7 +162,9 @@ class MediaStoreScanner @Inject constructor(
                 val mimeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.MIME_TYPE)
                 val dataCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
                 val albumArtistCol = cursor.getColumnIndex(MediaStore.Audio.Media.ALBUM_ARTIST)
-                val genreCol = cursor.getColumnIndex(MediaStore.Audio.Media.GENRE)
+                val genreCol = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    cursor.getColumnIndex(MediaStore.Audio.Media.GENRE)
+                } else -1
                 val discCol = cursor.getColumnIndex(MediaStore.Audio.Media.DISC_NUMBER)
                 val podcastCol = cursor.getColumnIndex(MediaStore.Audio.Media.IS_PODCAST)
                 val audiobookCol = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

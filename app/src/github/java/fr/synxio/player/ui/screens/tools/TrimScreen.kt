@@ -236,10 +236,14 @@ private fun WaveformRange(seed: Long, range: TrimRange, playhead: () -> Float, o
     val amplitudes = remember(seed) { waveAmplitudes(seed) }
     val rangeLabel = stringResource(R.string.tools_trim_range_description)
     val total = range.totalMs.toFloat()
+    val slider = remember(total) { RangeSliderState(0f, total, trackRange = 0f..total) }
+    // Une sélection déplacée en bloc peut commencer après la fin précédente.
+    if (range.startMs.toFloat() > slider.endValue) slider.endValue = range.endMs.toFloat()
+    slider.startValue = range.startMs.toFloat()
+    slider.endValue = range.endMs.toFloat()
     RangeSlider(
-        value = range.startMs.toFloat()..range.endMs.toFloat(),
+        state = slider,
         onValueChange = { v -> onRange(range.copy(startMs = v.start.toLong(), endMs = v.endInclusive.toLong())) },
-        valueRange = 0f..total,
         startThumb = { Handle() },
         endThumb = { Handle() },
         track = { state -> WaveTrack(state, amplitudes, total, playhead) },
@@ -256,9 +260,9 @@ private fun WaveformRange(seed: Long, range: TrimRange, playhead: () -> Float, o
 private fun WaveTrack(state: RangeSliderState, amplitudes: FloatArray, total: Float, playhead: () -> Float) {
     val c = CalmTheme.colors
     Canvas(Modifier.fillMaxWidth().height(WaveHeight)) {
-        val span = (state.valueRange.endInclusive - state.valueRange.start).coerceAtLeast(1f)
-        val startX = (state.activeRangeStart - state.valueRange.start) / span * size.width
-        val endX = (state.activeRangeEnd - state.valueRange.start) / span * size.width
+        val span = (state.trackRange.endInclusive - state.trackRange.start).coerceAtLeast(1f)
+        val startX = (state.startValue - state.trackRange.start) / span * size.width
+        val endX = (state.endValue - state.trackRange.start) / span * size.width
         drawRoundRect(
             color = c.surfaceSunken,
             topLeft = Offset(startX, 0f),

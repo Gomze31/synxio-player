@@ -30,7 +30,6 @@
     <string name="common_action_delete">Delete</string>
     <string name="common_action_retry">Retry</string>
     <string name="common_action_save">Save</string>
-    <string name="common_action_ok">OK</string>
     <string name="common_state_on">on</string>
     <string name="common_state_off">off</string>
     <string name="common_state_selected">selected</string>
@@ -114,7 +113,7 @@
     <string name="reorder_move_up">Move up</string>
     <string name="reorder_move_down">Move down</string>
     <string name="rating_none">No rating</string>
-    <string name="rating_value">Rating: %d out of 5</string>
+    <string name="rating_value">Rating: %d/5</string>
     <string name="chapters_title">Chapters</string>
     <string name="mini_player_next">Next song</string>
     <string name="mini_player_open">Open the player</string>
@@ -133,8 +132,6 @@
     <string name="bookmarks_open">Go to bookmark</string>
     <string name="lists_favorite">Favorite</string>
     <string name="lists_options_for">Options for %s</string>
-    <string name="lists_open_album">Open album</string>
-    <string name="lists_open_artist">Open artist</string>
     <!-- data/model enums -->
     <string name="enum_songsort_title">Title</string>
     <string name="enum_songsort_artist">Artist</string>
@@ -345,7 +342,7 @@
     <string name="mix_daily_title">Your daily mix</string>
     <string name="mix_daily_subtitle">Your classics and a few songs to rediscover</string>
     <string name="mix_flow_title">Daily Flow</string>
-    <string name="mix_flow_subtitle">%1$d songs that flow together, %2$d → %3$d → %4$d BPM</string>
+    <string name="mix_flow_subtitle">Continuous mix (%1$d) · %2$d → %3$d → %4$d BPM</string>
     <string name="mix_discovery_title">Daily discovery</string>
     <string name="mix_discovery_subtitle">Songs from your library you almost never play</string>
     <string name="mix_artist_subtitle">%1$s and songs in the same vein</string>
@@ -370,7 +367,7 @@
         <item quantity="other">%d discoveries you played again</item>
     </plurals>
     <string name="memory_unfinished_title">Finish %1$s</string>
-    <string name="memory_unfinished_subtitle">%1$d of %2$d songs played</string>
+    <string name="memory_unfinished_subtitle">Songs played: %1$d/%2$d</string>
     <string name="alarm_fallback_channel_name">Alarms (fallback ringtone)</string>
     <string name="alarm_fallback_channel_description">System ringtone when music can\'t be started</string>
     <string name="sleep_stop_after_track">Stop after this track</string>
