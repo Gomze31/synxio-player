@@ -13,7 +13,7 @@ Les huit exécutables PIE ciblent Android 9 ou ultérieur (API 28). Les deux out
 
 Les empreintes SHA-256 sont dans SHA256SUMS. Les archives de référence correspondent à la [recette FFmpeg](https://github.com/termux/termux-packages/blob/de5f604e60ba4a9d0d989c8d56e0c307fe6e3a0c/packages/ffmpeg/build.sh), à celle de [LAME](https://github.com/termux/termux-packages/blob/de5f604e60ba4a9d0d989c8d56e0c307fe6e3a0c/packages/libmp3lame/build.sh) et aux archives publiées par OpenSSL et zlib. LAME est récupéré sur le miroir Debian. Aucun correctif Termux n’est appliqué. Les sources sont extraites sans modification.
 
-La liste des encodeurs est limitée à MP3, AAC, FLAC, PCM 16 bits, JPEG et PNG. Les décodeurs natifs et la copie de flux restent disponibles. Les encodeurs vidéo externes x264 et x265 sont absents. Seule l’architecture x86 32 bits désactive tout assembleur FFmpeg pour éviter les relocations absolues MMX. Le profil de compilation est défini dans build.sh.
+La liste des encodeurs est limitée à MP3, AAC, FLAC, PCM 16 bits, JPEG et PNG. Les décodeurs natifs et la copie de flux restent disponibles. Les encodeurs vidéo externes x264 et x265 sont absents. La compilation de LAME pour i686 fixe le réglage du CPU à generic. Seule l’architecture x86 32 bits désactive tout assembleur FFmpeg pour éviter les relocations absolues MMX. Le profil de compilation est défini dans build.sh.
 
 ## Recompiler depuis les sources
 
@@ -37,10 +37,10 @@ Pour modifier LAME ou une autre bibliothèque, remplacer son archive, mettre à 
 
 ## Utiliser les compilations vérifiées
 
-Sur Windows, macOS ou Linux avec GitHub CLI authentifié, Node et tar avec prise en charge xz, télécharger les quatre artefacts d’un même workflow réussi pour cette recette. Exemple de la première construction vérifiée, disponible pendant la rétention GitHub Actions :
+Sur Windows, macOS ou Linux avec GitHub CLI authentifié, Node et tar avec prise en charge xz, télécharger les quatre artefacts d’un même workflow réussi pour cette recette. La référence ci-dessous désigne les quatre compilations natives du 14 décembre 2026 réalisées avant la mise à jour des empreintes i686. Leur disponibilité dépend de la rétention des artefacts.
 
 ```sh
-gh run download 49294924265 --repo Gomze31/synxio-player --pattern "ffmpeg-*" --dir build/native
+gh run download 49298115827 --repo Gomze31/synxio-player --pattern "ffmpeg-*" --dir build/native
 node native/stage.cjs
 ```
 

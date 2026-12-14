@@ -144,7 +144,7 @@ git clone https://github.com/Gomze31/synxio-player.git
 cd synxio-player
 
 # Préparer la variante GitHub depuis le workflow de référence, ou recompiler selon native/README.md
-gh run download 49294924265 --repo Gomze31/synxio-player --pattern "ffmpeg-*" --dir build/native
+gh run download 49298115827 --repo Gomze31/synxio-player --pattern "ffmpeg-*" --dir build/native
 node native/stage.cjs
 
 # 3. Compiler l'APK de développement (saveur github, complète)

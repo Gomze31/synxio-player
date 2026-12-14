@@ -65,6 +65,9 @@ function checkElf(data, abi) {
 for (const abi of Object.keys(abis)) {
   const parent = [abi,'ffmpeg-'+abi].map(name=>path.join(root,name)).find(p=>fs.existsSync(path.join(p,abi+'.tar.xz')))
   assert(parent, 'Missing '+abi+' under '+root)
+  for (const script of ['build.sh','sources.sh']) {
+    assert.equal(read(path.join(parent,'sources',script)), read('native/'+script), 'Build recipe differs: '+abi)
+  }
   const archive = path.join(parent,abi+'.tar.xz')
   archives.push([archive,abi+'.tar.xz'])
   for (const row of read('native/SHA256SUMS').split('\n')) {

@@ -22,6 +22,10 @@ for (const name of ['GPL-3.0.txt','LGPL-2.0.txt','Apache-2.0.txt','zlib.txt']) {
 for (const abi of abis) {
   const base = ['build/native/'+abi,'build/native/ffmpeg-'+abi].find(p=>fs.existsSync(p+'/configuration.txt'))
   assert(base,'Missing build for '+abi)
+  for(const script of ['build.sh','sources.sh']) {
+    const read = name => fs.readFileSync(name,'utf8').trim().replaceAll('\r\n','\n')
+    assert.equal(read(base+'/sources/'+script),read('native/'+script),'Wrong source kit for '+abi)
+  }
   for(const name of ['configuration.txt','ffmpeg.elf','ffprobe.elf','binaries.sha256']) {
     put(base+'/'+name,'reports/'+abi+'/'+name)
   }
