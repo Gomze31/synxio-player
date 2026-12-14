@@ -14,6 +14,22 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/native.yml
+  media-smoke:
+    needs: ffmpeg
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ffmpeg-x86_64
+          path: build/tools
+      - name: Test silent MP3 encoding, stream copy and metadata on Android x86_64
+        run: |
+          if [ ! -w /dev/kvm ]; then sudo setfacl -m "u:$(id -un):rw" /dev/kvm; fi
+          bash native/smoke.sh build/tools/x86_64.tar.xz
   build:
     needs: ffmpeg
     name: Build APK and Verify
@@ -67,12 +83,6 @@ jobs:
           java scripts/CheckNotices.java play app/build/outputs/apk/play/debug/*.apk
           node scripts/prepare-distribution.cjs play
           node native/pack.cjs
-
-      - name: Test silent MP3 encoding, stream copy and metadata on Android x86_64
-        timeout-minutes: 12
-        run: |
-          if [ ! -w /dev/kvm ]; then sudo setfacl -m "u:$(id -un):rw" /dev/kvm; fi
-          bash native/smoke.sh app/build/outputs/apk/github/debug/app-github-debug.apk
 
       # Le paquet Python attend encore sa revue de distribution.
       - name: Upload Play debug APK and corresponding project sources

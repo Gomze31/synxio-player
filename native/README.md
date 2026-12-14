@@ -48,6 +48,6 @@ Utiliser un dossier de destination vide. En cas d’expiration, prendre un nouve
 
 ## Vérification et diffusion
 
-Le contrôle CheckNotices.java compare chaque fichier natif présent dans les APK aux empreintes révisées, refuse l’ancien conteneur libffmpeg.zip.so et vérifie l’absence des outils dans Play. Le test smoke.sh extrait les programmes x86_64 de l’APK et utilise deux secondes de silence sur un émulateur isolé pour vérifier encodage, découpe sans réencodage, durée et métadonnées.
+Le contrôle CheckNotices.java compare chaque fichier natif présent dans les APK aux empreintes révisées, refuse l’ancien conteneur libffmpeg.zip.so et vérifie l’absence des outils dans Play. Le test smoke.sh vérifie les mêmes empreintes x86_64 que le contrôle de l’APK et utilise deux secondes de silence sur un émulateur isolé pour vérifier encodage, découpe sans réencodage, durée et métadonnées.
 
 Dans le dépôt complet, `node native/pack.cjs` produit build/distribution/github/synxio-ffmpeg-source.zip. Distribuer cette archive avec les exécutables et les instructions de reconstruction. Le reste de la chaîne de téléchargement, dont Python, QuickJS et yt-dlp, garde son propre contrôle de provenance. Aucun de ces scripts ne signe ni ne publie de release.
