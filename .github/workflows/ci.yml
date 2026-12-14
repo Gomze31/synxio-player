@@ -35,6 +35,11 @@ jobs:
       - name: Check shared tokens, translation keys and tracked files
         run: node scripts/verify-signature.cjs
 
+      - name: Check production dependency inventory
+        run: |
+          ./gradlew -Psynxio.unsigned=true -I scripts/release-inventory.gradle :app:signatureInventory :wear:signatureInventory --no-daemon
+          node scripts/audit-licenses.cjs --check
+
       - name: Run Lint
         run: ./gradlew :app:lintGithubDebug :app:lintPlayDebug :wear:lintDebug :synxio-design:lintDebug --no-daemon --configuration-cache
 

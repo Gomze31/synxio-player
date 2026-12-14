@@ -2,6 +2,10 @@
 
 ## 8.1.0 · Signature Experience · non publiée
 
+- Accès partiel aux photos sur Android 14 et versions ultérieures pour la variante GitHub. Ressources et permissions séparées pour Play.
+- Taille de fenêtre Compose, compatibilité Bluetooth LE et MediaStore, widgets adaptés au niveau Android et catalogue Gradle actualisé.
+- [Registre des licences](docs/LICENCES_8_1.md) et contrôle des déclarations Maven.
+
 - Nouveau module Android réutilisable `synxio-design` et adaptateur Web. Les couleurs, les surfaces, l’haptique et les seuils de disposition sont partagés.
 - Nouveau signe adaptatif et monochrome. Accueil en deux volets quand l’espace le permet, découverte du Flow avant lecture, résumé d’écoute et favoris regroupés.
 - Format du fichier source à partir des métadonnées, aperçu du titre suivant, estimation conditionnelle de la durée cumulée des titres suivants et suivi des paroles suspendu pendant le défilement manuel.
