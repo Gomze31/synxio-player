@@ -2,6 +2,8 @@
 
 ## 8.1.0 · Signature Experience · non publiée
 
+- FFmpeg et FFprobe recompilés pour arm64-v8a, armeabi-v7a, x86 et x86_64. Sources, scripts et empreintes vérifiés. Suppression de l’ancien paquet FFmpeg de youtubedl-android. Le profil cible la découpe et le MP3, sans encodeurs vidéo externes x264 et x265.
+
 - Dans À propos, lire les licences hors ligne et exporter les sources de jaudiotagger et, sur GitHub, des modules youtubedl-android.
 - [Reconstruction avec un JAR modifié](docs/RELINK.md), contrôle des mentions dans les APK et vérification des sources avant diffusion.
 

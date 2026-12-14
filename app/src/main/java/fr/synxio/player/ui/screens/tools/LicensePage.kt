@@ -41,6 +41,9 @@ internal enum class LegalText(val file: String, val title: Int) {
     TAGGER("jaudiotagger.txt", R.string.legal_notice),
     LGPL("LGPL-2.1.txt", R.string.legal_lgpl),
     GPL("GPL-3.0.txt", R.string.legal_gpl),
+    LAME("LGPL-2.0.txt", R.string.legal_lame),
+    OPENSSL("Apache-2.0.txt", R.string.legal_openssl),
+    ZLIB("zlib.txt", R.string.legal_zlib),
     FONT("OFL-GoogleSansFlex.txt", R.string.legal_font),
     TRADEMARKS("TRADEMARKS-GoogleSansFlex.md", R.string.legal_trademarks),
     ;
@@ -78,6 +81,10 @@ internal fun LicensePage(modifier: Modifier, openUrl: (String) -> Unit, onBack: 
                 ToolSection(stringResource(R.string.legal_ffmpeg))
                 ToolNote(stringResource(R.string.legal_ffmpeg_rights), strong = true)
                 DocumentRow(LegalText.GPL) { selected = it }
+                ToolNote(stringResource(R.string.legal_dependencies), strong = true)
+                DocumentRow(LegalText.LAME) { selected = it }
+                DocumentRow(LegalText.OPENSSL) { selected = it }
+                DocumentRow(LegalText.ZLIB) { selected = it }
                 ExportSource("youtubedl-android-0.18.1.zip")
                 SourceRow(R.string.legal_ffmpeg_source, "https://github.com/FFmpeg/FFmpeg/tree/n7.1.1", openUrl)
                 SourceRow(R.string.legal_wrapper_source, WRAPPER, openUrl)

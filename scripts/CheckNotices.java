@@ -33,18 +33,21 @@ class CheckNotices {
                     }
                 }
             }
-            // Les APK par architecture ne doivent contenir que les triplets de leurs ABI.
+            // Les APK par architecture ne doivent contenir que les paires de leurs ABI.
             var entries = zip.stream().filter(e -> e.getName().matches(
                     "(base/)?lib/[^/]+/lib(ffmpeg(\\.zip)?|ffprobe)\\.so")).toList();
             require(github == !entries.isEmpty(), "Unexpected FFmpeg packaging in " + file);
             if (github) {
                 var expected = new HashMap<String, String>();
-                for (String line : Files.readAllLines(Path.of("docs/ffmpeg-0.18.1.sha256"))) {
+                for (String line : Files.readAllLines(Path.of("native/binaries.sha256"))) {
                     var fields = line.split("  ", 2);
                     require(fields.length == 2 && fields[0].matches("[0-9a-f]{64}"), "Invalid checksum");
                     expected.put(fields[1].replaceFirst("^jni/", "lib/"), fields[0]);
                 }
-                require(expected.size() == 12, "Invalid native inventory");
+                require(expected.size() == 8, "Invalid native inventory");
+                if (file.getFileName().toString().contains("universal") || file.getFileName().toString().contains("debug")) {
+                    require(entries.size() == 8, "Missing ABI in universal APK");
+                }
                 var names = new HashSet<String>();
                 for (var entry : entries) {
                     var name = entry.getName().replaceFirst("^base/", "");
@@ -53,7 +56,7 @@ class CheckNotices {
                 }
                 for (String name : names) {
                     String dir = name.substring(0, name.lastIndexOf('/') + 1);
-                    for (String part : List.of("libffmpeg.so", "libffmpeg.zip.so", "libffprobe.so")) {
+                    for (String part : List.of("libffmpeg.so", "libffprobe.so")) {
                         require(names.contains(dir + part), "Missing " + dir + part);
                     }
                 }

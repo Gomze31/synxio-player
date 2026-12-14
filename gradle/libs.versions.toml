@@ -47,7 +47,6 @@ mlkit-language = { module = "com.google.mlkit:language-id", version = "17.0.6" }
 nanohttpd = { module = "org.nanohttpd:nanohttpd", version = "2.3.1" }
 zxing = { module = "com.google.zxing:core", version = "3.5.4" }
 ytdlp-library = { module = "io.github.junkfood02.youtubedl-android:library", version = "0.18.1" }
-ytdlp-ffmpeg = { module = "io.github.junkfood02.youtubedl-android:ffmpeg", version = "0.18.1" }
 sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version = "3.55.0.0" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }

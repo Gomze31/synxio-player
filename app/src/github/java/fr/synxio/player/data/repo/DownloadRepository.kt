@@ -58,7 +58,8 @@ class DownloadRepository @Inject constructor(
         // en Error (ExceptionInInitializerError) et faisait planter toute l'application.
         runCatching {
             YoutubeDL.getInstance().init(context)
-            com.yausername.ffmpeg.FFmpeg.getInstance().init(context)
+            val binaries = File(context.applicationInfo.nativeLibraryDir)
+            check(File(binaries, "libffmpeg.so").canExecute() && File(binaries, "libffprobe.so").canExecute())
         }.onFailure {
             Log.w(TAG, "Initialisation de yt-dlp impossible", it)
             return@withContext Result.failure(

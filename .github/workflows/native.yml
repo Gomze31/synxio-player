@@ -1,9 +1,6 @@
 name: Build Android FFmpeg
 on:
-  pull_request:
-    paths:
-      - 'native/**'
-      - '.github/workflows/native.yml'
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read

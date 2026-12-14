@@ -134,12 +134,18 @@ montre est appairée par Galaxy Wearable ou Wear OS).
 
 ### Cloner et compiler en local
 
+La variante GitHub nécessite les huit exécutables vérifiés avant Gradle. Le [guide FFmpeg](native/README.md) détaille les commandes Linux et la récupération des artefacts depuis Windows et macOS. Play fonctionne sans ces fichiers.
+
 ```bash
 # 1. Cloner le dépôt
 git clone https://github.com/Gomze31/synxio-player.git
 
 # 2. Accéder au dossier du projet
 cd synxio-player
+
+# Préparer la variante GitHub depuis le workflow de référence, ou recompiler selon native/README.md
+gh run download 49294924265 --repo Gomze31/synxio-player --pattern "ffmpeg-*" --dir build/native
+node native/stage.cjs
 
 # 3. Compiler l'APK de développement (saveur github, complète)
 ./gradlew assembleGithubDebug

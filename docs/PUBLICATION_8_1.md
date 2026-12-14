@@ -4,7 +4,7 @@
 
 ## Construire les paquets sans signature
 
-Sur une copie sans clé de production, lancer deux commandes Gradle séparées à la racine du dépôt.
+Après préparation des outils selon le [guide natif](../native/README.md), sur une copie sans clé de production, lancer deux commandes Gradle séparées à la racine du dépôt.
 
 ```powershell
 .\gradlew.bat "-Psynxio.unsigned=true" :app:assembleGithubRelease :wear:assembleRelease
@@ -15,9 +15,9 @@ La première commande active la génération par architecture. Dans une invocati
 
 ## Dépendances
 
-Le [registre](dependencies-8.1.0.csv) couvre les composants Maven résolus des configurations de production GitHub (301), Play (291) et Wear (168). Les 760 entrées représentent 360 coordonnées distinctes. Les libellés de licence proviennent du POM résolu, du cache Gradle ou du POM parent. Ce registre ne couvre pas automatiquement les composants imbriqués dans des binaires natifs ou téléchargés après installation.
+Le [registre](dependencies-8.1.0.csv) couvre les composants Maven résolus des configurations de production GitHub (300), Play (291) et Wear (168). Les 759 entrées représentent 359 coordonnées distinctes. Les libellés de licence proviennent du POM résolu, du cache Gradle ou du POM parent. Ce registre ne couvre pas automatiquement les composants imbriqués dans des binaires natifs ou téléchargés après installation.
 
-- La variante GitHub intègre trois modules `io.github.junkfood02.youtubedl-android` 0.18.1 qui déclarent GPL-3.0. Les quatre ABI ont été inspectées. Les [preuves et points à valider](LICENCES_8_1.md) couvrent notamment FFmpeg et les composants Python. Les trois modules sont absents de la résolution Play.
+- La variante GitHub intègre deux modules `io.github.junkfood02.youtubedl-android` 0.18.1 qui déclarent GPL-3.0. Les quatre ABI utilisent désormais la [compilation native Synxio](../native/README.md), en dehors du graphe Maven. Les [preuves et points à valider](LICENCES_8_1.md) couvrent notamment FFmpeg et les composants Python. Les deux modules sont absents de la résolution Play.
 - Les deux variantes de téléphone utilisent `com.github.Adonai:jaudiotagger:2.3.15`, sous LGPL 2.1 ou ultérieure. Vérifier les conditions applicables à cet artefact précis et les fichiers à fournir.
 - Le registre contient aussi des conditions spécifiques à ML Kit et aux SDK Android. Les fichiers de la police Google Sans Flex sont accompagnés des documents OFL et de marque dans `app/src/main/assets/licenses`.
 - MIT décrit le code propre du projet. Les licences déclarées ne constituent pas une attestation juridique, une analyse de vulnérabilités ou un inventaire exhaustif du contenu des bibliothèques natives.

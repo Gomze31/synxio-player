@@ -10,7 +10,11 @@
     <string name="legal_notice">Mention originale de jaudiotagger</string>
     <string name="legal_tagger_source">Sources de jaudiotagger</string>
     <string name="legal_ffmpeg">FFmpeg 7.1.1</string>
-    <string name="legal_ffmpeg_rights">© 2000–2025 Les développeurs de FFmpeg. La découpe utilise FFmpeg et FFprobe sous GNU GPL 3 ou ultérieure, avec x264 et x265. Les modules common, library et ffmpeg de youtubedl-android 0.18.1 sont sous GNU GPL 3. Tu peux les étudier, les modifier et les redistribuer selon ces conditions, sans garantie. Les sources amont seules ne comprennent pas tous les correctifs Android.</string>
+    <string name="legal_ffmpeg_rights">© 2000–2025 Les développeurs de FFmpeg. Synxio compile FFmpeg et FFprobe sous GNU GPL 3 ou ultérieure. Les modules common et library de youtubedl-android 0.18.1 sont sous GNU GPL 3. Tu peux étudier, modifier et redistribuer ces programmes selon leurs conditions, sans garantie.</string>
+    <string name="legal_dependencies">Synxio utilise LAME pour le MP3 (The LAME Project, www.mp3dev.org), OpenSSL pour HTTPS (The OpenSSL Project Authors) et zlib pour la compression (Jean-loup Gailly et Mark Adler). Les archives sources et les scripts de compilation permettent de refaire la liaison avec des bibliothèques modifiées.</string>
+    <string name="legal_lame">LAME 3.100 · GNU LGPL 2</string>
+    <string name="legal_openssl">OpenSSL 3.5.10 · Apache 2.0</string>
+    <string name="legal_zlib">zlib 1.4 · zlib</string>
     <string name="legal_gpl">GNU GPL 3</string>
     <string name="legal_ffmpeg_source">Sources amont de FFmpeg</string>
     <string name="legal_wrapper_source">Sources de youtubedl-android</string>

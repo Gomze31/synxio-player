@@ -10,7 +10,11 @@
     <string name="legal_notice">Original jaudiotagger notice</string>
     <string name="legal_tagger_source">jaudiotagger source</string>
     <string name="legal_ffmpeg">FFmpeg 7.1.1</string>
-    <string name="legal_ffmpeg_rights">© 2000–2025 The FFmpeg developers. Trimming uses FFmpeg and FFprobe under GNU GPL 3 or later, with x264 and x265. The common, library and ffmpeg modules of youtubedl-android 0.18.1 are under GNU GPL 3. You may study, modify and redistribute them under those terms, without warranty. Upstream sources alone do not include all Android patches.</string>
+    <string name="legal_ffmpeg_rights">© 2000–2025 The FFmpeg developers. Synxio builds FFmpeg and FFprobe under GNU GPL 3 or later. The common and library modules of youtubedl-android 0.18.1 are under GNU GPL 3. You may study, modify and redistribute these programs under their terms, without warranty.</string>
+    <string name="legal_dependencies">Synxio uses LAME for MP3 encoding (The LAME Project, www.mp3dev.org), OpenSSL for HTTPS (The OpenSSL Project Authors) and zlib for compression (Jean-loup Gailly and Mark Adler). The source archives and build scripts allow relinking with modified libraries.</string>
+    <string name="legal_lame">LAME 3.100 · GNU LGPL 2</string>
+    <string name="legal_openssl">OpenSSL 3.5.10 · Apache 2.0</string>
+    <string name="legal_zlib">zlib 1.4 · zlib</string>
     <string name="legal_gpl">GNU GPL 3</string>
     <string name="legal_ffmpeg_source">Upstream FFmpeg source</string>
     <string name="legal_wrapper_source">youtubedl-android source</string>

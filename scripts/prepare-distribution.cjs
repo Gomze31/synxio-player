@@ -17,12 +17,14 @@ async function prepare() {
   const sources = path.join(output,'synxio-' + revision + '-source.zip')
   fs.mkdirSync(output, {recursive:true})
   if (variant === 'github') {
-    // Only a reviewed source package may be attached alongside the native binaries.
+    // FFmpeg is now built here. The other runtime payloads require a separate review.
+    execFileSync(process.execPath, ['native/stage.cjs'], {stdio:'inherit'})
+    execFileSync(process.execPath, ['native/pack.cjs'], {stdio:'inherit'})
     const manifest = 'distribution/native-sources.json'
     assert(fs.existsSync(manifest), 'Missing reviewed native sources. See docs/RELINK.md')
     const record = JSON.parse(git('show','HEAD:' + manifest))
     assert.equal(record.catalogSha256, sha256(catalog.replaceAll('\r\n','\n')), 'Dependency catalog changed')
-    assert.equal(record.binariesSha256, sha256(git('show','HEAD:docs/ffmpeg-0.18.1.sha256').replaceAll('\r\n','\n')), 'Native binaries changed')
+    assert.equal(record.binariesSha256, sha256(git('show','HEAD:native/binaries.sha256').replaceAll('\r\n','\n')), 'Native binaries changed')
     assert.match(record.sha256, /^[a-f0-9]{64}$/)
     assert.equal(new URL(record.url).protocol, 'https:')
     assert(record.review && record.review.trim(), 'Missing native source review reference')
@@ -42,7 +44,7 @@ async function prepare() {
     }, fs.createWriteStream(temp))
     assert.equal(hash.digest('hex'), record.sha256, 'Native source checksum mismatch')
     const listing = execFileSync('jar', ['tf', temp], {encoding:'utf8', maxBuffer:32*1024*1024}).split(/\r?\n/)
-    for (const dir of ['ffmpeg','patches','dependencies','scripts','licenses']) {
+    for (const dir of ['python','quickjs','yt-dlp','dependencies','scripts','licenses']) {
       assert(listing.some(name => name.startsWith(dir + '/') && !name.endsWith('/')), 'Missing ' + dir)
     }
     assert(listing.includes('BUILD.md'), 'Missing build instructions')

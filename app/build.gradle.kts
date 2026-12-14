@@ -1,4 +1,6 @@
+import java.security.MessageDigest
 import java.util.Properties
+import javax.inject.Inject
 
 plugins {
     alias(libs.plugins.android.application)
@@ -120,7 +122,7 @@ android {
     }
 
     // Un APK par processeur en plus de l'universel, pour les builds release seulement : les
-    // binaires natifs (Python, FFmpeg) pèsent ~55 Mo par ABI, l'universel les porte tous (~235 Mo).
+    // binaires natifs (Python, FFmpeg) sont regroupés dans l’APK universel.
     // La mise à jour intégrée choisit l'APK de l'appareil (ReleaseAssets). Sans effet sur l'App
     // Bundle de la saveur play, que Google Play découpe lui-même. Les builds debug restent universels.
     splits {
@@ -138,6 +140,7 @@ android {
         // youtubedl-android exécute Python et FFmpeg comme binaires depuis
         // nativeLibraryDir : ils doivent être extraits de l'APK à l'installation.
         jniLibs.useLegacyPackaging = true
+        jniLibs.keepDebugSymbols += setOf("**/libffmpeg.so", "**/libffprobe.so")
         resources.excludes += setOf(
             "/META-INF/{AL2.0,LGPL2.1}",
             "META-INF/DEPENDENCIES",
@@ -171,6 +174,60 @@ android {
         disable.add("UnsafeOptInUsageError")
         error.addAll(listOf("MissingTranslation", "ExtraTranslation", "MissingQuantity"))
     }
+}
+
+/** Seuls les deux programmes vérifiés sont extraits. Aucune exécution pendant le build. */
+@CacheableTask
+abstract class SynxioNativeTools @Inject constructor(private val commands: ExecOperations) : DefaultTask() {
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val bundles: DirectoryProperty
+
+    @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
+    abstract val manifest: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val binaries: DirectoryProperty
+
+    @TaskAction
+    fun unpack() {
+        val input = bundles.get().asFile
+        val expected = (input.resolve("SHA256SUMS").readLines().filter { it.endsWith(".tar.xz") } +
+            manifest.get().asFile.readLines()).associate {
+            val (digest, name) = it.split("  ", limit = 2)
+            name to digest
+        }
+        fun verify(file: File, name: String) {
+            val digest = MessageDigest.getInstance("SHA-256").digest(file.readBytes())
+                .joinToString("") { "%02x".format(it) }
+            check(digest == expected[name]) { "SHA-256 incorrect pour $name" }
+        }
+        for (abi in listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")) {
+            val archive = input.resolve("$abi.tar.xz")
+            verify(archive, archive.name)
+            val dir = binaries.dir(abi).get().asFile
+            dir.mkdirs()
+            for (name in listOf("libffmpeg.so", "libffprobe.so")) {
+                val file = dir.resolve(name)
+                file.outputStream().use { output ->
+                    commands.exec {
+                        commandLine("tar", "-xOf", archive.absolutePath, name)
+                        standardOutput = output
+                    }
+                }
+                verify(file, "jni/$abi/$name")
+            }
+        }
+    }
+}
+
+androidComponents.onVariants(androidComponents.selector().withFlavor("store" to "github")) { variant ->
+    val bundlesDir = rootProject.layout.projectDirectory.dir("build/ffmpeg")
+    val hashes = rootProject.layout.projectDirectory.file("native/binaries.sha256")
+    val tools = tasks.register<SynxioNativeTools>("unpack${variant.name.replaceFirstChar { it.uppercase() }}Media") {
+        bundles.set(bundlesDir)
+        manifest.set(hashes)
+    }
+    variant.sources.jniLibs?.addGeneratedSourceDirectory(tools, SynxioNativeTools::binaries)
 }
 
 // Kotlin intégré à AGP 9 : plus de plugin kotlin-android, et jvmTarget suit
@@ -302,10 +359,9 @@ dependencies {
     implementation(libs.nanohttpd)
     implementation(libs.zxing)
     
-    // Youtube DL (et son FFmpeg, utilisé aussi par la découpe) : saveur github seulement,
+    // Youtube DL et les outils natifs sont réservés à la variante GitHub,
     // le téléchargement depuis YouTube est interdit sur le Play Store.
     "githubImplementation"(libs.ytdlp.library)
-    "githubImplementation"(libs.ytdlp.ffmpeg)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
