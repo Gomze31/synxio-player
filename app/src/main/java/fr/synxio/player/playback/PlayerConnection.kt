@@ -568,19 +568,20 @@ class PlayerConnection @Inject constructor(
         }
     }
 
-    /** Lance la sélection en aléatoire, en démarrant sur un titre au hasard. */
     /** Lit [songs] dans l'ordre donné, aléatoire coupé (albums mélangés, titres dans l'ordre). */
-    fun playInOrder(songs: List<Song>) {
+    fun playInOrder(songs: List<Song>, clearSingleRepeat: Boolean = false) {
         if (songs.isEmpty()) return
         whenConnected {
             val c = controller ?: return@whenConnected
             c.shuffleModeEnabled = false
+            if (clearSingleRepeat && c.repeatMode == Player.REPEAT_MODE_ONE) c.repeatMode = Player.REPEAT_MODE_OFF
             c.setMediaItems(songs.toMediaItems(), 0, 0L)
             c.prepare()
             c.play()
         }
     }
 
+    /** Lance la sélection en aléatoire, en démarrant sur un titre au hasard. */
     fun shufflePlay(songs: List<Song>) {
         if (songs.isEmpty()) return
         whenConnected {

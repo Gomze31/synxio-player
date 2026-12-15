@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 8.3.0 · 15 décembre 2026
+
+- Recherche par titre, artiste, album, date ou heure dans l’historique. Filtres par moment de la journée.
+- Relecture chronologique des écoutes affichées et ajout à une playlist sans répéter les titres.
+- Bilan de la sélection avec durée d’écoute et nombre de titres distincts. Libellés de dates en français et en anglais.
+
 ## 8.2.0 · 15 décembre 2026
 
 - Recherche par titre, artiste et album dans la file. « Lire ensuite » déplace une occurrence sans dupliquer le morceau.

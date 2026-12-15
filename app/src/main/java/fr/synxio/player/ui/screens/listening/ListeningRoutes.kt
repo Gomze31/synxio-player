@@ -15,6 +15,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.synxio.player.R
 import fr.synxio.player.data.model.Song
+import fr.synxio.player.ui.components.AddToPlaylistHost
 import fr.synxio.player.ui.components.SongMenuHost
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import fr.synxio.player.ui.viewmodel.HistoryViewModel
@@ -65,25 +66,35 @@ fun HistoryRoute(
     modifier: Modifier = Modifier,
 ) {
     val history: HistoryViewModel = hiltViewModel()
-    val days by history.days.collectAsStateWithLifecycle()
+    val result by history.selection.collectAsStateWithLifecycle()
+    val filter by history.filter.collectAsStateWithLifecycle()
+    var toSave by remember { mutableStateOf<List<Song>?>(null) }
     val period by history.periodFilter.collectAsStateWithLifecycle()
-    val filteredCount by history.filteredCount.collectAsStateWithLifecycle()
     val totalCount by history.historyCount.collectAsStateWithLifecycle()
     val lastSevenDays by history.lastSevenDays.collectAsStateWithLifecycle()
     val currentSongId by viewModel.currentSongId.collectAsStateWithLifecycle()
     var menuSong by remember { mutableStateOf<Song?>(null) }
     val clearedMessage = stringResource(R.string.stats_history_cleared)
     HistoryScreen(
-        state = HistoryState(days, period, filteredCount, totalCount, lastSevenDays, currentSongId),
+        state = HistoryState(
+            days = result.days, period = period, filteredCount = result.count,
+            totalCount = totalCount, lastSevenDays = lastSevenDays, currentSongId = currentSongId,
+            filter = filter, filtering = result.filter != filter,
+            listenedMs = result.listenedMs, distinctSongs = result.distinctSongs,
+        ),
         actions = HistoryActions(
             onBack = onBack,
             onPeriod = history::setPeriodFilter,
+            onFilter = history::setFilter,
+            onReplay = viewModel::replayHistory,
+            onSave = { toSave = it },
             onPlaySong = { onPlaySong(listOf(it), 0) },
             onSongMenu = { menuSong = it },
             onClear = { history.clearWithUndo { restore -> viewModel.showUndo(clearedMessage, restore) } },
         ),
         modifier = modifier,
     )
+    AddToPlaylistHost(viewModel, toSave) { toSave = null }
     SongMenuHost(
         viewModel = viewModel,
         song = menuSong,

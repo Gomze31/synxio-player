@@ -6,7 +6,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.synxio.player.data.model.StatsPeriod
 import fr.synxio.player.data.model.PlayHistory
 import fr.synxio.player.data.repo.HistoryRepository
-import fr.synxio.player.data.repo.MusicRepository
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import fr.synxio.player.R
+import fr.synxio.player.core.util.AppLocale
+import fr.synxio.player.data.repo.startMillis
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOn
@@ -31,7 +35,7 @@ import javax.inject.Inject
 @HiltViewModel
 class HistoryViewModel @Inject constructor(
     private val historyRepository: HistoryRepository,
-    private val musicRepository: MusicRepository
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     /**
@@ -58,60 +62,17 @@ class HistoryViewModel @Inject constructor(
         history,
         _periodFilter
     ) { historyList, period ->
-        when (period) {
-            StatsPeriod.TODAY -> filterHistoryForToday(historyList)
-            StatsPeriod.WEEK -> filterHistoryForWeek(historyList)
-            StatsPeriod.MONTH -> filterHistoryForMonth(historyList)
-            StatsPeriod.YEAR -> filterHistoryForYear(historyList)
-            StatsPeriod.ALL_TIME -> historyList
-        }
+        val start = period.startMillis() / 1000
+        if (period == StatsPeriod.ALL_TIME) historyList else historyList.filter { it.playedAt.epochSecond >= start }
     }
-    .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /**
-     * Filtre l'historique pour aujourd'hui.
-     */
-    private fun filterHistoryForToday(history: List<fr.synxio.player.data.model.PlayHistory>): List<fr.synxio.player.data.model.PlayHistory> {
-        val todayStart = java.util.Calendar.getInstance().apply {
-            set(java.util.Calendar.HOUR_OF_DAY, 0)
-            set(java.util.Calendar.MINUTE, 0)
-            set(java.util.Calendar.SECOND, 0)
-        }.timeInMillis / 1000
-        
-        return history.filter { it.playedAt.epochSecond >= todayStart }
-    }
+    private val _filter = MutableStateFlow(HistoryFilter())
+    val filter = _filter.asStateFlow()
 
-    /**
-     * Filtre l'historique pour cette semaine.
-     */
-    private fun filterHistoryForWeek(history: List<fr.synxio.player.data.model.PlayHistory>): List<fr.synxio.player.data.model.PlayHistory> {
-        val weekStart = java.util.Calendar.getInstance().apply {
-            add(java.util.Calendar.DAY_OF_YEAR, -7)
-        }.timeInMillis / 1000
-        
-        return history.filter { it.playedAt.epochSecond >= weekStart }
-    }
-
-    /**
-     * Filtre l'historique pour ce mois.
-     */
-    private fun filterHistoryForMonth(history: List<fr.synxio.player.data.model.PlayHistory>): List<fr.synxio.player.data.model.PlayHistory> {
-        val monthStart = java.util.Calendar.getInstance().apply {
-            add(java.util.Calendar.MONTH, -1)
-        }.timeInMillis / 1000
-        
-        return history.filter { it.playedAt.epochSecond >= monthStart }
-    }
-
-    /**
-     * Filtre l'historique pour cette année.
-     */
-    private fun filterHistoryForYear(history: List<fr.synxio.player.data.model.PlayHistory>): List<fr.synxio.player.data.model.PlayHistory> {
-        val yearStart = java.util.Calendar.getInstance().apply {
-            add(java.util.Calendar.YEAR, -1)
-        }.timeInMillis / 1000
-        
-        return history.filter { it.playedAt.epochSecond >= yearStart }
+    fun setFilter(value: HistoryFilter) {
+        _filter.value = value
     }
 
     /**
@@ -182,11 +143,12 @@ class HistoryViewModel @Inject constructor(
         .map { historyList ->
             val zone = ZoneId.systemDefault()
             val today = LocalDate.now(zone)
+            val shortDay = DateTimeFormatter.ofPattern("EEE", AppLocale.current())
             val counts = historyList.groupingBy { it.playedAt.atZone(zone).toLocalDate() }.eachCount()
             (6 downTo 0).map { offset ->
                 val day = today.minusDays(offset.toLong())
                 DayCount(
-                    shortLabel = day.format(SHORT_DAY),
+                    shortLabel = day.format(shortDay),
                     fullLabel = dayLabel(day, today),
                     count = counts[day] ?: 0,
                 )
@@ -213,10 +175,12 @@ class HistoryViewModel @Inject constructor(
                         entries = items.map { item ->
                             val base = "${item.playedAt.toEpochMilli()}-${item.song.id}"
                             val n = seen.merge(base, 1, Int::plus) ?: 1
+                            val localTime = item.playedAt.atZone(zone).toLocalTime()
                             HistoryEntry(
                                 key = if (n == 1) base else "$base-$n",
                                 item = item,
-                                time = item.playedAt.atZone(zone).toLocalTime().format(TIME),
+                                time = localTime.format(TIME),
+                                hour = localTime.hour,
                             )
                         },
                     )
@@ -225,27 +189,29 @@ class HistoryViewModel @Inject constructor(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** Nombre d'écoutes de la période choisie (et non de tout l'historique). */
-    val filteredCount: StateFlow<Int> = filteredHistory
-        .map { it.size }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+    internal val selection = combine(days, filter, ::selectHistory)
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HistorySelection())
 
     data class DayCount(val shortLabel: String, val fullLabel: String, val count: Int)
-    data class HistoryEntry(val key: String, val item: PlayHistory, val time: String)
+    data class HistoryEntry(val key: String, val item: PlayHistory, val time: String, val hour: Int = time.take(2).toIntOrNull() ?: -1)
     data class HistoryDay(val key: String, val label: String, val entries: List<HistoryEntry>)
 
-    private companion object {
-        val SHORT_DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE", Locale.FRENCH)
-        val LONG_DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH)
-        val LONG_DAY_YEAR: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRENCH)
-        val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.FRENCH)
-
-        fun dayLabel(day: LocalDate, today: LocalDate): String = when (day) {
-            today -> "Aujourd'hui"
-            today.minusDays(1) -> "Hier"
-            else -> day.format(if (day.year == today.year) LONG_DAY else LONG_DAY_YEAR)
-                .replaceFirstChar { it.titlecase(Locale.FRENCH) }
+    private fun dayLabel(day: LocalDate, today: LocalDate): String {
+        val locale = AppLocale.current()
+        return when (day) {
+            today -> AppLocale.localized(context).getString(R.string.enum_statsperiod_today)
+            today.minusDays(1) -> AppLocale.localized(context).getString(R.string.history_yesterday)
+            else -> {
+                val pattern = if (locale.language == "en") "EEEE, MMMM d" else "EEEE d MMMM"
+                val year = if (day.year == today.year) "" else " yyyy"
+                day.format(DateTimeFormatter.ofPattern(pattern + year, locale)).replaceFirstChar { it.titlecase(locale) }
+            }
         }
+    }
+
+    private companion object {
+        val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
     }
 
     /**
@@ -275,5 +241,6 @@ class HistoryViewModel @Inject constructor(
                 .sortedBy { weekdayNames.indexOf(it.key) }
                 .associate { it.toPair() }
         }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 }

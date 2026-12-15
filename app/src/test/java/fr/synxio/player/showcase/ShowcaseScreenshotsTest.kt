@@ -349,8 +349,17 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
 
     @Test fun audit_history() = audit("history", true) {
         val entries = songs.mapIndexed { i, s -> HistoryViewModel.HistoryEntry("p$i", PlayHistory(s, java.time.Instant.EPOCH, 150000L), "14:" + (50 - i)) }
-        val day = HistoryViewModel.HistoryDay("day", "Mercredi", entries)
-        HistoryScreen(HistoryState(days = listOf(day), totalCount = entries.size, filteredCount = entries.size), HistoryActions())
+        val counts = listOf(4, 9, 12, 8, 3, 5, entries.size)
+        val week = listOf("Jeudi", "Vendredi", "Samedi", "Dimanche", "Lundi", "Mardi", "Mercredi")
+        val days = week.mapIndexed { i, label ->
+            HistoryViewModel.HistoryDay("day-$i", label, entries.take(counts[i]).map { it.copy(key = "$i-${it.key}") })
+        }.asReversed()
+        val total = counts.sum()
+        HistoryScreen(HistoryState(
+            days = days, totalCount = total, filteredCount = total,
+            distinctSongs = songs.distinctBy { it.id }.size, listenedMs = total * 150_000L,
+            lastSevenDays = week.mapIndexed { i, label -> HistoryViewModel.DayCount(label.take(3), label, counts[i]) },
+        ), HistoryActions())
     }
 
     @Test fun audit_recap() = audit("recap", true) {

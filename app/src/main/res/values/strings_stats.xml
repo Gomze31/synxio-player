@@ -149,11 +149,6 @@
     <string name="stats_history_empty_title">Aucune écoute enregistrée</string>
     <string name="stats_history_empty_subtitle">Les titres que tu écoutes apparaîtront ici, jour par jour.</string>
     <string name="stats_history_period_empty">Aucune écoute sur cette période.</string>
-    <plurals name="stats_history_listens_label" tools:ignore="ImpliedQuantity">
-        <item quantity="one">écoute</item>
-        <item quantity="many">écoutes</item>
-        <item quantity="other">écoutes</item>
-    </plurals>
     <string name="stats_history_week_summary">Écoutes des sept derniers jours : %s</string>
 
     <!-- Webradios -->
@@ -178,4 +173,22 @@
     <string name="stats_radios_search_placeholder">Rechercher une station (NRJ, BBC, Jazz…)</string>
     <string name="stats_radios_search_clear">Effacer la recherche</string>
     <string name="stats_radios_live_stream">Flux audio direct</string>
+    <string name="history_yesterday">Hier</string>
+    <string name="history_search">Rechercher dans l’historique</string>
+    <string name="history_hint">Titre, artiste, album ou heure</string>
+    <string name="history_close">Fermer les filtres</string>
+    <string name="history_all">Toute la journée</string>
+    <string name="history_morning">Matin</string>
+    <string name="history_afternoon">Après-midi</string>
+    <string name="history_evening">Soir</string>
+    <string name="history_night">Nuit</string>
+    <string name="history_empty">Aucune écoute ne correspond à ces filtres.</string>
+    <string name="history_reset">Réinitialiser les filtres</string>
+    <string name="history_replay">Rejouer les écoutes du jour · %s</string>
+    <string name="history_save">Ajouter les titres à une playlist · %s</string>
+    <string name="history_duration">Temps d’écoute</string>
+    <string name="history_unique">Titres distincts</string>
+    <string name="history_results">Résultats</string>
+    <string name="history_week">Sept derniers jours</string>
+    <string name="history_filtering">Recherche…</string>
 </resources>

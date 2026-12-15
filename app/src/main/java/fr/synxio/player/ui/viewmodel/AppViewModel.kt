@@ -562,6 +562,9 @@ class AppViewModel @Inject constructor(
 
     // --- Lecture -------------------------------------------------------------------------
 
+    /** Un souvenir est une séquence chronologique, même si la file précédente était aléatoire. */
+    fun replayHistory(songs: List<Song>) = player.playInOrder(songs, clearSingleRepeat = true)
+
     fun play(songs: List<Song>, index: Int = 0) = player.play(songs, index)
     fun playSong(song: Song, context: List<Song>) = player.playSong(song, context)
     fun playRadio(station: fr.synxio.player.data.model.RadioStation) = player.playRadio(station)
