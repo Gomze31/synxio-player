@@ -177,6 +177,8 @@ jobs:
             exit 1
           fi
           test "$(find release-artifacts/more -name '*.apk' | wc -l)" -eq 5
+          # GitHub trie aussi les fichiers par nom. Jusqu’à la 7.1, le premier APK doit être universel.
+          cp "release-artifacts/first/synxio-player-$tag.apk" "release-artifacts/more/synxio-player-universal-$tag.apk"
           ls -l release-artifacts/first release-artifacts/more
 
       # Notes rédigées (docs/release-notes/<tag>.md) en corps de release quand elles existent ;

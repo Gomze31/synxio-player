@@ -199,6 +199,18 @@ Cibles tactiles de 48 dp au minimum pour le téléphone. Viser 4,5 pour 1 sur le
 
 Pour une autre application Synxio, reprendre les jetons de Fluid, la typographie, les composants sémantiques et les paires de contraste. Remplacer la source de couleur musicale par le contenu du produit ou la palette par défaut. Ne pas imposer de dépendance au lecteur, au stockage audio ni à Media3 au produit hôte. Les briques indépendantes sont désormais regroupées dans le module local synxio-design.
 
+## Symbole 8.2
+
+Le S continu en dégradé est encadré par deux échos détachés. La grille de 108 unités conserve une marge pour le masque adaptatif. Les échos prennent la couleur du contenu dans les en-têtes. Sur les notifications, les trois tracés forment une silhouette monochrome. Garder les espaces entre eux, même à petite taille. Les tracés de référence se trouvent dans [le SVG](site/assets/logo.svg) et dans SignatureMark du module synxio-design.
+
+## Mises à jour Android
+
+La distribution GitHub ouvre une page plein écran depuis **Réglages → Confidentialité et données → Mises à jour** ou depuis l’annonce au démarrage. La fiche de version reprend la surface graphite, la découpe Fold et le symbole Synxio. Le contenu reste défilable et sa largeur est limitée à 620 dp sur tablette.
+
+Le cadran a trois états. Pendant la recherche ou le contrôle de signature, un arc mobile indique une attente de durée inconnue. Pendant un transfert mesurable, sa longueur suit les octets reçus et le pourcentage remplace le symbole. Au repos, le cercle est complet. Le titre reste lisible indépendamment de la couleur et le lecteur d’écran dispose de la progression. La réduction des animations coupe la rotation, l’onde et les déplacements.
+
+L’action principale suit l’état réel du transfert. Fermer la page laisse le téléchargement actif tant que l’activité qui le porte est conservée. Annuler interrompt le transfert. Après vérification du fichier, Android demande la confirmation finale. Les captures de démonstration `update-offer-dark.png` et `update-progress-dark.png` utilisent des données simulées.
+
 ## Vérification reproductible
 
 Utiliser JDK 21 et le SDK défini dans Gradle. Les tâches suivantes reprennent les variantes de développement et les contrôles du dépôt.

@@ -350,6 +350,6 @@ private fun PrivacyRoute(viewModel: AppViewModel, vm: SettingsViewModel, nav: Se
         },
         // Saveur github : section des mises à jour, masquée d'elle-même sans dépôt de
         // publication configuré. Saveur play : rien.
-        updates = { StoreScreens.UpdateSettingsSection(onMessage = viewModel::showMessage) },
+        updates = { StoreScreens.UpdateSettingsSection() },
     )
 }

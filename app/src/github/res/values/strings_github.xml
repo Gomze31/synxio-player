@@ -4,8 +4,6 @@
     <string name="home_update_message">La version %1$s est disponible !\n\n%2$s</string>
     <string name="home_update_confirm">Mettre à jour</string>
     <string name="home_update_later">Plus tard</string>
-    <string name="home_update_downloading_title">Téléchargement…</string>
-    <string name="home_update_downloading_message">Téléchargement de la mise à jour en cours.</string>
     <string name="player_msg_trim_running">Découpage en cours…</string>
     <string name="player_msg_trim_done">Découpage terminé : %s</string>
     <string name="player_msg_trim_failed">Échec du découpage</string>
@@ -22,10 +20,8 @@
     <string name="settings_updates_title">Mises à jour</string>
     <string name="settings_update_check_title">Rechercher une mise à jour</string>
     <string name="settings_update_checking">Vérification…</string>
-    <string name="update_up_to_date">Synxio est à jour (version %s)</string>
     <string name="update_permission_needed">Autorise Synxio à installer des applications, puis relance la mise à jour</string>
     <string name="update_signature_mismatch">Signature différente de l\'app installée : mise à jour refusée</string>
-    <string name="update_download_interrupted">Téléchargement interrompu : %s</string>
     <string name="update_not_configured">Aucun dépôt de mises à jour configuré</string>
     <string name="update_server_unreachable">Serveur injoignable</string>
     <string name="update_no_apk">Publication sans fichier APK</string>

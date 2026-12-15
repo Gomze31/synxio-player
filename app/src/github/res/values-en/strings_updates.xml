@@ -1,0 +1,22 @@
+<resources>
+    <string name="update_auto">Automatic checks</string>
+    <string name="update_daily">Once a day on launch. Downloads only start when you choose.</string>
+    <string name="update_last">Last checked on %s</string>
+    <string name="update_notes">What’s new</string>
+    <string name="update_more">Read more</string>
+    <string name="update_less">Show less</string>
+    <string name="update_details">See what’s new</string>
+    <string name="update_verify">Checking signature…</string>
+    <string name="update_ready">Ready to install</string>
+    <string name="update_install">Install</string>
+    <string name="update_current">Synxio is up to date</string>
+    <string name="update_retry">Retry</string>
+    <string name="update_invalid">The file is incomplete or has changed. Download it again.</string>
+    <string name="update_network_error">Download interrupted. Check your connection and free space.</string>
+    <string name="update_launcher_error">Android could not open the installer or settings.</string>
+    <string name="update_transfer">%1$s of %2$s</string>
+    <string name="update_failed">Unable to check</string>
+    <string name="update_security">Synxio checks the file and its signature. Android will ask you to confirm installation.</string>
+    <string name="update_hide">Continue in background</string>
+    <string name="update_transfer_title">Downloading</string>
+</resources>

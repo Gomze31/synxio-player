@@ -10,20 +10,34 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 
-/** Two offset strokes. Decorative, always paired with a label or an explicit role. */
+/** Le S et ses deux échos partagent la géométrie des icônes Android et du SVG. */
 @Composable
 fun SignatureMark(modifier: Modifier, color: Color) {
+    val wave = remember { PathParser().parsePathString("M72 30 C69 38 63 40 56 40 H51 C44 40 44 45 50 47 L65 52 C81 58 74 78 57 78 H36 C39 70 45 68 52 68 H57 C64 68 64 63 58 61 L43 56 C27 50 34 30 51 30 Z").toPath() }
+    val echoes = remember { PathParser().parsePathString("M27 50 Q26 57 34 62 L39 65 L34 71 Q21 64 27 50 Z M81 58 Q82 51 74 46 L69 43 L74 37 Q87 44 81 58 Z").toPath() }
+    val gradient = remember {
+        Brush.linearGradient(
+            0f to Signature.Indigo, .46f to Signature.Violet, 1f to Signature.Cyan,
+            start = Offset(34f, 78f), end = Offset(62f, 30f),
+        )
+    }
     Canvas(modifier) {
-        val w = size.width
-        val h = size.height
-        val stroke = minOf(w * 0.31f, h * 0.22f)
-        if (stroke <= 0f) return@Canvas
-        drawLine(color, Offset(w * 0.20f, h * 0.85f), Offset(w * 0.47f, h * 0.19f), stroke, StrokeCap.Round)
-        drawLine(Signature.gradient, Offset(w * 0.56f, h * 0.80f), Offset(w * 0.83f, h * 0.14f),
-            strokeWidth = stroke, cap = StrokeCap.Round)
+        val factor = size.minDimension / 60f
+        if (factor <= 0f) return@Canvas
+        withTransform({
+            translate(center.x - 54f * factor, center.y - 54f * factor)
+            scale(factor, factor, Offset.Zero)
+        }) {
+            drawPath(wave, gradient)
+            drawPath(echoes, color)
+        }
     }
 }
 

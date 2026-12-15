@@ -1,0 +1,22 @@
+<resources>
+    <string name="update_auto">Vérification automatique</string>
+    <string name="update_daily">Une fois par jour à l’ouverture, sans téléchargement automatique.</string>
+    <string name="update_last">Dernière vérification le %s</string>
+    <string name="update_notes">Nouveautés</string>
+    <string name="update_more">Lire la suite</string>
+    <string name="update_less">Réduire</string>
+    <string name="update_details">Voir les nouveautés</string>
+    <string name="update_verify">Vérification de la signature…</string>
+    <string name="update_ready">Prête à installer</string>
+    <string name="update_install">Installer</string>
+    <string name="update_current">Synxio est à jour</string>
+    <string name="update_retry">Réessayer</string>
+    <string name="update_invalid">Le fichier reçu est incomplet ou modifié. Télécharge-le à nouveau.</string>
+    <string name="update_network_error">Téléchargement interrompu. Vérifie ta connexion et l’espace disponible.</string>
+    <string name="update_launcher_error">Android ne peut pas ouvrir l’installateur ou les réglages.</string>
+    <string name="update_transfer">%1$s sur %2$s</string>
+    <string name="update_failed">Vérification impossible</string>
+    <string name="update_security">Synxio vérifie le fichier et sa signature. Android te demandera de confirmer l’installation.</string>
+    <string name="update_hide">Continuer en arrière-plan</string>
+    <string name="update_transfer_title">Téléchargement</string>
+</resources>

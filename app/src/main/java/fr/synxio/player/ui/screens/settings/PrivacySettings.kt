@@ -43,9 +43,9 @@ fun PrivacySettingsScreen(
                 subtitle = stringResource(R.string.settings_history_subtitle),
                 onClick = actions::openHistory,
             )
-
-            updates()
         }
+
+        updates()
 
         SettingsSection(page, "maintenance") {
             LinkRow(

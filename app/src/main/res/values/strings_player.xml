@@ -327,4 +327,10 @@
     <string name="player_run_now_label">En cours</string>
     <string name="player_party_title">Synxio Party</string>
     <string name="player_alarm_msg_deleted">Réveil supprimé</string>
+    <string name="queue_search">Chercher dans la file</string>
+    <string name="queue_search_hint">Titre, artiste ou album</string>
+    <string name="queue_search_close">Fermer la recherche</string>
+    <string name="queue_search_empty">Aucun titre trouvé dans la file.</string>
+    <string name="queue_move_next">Lire ensuite</string>
+    <string name="queue_move_next_song">Lire %s ensuite</string>
 </resources>

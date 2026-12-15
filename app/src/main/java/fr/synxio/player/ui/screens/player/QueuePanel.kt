@@ -1,6 +1,15 @@
 package fr.synxio.player.ui.screens.player
 
 import fr.synxio.player.core.util.asDuration
+import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalFocusManager
+import fr.synxio.player.core.util.normalizeForSearch
+import fr.synxio.player.data.model.RepeatMode
+import fr.synxio.player.ui.design.SearchField
 import androidx.compose.foundation.background
 import fr.synxio.player.ui.theme.calm.fadeEdges
 import androidx.compose.ui.unit.dp
@@ -69,7 +78,14 @@ import fr.synxio.player.ui.theme.calm.tabular
 internal fun QueuePanel(state: PlayerState, actions: PlayerActions, modifier: Modifier = Modifier) {
     val c = CalmTheme.colors
     val queue = state.queue
-    val remaining = androidx.compose.runtime.remember(queue, state.queueIndex, state.shuffle, state.repeatMode) {
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    fun closeSearch() {
+        query = ""
+        searching = false
+    }
+    BackHandler(enabled = searching) { closeSearch() }
+    val remaining = remember(queue, state.queueIndex, state.shuffle, state.repeatMode) {
         remainingQueueDuration(state)
     }
     Column(modifier.fillMaxSize().testTag(PlayerTags.QUEUE)) {
@@ -90,10 +106,25 @@ internal fun QueuePanel(state: PlayerState, actions: PlayerActions, modifier: Mo
                     color = c.inkMuted,
                 )
             }
-            if (queue.isNotEmpty()) {
+            if (searching) {
+                IconAction(Icons.Rounded.Close, stringResource(R.string.queue_search_close), ::closeSearch)
+            } else if (queue.isNotEmpty()) {
+                IconAction(Icons.Rounded.Search, stringResource(R.string.queue_search), { searching = true })
                 IconAction(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.player_queue_save_title), actions.onSaveQueue)
                 CalmTextButton(stringResource(R.string.player_queue_clear), actions.onClearQueue)
             }
+        }
+        if (searching) {
+            val focus = remember { FocusRequester() }
+            val manager = LocalFocusManager.current
+            SearchField(
+                value = query, onValueChange = { query = it },
+                placeholder = stringResource(R.string.queue_search_hint), label = stringResource(R.string.queue_search),
+                focusRequester = focus, onSearch = { manager.clearFocus() },
+            )
+            LaunchedEffect(Unit) { focus.requestFocus() }
+            QueueResults(state, actions, query, ::closeSearch, Modifier.weight(1f))
+            return@Column
         }
         if (remaining > 0) Text(
             stringResource(R.string.signature_time_left, remaining.asDuration()),
@@ -221,6 +252,7 @@ private fun QueueList(state: PlayerState, actions: PlayerActions, modifier: Modi
                     lastIndex = queue.lastIndex,
                     isCurrent = keys.getOrNull(state.queueIndex) == key,
                     dragged = dragged,
+                    nextIndex = nextQueueIndex(state, index),
                     modifier = Modifier.reorderHandle(reorder, key),
                     onClick = { keys.indexOf(key).takeIf { it >= 0 }?.let(actions.onSkipTo) },
                     onMove = actions.onMoveInQueue,
@@ -238,6 +270,7 @@ private fun QueueRow(
     lastIndex: Int,
     isCurrent: Boolean,
     dragged: Boolean,
+    nextIndex: Int?,
     onClick: () -> Unit,
     onMove: (Int, Int) -> Unit,
     onRemove: (Int) -> Unit,
@@ -267,6 +300,12 @@ private fun QueueRow(
                 Box {
                     IconAction(Icons.Rounded.MoreVert, stringResource(R.string.player_queue_item_options, song.title), { menuOpen = true })
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = c.surfaceRaised) {
+                        if (nextIndex != null) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.queue_move_next), style = CalmTheme.type.body) },
+                                onClick = { menuOpen = false; onMove(index, nextIndex) },
+                            )
+                        }
                         if (index > 0) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.reorder_move_up), style = CalmTheme.type.body) },
@@ -297,5 +336,65 @@ internal fun queueKeys(queue: List<Song>): List<String> {
         val n = seen.getOrDefault(song.id, 0)
         seen[song.id] = n + 1
         "${song.id}#$n"
+    }
+}
+
+/** Déplacer un élément antérieur décale aussi le titre en cours d’une place. */
+internal fun nextQueueIndex(state: PlayerState, from: Int): Int? {
+    val now = state.queueIndex
+    if (state.shuffle || state.repeatMode == RepeatMode.ONE || now !in state.queue.indices ||
+        from !in state.queue.indices || from == now || from == now + 1
+    ) return null
+    return if (from < now) now else now + 1
+}
+
+internal fun queueMatches(index: List<String>, query: String): List<Int> {
+    val terms = query.normalizeForSearch().split(Regex("\\s+")).filter { it.isNotBlank() }
+    return index.indices.filter { position -> terms.all { it in index[position] } }
+}
+
+@Composable
+private fun QueueResults(
+    state: PlayerState,
+    actions: PlayerActions,
+    query: String,
+    close: () -> Unit,
+    modifier: Modifier,
+) {
+    val queue = state.queue
+    val index = remember(queue) {
+        queue.map { "${it.title} ${it.displayArtist} ${it.displayAlbum}".normalizeForSearch() }
+    }
+    val matches = remember(index, query) { queueMatches(index, query) }
+    val scroll = rememberLazyListState()
+    LaunchedEffect(query) { scroll.scrollToItem(0) }
+    Column(modifier.fillMaxWidth()) {
+        Text(
+            if (matches.isEmpty()) stringResource(R.string.queue_search_empty)
+            else pluralStringResource(R.plurals.common_songs_count, matches.size, matches.size),
+            style = CalmTheme.type.caption, color = CalmTheme.colors.inkMuted,
+            modifier = Modifier.padding(horizontal = Space.screen, vertical = Space.s),
+        )
+        LazyColumn(state = scroll, modifier = Modifier.weight(1f)) {
+            items(matches.size) { row ->
+                val position = matches[row]
+                val song = queue[position]
+                val target = nextQueueIndex(state, position)
+                TrackRow(
+                    title = song.title,
+                    subtitle = "${position + 1}  ·  ${song.displayArtist}",
+                    artworkModel = song.artworkUri,
+                    isCurrent = position == state.queueIndex,
+                    onClick = { close(); actions.onSkipTo(position) },
+                    trailing = {
+                        if (target != null) {
+                            IconAction(Icons.AutoMirrored.Rounded.QueueMusic,
+                                stringResource(R.string.queue_move_next_song, song.title),
+                                { close(); actions.onMoveInQueue(position, target) })
+                        }
+                    },
+                )
+            }
+        }
     }
 }

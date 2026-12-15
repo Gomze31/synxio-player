@@ -318,4 +318,10 @@
     <string name="player_run_now_label">Now playing</string>
     <string name="player_party_title">Synxio Party</string>
     <string name="player_alarm_msg_deleted">Alarm deleted</string>
+    <string name="queue_search">Search queue</string>
+    <string name="queue_search_hint">Title, artist or album</string>
+    <string name="queue_search_close">Close search</string>
+    <string name="queue_search_empty">No matching tracks in the queue.</string>
+    <string name="queue_move_next">Play next</string>
+    <string name="queue_move_next_song">Play %s next</string>
 </resources>

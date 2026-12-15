@@ -30,10 +30,17 @@ data class Release(
     val apkUrl: String,
     val sizeBytes: Long,
     val publishedAt: String,
+    val digest: String? = null,
 )
 
+internal class InvalidUpdate : Exception()
+
+internal fun Release.matches(bytes: Long, sha256: String): Boolean =
+    bytes > 0 && (sizeBytes <= 0 || bytes == sizeBytes) &&
+        (digest == null || digest.equals(sha256, ignoreCase = true))
+
 sealed interface UpdateCheck {
-    data object UpToDate : UpdateCheck
+    data class UpToDate(val latest: Release? = null) : UpdateCheck
     data class Available(val release: Release) : UpdateCheck
     data class Failed(val reason: String) : UpdateCheck
 }
@@ -88,7 +95,7 @@ class UpdateRepository @Inject constructor(
         }.getOrElse {
             Log.w(TAG, "Vérification impossible", it)
             return@withContext UpdateCheck.Failed(string(R.string.update_server_unreachable))
-        } ?: return@withContext UpdateCheck.UpToDate
+        } ?: return@withContext UpdateCheck.UpToDate()
 
         val release = parseRelease(body)
             ?: return@withContext UpdateCheck.Failed(string(R.string.update_no_apk))
@@ -96,7 +103,7 @@ class UpdateRepository @Inject constructor(
         if (isNewer(release.versionName, BuildConfig.VERSION_NAME)) {
             UpdateCheck.Available(release)
         } else {
-            UpdateCheck.UpToDate
+            UpdateCheck.UpToDate(release.takeIf { it.versionName == BuildConfig.VERSION_NAME.substringBefore("-") })
         }
     }
 
@@ -116,6 +123,9 @@ class UpdateRepository @Inject constructor(
             versionName = json.optString("tag_name").removePrefix("v").trim(),
             notes = json.optString("body").trim(),
             apkUrl = apk.url,
+            digest = (0 until assets.length()).mapNotNull { assets.optJSONObject(it) }
+                .firstOrNull { it.optString("browser_download_url") == apk.url }
+                ?.optString("digest")?.takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:"),
             sizeBytes = apk.size,
             publishedAt = json.optString("published_at").take(10),
         )
@@ -148,13 +158,16 @@ class UpdateRepository @Inject constructor(
      */
     suspend fun download(release: Release, onProgress: (Float) -> Unit): Result<File> =
         withContext(Dispatchers.IO) {
-            runCatching {
-                val dir = File(context.cacheDir, UPDATE_DIR).apply { mkdirs() }
-                dir.listFiles()?.forEach { it.delete() }
-
-                val target = File(dir, "synxio-${release.versionName}.apk")
-                val partial = File(dir, target.name + ".part")
-
+            val dir = File(context.cacheDir, UPDATE_DIR).apply { mkdirs() }
+            val partial = try {
+                File.createTempFile("update-", ".part", dir)
+            } catch (e: java.io.IOException) {
+                return@withContext Result.failure(e)
+            }
+            try {
+                val target = File(dir, "synxio-update.apk")
+                val hash = MessageDigest.getInstance("SHA-256")
+                var lastPercent = -1
                 val request = Request.Builder()
                     .url(release.apkUrl)
                     .header("User-Agent", USER_AGENT)
@@ -173,16 +186,33 @@ class UpdateRepository @Inject constructor(
                                 coroutineContext.ensureActive()
                                 val read = input.read(buffer)
                                 if (read < 0) break
+                                hash.update(buffer, 0, read)
                                 output.write(buffer, 0, read)
                                 copied += read
-                                if (total > 0) onProgress(copied.toFloat() / total)
+                                if (total > 0) {
+                                    val fraction = (copied.toFloat() / total).coerceIn(0f, 1f)
+                                    val percent = (fraction * 100).toInt()
+                                    if (percent != lastPercent) {
+                                        lastPercent = percent
+                                        onProgress(fraction)
+                                    }
+                                }
                             }
                         }
                     }
                 }
 
-                check(partial.renameTo(target)) { "Could not finalize the download" }
-                target
+                coroutineContext.ensureActive()
+                if (!release.matches(partial.length(), hash.digest().toHex())) {
+                    return@withContext Result.failure(InvalidUpdate())
+                }
+                check(partial.renameTo(target))
+                Result.success(target)
+            } catch (e: Exception) {
+                coroutineContext.ensureActive()
+                Result.failure(e)
+            } finally {
+                partial.delete()
             }
         }
 
@@ -196,12 +226,12 @@ class UpdateRepository @Inject constructor(
      * installer un binaire qui ne vient pas de la même source.
      */
     fun hasMatchingSignature(apk: File): Boolean = runCatching {
-        if (BuildConfig.DEBUG) return true // Skip verification for debug builds
-
         val pm = context.packageManager
         val flags = PackageManager.GET_SIGNING_CERTIFICATES
 
-        val downloadedInfo = pm.getPackageArchiveInfo(apk.absolutePath, flags)?.signingInfo
+        val archive = pm.getPackageArchiveInfo(apk.absolutePath, flags) ?: return false
+        if (archive.packageName != context.packageName || archive.longVersionCode <= BuildConfig.VERSION_CODE) return false
+        val downloadedInfo = archive.signingInfo
         val installedInfo = pm.getPackageInfo(context.packageName, flags).signingInfo
         if (downloadedInfo == null || installedInfo == null) return false
 

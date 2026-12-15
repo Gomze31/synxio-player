@@ -24,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import fr.synxio.player.R
 import fr.synxio.player.data.model.LyricLine
 import fr.synxio.player.data.model.Lyrics
@@ -52,6 +53,27 @@ class PlayerScreenTest {
         song(id = 2, title = "Deuxième", artist = "Bob"),
         song(id = 3, title = "Troisième", artist = "Carol"),
     )
+    @Test fun recherche_dans_la_file_conserve_la_position_originale() {
+        var skipped = -1
+        rule.setCalm { QueuePanel(PlayerState(queue = queue, queueIndex = 0), PlayerActions(onSkipTo = { skipped = it })) }
+        rule.onNodeWithContentDescription(str(R.string.queue_search)).performClick()
+        rule.onNodeWithContentDescription(str(R.string.queue_search)).performTextInput("carol troisieme")
+        rule.onNodeWithText("Troisième").performClick()
+        org.junit.Assert.assertEquals(2, skipped)
+    }
+
+    @Test fun lire_ensuite_depuis_la_recherche_deplace_sans_copier() {
+        var moved = -1 to -1
+        rule.setCalm {
+            QueuePanel(PlayerState(queue = queue, queueIndex = 2),
+                PlayerActions(onMoveInQueue = { from, target -> moved = from to target }))
+        }
+        rule.onNodeWithContentDescription(str(R.string.queue_search)).performClick()
+        rule.onNodeWithContentDescription(str(R.string.queue_search)).performTextInput("matin")
+        rule.onNodeWithContentDescription(str(R.string.queue_move_next_song, "Premier")).performClick()
+        org.junit.Assert.assertEquals(0 to 2, moved)
+    }
+
     private val playing = PlayerState(
         song = queue[0],
         isPlaying = false,

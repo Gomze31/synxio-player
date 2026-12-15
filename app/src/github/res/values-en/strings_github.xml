@@ -4,8 +4,6 @@
     <string name="home_update_message">Version %1$s is available!\n\n%2$s</string>
     <string name="home_update_confirm">Update</string>
     <string name="home_update_later">Later</string>
-    <string name="home_update_downloading_title">Downloading…</string>
-    <string name="home_update_downloading_message">Downloading the update.</string>
     <string name="player_msg_trim_running">Trimming…</string>
     <string name="player_msg_trim_done">Trim done: %s</string>
     <string name="player_msg_trim_failed">Trim failed</string>
@@ -22,10 +20,8 @@
     <string name="settings_updates_title">Updates</string>
     <string name="settings_update_check_title">Check for updates</string>
     <string name="settings_update_checking">Checking…</string>
-    <string name="update_up_to_date">Synxio is up to date (version %s)</string>
     <string name="update_permission_needed">Allow Synxio to install apps, then start the update again</string>
     <string name="update_signature_mismatch">Signature differs from the installed app: update refused</string>
-    <string name="update_download_interrupted">Download interrupted: %s</string>
     <string name="update_not_configured">No update repository configured</string>
     <string name="update_server_unreachable">Server unreachable</string>
     <string name="update_no_apk">Release without an APK file</string>

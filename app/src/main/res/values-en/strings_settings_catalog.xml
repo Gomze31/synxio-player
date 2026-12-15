@@ -160,7 +160,7 @@
     <string name="settings_catalog_backup_restore">Backup and restore</string>
     <string name="settings_catalog_backup_restore_keywords">backup, export, import, json, restore</string>
     <string name="settings_catalog_check_update">Check for updates</string>
-    <string name="settings_catalog_check_update_keywords">update, version, github</string>
+    <string name="settings_catalog_check_update_keywords">update, version, github, automatic, download, changelog, release notes</string>
     <string name="settings_catalog_app_language">App language</string>
     <string name="settings_catalog_app_language_keywords">language, english, french, français, system</string>
     <string name="settings_catalog_clear_caches">Clear caches</string>

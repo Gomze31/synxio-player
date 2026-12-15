@@ -25,5 +25,5 @@ object StoreScreens {
     /** Pas de section « Mises à jour » dans les réglages. */
     @Suppress("UNUSED_PARAMETER")
     @Composable
-    fun UpdateSettingsSection(onMessage: (String) -> Unit, modifier: Modifier = Modifier) {}
+    fun UpdateSettingsSection(modifier: Modifier = Modifier) {}
 }

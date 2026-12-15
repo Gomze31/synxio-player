@@ -69,8 +69,8 @@ object StoreScreens {
 
     /** Section « Mises à jour » des réglages (Système & à propos). */
     @Composable
-    fun UpdateSettingsSection(onMessage: (String) -> Unit, modifier: Modifier = Modifier) {
-        fr.synxio.player.ui.screens.UpdateSettingsSection(onMessage = onMessage, modifier = modifier)
+    fun UpdateSettingsSection(modifier: Modifier = Modifier) {
+        fr.synxio.player.ui.screens.UpdateSettingsSection(modifier = modifier)
     }
 
     /**

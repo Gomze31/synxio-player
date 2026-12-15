@@ -1,6 +1,12 @@
 # Journal des modifications
 
-## 8.1.0 · Signature Experience · non publiée
+## 8.2.0 · 15 décembre 2026
+
+- Recherche par titre, artiste et album dans la file. « Lire ensuite » déplace une occurrence sans dupliquer le morceau.
+- Nouveau S sur le téléphone, la montre, les notifications et le site.
+- Page de mise à jour animée sur GitHub, vérification des fichiers et reprise après autorisation Android.
+
+## 8.1.0 · Signature Experience · 14 décembre 2026
 
 - FFmpeg et FFprobe recompilés pour arm64-v8a, armeabi-v7a, x86 et x86_64. Sources, scripts et empreintes vérifiés. Suppression de l’ancien paquet FFmpeg de youtubedl-android. Le profil cible la découpe et le MP3, sans encodeurs vidéo externes x264 et x265.
 
