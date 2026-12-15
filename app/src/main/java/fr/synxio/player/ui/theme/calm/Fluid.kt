@@ -14,6 +14,12 @@ object Fluid {
     val Graphite = SignatureTokens.Graphite
     val LightAccent = SignatureTokens.LightAccent
     val Signature = SignatureTokens.gradient
+    // Cadran sur graphite fixe, y compris dans le thème clair.
+    val OnGraphite = Color.White
+    val OrbitLight = Brush.radialGradient(listOf(Indigo.copy(alpha = .24f), Color.Transparent))
+    val OrbitTrack = OnGraphite.copy(alpha = .12f)
+    val OrbitTick = OnGraphite.copy(alpha = .36f)
+    val OrbitDetail = OnGraphite.copy(alpha = .82f)
     fun mixVeil(c: CalmColors) = Brush.horizontalGradient(listOf(
         c.surface.copy(alpha = 0.98f), c.surface.copy(alpha = 0.90f),
         if (c.isDark) Violet.copy(alpha = 0.16f) else Indigo.copy(alpha = 0.10f),

@@ -15,8 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -36,6 +34,7 @@ import fr.synxio.player.ui.screens.tools.ToolPage
 import fr.synxio.player.ui.text.fileSize
 import fr.synxio.player.ui.theme.calm.CalmMotion
 import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.Fluid
 import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.viewmodel.UpdateUiState
 import java.text.DateFormat
@@ -106,7 +105,7 @@ internal fun UpdatePage(
             ) {
                 Column(
                     Modifier.fillMaxWidth().clip(Signature.Fold).background(Signature.Graphite)
-                        .background(Brush.radialGradient(listOf(Signature.Indigo.copy(.24f), Color.Transparent)))
+                        .background(Fluid.OrbitLight)
                         .padding(Space.l),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(Space.s),
@@ -115,7 +114,7 @@ internal fun UpdatePage(
                         style = t.overline, color = Signature.Cyan)
                     UpdateOrbit(state)
                     Crossfade(status, animationSpec = tween(if (reduced) 0 else CalmMotion.STANDARD), label = "updateStatus") {
-                        Text(stringResource(it), style = t.headline, color = Color.White, textAlign = TextAlign.Center,
+                        Text(stringResource(it), style = t.headline, color = Fluid.OnGraphite, textAlign = TextAlign.Center,
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite; heading() })
                     }
                     val details = when {
@@ -128,7 +127,7 @@ internal fun UpdatePage(
                         lastCheck > 0 -> stringResource(R.string.update_last, last)
                         else -> stringResource(R.string.settings_update_installed, state.currentVersion)
                     }
-                    if (details.isNotBlank()) Text(details, style = t.label, color = Color.White.copy(.82f), textAlign = TextAlign.Center)
+                    if (details.isNotBlank()) Text(details, style = t.label, color = Fluid.OrbitDetail, textAlign = TextAlign.Center)
                 }
                 state.message?.let {
                     Text(it, color = c.danger, style = t.body, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
@@ -199,7 +198,7 @@ private fun UpdateOrbit(state: UpdateUiState) {
         Canvas(Modifier.fillMaxSize().padding(10.dp)) {
             val radius = size.minDimension / 2f
             val stroke = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
-            drawCircle(Color.White.copy(.12f), style = stroke)
+            drawCircle(Fluid.OrbitTrack, style = stroke)
             rotate(if (scanning) motion.value else 0f) {
                 drawArc(Signature.gradient, -90f, if (scanning) 108f else 360f * amount, false, style = stroke)
             }
@@ -208,7 +207,7 @@ private fun UpdateOrbit(state: UpdateUiState) {
                 rotate(index * 6f) {
                     val wave = sin(index * PI / 15 + if (scanning) motion.value * PI / 180 else 0.0).toFloat()
                     val y = center.y - radius + 10.dp.toPx()
-                    drawLine(if (index % 5 == 0) Signature.Cyan else Color.White.copy(.36f),
+                    drawLine(if (index % 5 == 0) Signature.Cyan else Fluid.OrbitTick,
                         Offset(center.x, y), Offset(center.x, y + (3 + 9 * wave * wave).dp.toPx()),
                         1.5.dp.toPx(), StrokeCap.Round)
                 }
@@ -216,7 +215,7 @@ private fun UpdateOrbit(state: UpdateUiState) {
         }
         if (state.downloading && !scanning) {
             Text(stringResource(R.string.tools_percent, (state.progress * 100).toInt()),
-                style = CalmTheme.type.title, color = Color.White)
-        } else SignatureMark(Modifier.size(44.dp), Color.White)
+                style = CalmTheme.type.title, color = Fluid.OnGraphite)
+        } else SignatureMark(Modifier.size(44.dp), Fluid.OnGraphite)
     }
 }
