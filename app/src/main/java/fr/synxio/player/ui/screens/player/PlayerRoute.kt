@@ -138,13 +138,14 @@ fun PlayerRoute(
     val latestCollapse by rememberUpdatedState(onCollapse)
     val latestAlbum by rememberUpdatedState(onOpenAlbum)
     val latestArtist by rememberUpdatedState(onOpenArtist)
-    val actions = remember(viewModel, lyricsViewModel, haptics, context) {
+    val actions = remember(viewModel, lyricsViewModel, haptics, context, settings.quickPlaylist) {
         PlayerActions(
             onCollapse = { latestCollapse() },
             onSongMenu = { showSongMenu = true },
             onMore = { showMore = true },
             onOpenAlbum = { current.song?.let { latestAlbum(it.albumId) } },
             onOpenArtist = { current.song?.let { latestArtist(it.displayArtist) } },
+            onQuickAdd = if (settings.quickPlaylist) ({ playlistSong = current.song }) else null,
             onToggleFavorite = { current.song?.let { haptics.confirm(); viewModel.toggleFavorite(it) } },
             onPlayPause = { haptics.tap(); viewModel.togglePlayPause() },
             onPrevious = { haptics.tick(); viewModel.previous() },

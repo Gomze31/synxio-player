@@ -25,6 +25,7 @@ data class HomeBook(
  */
 @Immutable
 data class HomeState(
+    val homeLayout: String = "",
     val isLoading: Boolean = false,
     /** Bibliothèque scannée mais vide : l'écran propose de rescanner. */
     val isEmpty: Boolean = false,

@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -99,7 +100,8 @@ private fun LibraryChips(selected: LibraryChip, onChip: (LibraryChip) -> Unit) {
         LibraryChip.entries.forEach { chip ->
             val requester = remember { BringIntoViewRequester() }
             val isSelected = chip == selected
-            if (isSelected) LaunchedEffect(chip) { requester.bringIntoView() }
+            var measured by remember { mutableStateOf(false) }
+            if (isSelected && measured) LaunchedEffect(chip) { requester.bringIntoView() }
             CalmChip(
                 label = stringResource(chip.labelRes),
                 selected = isSelected,
@@ -107,7 +109,7 @@ private fun LibraryChips(selected: LibraryChip, onChip: (LibraryChip) -> Unit) {
                     if (!isSelected) haptics.tap()
                     onChip(chip)
                 },
-                modifier = Modifier.bringIntoViewRequester(requester),
+                modifier = Modifier.onSizeChanged { measured = it.width > 0 }.bringIntoViewRequester(requester),
             )
         }
     }

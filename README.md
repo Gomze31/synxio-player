@@ -1,6 +1,6 @@
 # 🎧 Synxio Player
 
-> **[Synxio Player 8.3.0](docs/release-notes/v8.3.0.md)** — [Guide du design](SYNXIO_DESIGN_SYSTEM.md) · [Comparatif et audit](docs/SIGNATURE_AUDIT.md) · [Authentification](docs/AUTHENTIFICATION.md) · [Vérifications](docs/VERIFICATION_8_1.md) · [Journal](CHANGELOG.md) · [Licences des dépendances](docs/LICENCES_8_1.md). Les liens publics de téléchargement concernent la dernière version publiée.
+> **[Synxio Player 8.4.0](docs/release-notes/v8.4.0.md)** — [Guide du design](SYNXIO_DESIGN_SYSTEM.md) · [Comparatif et audit](docs/SIGNATURE_AUDIT.md) · [Authentification](docs/AUTHENTIFICATION.md) · [Vérifications](docs/VERIFICATION_8_1.md) · [Journal](CHANGELOG.md) · [Licences des dépendances](docs/LICENCES_8_1.md). Les liens publics de téléchargement concernent la dernière version publiée.
 
 <div align="center">
 

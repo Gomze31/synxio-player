@@ -91,6 +91,39 @@ class SongOptionsSheetTest {
     }
 
     @Test
+    fun plusieurs_destinations_conservent_la_selection_pendant_la_recherche() {
+        val lists = listOf(Playlist(1, "Route", 0, 0, emptyList()), Playlist(2, "Été", 0, 1, emptyList()))
+        var picked = emptyList<Long>()
+        rule.setCalm {
+            AddToPlaylistSheet(lists, {}, {}, {}, listOf(track), { picked = it })
+        }
+        rule.onNodeWithText(str(R.string.pick_many)).performClick()
+        rule.onNodeWithText("Route").performClick()
+        rule.onNode(hasSetTextAction()).performTextInput("ete")
+        rule.onNodeWithText("Route").assertDoesNotExistCompat()
+        rule.onNodeWithText("Été").performClick()
+        rule.onNodeWithText(str(R.string.pick_done, 2)).performClick()
+        assertEquals(listOf(1L, 2L), picked)
+    }
+
+    @Test
+    fun ajouter_depuis_la_playlist_ignore_les_titres_presents_et_respecte_l_ordre() {
+        val existing = song(id = 1, title = "Déjà là")
+        val second = song(id = 2, title = "Soleil")
+        val list = Playlist(1, "Route", 0, 0, listOf(existing))
+        var picked = emptyList<Long>()
+        rule.setCalm {
+            TrackPicker(list, listOf(existing, second, track), {}) { picked = it.map { song -> song.id } }
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText(existing.title).assertDoesNotExistCompat()
+        rule.onNodeWithText(track.title).performClick()
+        rule.onNodeWithText(second.title).performClick()
+        rule.onNodeWithText(str(R.string.pick_done, 2)).performClick()
+        assertEquals(listOf(track.id, second.id), picked)
+    }
+
+    @Test
     fun ajout_a_une_playlist_existante_puis_creation() {
         val picked = mutableListOf<String>()
         val playlists = listOf(Playlist(id = 1, name = "Route", createdAt = 0, updatedAt = 0, songs = listOf(track)))

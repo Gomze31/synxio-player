@@ -80,6 +80,7 @@ data class LibraryState(
     /** Synchronisation MediaStore pendant que le cache est affiché. */
     val isRefreshing: Boolean = false,
     val grid: Boolean = true,
+    val quickPlaylist: Boolean = true,
     val albumColumns: Int = 2,
     val currentSongId: Long? = null,
     val isPlaying: Boolean = false,
@@ -130,6 +131,7 @@ data class LibraryActions(
     val onOpenAlbum: (Long) -> Unit = {},
     val onOpenArtist: (String) -> Unit = {},
     val onOpenGenre: (String) -> Unit = {},
+    val onPlayBook: (LibraryBook) -> Unit = {},
     val onOpenFolder: (String) -> Unit = {},
     val onOpenPlaylist: (Long) -> Unit = {},
     val onOpenSmartPlaylist: (SmartPlaylistId) -> Unit = {},

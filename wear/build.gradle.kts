@@ -83,6 +83,9 @@ android {
         val shots = providers.gradleProperty("synxio.screenshots").orNull == "true"
         unitTests.all { task ->
             task.systemProperty("synxio.screenshots", shots.toString())
+            providers.gradleProperty("synxio.robolectricDir").orNull?.let {
+                task.systemProperty("robolectric.dependency.dir", it)
+            }
             if (shots) task.outputs.upToDateWhen { false }
         }
     }

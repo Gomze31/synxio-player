@@ -36,6 +36,7 @@ fun HomeRoute(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
     val library by viewModel.library.collectAsStateWithLifecycle()
     val bookProgress by viewModel.bookProgress.collectAsStateWithLifecycle()
     val recentlyAdded by viewModel.recentlyAdded.collectAsStateWithLifecycle()
@@ -62,7 +63,7 @@ fun HomeRoute(
     val greetingRes = greetingFor(hour)
 
     val state = remember(
-        library, bookProgress, recentlyAdded, recentlyPlayed, dailyMixes, memories, insights, runDone,
+        settings.homeLayout, library, bookProgress, recentlyAdded, recentlyPlayed, dailyMixes, memories, insights, runDone,
         currentSongId, isPlaying, hasStepDetector, greetingRes,
     ) {
         // Le titre en cours est cherché par identifiant : lire playerState recomposerait l'écran.
@@ -79,6 +80,7 @@ fun HomeRoute(
             )
         }
         HomeState(
+            homeLayout = settings.homeLayout,
             isLoading = library.isLoading && library.songs.isEmpty(),
             isEmpty = library.isEmpty,
             greetingRes = greetingRes,

@@ -127,7 +127,7 @@ private fun HomeContent(state: HomeState, actions: HomeActions) {
                 modifier = Modifier.weight(1f),
             )
             else -> BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                if (maxWidth >= AdaptiveLayout.split.dp && maxHeight >= 480.dp && state.flow != null) {
+                if (maxWidth >= AdaptiveLayout.split.dp && maxHeight >= 480.dp && state.flow != null && state.homeLayout.isEmpty()) {
                     Row(Modifier.fillMaxSize()) {
                         LazyColumn(Modifier.weight(0.44f), contentPadding = PaddingValues(bottom = Space.xl)) {
                             item { FlowHero(state.flow, actions) }
@@ -156,94 +156,98 @@ private fun HomeHeader(state: HomeState, actions: HomeActions) {
 @Composable
 private fun HomeSections(state: HomeState, actions: HomeActions, modifier: Modifier) {
     LazyColumn(modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = Space.xxl)) {
-        state.resume?.let { song ->
-            item(key = "resume") {
-                SectionHeader(stringResource(R.string.home_resume_title))
-                ResumeCard(song, state, actions)
-            }
-        }
-        state.book?.let { book ->
-            item(key = "book") {
-                SectionHeader(stringResource(R.string.home_book_title))
-                BookCard(book, actions)
-            }
-        }
-        if (state.flow != null || state.showRun) {
-            item(key = "flow") {
-                // Le bandeau porte déjà son titre : l'en-tête de section ne sert qu'à la course seule.
-                val flow = state.flow
-                if (flow != null) {
-                    Spacer(Modifier.height(Space.l))
-                    FlowHero(flow, actions)
-                } else {
-                    SectionHeader(stringResource(R.string.home_flow_title))
+        homeSections(state.homeLayout).filter { it.visible }.forEach { section ->
+            when (section.kind) {
+                HomeSection.RESUME -> state.resume?.let { song ->
+                    item(key = "resume") {
+                        SectionHeader(stringResource(R.string.home_resume_title))
+                        ResumeCard(song, state, actions)
+                    }
                 }
-                if (state.showRun) {
-                    NavRow(
-                        icon = Icons.AutoMirrored.Rounded.DirectionsRun,
-                        title = stringResource(R.string.home_run_title),
-                        subtitle = stringResource(R.string.home_run_subtitle),
-                        onClick = actions.onOpenRun,
-                    )
+                HomeSection.BOOK -> state.book?.let { book ->
+                    item(key = "book") {
+                        SectionHeader(stringResource(R.string.home_book_title))
+                        BookCard(book, actions)
+                    }
                 }
-            }
-        }
-        if (state.mixes.isNotEmpty()) {
-            item(key = "mixes") {
-                SectionHeader(stringResource(R.string.home_mixes_title))
-                Shelf(state.mixes, { it.key }) { MixCard(it, MediaCardSize.L, actions.onPlayMix) }
-            }
-        }
-        if (state.memories.isNotEmpty()) {
-            item(key = "memories") {
-                SectionHeader(stringResource(R.string.home_memories_title))
-                val saveLabel = stringResource(R.string.home_save_as_playlist)
-                Shelf(state.memories, { it.key }) { memory ->
-                    MediaCard(
-                        title = memory.title.resolve(),
-                        subtitle = memory.subtitle.resolve(),
-                        artworkModel = memory.artworkUris.firstOrNull(),
-                        onClick = { actions.onPlayMemory(memory) },
-                        onLongClick = { actions.onSaveMemory(memory) },
-                        onLongClickLabel = saveLabel,
-                    )
+                HomeSection.FLOW -> if (state.flow != null || state.showRun) {
+                    item(key = "flow") {
+                        // Le bandeau porte déjà son titre : l'en-tête de section ne sert qu'à la course seule.
+                        val flow = state.flow
+                        if (flow != null) {
+                            Spacer(Modifier.height(Space.l))
+                            FlowHero(flow, actions)
+                        } else {
+                            SectionHeader(stringResource(R.string.home_flow_title))
+                        }
+                        if (state.showRun) {
+                            NavRow(
+                                icon = Icons.AutoMirrored.Rounded.DirectionsRun,
+                                title = stringResource(R.string.home_run_title),
+                                subtitle = stringResource(R.string.home_run_subtitle),
+                                onClick = actions.onOpenRun,
+                            )
+                        }
+                    }
                 }
-            }
-        }
-        if (state.recentlyAdded.isNotEmpty()) {
-            item(key = "added") {
-                SectionHeader(stringResource(R.string.home_added_title), onSeeAll = actions.onSeeRecents)
-                Shelf(state.recentlyAdded, { it.id }) { song ->
-                    MediaCard(
-                        title = song.title,
-                        subtitle = song.displayArtist,
-                        artworkModel = song.artworkUri,
-                        onClick = { actions.onPlay(song, state.recentlyAdded) },
-                    )
+                HomeSection.MIXES -> if (state.mixes.isNotEmpty()) {
+                    item(key = "mixes") {
+                        SectionHeader(stringResource(R.string.home_mixes_title))
+                        Shelf(state.mixes, { it.key }) { MixCard(it, MediaCardSize.L, actions.onPlayMix) }
+                    }
                 }
-            }
-        }
-        if (state.recentlyPlayed.isNotEmpty()) {
-            item(key = "recent-title") { SectionHeader(stringResource(R.string.home_recent_title)) }
-            items(state.recentlyPlayed, key = { "recent-${it.id}" }) { song ->
-                TrackRow(
-                    title = song.title,
-                    subtitle = song.displayArtist,
-                    artworkModel = song.artworkUri,
-                    isCurrent = song.id == state.currentSongId,
-                    onClick = { actions.onPlay(song, state.recentlyPlayed) },
-                )
-            }
-        }
-        state.insights?.let { insights ->
-            item(key = "week") {
-                Spacer(Modifier.height(Space.s))
-                NavRow(
-                    icon = Icons.Rounded.Insights,
-                    title = stringResource(R.string.home_week_title),
-                    subtitle = weekSummary(insights),
-                    onClick = actions.onOpenStats,
-                )
+                HomeSection.MEMORIES -> if (state.memories.isNotEmpty()) {
+                    item(key = "memories") {
+                        SectionHeader(stringResource(R.string.home_memories_title))
+                        val saveLabel = stringResource(R.string.home_save_as_playlist)
+                        Shelf(state.memories, { it.key }) { memory ->
+                            MediaCard(
+                                title = memory.title.resolve(),
+                                subtitle = memory.subtitle.resolve(),
+                                artworkModel = memory.artworkUris.firstOrNull(),
+                                onClick = { actions.onPlayMemory(memory) },
+                                onLongClick = { actions.onSaveMemory(memory) },
+                                onLongClickLabel = saveLabel,
+                            )
+                        }
+                    }
+                }
+                HomeSection.ADDED -> if (state.recentlyAdded.isNotEmpty()) {
+                    item(key = "added") {
+                        SectionHeader(stringResource(R.string.home_added_title), onSeeAll = actions.onSeeRecents)
+                        Shelf(state.recentlyAdded, { it.id }) { song ->
+                            MediaCard(
+                                title = song.title,
+                                subtitle = song.displayArtist,
+                                artworkModel = song.artworkUri,
+                                onClick = { actions.onPlay(song, state.recentlyAdded) },
+                            )
+                        }
+                    }
+                }
+                HomeSection.RECENT -> if (state.recentlyPlayed.isNotEmpty()) {
+                    item(key = "recent-title") { SectionHeader(stringResource(R.string.home_recent_title)) }
+                    items(state.recentlyPlayed, key = { "recent-${it.id}" }) { song ->
+                        TrackRow(
+                            title = song.title,
+                            subtitle = song.displayArtist,
+                            artworkModel = song.artworkUri,
+                            isCurrent = song.id == state.currentSongId,
+                            onClick = { actions.onPlay(song, state.recentlyPlayed) },
+                        )
+                    }
+                }
+                HomeSection.WEEK -> state.insights?.let { insights ->
+                    item(key = "week") {
+                        Spacer(Modifier.height(Space.s))
+                        NavRow(
+                            icon = Icons.Rounded.Insights,
+                            title = stringResource(R.string.home_week_title),
+                            subtitle = weekSummary(insights),
+                            onClick = actions.onOpenStats,
+                        )
+                    }
+                }
             }
         }
         item(key = "describe") {

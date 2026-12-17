@@ -85,6 +85,7 @@ data class PlayerActions(
     val onMore: () -> Unit = {},
     val onOpenAlbum: () -> Unit = {},
     val onOpenArtist: () -> Unit = {},
+    val onQuickAdd: (() -> Unit)? = null,
     val onToggleFavorite: () -> Unit = {},
     val onPlayPause: () -> Unit = {},
     val onPrevious: () -> Unit = {},

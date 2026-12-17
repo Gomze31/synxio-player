@@ -85,7 +85,7 @@ object CalmPalettes {
     )
 
     /**
-     * Huit teintes proposées pour l'accent fixe, en paires (clair, sombre). La signature Synxio
+     * Douze teintes proposées pour l'accent fixe, en paires (clair, sombre). La signature Synxio
      * est en premier. Chaque teinte passe 3:1 sur les trois fonds.
      */
     val FixedAccents: List<Pair<Color, Color>> = listOf(
@@ -97,5 +97,9 @@ object CalmPalettes {
         Color(0xFF5B47D6) to Color(0xFF9D8CFF), // indigo
         Color(0xFFB02A7A) to Color(0xFFFF7DC0), // magenta
         Color(0xFF3F3D39) to Color(0xFFD6D3CC), // graphite
+        Color(0xFFA2333D) to Color(0xFFFF9791), // corail
+        Color(0xFF675800) to Color(0xFFF4D65E), // safran
+        Color(0xFF00658B) to Color(0xFF79D4FF), // lagon
+        Color(0xFF7739A8) to Color(0xFFDAB0FF), // orchidée
     )
 }

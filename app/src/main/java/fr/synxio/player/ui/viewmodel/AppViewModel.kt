@@ -826,6 +826,19 @@ class AppViewModel @Inject constructor(
         )
     }
 
+    fun addToPlaylists(ids: List<Long>, songs: List<Song>) = viewModelScope.launch {
+        val added = playlistRepository.addToMany(ids, songs)
+        if (added.isEmpty()) {
+            showMessage(str(R.string.pick_all_present))
+        } else {
+            _actionMessages.emit(
+                ActionMessage(str(R.string.pick_updated, added.size), actionLabel = str(R.string.common_action_cancel)) {
+                    viewModelScope.launch { playlistRepository.undoMany(added) }
+                }
+            )
+        }
+    }
+
     fun moveInPlaylist(playlistId: Long, from: Int, to: Int) = viewModelScope.launch {
         playlistRepository.moveSong(playlistId, from, to)
     }

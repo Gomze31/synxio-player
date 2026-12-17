@@ -34,6 +34,20 @@ class AppearanceSettingsTest {
     }
 
     @Test
+    fun edition_accueil_masque_et_deplace_avant_validation() {
+        var layout = ""
+        render(actions = object : AppearanceSettingsActions {
+            override fun setHomeLayout(value: String) { layout = value }
+        })
+        rule.onNodeWithText(str(R.string.layout_home)).performScrollTo().performClick()
+        rule.onNode(hasContentDescription(str(R.string.layout_hide, str(R.string.home_resume_title)))).performClick()
+        rule.onNode(hasContentDescription("${str(R.string.reorder_move_up)} · ${str(R.string.home_book_title)}")).performClick()
+        assertEquals("", layout)
+        rule.onNodeWithText(str(R.string.common_action_save)).performClick()
+        assertEquals("BOOK,-RESUME", layout.split(",").take(2).joinToString(","))
+    }
+
+    @Test
     fun reglages_de_la_spec() {
         render()
         rule.onNodeWithText(str(R.string.settings_page_appearance_title)).assertIsDisplayed()

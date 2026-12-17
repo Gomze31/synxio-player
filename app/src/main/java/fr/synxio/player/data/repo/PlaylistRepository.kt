@@ -96,11 +96,22 @@ class PlaylistRepository @Inject constructor(
         return AddResult(rowIds, skipped)
     }
 
+    suspend fun addToMany(ids: List<Long>, songs: List<Song>): Map<Long, List<Long>> =
+        withContext(Dispatchers.Default) {
+            val unique = songs.distinctBy { it.id }
+            dao.appendToMany(ids, System.currentTimeMillis()) { id, start, present ->
+                unique.filterNot { it.id in present }.mapIndexed { offset, song ->
+                    PlaylistSongEntity(playlistId = id, songId = song.id, songPath = song.path, position = start + offset)
+                }
+            }
+        }
+
+    suspend fun undoMany(rows: Map<Long, List<Long>>) = dao.undoAppends(rows, System.currentTimeMillis())
+
     /** Annule un ajout : retire exactement les lignes qu'il avait créées. */
     suspend fun undoAdd(playlistId: Long, result: AddResult) {
         if (result.rowIds.isEmpty()) return
-        dao.deleteEntries(result.rowIds)
-        dao.touch(playlistId, System.currentTimeMillis())
+        undoMany(mapOf(playlistId to result.rowIds))
     }
 
     /** Retire toutes les occurrences de [songId] ; rend les lignes d'avant, pour [undoRemove]. */

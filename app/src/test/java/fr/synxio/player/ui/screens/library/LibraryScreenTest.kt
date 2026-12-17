@@ -185,6 +185,29 @@ class LibraryScreenTest {
     }
 
     @Test
+    fun raccourci_playlist_ajoute_le_bon_titre() {
+        var added = emptyList<Song>()
+        render(LibraryState(songs = songs), LibraryActions(onAddToPlaylist = { added = it }))
+        rule.onNodeWithContentDescription(str(R.string.pick_quick_song, songs[1].title)).performClick()
+        assertEquals(listOf(songs[1]), added)
+    }
+
+    @Test
+    fun reprise_depuis_les_livres_en_cours() {
+        val progress = fr.synxio.player.data.model.BookProgress.live(songs, songs.first().id, 12000)
+        val book = LibraryBook("/a", "Matin", songs, 360000, progress)
+        var played: LibraryBook? = null
+        render(
+            LibraryState(chip = LibraryChip.AUDIOBOOKS, books = listOf(book, book.copy(path = "/b", name = "Soir", progress = null))),
+            LibraryActions(onPlayBook = { played = it }),
+        )
+        rule.onNodeWithText(str(R.string.shelf_started)).performClick()
+        rule.onNodeWithText("Soir").assertDoesNotExist()
+        rule.onNodeWithContentDescription(str(R.string.shelf_resume, "Matin")).performClick()
+        assertEquals(book, played)
+    }
+
+    @Test
     fun puce_livres_audio_ouvre_un_livre() {
         var opened: String? = null
         val book = LibraryBook(path = "/books/Dune", name = "Dune", chapters = songs, durationMs = 360_000)
@@ -192,6 +215,7 @@ class LibraryScreenTest {
             LibraryState(chip = LibraryChip.AUDIOBOOKS, books = listOf(book), hasAudiobookFolders = true),
             LibraryActions(onOpenFolder = { opened = it }),
         )
+        rule.onNodeWithText(str(R.string.library_audiobooks)).assertIsDisplayed()
         rule.onNodeWithText("Dune").performClick()
         assertEquals("/books/Dune", opened)
     }

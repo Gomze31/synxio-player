@@ -161,6 +161,7 @@ class MainActivity : AppCompatActivity() {
                 artworkColors = artworkColors,
                 reduceAnimations = settings.reduceAnimations,
                 glowEffects = settings.glowEffects,
+                compactRows = settings.compactRows,
                 textScale = TextSize.entries.firstOrNull { it.name == settings.textSize }?.scale ?: 1f,
             ) {
                 val stage = when {

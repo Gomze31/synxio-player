@@ -79,6 +79,23 @@ abstract class PlaylistDao {
         return rowIds
     }
 
+    @Transaction
+    open suspend fun appendToMany(
+        ids: List<Long>,
+        now: Long,
+        build: (Long, Int, Set<Long>) -> List<PlaylistSongEntity>,
+    ): Map<Long, List<Long>> = ids.distinct().filter { playlistExists(it) }.associateWith { id ->
+        appendEntries(id, now) { start, present -> build(id, start, present) }
+    }.filterValues { it.isNotEmpty() }
+
+    @Transaction
+    open suspend fun undoAppends(rows: Map<Long, List<Long>>, now: Long) {
+        rows.forEach { (id, added) ->
+            added.chunked(900).forEach { deleteEntries(it) }
+            touch(id, now)
+        }
+    }
+
     @Query("SELECT EXISTS(SELECT 1 FROM playlists WHERE id = :id)")
     abstract suspend fun playlistExists(id: Long): Boolean
 

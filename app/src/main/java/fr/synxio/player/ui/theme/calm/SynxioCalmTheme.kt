@@ -23,7 +23,7 @@ import androidx.core.view.WindowCompat
  * Thème de l'app : [CalmTheme] réglé depuis les réglages d'apparence.
  *
  * Accent ([ThemeMapping]) : pochette ([artworkColors]), Material You (Android 12+) ou une des
- * huit teintes fixes. « Réduire les animations » : le réglage ou les animations coupées dans le
+ * douze teintes fixes. « Réduire les animations » : le réglage ou les animations coupées dans le
  * système. [textScale] multiplie l'échelle de police du système (réglage « Taille du texte »).
  * Les icônes des barres système suivent le thème choisi ([CalmSystemBars]).
  */
@@ -35,6 +35,7 @@ fun SynxioCalmTheme(
     artworkColors: ArtworkColors = ArtworkColors(),
     reduceAnimations: Boolean = false,
     glowEffects: Boolean = true,
+    compactRows: Boolean = false,
     textScale: Float = 1f,
     content: @Composable () -> Unit,
 ) {
@@ -51,6 +52,7 @@ fun SynxioCalmTheme(
 
     CompositionLocalProvider(
         LocalArtworkPalette provides artworkColors,
+        LocalCompactRows provides compactRows,
         LocalGlowEffects provides glowEffects,
         LocalDensity provides scaledDensity,
     ) {
@@ -147,3 +149,5 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
     is ContextWrapper -> baseContext.findActivity()
     else -> null
 }
+
+internal val LocalCompactRows = androidx.compose.runtime.compositionLocalOf { false }

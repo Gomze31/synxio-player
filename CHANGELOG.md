@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 8.4.0 · 17 décembre 2026
+
+- Ajout rapide depuis le lecteur ou la bibliothèque, recherche de playlists et ajout à plusieurs destinations avec annulation groupée.
+- Recherche par titre, artiste ou album depuis une playlist. Les morceaux déjà présents sont exclus et les nouveaux suivent l’ordre de sélection.
+- Livres audio classés par état d’écoute, avec reprise directe du dernier livre entamé, chapitre, temps restant et progression.
+- Huit sections d’accueil réorganisables et masquables, listes compactes et quatre nouvelles teintes. Les sauvegardes conservent ces préférences et la grille d’albums.
+- Meilleure visibilité de l’onglet actif dans la bibliothèque et libellés accessibles en français et en anglais.
+
 ## 8.3.0 · 15 décembre 2026
 
 - Recherche par titre, artiste, album, date ou heure dans l’historique. Filtres par moment de la journée.

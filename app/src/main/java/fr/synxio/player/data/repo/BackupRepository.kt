@@ -222,6 +222,10 @@ class BackupRepository @Inject constructor(
                         nowPlayingSkin = BackupSettings.LEGACY_SKIN,
                         accentFixed = settings.accentFixed,
                         playerTint = settings.playerTint,
+                        homeLayout = settings.homeLayout,
+                        compactRows = settings.compactRows,
+                        quickPlaylist = settings.quickPlaylist,
+                        albumGridColumns = settings.albumGridColumns,
                     )
                 )
 
@@ -345,7 +349,12 @@ class BackupRepository @Inject constructor(
                 } // fin de la transaction
 
                 // Restaurer les réglages
-                backupData.settings?.let { settingsRepository.setAppearance(appearanceOf(it)) }
+                backupData.settings?.let { settings ->
+                    settingsRepository.restoreAppearance(
+                        appearanceOf(settings), settings.homeLayout, settings.compactRows,
+                        settings.quickPlaylist, settings.albumGridColumns,
+                    )
+                }
             }
             Unit
         }
@@ -442,7 +451,7 @@ class BackupRepository @Inject constructor(
             playHistoryDao.clear()
 
             // Réinitialiser les réglages aux valeurs par défaut
-            settingsRepository.setAppearance(Appearance())
+            settingsRepository.restoreAppearance(Appearance(), "", false, true, 2)
         }
     }
 

@@ -19,6 +19,7 @@ import fr.synxio.player.data.model.FolderTree
 import fr.synxio.player.data.model.Playlist
 import fr.synxio.player.data.model.Song
 import fr.synxio.player.data.model.episodeState
+import fr.synxio.player.data.model.inBookOrder
 import fr.synxio.player.data.repo.SmartPlaylistId
 import fr.synxio.player.ui.components.AddToPlaylistHost
 import fr.synxio.player.ui.components.SongMenuHost
@@ -93,6 +94,7 @@ fun LibraryRoute(
         isLoading = !library.hasScanned,
         isRefreshing = library.isRefreshing,
         grid = settings.libraryGrid,
+        quickPlaylist = settings.quickPlaylist,
         albumColumns = settings.albumGridColumns,
         currentSongId = currentSongId,
         isPlaying = isPlaying,
@@ -154,6 +156,10 @@ fun LibraryRoute(
             onOpenAlbum = { onOpenAlbumNow(it) },
             onOpenArtist = { onOpenArtistNow(it) },
             onOpenGenre = { onOpenGenreNow(it) },
+            onPlayBook = { book ->
+                if (book.chapters.any { it.id == viewModel.currentSongId.value }) viewModel.togglePlayPause()
+                else viewModel.resumeBook(book.chapters)
+            },
             onOpenFolder = { onOpenFolderNow(it) },
             onOpenPlaylist = { onOpenPlaylistNow(it) },
             onOpenSmartPlaylist = { onOpenSmartPlaylistNow(it) },
@@ -207,7 +213,7 @@ fun LibraryRoute(
 internal fun booksOf(audiobooks: List<Song>, progress: Map<String, BookProgress>): List<LibraryBook> =
     audiobooks.groupBy { it.folderPath }
         .map { (path, chapters) ->
-            val ordered = chapters.sortedBy { it.track }
+            val ordered = chapters.inBookOrder()
             LibraryBook(
                 path = path,
                 name = path.substringAfterLast('/', path),

@@ -109,6 +109,9 @@ data class Settings(
     val artistSort: ArtistSort = ArtistSort.NAME,
     val artistSortDescending: Boolean = false,
     val albumGridColumns: Int = 2,
+    val homeLayout: String = "",
+    val compactRows: Boolean = false,
+    val quickPlaylist: Boolean = true,
     /** Dernière puce ouverte dans la Bibliothèque (nom de `LibraryChip`), `null` avant le premier choix. */
     val libraryLastChip: String? = null,
     /** Albums et artistes de la Bibliothèque en grille (sinon en liste). */
@@ -300,6 +303,9 @@ class SettingsRepository @Inject constructor(
         val ALBUM_SORT_DESC = booleanPreferencesKey("album_sort_desc")
         val ARTIST_SORT = stringPreferencesKey("artist_sort")
         val ARTIST_SORT_DESC = booleanPreferencesKey("artist_sort_desc")
+        val HOME_LAYOUT = stringPreferencesKey("home_layout")
+        val COMPACT_ROWS = booleanPreferencesKey("compact_rows")
+        val QUICK_PLAYLIST = booleanPreferencesKey("quick_playlist")
         val ALBUM_COLUMNS = intPreferencesKey("album_columns")
         val LIBRARY_LAST_CHIP = stringPreferencesKey("library_last_chip")
         val LIBRARY_GRID = booleanPreferencesKey("library_grid")
@@ -438,6 +444,9 @@ class SettingsRepository @Inject constructor(
                 albumSortDescending = p[Keys.ALBUM_SORT_DESC] ?: false,
                 artistSort = p.enum(Keys.ARTIST_SORT, ArtistSort.NAME),
                 artistSortDescending = p[Keys.ARTIST_SORT_DESC] ?: false,
+                homeLayout = p[Keys.HOME_LAYOUT].orEmpty(),
+                compactRows = p[Keys.COMPACT_ROWS] ?: false,
+                quickPlaylist = p[Keys.QUICK_PLAYLIST] ?: true,
                 albumGridColumns = p[Keys.ALBUM_COLUMNS] ?: 2,
                 libraryLastChip = p[Keys.LIBRARY_LAST_CHIP],
                 libraryGrid = p[Keys.LIBRARY_GRID] ?: true,
@@ -541,6 +550,19 @@ class SettingsRepository @Inject constructor(
     /** Apparence restaurée d'une sauvegarde (déjà convertie par [AppearanceMigration]). */
     suspend fun setAppearance(value: Appearance) = editAppearance { value }
 
+    /** Une ancienne sauvegarde laisse intacts les réglages absents de sa version. */
+    suspend fun restoreAppearance(
+        value: Appearance, layout: String?, compact: Boolean?, quickAdd: Boolean?, columns: Int?,
+    ) {
+        context.dataStore.edit { prefs ->
+            applyAppearance(prefs) { value }
+            layout?.takeIf { it.length <= 512 }?.let { prefs[Keys.HOME_LAYOUT] = it }
+            compact?.let { prefs[Keys.COMPACT_ROWS] = it }
+            quickAdd?.let { prefs[Keys.QUICK_PLAYLIST] = it }
+            columns?.let { prefs[Keys.ALBUM_COLUMNS] = it.coerceIn(2, 4) }
+        }
+    }
+
     private suspend fun editAppearance(change: (Appearance) -> Appearance) {
         context.dataStore.edit { applyAppearance(it, change) }
     }
@@ -587,6 +609,9 @@ class SettingsRepository @Inject constructor(
         }
     }
 
+    suspend fun setHomeLayout(value: String) = put(Keys.HOME_LAYOUT, value)
+    suspend fun setCompactRows(value: Boolean) = put(Keys.COMPACT_ROWS, value)
+    suspend fun setQuickPlaylist(value: Boolean) = put(Keys.QUICK_PLAYLIST, value)
     suspend fun setAlbumColumns(value: Int) = put(Keys.ALBUM_COLUMNS, value)
     suspend fun setLibraryLastChip(value: String) = put(Keys.LIBRARY_LAST_CHIP, value)
     suspend fun setLibraryGrid(value: Boolean) = put(Keys.LIBRARY_GRID, value)

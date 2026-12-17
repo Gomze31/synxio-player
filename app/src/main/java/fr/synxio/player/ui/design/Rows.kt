@@ -96,6 +96,7 @@ fun TrackRow(
     leading: (@Composable () -> Unit)? = null,
 ) {
     val c = CalmTheme.colors
+    val compact = fr.synxio.player.ui.theme.calm.LocalCompactRows.current
     val nowPlaying = stringResource(R.string.design_now_playing)
     Row(
         modifier
@@ -105,15 +106,15 @@ fun TrackRow(
                 else Modifier.clickable(role = Role.Button, onClick = onClick)
             )
             .semantics { if (isCurrent) stateDescription = nowPlaying }
-            .heightIn(min = 64.dp)
-            .padding(horizontal = Space.screen, vertical = Space.xs),
+            .heightIn(min = if (compact) 52.dp else 64.dp)
+            .padding(horizontal = Space.screen, vertical = if (compact) 2.dp else Space.xs),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Space.m),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) Space.s else Space.m),
     ) {
         if (leading != null) {
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { leading() }
         } else {
-            Artwork(artworkModel, 48.dp)
+            Artwork(artworkModel, if (compact) 36.dp else 48.dp)
         }
         Column(Modifier.weight(1f)) {
             Text(

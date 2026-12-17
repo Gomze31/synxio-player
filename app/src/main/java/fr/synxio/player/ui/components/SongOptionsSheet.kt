@@ -8,14 +8,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DoneAll
@@ -35,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,16 +48,13 @@ import fr.synxio.player.core.util.asDuration
 import fr.synxio.player.data.model.Playlist
 import fr.synxio.player.data.model.Song
 import fr.synxio.player.ui.design.Artwork
-import fr.synxio.player.ui.design.ArtworkMosaic
 import fr.synxio.player.ui.design.CalmSheet
 import fr.synxio.player.ui.design.CalmTextButton
 import fr.synxio.player.ui.design.ConfirmSheet
 import fr.synxio.player.ui.design.MenuRow
 import fr.synxio.player.ui.design.NameSheet
 import fr.synxio.player.ui.design.SheetButtons
-import fr.synxio.player.ui.design.TrackRow
 import fr.synxio.player.ui.text.fileSize
-import fr.synxio.player.ui.text.songsCount
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.theme.calm.tabular
@@ -258,28 +253,19 @@ fun AddToPlaylistSheet(
     onSelect: (Playlist) -> Unit,
     onCreate: (String) -> Unit,
     onDismiss: () -> Unit,
+    songs: List<Song> = emptyList(),
+    onBatch: (List<Long>) -> Unit = {},
 ) {
-    var creating by remember { mutableStateOf(false) }
+    var creating by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
 
     if (!creating) {
-        CalmSheet(onDismiss = onDismiss, title = stringResource(R.string.song_sheet_add_to_playlist)) {
-            MenuRow(Icons.Rounded.Add, stringResource(R.string.playlist_sheet_new_ellipsis)) { creating = true }
-            LazyColumn(Modifier.heightIn(max = 380.dp)) {
-                items(playlists, key = { it.id }) { playlist ->
-                    TrackRow(
-                        title = playlist.name,
-                        subtitle = "${songsCount(playlist.songCount)} · ${playlist.durationMs.asDuration()}",
-                        onClick = { onSelect(playlist); onDismiss() },
-                        leading = { ArtworkMosaic(playlist.artworkUris, 48.dp) },
-                    )
-                }
-            }
-        }
+        PlaylistDestinations(playlists, songs, query, { query = it }, { creating = true }, onDismiss, onSelect, onBatch)
     } else {
         NameSheet(
             title = stringResource(R.string.playlist_sheet_new_title),
             confirmLabel = stringResource(R.string.common_action_create),
-            initialName = stringResource(R.string.playlist_sheet_new_title),
+            initialName = query.trim().ifBlank { stringResource(R.string.playlist_sheet_new_title) },
             onDismiss = { creating = false },
             onConfirm = { name -> onCreate(name); creating = false; onDismiss() },
         )

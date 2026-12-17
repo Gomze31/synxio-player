@@ -20,6 +20,16 @@ class LegacyBackupRestoreTest {
         requireNotNull(javaClass.getResource("backup-6.1.0.json")) { "backup-6.1.0.json introuvable" }.readText()
 
     @Test
+    fun preferences_de_bibliotheque_conservees_apres_export() {
+        val backup = BackupRepository.decode(fixture())
+        val old = requireNotNull(backup.settings)
+        assertEquals(null, old.quickPlaylist)
+        val prefs = old.copy(homeLayout = "BOOK,-FLOW", compactRows = true, quickPlaylist = false, albumGridColumns = 3)
+        val json = BackupRepository.encode(backup.copy(settings = prefs))
+        assertEquals(prefs, BackupRepository.decode(json).settings)
+    }
+
+    @Test
     fun une_sauvegarde_6_1_se_relit_entierement() {
         val backup = BackupRepository.decode(fixture())
 

@@ -1,0 +1,36 @@
+<resources>
+    <string name="pick_tracks">Add tracks</string>
+    <string name="pick_find">Track, artist or album</string>
+    <string name="pick_lists">Search playlists</string>
+    <string name="pick_many">Multiple playlists</string>
+    <string name="pick_single">Quick add</string>
+    <string name="pick_present">Already in playlist</string>
+    <string name="pick_partial">Already in playlist · %1$d/%2$d</string>
+    <string name="pick_none">No matches</string>
+    <string name="pick_done">Add (%1$d)</string>
+    <string name="pick_updated">Playlists updated · %1$d</string>
+    <string name="pick_all_present">All tracks are already included</string>
+    <string name="pick_quick">Quick playlist shortcut</string>
+    <string name="pick_quick_help">Show a + button beside each track in the library and player.</string>
+    <string name="pick_quick_song">Add %1$s to a playlist</string>
+    <string name="rows_compact">Compact lists</string>
+    <string name="rows_compact_help">Use smaller covers and tighter spacing between tracks.</string>
+    <string name="shelf_all">All</string>
+    <string name="shelf_started">In progress</string>
+    <string name="shelf_new">Unplayed</string>
+    <string name="shelf_done">Finished</string>
+    <string name="shelf_empty">No books in this category</string>
+    <string name="shelf_resume">Resume %1$s</string>
+    <string name="shelf_start">Play %1$s</string>
+    <string name="shelf_pause">Pause %1$s</string>
+    <string name="accent_coral">Coral</string>
+    <string name="accent_saffron">Saffron</string>
+    <string name="accent_lagoon">Lagoon</string>
+    <string name="accent_orchid">Orchid</string>
+    <string name="pick_empty_hint">Choose tracks above or use the + button while listening.</string>
+    <string name="layout_home">Customize home</string>
+    <string name="layout_hint">Reorder or hide sections on your home screen.</string>
+    <string name="layout_reset">Default order</string>
+    <string name="layout_hide">Hide %1$s</string>
+    <string name="layout_show">Show %1$s</string>
+</resources>

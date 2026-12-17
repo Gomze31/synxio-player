@@ -12,7 +12,7 @@ import kotlin.math.min
  * @param themeMode clé `theme_mode` : `SYSTEM`, `LIGHT`, `DARK`, `BLACK` (7.0) ou `AMOLED` (avant).
  * @param accentSource clé `accent_source` : `ARTWORK`, `MATERIAL_YOU`, `FIXED` (7.0) ou `WALLPAPER`,
  *   `SYNXIO`, `CUSTOM` (avant).
- * @param accentFixed clé `accent_fixed` (7.0) : indice dans les huit teintes fixes.
+ * @param accentFixed clé `accent_fixed` (7.0) : indice dans les douze teintes fixes.
  * @param themePreset ancienne clé `theme_preset` (presets de l'ancienne identité 5.x/6.x), lue seulement pour la migration.
  * @param primaryColor ancienne clé `primary_color` (couleur personnalisée `#RRGGBB`).
  * @param blurBackground ancienne clé `blur_background` (flou du lecteur).
@@ -58,13 +58,13 @@ data class Appearance(
 object AppearanceMigration {
 
     /** Nombre de teintes fixes ; doit suivre `CalmPalettes.FixedAccents` (vérifié par test). */
-    const val FIXED_COUNT = 8
+    const val FIXED_COUNT = 12
 
     /** Indice de la teinte graphite, l'achromatique de la palette. */
     private const val GRAPHITE = 7
 
     /**
-     * Teinte (HSV, degrés) des sept teintes chromatiques, version claire, dans l'ordre de
+     * Migration historique stable : teinte (HSV, degrés) des sept premières teintes chromatiques, version claire, dans l'ordre de
      * `CalmPalettes.FixedAccents` : vermillon, ambre, vert, sarcelle, bleu, indigo, magenta.
      */
     private val FIXED_HUES = floatArrayOf(10f, 26f, 123f, 175f, 218f, 248f, 324f)

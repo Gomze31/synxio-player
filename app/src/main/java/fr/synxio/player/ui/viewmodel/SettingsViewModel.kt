@@ -131,6 +131,9 @@ class SettingsViewModel @Inject constructor(
     /** Teinte fixe choisie : l'accent passe aussi en « Fixe ». */
     fun setAccentFixed(index: Int) = update { settings.setAccentFixed(index) }
     fun setPlayerTint(value: Boolean) = update { settings.setPlayerTint(value) }
+    fun setHomeLayout(value: String) = update { settings.setHomeLayout(value) }
+    fun setCompactRows(value: Boolean) = update { settings.setCompactRows(value) }
+    fun setQuickPlaylist(value: Boolean) = update { settings.setQuickPlaylist(value) }
     fun setAlbumColumns(value: Int) = update { settings.setAlbumColumns(value) }
 
     /** Taille du texte */

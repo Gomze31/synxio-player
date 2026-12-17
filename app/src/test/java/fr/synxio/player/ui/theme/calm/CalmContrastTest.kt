@@ -59,8 +59,8 @@ class CalmContrastTest {
     }
 
     @Test
-    fun huit_accents_fixes_tous_lisibles_dans_leur_palette() {
-        assertTrue(CalmPalettes.FixedAccents.size == 8)
+    fun douze_accents_fixes_tous_lisibles_dans_leur_palette() {
+        assertTrue(CalmPalettes.FixedAccents.size == 12)
         CalmPalettes.FixedAccents.forEachIndexed { i, (light, dark) ->
             val cl = AccentResolver.contrast(light, CalmPalettes.Light.background)
             val cd = AccentResolver.contrast(dark, CalmPalettes.Dark.background)

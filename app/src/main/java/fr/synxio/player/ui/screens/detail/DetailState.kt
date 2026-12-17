@@ -32,6 +32,7 @@ data class DetailState(
     val featured: List<Song> = emptyList(),
     val featuredTitle: String? = null,
     val queue: List<Song>? = null,
+    val emptyMessage: String? = null,
 ) {
     /**
      * Ce que Lecture, Aléatoire, la file et un toucher dans la liste principale jouent : [queue]

@@ -1,7 +1,6 @@
 package fr.synxio.player.ui.screens.settings
 
 import androidx.annotation.StringRes
-import fr.synxio.player.ui.design.LocalRowInset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +18,8 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,8 +34,10 @@ import fr.synxio.player.R
 import fr.synxio.player.core.prefs.Settings
 import fr.synxio.player.core.util.AppLanguageChoice
 import fr.synxio.player.data.model.TextSize
+import fr.synxio.player.ui.design.LocalRowInset
 import fr.synxio.player.ui.design.SliderRow
 import fr.synxio.player.ui.design.SwitchRow
+import fr.synxio.player.ui.screens.home.HomeLayoutSheet
 import fr.synxio.player.ui.text.label
 import fr.synxio.player.ui.theme.calm.AccentSource
 import fr.synxio.player.ui.theme.calm.CalmPalettes
@@ -59,6 +62,9 @@ interface AppearanceSettingsActions {
     fun setAccentFixed(index: Int) {}
     fun setPlayerTint(value: Boolean) {}
     fun setTextSize(value: TextSize) {}
+    fun setHomeLayout(value: String) {}
+    fun setCompactRows(value: Boolean) {}
+    fun setQuickPlaylist(value: Boolean) {}
     fun setAlbumColumns(value: Int) {}
     fun setKeepScreenOn(value: Boolean) {}
     fun setReduceAnimations(value: Boolean) {}
@@ -69,7 +75,7 @@ interface AppearanceSettingsActions {
     fun pinWidget(large: Boolean) {}
 }
 
-/** Noms des huit teintes fixes, dans l'ordre de [CalmPalettes.FixedAccents]. */
+/** Noms des douze teintes fixes, dans l'ordre de [CalmPalettes.FixedAccents]. */
 private val FixedAccentNames = listOf(
     R.string.settings_accent_color_vermillon,
     R.string.settings_accent_color_amber,
@@ -79,12 +85,20 @@ private val FixedAccentNames = listOf(
     R.string.settings_accent_color_indigo,
     R.string.settings_accent_color_magenta,
     R.string.settings_accent_color_graphite,
+    R.string.accent_coral,
+    R.string.accent_saffron,
+    R.string.accent_lagoon,
+    R.string.accent_orchid,
 )
 
 @Composable
 fun AppearanceSettingsScreen(state: AppearanceSettingsState, actions: AppearanceSettingsActions, modifier: Modifier = Modifier) {
     val s = state.settings
     val page = SettingsPage.APPEARANCE
+    val editingHome = rememberSaveable { mutableStateOf(false) }
+    if (editingHome.value) {
+        HomeLayoutSheet(s.homeLayout, { editingHome.value = false }, actions::setHomeLayout)
+    }
     SettingsPageScaffold(stringResource(page.titleRes), actions::onBack, modifier) {
         SettingsSection(page, "theme") {
             val modes = CalmThemeMode.entries
@@ -113,12 +127,29 @@ fun AppearanceSettingsScreen(state: AppearanceSettingsState, actions: Appearance
         }
 
         SettingsSection(page, "display") {
+            LinkRow(
+                title = stringResource(R.string.layout_home),
+                subtitle = stringResource(R.string.layout_hint),
+                onClick = { editingHome.value = true },
+            )
             val sizes = TextSize.entries
             ChipsSetting(
                 title = stringResource(R.string.settings_text_size_title),
                 options = sizes.map { it.label() },
                 selectedIndex = sizes.indexOfFirst { it.name == s.textSize }.takeIf { it >= 0 } ?: sizes.indexOf(TextSize.NORMAL),
                 onSelect = { actions.setTextSize(sizes[it]) },
+            )
+            SwitchRow(
+                title = stringResource(R.string.rows_compact),
+                subtitle = stringResource(R.string.rows_compact_help),
+                checked = s.compactRows,
+                onCheckedChange = actions::setCompactRows,
+            )
+            SwitchRow(
+                title = stringResource(R.string.pick_quick),
+                subtitle = stringResource(R.string.pick_quick_help),
+                checked = s.quickPlaylist,
+                onCheckedChange = actions::setQuickPlaylist,
             )
             SliderRow(
                 title = stringResource(R.string.settings_album_columns_title),
@@ -205,7 +236,7 @@ private fun languageDescription(choice: AppLanguageChoice): Int = when (choice) 
     AppLanguageChoice.ENGLISH -> R.string.settings_language_english_description
 }
 
-/** Les huit teintes fixes en pastilles ; la choisie porte une coche. */
+/** Les douze teintes fixes en pastilles ; la choisie porte une coche. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FixedAccentPicker(selected: Int, onSelect: (Int) -> Unit) {
@@ -239,7 +270,7 @@ private fun FixedAccentPicker(selected: Int, onSelect: (Int) -> Unit) {
                         Icon(
                             Icons.Rounded.Check,
                             contentDescription = null,
-                            tint = if (color.luminance() > 0.4f) Color.Black else Color.White,
+                            tint = if (color.luminance() > 0.179f) Color.Black else Color.White,
                             modifier = Modifier.size(20.dp),
                         )
                     }

@@ -168,6 +168,10 @@ data class BackupSettings(
     val accentFixed: Int? = null,
     /** Fond du lecteur teinté (7.0). */
     val playerTint: Boolean? = null,
+    val homeLayout: String? = null,
+    val compactRows: Boolean? = null,
+    val quickPlaylist: Boolean? = null,
+    val albumGridColumns: Int? = null,
 ) {
     companion object {
         const val LEGACY_SKIN = "IMMERSIVE"

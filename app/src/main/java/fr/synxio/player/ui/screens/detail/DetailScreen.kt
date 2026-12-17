@@ -143,8 +143,8 @@ private fun LazyListScope.detailContent(state: DetailState, actions: DetailActio
         item(key = "empty", contentType = "empty") {
             EmptyState(
                 title = stringResource(R.string.library_detail_empty_title),
-                message = stringResource(R.string.library_detail_empty_subtitle),
-                actionLabel = stringResource(R.string.library_action_back),
+                message = state.emptyMessage ?: stringResource(R.string.library_detail_empty_subtitle),
+                actionLabel = if (state.emptyMessage == null) stringResource(R.string.library_action_back) else null,
                 onAction = actions.onBack,
             )
         }

@@ -1,0 +1,36 @@
+<resources>
+    <string name="pick_tracks">Ajouter des titres</string>
+    <string name="pick_find">Titre, artiste ou album</string>
+    <string name="pick_lists">Rechercher une playlist</string>
+    <string name="pick_many">Plusieurs playlists</string>
+    <string name="pick_single">Ajout direct</string>
+    <string name="pick_present">Déjà dans la playlist</string>
+    <string name="pick_partial">Déjà dans la playlist · %1$d/%2$d</string>
+    <string name="pick_none">Aucun résultat</string>
+    <string name="pick_done">Ajouter (%1$d)</string>
+    <string name="pick_updated">Playlists mises à jour · %1$d</string>
+    <string name="pick_all_present">Tous ces titres sont déjà présents</string>
+    <string name="pick_quick">Ajout rapide aux playlists</string>
+    <string name="pick_quick_help">Afficher le bouton + à côté de chaque titre dans la bibliothèque et le lecteur.</string>
+    <string name="pick_quick_song">Ajouter %1$s à une playlist</string>
+    <string name="rows_compact">Listes compactes</string>
+    <string name="rows_compact_help">Réduire les pochettes et les espaces entre les titres.</string>
+    <string name="shelf_all">Tous</string>
+    <string name="shelf_started">En cours</string>
+    <string name="shelf_new">À découvrir</string>
+    <string name="shelf_done">Terminés</string>
+    <string name="shelf_empty">Aucun livre dans cette catégorie</string>
+    <string name="shelf_resume">Reprendre %1$s</string>
+    <string name="shelf_start">Lire %1$s</string>
+    <string name="shelf_pause">Suspendre %1$s</string>
+    <string name="accent_coral">Corail</string>
+    <string name="accent_saffron">Safran</string>
+    <string name="accent_lagoon">Lagon</string>
+    <string name="accent_orchid">Orchidée</string>
+    <string name="pick_empty_hint">Choisissez des titres ci-dessus ou utilisez le bouton + pendant votre écoute.</string>
+    <string name="layout_home">Personnaliser l’accueil</string>
+    <string name="layout_hint">Réorganise ou masque les sections de ton accueil.</string>
+    <string name="layout_reset">Ordre par défaut</string>
+    <string name="layout_hide">Masquer %1$s</string>
+    <string name="layout_show">Afficher %1$s</string>
+</resources>

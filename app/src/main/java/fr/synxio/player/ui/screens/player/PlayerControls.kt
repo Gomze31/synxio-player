@@ -1,6 +1,5 @@
 package fr.synxio.player.ui.screens.player
 
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.List
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.BluetoothAudio
@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -70,10 +71,10 @@ import fr.synxio.player.data.model.remainingText
 import fr.synxio.player.playback.AudioOutputKind
 import fr.synxio.player.playback.PlayerPosition
 import fr.synxio.player.ui.design.IconAction
-import fr.synxio.player.ui.design.TonalIconAction
 import fr.synxio.player.ui.design.PlayButton
 import fr.synxio.player.ui.design.PlayButtonSize
 import fr.synxio.player.ui.design.ProgressSlider
+import fr.synxio.player.ui.design.TonalIconAction
 import fr.synxio.player.ui.text.resolve
 import fr.synxio.player.ui.text.resolveOrEmpty
 import fr.synxio.player.ui.theme.calm.CalmTheme
@@ -129,7 +130,7 @@ internal fun TrackInfo(song: Song, isFavorite: Boolean, actions: PlayerActions) 
             )
         }
         val favoriteState = stringResource(if (isFavorite) R.string.favorite_state_on else R.string.favorite_state_off)
-        Box(contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             IconAction(
                 icon = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                 contentDescription = stringResource(if (isFavorite) R.string.favorite_action_remove else R.string.favorite_action_add),
@@ -137,6 +138,12 @@ internal fun TrackInfo(song: Song, isFavorite: Boolean, actions: PlayerActions) 
                 tint = if (isFavorite) c.accent else c.ink,
                 modifier = Modifier.semantics { stateDescription = favoriteState },
             )
+            if (!song.isAudiobook && !song.isPodcast && actions.onQuickAdd != null) {
+                IconAction(
+                    Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.pick_quick_song, song.title),
+                    actions.onQuickAdd, tint = c.accent,
+                )
+            }
         }
     }
 }

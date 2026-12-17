@@ -63,8 +63,10 @@ internal fun SongsPage(state: LibraryState, actions: LibraryActions, modifier: M
     var selected by rememberSaveable { mutableStateOf<Set<Long>>(emptySet()) }
     val selectionMode = selected.isNotEmpty()
     val selectedSongs = remember(selected, songs) {
-        val byId = songs.associateBy { it.id }
-        selected.mapNotNull { byId[it] }
+        if (selected.isEmpty()) emptyList() else {
+            val byId = songs.associateBy { it.id }
+            selected.mapNotNull { byId[it] }
+        }
     }
     BackHandler(enabled = selectionMode) { selected = emptySet() }
 
@@ -108,6 +110,7 @@ internal fun SongsPage(state: LibraryState, actions: LibraryActions, modifier: M
                             else actions.onPlaySong(song, songs)
                         },
                         onLongClick = { selected = selected + song.id },
+                        onQuickAdd = if (state.quickPlaylist) ({ actions.onAddToPlaylist(listOf(song)) }) else null,
                         onMenu = { actions.onSongMenu(song) },
                     )
                 }
@@ -124,6 +127,7 @@ private fun SongLine(
     isSelected: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
+    onQuickAdd: (() -> Unit)?,
     onMenu: () -> Unit,
 ) {
     val c = CalmTheme.colors
@@ -140,7 +144,12 @@ private fun SongLine(
             .then(if (selectionMode) Modifier.semantics { stateDescription = selectionState } else Modifier),
         // En sélection, la case remplace le menu : le geste n'aurait rien fait.
         trailing = {
-            if (selectionMode) SelectionMark(isSelected) else OptionsButton(song.title, onMenu)
+            if (selectionMode) SelectionMark(isSelected) else Row {
+                if (onQuickAdd != null) {
+                    IconAction(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.pick_quick_song, song.title), onQuickAdd)
+                }
+                OptionsButton(song.title, onMenu)
+            }
         },
     )
 }

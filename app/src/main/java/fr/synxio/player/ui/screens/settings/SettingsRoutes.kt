@@ -204,6 +204,9 @@ private fun AppearanceRoute(viewModel: AppViewModel, vm: SettingsViewModel, nav:
             override fun setAccentFixed(index: Int) { vm.setAccentFixed(index) }
             override fun setPlayerTint(value: Boolean) { vm.setPlayerTint(value) }
             override fun setTextSize(value: TextSize) { vm.setTextSize(value) }
+            override fun setHomeLayout(value: String) { vm.setHomeLayout(value) }
+            override fun setCompactRows(value: Boolean) { vm.setCompactRows(value) }
+            override fun setQuickPlaylist(value: Boolean) { vm.setQuickPlaylist(value) }
             override fun setAlbumColumns(value: Int) { vm.setAlbumColumns(value) }
             override fun setKeepScreenOn(value: Boolean) { vm.setKeepScreenOnNowPlaying(value) }
             override fun setReduceAnimations(value: Boolean) { vm.setReduceAnimations(value) }

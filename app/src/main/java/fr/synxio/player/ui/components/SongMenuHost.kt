@@ -99,6 +99,8 @@ fun AddToPlaylistHost(
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     AddToPlaylistSheet(
         playlists = playlists,
+        songs = songs,
+        onBatch = { viewModel.addToPlaylists(it, songs) },
         onSelect = { viewModel.addToPlaylist(it.id, songs) },
         onCreate = { viewModel.createPlaylist(it, songs) },
         onDismiss = onDismiss,

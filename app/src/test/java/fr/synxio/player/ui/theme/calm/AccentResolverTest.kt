@@ -65,7 +65,7 @@ class AccentResolverTest {
     }
 
     @Test
-    fun onAccent_atteint_4_5_pour_les_huit_accents_fixes() {
+    fun onAccent_atteint_4_5_pour_les_douze_accents_fixes() {
         CalmPalettes.FixedAccents.forEachIndexed { i, (clair, sombre) ->
             for (accent in listOf(clair, sombre)) {
                 val c = AccentResolver.contrast(AccentResolver.onAccent(accent), accent)

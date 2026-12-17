@@ -429,7 +429,18 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
     }
 
     @Test fun audit_books() = audit("books", true) {
-        LibraryScreen(LibraryState(chip = LibraryChip.AUDIOBOOKS, hasAudiobookFolders = true, books = listOf(LibraryBook("/livre", "Sous les étoiles", songs.take(3), 615000L))), LibraryActions())
+        val files = songs.take(3)
+        val progress = fr.synxio.player.data.model.BookProgress.live(files, files[1].id, 68000L)
+        val books = listOf(
+            LibraryBook("/livre", "Sous les étoiles", files, 615000L, progress),
+            LibraryBook("/mer", "La traversée", songs.drop(3), 8700000L),
+            LibraryBook("/iles", "Carnets des îles", songs.drop(2), 5800000L, progress?.copy(finished = true)),
+        )
+        LibraryScreen(LibraryState(chip = LibraryChip.AUDIOBOOKS, hasAudiobookFolders = true, books = books), LibraryActions())
+    }
+
+    @Test fun audit_quick_player() = audit("quick-player", true) {
+        PlayerScreen(PlayerState(song = songs.first()), PlayerActions(onQuickAdd = {}))
     }
 
     @Test fun audit_radios() = audit("radios", true) {
