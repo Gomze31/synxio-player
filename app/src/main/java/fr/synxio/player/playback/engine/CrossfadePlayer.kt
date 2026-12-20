@@ -115,6 +115,17 @@ class CrossfadePlayer(
     private var focusMultiplier = 1f
     private var userVolume = 1f
 
+    // SimpleBasePlayer reads the previous State after mutating the deck.
+    // Stop following the live playhead as soon as the deck jumps.
+    internal class DeckPosition(private val live: () -> Long) : PositionSupplier {
+        private var previous: Long? = null
+        fun freeze(positionMs: Long) {
+            if (previous == null) previous = positionMs.coerceAtLeast(0L)
+        }
+        override fun get(): Long = previous ?: live().coerceAtLeast(0L)
+    }
+
+    private var exposedPosition: DeckPosition? = null
     private var pendingDiscontinuity: Pair<Int, Long>? = null
     private var invalidatePosted = false
     private var tickPosted = false
@@ -246,7 +257,7 @@ class CrossfadePlayer(
         } else {
             builder.setPlaylist(StableUidTimeline(timeline, uids.toList()), a.currentTracks, a.mediaMetadata)
                 .setCurrentMediaItemIndex(a.currentMediaItemIndex.coerceIn(0, timeline.windowCount - 1))
-                .setContentPositionMs(PositionSupplier { a.currentPosition.coerceAtLeast(0L) })
+                .setContentPositionMs(DeckPosition { a.currentPosition }.also { exposedPosition = it })
                 .setContentBufferedPositionMs(PositionSupplier { a.bufferedPosition.coerceAtLeast(0L) })
                 .setTotalBufferedDurationMs(PositionSupplier { a.totalBufferedDuration.coerceAtLeast(0L) })
         }
@@ -595,6 +606,7 @@ class CrossfadePlayer(
 
         override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
             if (!isActive) return
+            exposedPosition?.freeze(oldPosition.positionMs)
             // Les seeks sont déjà rapportés par SimpleBasePlayer lui-même.
             if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION ||
                 reason == Player.DISCONTINUITY_REASON_SKIP ||

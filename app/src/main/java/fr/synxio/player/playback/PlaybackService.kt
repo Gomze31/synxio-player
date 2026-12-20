@@ -127,6 +127,7 @@ class PlaybackService : MediaLibraryService() {
      * cours, scrobble, progression de podcast) lancées juste avant y étaient annulées
      * avant d'aboutir.
      */
+    private val progressWrites = Dispatchers.IO.limitedParallelism(1)
     private val writeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /**
@@ -945,13 +946,17 @@ class PlaybackService : MediaLibraryService() {
     private fun trackedPosition(): Long =
         tracker.position(activePlayer.currentMediaItem?.songId, activePlayer.currentPosition)
 
+    private var restoringTrack: Job? = null
+
     /** Enregistre la position de reprise d'un podcast ou d'un chapitre ([ResumePolicy]). */
     private fun persistPodcastProgress(finished: Boolean = false) {
+        // Buffering the new queue can pause the deck before Room returns.
+        if (!finished && restoringTrack?.isActive == true && trackedPosition() == 0L) return
         val song = musicRepository.songById(tracker.songId) ?: return
         if (!ResumePolicy.tracksProgress(song)) return
 
         val position = ResumePolicy.positionToSave(song, finished, if (finished) 0L else trackedPosition())
-        writeScope.launch {
+        writeScope.launch(progressWrites) {
             podcastProgressDao.saveProgress(
                 fr.synxio.player.data.db.PodcastProgressEntity(
                     songId = song.id,
@@ -1122,6 +1127,9 @@ class PlaybackService : MediaLibraryService() {
             val endedNaturally = ResumePolicy.endsTrack(reason)
             finalizeCurrentTrack(skipped = !endedNaturally, finished = endedNaturally)
 
+            restoringTrack?.cancel()
+            restoringTrack = null
+
             // Nouvelle file lancée alors que l'aléatoire était déjà actif : l'ordre tiré
             // par ExoPlayer ne commence pas forcément par le titre choisi.
             if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED &&
@@ -1141,10 +1149,10 @@ class PlaybackService : MediaLibraryService() {
             // Reprise d'un podcast ou d'un chapitre de livre audio là où il a été laissé.
             val current = currentSong()
             currentShowKey.value = fr.synxio.player.data.model.ShowKeys.of(current)
-            if (current != null && ResumePolicy.restoresOnTransition(current, reason)) {
+            if (current != null && activePlayer.currentPosition == 0L && ResumePolicy.restoresOnTransition(current, reason)) {
                 val mediaId = mediaItem?.mediaId
-                serviceScope.launch {
-                    val progress = withContext(Dispatchers.IO) { podcastProgressDao.getProgress(current.id) }
+                restoringTrack = serviceScope.launch {
+                    val progress = withContext(progressWrites) { podcastProgressDao.getProgress(current.id) }
                     val resumeAt = ResumePolicy.restoreTarget(current, progress)
                     // L'utilisateur a pu zapper pendant la lecture en base : on ne saute
                     // jamais dans un autre morceau à la position du podcast.
@@ -1284,6 +1292,7 @@ class PlaybackService : MediaLibraryService() {
             // Position exacte du morceau que l'on quitte, avant que le lecteur passe au suivant.
             tracker.notePosition(oldPosition.mediaItem?.songId, oldPosition.positionMs)
             if (reason == Player.DISCONTINUITY_REASON_SEEK) {
+                restoringTrack?.cancel()
                 // Une recherche manuelle est un point de reprise que l'on veut retrouver.
                 if (oldPosition.mediaItemIndex == newPosition.mediaItemIndex) persistQueueSoon()
             }
@@ -2042,7 +2051,9 @@ class PlaybackService : MediaLibraryService() {
                 return Futures.immediateFuture(queue.toStartPosition())
             }
 
-            if (mediaItems.size == 1 && first != null && first.localConfiguration == null) {
+            if (mediaItems.size == 1 && first != null && first.localConfiguration == null &&
+                (controller.packageName != packageName || first.songId < 0L)
+            ) {
                 val mediaId = first.mediaId
                 if (mediaId.startsWith(BrowseIds.RADIO_PREFIX)) {
                     val radio = libraryTree.radioItem(mediaId)

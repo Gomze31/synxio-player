@@ -492,11 +492,13 @@ class PlayerConnection @Inject constructor(
     // --- Commandes ----------------------------------------------------------------------
 
     /** Remplace la file par [songs] et démarre à [startIndex]. */
-    fun play(songs: List<Song>, startIndex: Int = 0) {
+    fun play(songs: List<Song>, startIndex: Int = 0) = playAt(songs, startIndex, 0L)
+
+    fun playAt(songs: List<Song>, startIndex: Int, positionMs: Long) {
         if (songs.isEmpty()) return
         whenConnected {
             val c = controller ?: return@whenConnected
-            c.setMediaItems(songs.toMediaItems(), startIndex.coerceIn(songs.indices), 0L)
+            c.setMediaItems(songs.toMediaItems(), startIndex.coerceIn(songs.indices), positionMs.coerceAtLeast(0L))
             c.prepare()
             c.play()
         }

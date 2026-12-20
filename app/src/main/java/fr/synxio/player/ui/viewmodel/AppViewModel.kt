@@ -167,15 +167,15 @@ class AppViewModel @Inject constructor(
         val ordered = chapters.inBookOrder()
         val progress = bookProgress.value[ordered.first().folderPath]
         val index = if (progress == null || progress.finished) 0 else progress.fileIndex
-        player.play(ordered, index.coerceIn(0, ordered.lastIndex))
+        val position = progress?.takeUnless { it.finished }?.filePositionMs ?: 0L
+        player.playAt(ordered, index.coerceIn(0, ordered.lastIndex), position)
     }
 
     /**
      * Saute à [positionMs] dans le fichier [songId] d'un livre (chapitre, signet).
      *
-     * Fichier déjà en lecture : simple recherche. Sinon la position est enregistrée avant
-     * de lancer le livre, et le service la retrouve au démarrage du fichier, comme une
-     * reprise : un seekTo lancé ici se ferait écraser par cette reprise.
+     * Transmettre la position avec la file évite de démarrer le fichier à zéro.
+     * Enregistrer aussi la cible pour les chapitres commençant à zéro.
      */
     fun jumpInBook(files: List<Song>, songId: Long, positionMs: Long) {
         val ordered = files.inBookOrder()
@@ -196,7 +196,7 @@ class AppViewModel @Inject constructor(
                     )
                 )
             }
-            player.play(ordered, index)
+            player.playAt(ordered, index, positionMs)
         }
     }
 
