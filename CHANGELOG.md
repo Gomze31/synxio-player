@@ -1,14 +1,14 @@
 # Journal des modifications
 
-## 9.0.0 · 2026-12-20
+## 9.0.0 · Aurora · 2026-12-20
 
-## Aurora
+### Accueil et bibliothèque
 
 - Le Flow du jour ouvre l’accueil sur un paysage qui change avec la sélection. Consulte les titres et la courbe de tempo avant de lancer le mix.
 - Retrouve tes playlists, les albums et les artistes de tes favoris sur l’accueil. Réorganise ou masque les sections dans Réglages → Apparence.
 - Dans Bibliothèque → Titres, touche la loupe pour rejoindre un morceau par titre, artiste ou album, sans interrompre la lecture.
 
-## L’interface en images
+### L’interface en images
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.0.0/site/assets/screens/fr/home-dark.png" width="30%" alt="Accueil et Flow">
@@ -20,7 +20,7 @@
 
 Les captures utilisent une bibliothèque de démonstration. La galerie montre les thèmes clair et sombre, le texte agrandi, les petits écrans, la tablette et Wear OS.
 
-## Lecture et personnalisation
+### Lecture et personnalisation
 
 - Le mini-lecteur et les quatre destinations partagent une barre flottante. Fais glisser la pochette pour changer de titre ou réduis le lecteur d’un geste vertical.
 - La pochette colore le lecteur. Les commandes de transport, la progression, les paroles synchronisées et la file ont été réorganisées. Le spectre audio reste facultatif.
@@ -28,7 +28,7 @@ Les captures utilisent une bibliothèque de démonstration. La galerie montre le
 - Les livres audio conservent leurs chapitres, leurs signets et la reprise de lecture. Sur tablette, les dernières écoutes rejoignent le Flow à gauche.
 - Le nouveau monogramme, les couleurs graphite, violet et cyan et la typographie Aurora se retrouvent dans le lancement, les commandes, les widgets et la montre.
 
-## Mises à jour et installation
+### Mises à jour et installation
 
 - Synxio vérifie la provenance, la taille et l’empreinte SHA-256 des mises à jour GitHub, puis contrôle la signature de l’APK. Le canal stable exclut les préversions.
 - La compilation Android et celle de FFmpeg sont réalisées sur le PC de développement. La signature de production est séparée de la compilation.

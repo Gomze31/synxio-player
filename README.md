@@ -23,11 +23,9 @@
 
 ## 🌟 Pourquoi Synxio Player ?
 
-**Synxio Player** a été pensé pour offrir l'expérience d'écoute locale ultime sur Android. Conçu avec **Jetpack Compose** et propulsé par le moteur haute performance **Media3 (ExoPlayer)**, il combine l'interface **« Onde »** (glassmorphism et Material 3 Expressive : la pochette en cours, floutée, en fond, des couleurs tirées d'elle partout, du verre sur ce qui flotte, une progression qui ondule) et un ensemble complet d'outils pour audiophiles et mélomanes.
+**Synxio Player Aurora** réunit vos fichiers locaux, vos livres audio et vos webradios. Le Flow du jour ouvre l’accueil sur un paysage inspiré de votre sélection. Retrouvez vos playlists et les artistes de vos favoris, puis rejoignez un titre dans la bibliothèque sans interrompre la lecture.
 
-**Nouveautés de la 9.0** : nouvelle identité « Onde » (pochette floutée en fond, couleurs de la pochette sur tout le schéma, verre réel, onde de progression, bouton lecture qui change de forme, Google Sans Flex), réglage « Effets visuels » pour tout couper. Voir les [notes de version](docs/release-notes/v8.0.0.md) et le [système de design](docs/DESIGN_ONDE.md). La 7.0 avait refondu la navigation (quatre destinations, Réglages en sept pages) et ajouté la saveur Play Store ([notes 7.0](docs/release-notes/v7.0.0.md)).
-
----
+[Explorer les captures Aurora](https://gomze31.github.io/synxio-player/assets/screens/) · [Voir toutes les versions](https://github.com/Gomze31/synxio-player/releases)
 
 ## ✨ Fonctionnalités
 
@@ -46,9 +44,9 @@
 - **Playlists décrites en français** : « une heure de rock calme des années 90 » devient une playlist (chips de ce qui est compris, lecture directe ou en Flow, enregistrement en playlist à règles) ; même analyseur pour Android Auto et l'Assistant.
 - **Insights** : Heatmap de l'année en minutes écoutées, série de jours, horloge des heures, mois contre mois, tempo moyen et « premières fois ».
 
-### 🎨 Interface « Onde » & Personnalisation
+### 🎨 Interface Aurora & Personnalisation
 - **Pochette et verre** : la pochette en cours, floutée, remplit le lecteur, l'en-tête de l'Accueil, des albums et des playlists ; navigation et mini-lecteur en verre réel (Android 12+). Réglage « Effets visuels » pour revenir à des surfaces pleines.
-- **Accent** : tiré de la pochette en cours (*Palette*), de Material You (Android 12+) ou choisi parmi huit teintes ; braise Synxio par défaut ; tout le schéma de couleurs en découle, en fondu, contrastes vérifiés.
+- **Accent** : tiré de la pochette en cours (*Palette*), de Material You (Android 12+) ou choisi parmi douze teintes. Le cyan Synxio est proposé par défaut et tout le schéma de couleurs en découle, en fondu, contrastes vérifiés.
 - **Thèmes** : clair, sombre et **Noir AMOLED** (économie de batterie sur OLED), ou suivi du système.
 - **Lecteur** : pochette en grand sur son environnement flouté, progression en onde, bouton lecture Material 3 Expressive qui change de forme, paroles et file dans le lecteur, deux colonnes sur tablette et en paysage.
 - **« Réduire les animations »** : réglage ou animation système coupée, tout devient un fondu bref, l'onde se met à plat et la pochette se fige.
@@ -163,7 +161,7 @@ fr.synxio.player
 │   └── SleepTimer          # Minuterie de sommeil programmable
 ├── store/            # StoreFeatures / StoreScreens : une version par saveur (src/github, src/play)
 ├── ui/
-│   ├── theme/calm/   # Jetons Onde : couleurs, typographie, mouvement, accent, effets (Onde.kt)
+│   ├── theme/calm/   # Jetons Aurora : couleurs, typographie, mouvement, accent, effets (Onde.kt)
 │   ├── design/       # Composants partagés (lignes, cartes, puces, boutons, feuilles…)
 │   ├── nav/          # Coquille de navigation (4 destinations, barre ou rail)
 │   ├── components/   # Composants applicatifs (mini-lecteur, menu de titre…)

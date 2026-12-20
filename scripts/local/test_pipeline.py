@@ -7,7 +7,7 @@ from unittest.mock import patch
 import zipfile
 
 from common import git
-from delivery import names, publish
+from delivery import names, publish, screenshots, release_title
 from signing import payload
 from versioning import bump_version, next_version, read_version, rank
 
@@ -77,6 +77,22 @@ class Pipeline(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'Brouillon différent'):
                 publish('8.5.0',18,'revision',files)
             self.assertEqual(api.call_count,2)
+
+    @patch('delivery.git', return_value='site/assets/screens/index.html\nsite/assets/screens/fr/a.png')
+    def test_release_gallery(self, _git):
+        notes = Path('docs/release-notes/v9.0.0.md')
+        notes.parent.mkdir(parents=True)
+        notes.write_text('# Synxio Player 9.0.0 — Aurora\nsynxio-player-v9.0.0-screenshots.zip', encoding='utf-8')
+        self.assertEqual('Synxio Player 9.0.0 — Aurora', release_title('9.0.0', notes))
+        root = Path('site/assets/screens')
+        (root/'fr').mkdir(parents=True)
+        (root/'index.html').write_text('<img src="fr/a.png">')
+        with self.assertRaises(RuntimeError):
+            screenshots('9.0.0', Path.cwd())
+        (root/'fr/a.png').write_bytes(b'\x89PNG\r\n\x1a\n')
+        first = screenshots('9.0.0', Path.cwd())[0].read_bytes()
+        self.assertEqual(first, screenshots('9.0.0', Path.cwd())[0].read_bytes())
+        self.assertEqual([], screenshots('9.0.1', Path.cwd()))
 
     def test_signed_payload_must_match(self):
         for name, value in [('initial',b'one'),('signed',b'one'),('changed',b'two')]:

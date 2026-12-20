@@ -33,6 +33,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.R
+import fr.synxio.player.BuildConfig
 import fr.synxio.player.data.model.Album
 import fr.synxio.player.data.model.Artist
 import fr.synxio.player.data.model.Genre
@@ -426,7 +427,7 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
     }
 
     @Test fun audit_about() = audit("about", true) {
-        AboutScreen(AboutState("8.1.0", "Gomze31/synxio-player", false, 0L, 0), AboutActions())
+        AboutScreen(AboutState(BuildConfig.VERSION_NAME.removeSuffix("-debug"), BuildConfig.UPDATE_REPO, false, 0L, 0), AboutActions())
     }
 
     @Test fun audit_backup() = audit("backup", false) {
@@ -537,7 +538,7 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
     }
 
     @Test fun audit_settings_privacy() = audit("settings-privacy", true) {
-        PrivacySettingsScreen(PrivacySettingsState("8.1.0", 20270301), object : PrivacySettingsActions {})
+        PrivacySettingsScreen(PrivacySettingsState(BuildConfig.VERSION_NAME.removeSuffix("-debug"), BuildConfig.VERSION_CODE), object : PrivacySettingsActions {})
     }
 
     @Test fun audit_settings_connections() = audit("settings-connections", true) {

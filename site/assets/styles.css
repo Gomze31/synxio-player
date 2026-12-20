@@ -1,7 +1,7 @@
-/* Synxio Player — page publique, identité Synxio Fluid Experience. Aucune ressource tierce. */
+/* Synxio Player — page publique, identité Aurora. Aucune ressource tierce. */
 
 :root {
-  --bg: #F6F6FE;
+  --bg: #F6F7FC;
   --surface: #FFFFFF;
   --sunken: #EAEAF8;
   --ink: #131426;
@@ -12,7 +12,7 @@
 
   --accent-ink: #363492;
   /* Le dégradé signature (les rubans du logo) et l'encre posée dessus (>= 4,5:1 sur chaque arrêt). */
-  --signature: linear-gradient(115deg, #818CFF, #C09BFF 48%, #54E5FF);
+  --signature: linear-gradient(115deg, #818CFF, #C09BFF 48%, #22D3EE);
   --on-signature: #15111A;
   --aurora-a: rgb(84 229 255 / 22%);
   --aurora-b: rgb(126 147 255 / 18%);
@@ -29,14 +29,14 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #101118;
-    --surface: #191A2D;
-    --sunken: #090A14;
-    --ink: #F4F1F8;
-    --ink-muted: #B8BBD3;
+    --bg: #090B12;
+    --surface: #171923;
+    --sunken: #10121C;
+    --ink: #F4F4FA;
+    --ink-muted: #BABED1;
     --ink-faint: #7A7385;
     --hairline: #303148;
-    --accent: #54E5FF;
+    --accent: #22D3EE;
 
     --accent-ink: #94EEFF;
     --aurora-a: rgb(84 229 255 / 34%);
@@ -130,7 +130,7 @@ h1 { font-family: var(--display); font-size: clamp(40px, 6vw, 68px); line-height
 
 /* Téléphones */
 .phone {
-  border-radius: 38px; padding: 10px; background: #101118;
+  border-radius: 38px; padding: 10px; background: #090B12;
   box-shadow: var(--shadow); width: 100%; max-width: 340px; margin-inline: auto;
 }
 .phone img { border-radius: 29px; width: 100%; height: auto; aspect-ratio: 411 / 891; object-fit: cover; background: var(--sunken); }

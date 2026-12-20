@@ -63,6 +63,40 @@ def names(version):
     return files
 
 
+def release_title(version, notes):
+    base = 'Synxio Player '+version
+    heading = notes.read_text(encoding='utf-8').splitlines()[0].removeprefix('# ')
+    return heading if heading.startswith(base+' — ') else base
+
+
+def screenshots(version, public):
+    """Ship the tagged gallery only when explicitly linked from this version's notes."""
+    notes = Path('docs/release-notes')/f'v{version}.md'
+    name = f'synxio-player-v{version}-screenshots.zip'
+    if not notes.is_file() or name not in notes.read_text(encoding='utf-8'):
+        return []
+    root = Path('site/assets/screens')
+    index = root/'index.html'
+    html = index.read_text(encoding='utf-8')
+    pages = sorted((root/'fr').glob('*.png'))
+    tracked = set(git('ls-files', '--', 'site/assets/screens/fr/*.png', 'site/assets/screens/index.html').splitlines())
+    require(tracked == {p.as_posix() for p in [index, *pages]}, 'Galerie différente du dépôt')
+    require(pages and len(pages) == html.count('<img '), 'Galerie incomplète')
+    output = public/name
+    with zipfile.ZipFile(output, 'w') as archive:
+        for page in [index, *pages]:
+            relative = page.relative_to(root).as_posix()
+            data = page.read_bytes()
+            if page != index:
+                require(f'src="{relative}"' in html and data.startswith(b'\x89PNG\r\n\x1a\n'),
+                        'Capture invalide '+relative)
+            # Fixed ZIP metadata keeps the checksum identical on retry.
+            archive.writestr(zipfile.ZipInfo(relative), data)
+    with zipfile.ZipFile(output) as archive:
+        require(archive.testzip() is None, 'Archive des captures invalide')
+    return [output]
+
+
 def release_folder(version, revision):
     return ROOT/'dist'/('v'+version)/revision[:12]
 
@@ -115,6 +149,7 @@ def build_release(mode, signer, resume=False):
     for name in archive_names(revision):
         shutil.copyfile(folder/name, public/name)
     paths = [public/n for n in [*files, *archive_names(revision)]]
+    paths.extend(screenshots(version, public))
     sums = public/'SHA256SUMS.txt'
     sums.write_text(''.join(f'{sha(p)}  {p.name}\n' for p in paths), encoding='ascii', newline='\n')
     print('APK signés et sources', public, 'Bundle Play', signed/'play.aab')
@@ -151,7 +186,7 @@ def publish(version, code, revision, files):
     stable = '-' not in version
     releases = json.loads(gh('release', 'list', '--limit', '100', '--json', 'tagName,isDraft'))
     if not any(r['tagName'] == tag for r in releases):
-        gh('release', 'create', tag, '--verify-tag', '--draft', '--title', 'Synxio Player '+tag,
+        gh('release', 'create', tag, '--verify-tag', '--draft', '--title', release_title(version, notes),
            '--notes-file', notes, *([] if stable else ['--prerelease']))
 
     def status():
