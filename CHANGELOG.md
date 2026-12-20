@@ -1,5 +1,44 @@
 # Journal des modifications
 
+## 9.0.1 · 2026-12-20
+
+## Aurora sur téléphone et tablette
+
+- L’accueil propose la lecture aléatoire même quand la bibliothèque est trop petite pour le Flow. La recherche et la création de playlists sont accessibles directement depuis l’accueil.
+- Sur les grandes tablettes en paysage, naviguez dans la bibliothèque à gauche et pilotez la lecture à droite sans quitter la sélection. Les reprises de la musique et du livre peuvent apparaître côte à côte.
+- Le lecteur réunit la pochette, les commandes et une barre de progression graduée. Les paroles synchronisées mettent en évidence la ligne en cours. Les morceaux sans pochette reçoivent une illustration Aurora.
+- La bibliothèque regroupe les commandes de tri et d’affichage. Les réglages sont organisés par catégorie. Sur petit écran ou avec du texte agrandi, les actions du lecteur passent sur deux rangées.
+
+## Deux corrections pour les livres audio
+
+- Passer d’un livre à une playlist pouvait remettre la progression à zéro. Le lecteur conserve maintenant la position du chapitre quitté, y compris après un redémarrage.
+- Ouvrir un signet depuis un autre titre pouvait lancer le livre au début. Le lecteur démarre directement à l’instant choisi, même si la dernière écoute a dépassé le signet.
+
+Si une ancienne version avait déjà effacé la progression, la mise à jour ne peut pas retrouver cette position. Un signet conservé permet de reprendre au passage marqué.
+
+## Captures d’écran
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.0.1/site/assets/screens/fr/device-tablet.png" width="95%" alt="Accueil et lecteur permanent sur tablette">
+</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.0.1/site/assets/screens/fr/device-home.png" width="30%" alt="Accueil Aurora">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.0.1/site/assets/screens/fr/device-player.png" width="30%" alt="Lecteur musical">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.0.1/site/assets/screens/fr/device-after.png" width="30%" alt="Reprise du livre et signet">
+</p>
+
+[Explorer la galerie](https://gomze31.github.io/synxio-player/assets/screens/) · [Télécharger les 72 images et la galerie hors ligne](https://github.com/Gomze31/synxio-player/releases/download/v9.0.1/synxio-player-v9.0.1-screenshots.zip)
+
+Les six captures sur émulateur Android 14 et les 66 rendus de démonstration utilisent une bibliothèque fictive.
+
+## Installation
+
+[Android ARM64](https://github.com/Gomze31/synxio-player/releases/download/v9.0.1/synxio-player-v9.0.1-arm64-v8a.apk) · [APK universel](https://github.com/Gomze31/synxio-player/releases/download/v9.0.1/synxio-player-v9.0.1.apk) · [Wear OS](https://github.com/Gomze31/synxio-player/releases/download/v9.0.1/synxio-player-wear-v9.0.1.apk)
+
+Sur Android 9 ou ultérieur, installez l’APK par-dessus la version GitHub officielle sans la désinstaller. Les versions de test « debug » ont leurs propres données. Les variantes ARM 32 bits, x86 et x86_64 et les empreintes SHA-256 sont jointes.
+
+[Historique complet depuis la 9.0.0](https://github.com/Gomze31/synxio-player/compare/v9.0.0...v9.0.1)
+
 ## 9.0.0 · Aurora · 2026-12-20
 
 ### Accueil et bibliothèque
