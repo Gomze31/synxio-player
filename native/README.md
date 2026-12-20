@@ -35,16 +35,9 @@ La commande finale contrôle les condensats des quatre entrées, la classe ELF, 
 
 Pour modifier LAME ou une autre bibliothèque, remplacer son archive, mettre à jour son empreinte en conservant les notices et indiquer les modifications. Reconstruire les quatre cibles dans un dossier de travail propre. Pour un dérivé volontaire, après examen des changements, régénérer les empreintes avec `node native/stage.cjs build/native --record` et reporter native/binaries.sha256 dans le projet de destination. Ne pas accepter automatiquement une différence inattendue. Lier à nouveau l’application avec `./gradlew :app:assembleGithubDebug`. La clé privée du distributeur n’est pas nécessaire.
 
-## Utiliser les compilations vérifiées
+## Réutilisation sur Windows
 
-Sur Windows, macOS ou Linux avec GitHub CLI authentifié, Node et tar avec prise en charge xz, télécharger les quatre artefacts d’un même workflow réussi pour cette recette. La référence ci-dessous désigne les quatre compilations natives du 14 décembre 2026 réalisées avant la mise à jour des empreintes i686. Leur disponibilité dépend de la rétention des artefacts.
-
-```sh
-gh run download 49298115827 --repo Gomze31/synxio-player --pattern "ffmpeg-*" --dir build/native
-node native/stage.cjs
-```
-
-Utiliser un dossier de destination vide. En cas d’expiration, prendre un nouveau run de la même recette ou reconstruire. Un mauvais condensat arrête la préparation. Après `./gradlew clean`, refaire la préparation car build est un répertoire généré.
+`.\synxio.ps1 Fast` prépare les quatre architectures avec Docker Desktop si nécessaire. Les archives sont conservées sous `%LOCALAPPDATA%\SynxioPlayer\native` par empreinte de recette. `.\synxio.ps1 Native` force leur reconstruction. La préparation vérifie les empreintes des programmes avant leur intégration. Le [guide Windows](../docs/BUILD_WINDOWS.md) décrit les contrôles de diffusion.
 
 ## Vérification et diffusion
 

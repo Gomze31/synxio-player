@@ -85,7 +85,9 @@ if (record) fs.writeFileSync('native/binaries.sha256',list+'\n')
 else assert.equal(list, read('native/binaries.sha256'), 'Unreviewed native build')
 fs.mkdirSync(dir,{recursive:true})
 const checked = archives.map(([src,dest])=>{
-  fs.copyFileSync(src,path.join(dir,dest))
+  const target=path.join(dir,dest)
+  if(!fs.existsSync(target)||digest(fs.readFileSync(target))!==digest(fs.readFileSync(src))) fs.copyFileSync(src,target)
   return digest(fs.readFileSync(src))+'  '+dest
 })
-fs.writeFileSync(dir+'/SHA256SUMS',checked.concat(sums.map(s=>s.replace('  jni/','  '))).join('\n')+'\n')
+const manifest=checked.concat(sums.map(s=>s.replace('  jni/','  '))).join('\n')+'\n'
+if(!fs.existsSync(dir+'/SHA256SUMS')||read(dir+'/SHA256SUMS')!==manifest.trim()) fs.writeFileSync(dir+'/SHA256SUMS',manifest)

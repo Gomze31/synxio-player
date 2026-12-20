@@ -12,8 +12,8 @@ async function prepare() {
   const sources = path.join(output,'synxio-' + revision + '-source.zip')
   fs.mkdirSync(output, {recursive:true})
   if (variant === 'github') {
-    execFileSync(process.execPath, ['native/stage.cjs'], {stdio:'inherit'})
-    execFileSync(process.execPath, ['native/pack.cjs'], {stdio:'inherit'})
+    execFileSync(process.execPath, ['native/stage.cjs',process.argv[3] || 'build/native'], {stdio:'inherit'})
+    execFileSync(process.execPath, ['native/pack.cjs',process.argv[3] || 'build/native'], {stdio:'inherit'})
     execFileSync(process.execPath, ['native/runtime.cjs'], {stdio:'inherit'})
   }
   git('archive','--format=zip','--prefix=synxio-' + revision + '/','-o',sources,revision)

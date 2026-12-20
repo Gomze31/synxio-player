@@ -30,3 +30,15 @@ graphify-out/
 # Journaux de build Gradle redirigés à la racine
 build.log
 build_output.log
+
+# Livrables et clés locales
+/dist/
+*.lineage
+*.p12
+*.pfx
+*.dpapi
+*.idsig
+.env
+__pycache__/
+/.impeccable/
+/.claude/launch.json

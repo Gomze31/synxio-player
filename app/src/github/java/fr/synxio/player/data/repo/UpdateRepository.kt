@@ -16,6 +16,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
@@ -36,8 +37,8 @@ data class Release(
 internal class InvalidUpdate : Exception()
 
 internal fun Release.matches(bytes: Long, sha256: String): Boolean =
-    bytes > 0 && (sizeBytes <= 0 || bytes == sizeBytes) &&
-        (digest == null || digest.equals(sha256, ignoreCase = true))
+    bytes > 0 && bytes == sizeBytes && digest != null && digest.matches(Regex("[a-fA-F0-9]{64}")) &&
+        digest.equals(sha256, ignoreCase = true)
 
 sealed interface UpdateCheck {
     data class UpToDate(val latest: Release? = null) : UpdateCheck
@@ -78,7 +79,11 @@ class UpdateRepository @Inject constructor(
     suspend fun check(): UpdateCheck = withContext(Dispatchers.IO) {
         if (!isConfigured) return@withContext UpdateCheck.Failed(string(R.string.update_not_configured))
 
-        val url = "https://api.github.com/repos/${BuildConfig.UPDATE_REPO}/releases/latest"
+        val installed = BuildConfig.VERSION_NAME.removeSuffix("-debug")
+        val channel = updateChannel(installed)
+        val endpoint = if (channel == "stable") "latest" else "?per_page=100"
+        val url = "https://api.github.com/repos/${BuildConfig.UPDATE_REPO}/releases" +
+            (if (channel == "stable") "/$endpoint" else endpoint)
         val body = runCatching {
             val request = Request.Builder()
                 .url(url)
@@ -97,18 +102,31 @@ class UpdateRepository @Inject constructor(
             return@withContext UpdateCheck.Failed(string(R.string.update_server_unreachable))
         } ?: return@withContext UpdateCheck.UpToDate()
 
-        val release = parseRelease(body)
+        val release = runCatching {
+            if (channel == "stable") parseRelease(body)?.takeIf { updateChannel(it.versionName) == "stable" }
+            else {
+                val list = JSONArray(body)
+                (0 until list.length()).mapNotNull { i ->
+                    val entry = list.getJSONObject(i)
+                    if (entry.optBoolean("draft")) null else parseRelease(entry.toString())
+                }.filter { allowedUpdate(channel, it.versionName) }.maxByOrNull { versionRank(it.versionName) }
+            }
+        }.getOrNull()
             ?: return@withContext UpdateCheck.Failed(string(R.string.update_no_apk))
 
-        if (isNewer(release.versionName, BuildConfig.VERSION_NAME)) {
+        if (versionRank(release.versionName) > versionRank(installed)) {
             UpdateCheck.Available(release)
         } else {
-            UpdateCheck.UpToDate(release.takeIf { it.versionName == BuildConfig.VERSION_NAME.substringBefore("-") })
+            UpdateCheck.UpToDate(release.takeIf { it.versionName == installed })
         }
     }
 
     private fun parseRelease(body: String): Release? = runCatching {
         val json = JSONObject(body)
+        val version = json.getString("tag_name").removePrefix("v")
+        require(versionRank(version) >= 0)
+        require(!json.optBoolean("draft"))
+        require(json.optBoolean("prerelease") == (updateChannel(version) != "stable"))
         val assets = json.getJSONArray("assets")
 
         val files = (0 until assets.length()).mapNotNull { i ->
@@ -119,36 +137,20 @@ class UpdateRepository @Inject constructor(
         // L'APK du processeur de l'appareil (~70 Mo) plutôt que l'universel (~250 Mo).
         val apk = ReleaseAssets.pick(files, Build.SUPPORTED_ABIS.toList()) ?: return null
 
+        require(apk.url == "https://github.com/${BuildConfig.UPDATE_REPO}/releases/download/v$version/${apk.name}")
+        require(apk.size > 0)
         Release(
-            versionName = json.optString("tag_name").removePrefix("v").trim(),
+            versionName = version,
             notes = json.optString("body").trim(),
             apkUrl = apk.url,
             digest = (0 until assets.length()).mapNotNull { assets.optJSONObject(it) }
                 .firstOrNull { it.optString("browser_download_url") == apk.url }
-                ?.optString("digest")?.takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:"),
+                ?.optString("digest")?.takeIf { it.matches(Regex("sha256:[a-fA-F0-9]{64}")) }
+                ?.removePrefix("sha256:") ?: return null,
             sizeBytes = apk.size,
             publishedAt = json.optString("published_at").take(10),
         )
     }.getOrNull()
-
-    /**
-     * Compare deux versions sémantiques, segment par segment.
-     *
-     * Une comparaison de chaînes dirait que « 2.10.0 » est antérieur à « 2.9.0 », ce qui
-     * bloquerait toutes les mises à jour passé la neuvième version mineure.
-     */
-    internal fun isNewer(candidate: String, current: String): Boolean {
-        val a = candidate.split('.', '-').mapNotNull { it.toIntOrNull() }
-        val b = current.split('.', '-').mapNotNull { it.toIntOrNull() }
-        if (a.isEmpty()) return false
-
-        for (i in 0 until maxOf(a.size, b.size)) {
-            val left = a.getOrElse(i) { 0 }
-            val right = b.getOrElse(i) { 0 }
-            if (left != right) return left > right
-        }
-        return false
-    }
 
     /**
      * Télécharge l'APK dans le cache, en signalant l'avancement.

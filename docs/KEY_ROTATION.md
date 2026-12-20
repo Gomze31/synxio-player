@@ -1,3 +1,5 @@
+> Historique de rotation. Pour signer une version actuelle, suivre le [guide Windows](BUILD_WINDOWS.md). La signature est séparée de Gradle. Ne pas recréer de clé ni de fichier keystore.properties.
+
 # Rotation de la clé de signature release
 
 > Statut : **rotation par lignée v3, minSdk 28.** Depuis la 5.6.1, la clé de secours

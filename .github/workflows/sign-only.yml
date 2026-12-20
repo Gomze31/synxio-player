@@ -1,0 +1,71 @@
+name: Signature manuelle sans compilation
+run-name: Signature ${{ inputs.transfer }}
+on:
+  workflow_dispatch:
+    inputs:
+      transfer:
+        description: Identifiant du brouillon temporaire
+        required: true
+      digest:
+        description: SHA-256 du lot à signer
+        required: true
+permissions:
+  contents: write
+jobs:
+  sign:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && github.repository == 'Gomze31/synxio-player'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TRANSFER: ${{ inputs.transfer }}
+      DIGEST: ${{ inputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/local
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Contrôler le transfert privé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$TRANSFER" =~ ^sign-[a-f0-9]{32}$ && "$DIGEST" =~ ^[a-f0-9]{64}$ ]]
+          test "$(gh release view "$TRANSFER" --json isDraft --jq .isDraft)" = true
+          gh release download "$TRANSFER" --pattern unsigned.zip
+          echo "$DIGEST  unsigned.zip" | sha256sum --check
+          python3 - <<'PY'
+          import sys, zipfile
+          sys.path.insert(0, "scripts/local")
+          from signing import PACKAGES
+          with zipfile.ZipFile("unsigned.zip") as z:
+              if sorted(z.namelist()) != sorted(PACKAGES) or sum(e.file_size for e in z.infolist()) > 1200000000:
+                  raise ValueError("Invalid archive")
+              z.extractall("incoming")
+          PY
+      - name: Signer les APK et le bundle sans exécuter le contenu reçu
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          LINEAGE_BASE64: ${{ secrets.LINEAGE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/sign.jks" "$RUNNER_TEMP/sign.lineage"' EXIT
+          printf %s "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/sign.jks"
+          printf %s "$LINEAGE_BASE64" | base64 -d > "$RUNNER_TEMP/sign.lineage"
+          unset KEYSTORE_BASE64 LINEAGE_BASE64
+          python3 scripts/local/signing.py
+      - name: Renvoyer le lot sans publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh release view "$TRANSFER" --json isDraft --jq .isDraft)" = true
+          zip -0j signed.zip signed/*.apk signed/*.aab
+          gh release upload "$TRANSFER" signed.zip

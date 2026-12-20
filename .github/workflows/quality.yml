@@ -1,0 +1,25 @@
+name: Contrôles indépendants
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node scripts/verify-signature.cjs
+      - run: python3 -m unittest discover -s scripts/local
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Vérifier les dépendances sans produire de paquet
+        run: |
+          bash gradlew -Psynxio.unsigned=true -I scripts/release-inventory.gradle :app:signatureInventory :wear:signatureInventory
+          node scripts/audit-licenses.cjs --check

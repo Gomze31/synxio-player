@@ -4,6 +4,7 @@ const path = require('node:path')
 const { createHash } = require('node:crypto')
 const { execFileSync } = require('node:child_process')
 const assert = require('node:assert/strict')
+const root = process.argv[2] || 'build/native'
 const abis = ['arm64-v8a','armeabi-v7a','x86','x86_64']
 const dir = 'build/distribution/github'
 fs.mkdirSync(dir,{recursive:true})
@@ -20,7 +21,7 @@ for (const name of ['GPL-3.0.txt','LGPL-2.0.txt','Apache-2.0.txt','zlib.txt']) {
   put('app/src/github/assets/licenses/'+name,'licenses/'+name)
 }
 for (const abi of abis) {
-  const base = ['build/native/'+abi,'build/native/ffmpeg-'+abi].find(p=>fs.existsSync(p+'/configuration.txt'))
+  const base = [path.join(root,abi),path.join(root,'ffmpeg-'+abi)].find(p=>fs.existsSync(p+'/configuration.txt'))
   assert(base,'Missing build for '+abi)
   for(const script of ['build.sh','sources.sh']) {
     const read = name => fs.readFileSync(name,'utf8').trim().replaceAll('\r\n','\n')
@@ -38,3 +39,5 @@ for (const abi of abis) {
 }
 execFileSync('jar',['--create','--no-manifest','--file',dir+'/synxio-ffmpeg-source.zip','-C',temp,'.'])
 console.log('Verified four source archives and packaged '+dir+'/synxio-ffmpeg-source.zip')
+
+fs.rmSync(temp,{recursive:true})

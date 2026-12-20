@@ -1,5 +1,4 @@
 import java.security.MessageDigest
-import java.util.Properties
 import javax.inject.Inject
 
 plugins {
@@ -10,18 +9,11 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
-// Signature de publication. Les secrets vivent dans keystore.properties (non versionné) :
-// jamais dans le dépôt. Sans ce fichier, seul le build debug est possible et un build
-// release échoue explicitement.
-val keystoreProperties = Properties().apply {
-    val file = rootProject.file("keystore.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
+// Aucune clé de production dans la JVM Gradle ou son cache. La signature est une étape séparée.
+if (gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) } &&
+    providers.gradleProperty("synxio.unsigned").orNull != "true") {
+    throw GradleException("Utiliser synxio.ps1 Release ou -Psynxio.unsigned=true pour un contrôle sans signature.")
 }
-val releaseKeyPresent = keystoreProperties.getProperty("storeFile")
-    ?.let { rootProject.file(it).exists() } == true
-// Échappatoire explicite : un build release non signé, seulement si la clé est absente.
-// Le module wear applique la même règle, par ex. `gradlew bundlePlayRelease -Psynxio.unsigned=true`.
-val unsignedAllowed = !releaseKeyPresent && providers.gradleProperty("synxio.unsigned").orNull == "true"
 
 android {
     namespace = "fr.synxio.player"
@@ -54,6 +46,9 @@ android {
         // `providers.gradleProperty` : `project.properties` disparaît avec Gradle 10.
         val lastfmApiKey = providers.gradleProperty("lastfmApiKey").orNull.orEmpty()
         val lastfmSecret = providers.gradleProperty("lastfmSecret").orNull.orEmpty()
+        if (providers.gradleProperty("synxio.unsigned").orNull == "true") {
+            require(lastfmSecret.isEmpty() && lastfmApiKey.isEmpty()) { "Retirer les identifiants Last.fm avant distribution." }
+        }
         buildConfigField("String", "LASTFM_API_KEY", "\"$lastfmApiKey\"")
         buildConfigField("String", "LASTFM_SECRET", "\"$lastfmSecret\"")
     }
@@ -73,40 +68,20 @@ android {
         }
     }
 
-    signingConfigs {
-        create("release") {
-            val storePath = keystoreProperties.getProperty("storeFile")
-            val releaseRequested = gradle.startParameter.taskNames.any {
-                it.contains("Release", ignoreCase = true) || it.contains("bundle", ignoreCase = true)
-            }
-            if (storePath != null && rootProject.file(storePath).exists()) {
-                storeFile = rootProject.file(storePath)
-                storePassword = keystoreProperties.getProperty("storePassword")
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
-            } else if (releaseRequested && !unsignedAllowed) {
-                // Aucune clé de secours : la clé de release est privée, elle vit dans
-                // keystore.properties (local) ou dans les secrets GitHub (CI).
-                throw GradleException(
-                    "Clé de release absente : créer keystore.properties à la racine " +
-                        "(voir docs/KEY_ROTATION.md)."
-                )
-            }
-        }
-    }
-
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            providers.gradleProperty("synxio.debugAbi").orNull?.let { abi ->
+                require(abi in listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64"))
+                ndk.abiFilters += abi
+            }
         }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // -Psynxio.unsigned=true sans keystore.properties : artefact non signé, pour
-            // vérification locale uniquement (jamais publiable).
-            signingConfig = if (unsignedAllowed) null else signingConfigs.getByName("release")
+            signingConfig = null
         }
     }
 
@@ -124,7 +99,7 @@ android {
     // Un APK par processeur en plus de l'universel, pour les builds release seulement : les
     // binaires natifs (Python, FFmpeg) sont regroupés dans l’APK universel.
     // La mise à jour intégrée choisit l'APK de l'appareil (ReleaseAssets). Sans effet sur l'App
-    // Bundle de la saveur play, que Google Play découpe lui-même. Les builds debug restent universels.
+    // Bundle de la saveur play, que Google Play découpe lui-même. Debug universel sauf demande explicite.
     splits {
         abi {
             isEnable = gradle.startParameter.taskNames.any {

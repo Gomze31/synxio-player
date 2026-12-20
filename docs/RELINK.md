@@ -45,7 +45,8 @@ L’[ancien relevé](ffmpeg-0.18.1.json) concerne exclusivement les douze fichie
 
 ## Préparer une diffusion
 
-- Le job CI contrôle les textes et les ZIP dans les deux APK. Il met à disposition uniquement le Debug Play avec le ZIP du projet, qui contient les sources de jaudiotagger et les scripts de reconstruction. Joindre également ces éléments à toute diffusion Play, avec accès gratuit durable depuis la page de téléchargement.
+- La commande Windows `.\synxio.ps1 Package` vérifie les licences et les fichiers embarqués dans les APK GitHub et le bundle Play. Joindre les sources du projet et de jaudiotagger ainsi que les scripts de reconstruction à toute diffusion Play, avec accès gratuit durable depuis la page de téléchargement.
+
 - Pour GitHub, les [sources du moteur de téléchargement](../native/RUNTIME.md) sont assemblées à partir des entrées épinglées dans native/runtime.json. Le contrôle des APK compare aussi les fichiers du moteur à native/runtime.sha256 et la ressource yt-dlp à son empreinte. Conserver les trois archives gratuites auprès des APK.
 - Vérifier les sources sans signer ni publier avec `node scripts/prepare-distribution.cjs github` ou `node scripts/prepare-distribution.cjs play`. La commande archive le commit HEAD. Contrôler les APK depuis la racine avec `java scripts/CheckNotices.java github chemin.apk` ou `java scripts/CheckNotices.java play chemin.aab`.
 

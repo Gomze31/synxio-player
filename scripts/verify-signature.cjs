@@ -27,8 +27,8 @@ for (const f of files.filter(f => /^app\/src\/(main|github|play)\/java\/.*\.kt$/
 const keys = {}
 const forbidden = []
 for (const f of files) {
-  if (matches(f, [/\.(keystore|jks|pfx|p12|pem|key)$/i, /(^|\/)(keystore\.properties|\.env|local\.properties)$/])) candidates.push(f)
-  if (!/\.(kt|kts|xml|toml|js|cjs|java|properties|yml|yaml|html|json|css|sh|md)$/i.test(f)) continue
+  if (matches(f, [/\.(keystore|jks|pfx|p12|pem|key|dpapi|lineage)$/i, /(^|\/)(keystore\.properties|\.env|local\.properties)$/])) candidates.push(f)
+  if (!/\.(kt|kts|xml|toml|js|cjs|java|properties|yml|yaml|html|json|css|sh|md|py|ps1|bat)$/i.test(f)) continue
   const body = read(f)
   if (matches(body,flags)) candidates.push(f)
   if (f.startsWith('synxio-design/src/') && f.endsWith('.kt') && /fr\.synxio\.player\./.test(body)) forbidden.push(f)

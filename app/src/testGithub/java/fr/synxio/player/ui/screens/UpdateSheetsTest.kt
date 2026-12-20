@@ -93,6 +93,6 @@ class UpdateSheetsTest {
         assertFalse(pinned.matches(1000, "b".repeat(64)))
         assertFalse(pinned.matches(999, "a".repeat(64)))
         assertFalse(release.matches(0, ""))
-        assertTrue(release.matches(1000, ""))
+        assertFalse(release.matches(1000, ""))
     }
 }

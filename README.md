@@ -126,44 +126,17 @@ montre est appairée par Galaxy Wearable ou Wear OS).
 
 ## 🚀 Démarrage & Compilation
 
-### Prérequis
-- **JDK 17**
-- **Android Studio Ladybug ou version plus récente**
-- **Android SDK Platform 37.2** (Compatibilité de Android 9 `minSdk 28` à Android 17 `targetSdk 37`)
-- **Gradle 9.8 / AGP 9.4** : le Kotlin est intégré à AGP, aucun plugin `kotlin-android` à ajouter
+Sur Windows, installer le JDK 21, le SDK Android 37.2 avec les Build Tools 36, Python 3.11+, Node, Git et GitHub CLI. Docker Desktop avec WSL 2 sert à la première compilation de FFmpeg. Ouvrir PowerShell à la racine du dépôt.
 
-### Cloner et compiler en local
-
-La variante GitHub nécessite les huit exécutables vérifiés avant Gradle. Le [guide FFmpeg](native/README.md) détaille les commandes Linux et la récupération des artefacts depuis Windows et macOS. Play fonctionne sans ces fichiers.
-
-```bash
-# 1. Cloner le dépôt
-git clone https://github.com/Gomze31/synxio-player.git
-
-# 2. Accéder au dossier du projet
-cd synxio-player
-
-# Préparer la variante GitHub depuis le workflow de référence, ou recompiler selon native/README.md
-gh run download 49298115827 --repo Gomze31/synxio-player --pattern "ffmpeg-*" --dir build/native
-node native/stage.cjs
-
-# 3. Compiler l'APK de développement (saveur github, complète)
-./gradlew assembleGithubDebug
-
-# 4. Installer sur un appareil connecté (ADB USB / Wi-Fi)
-./gradlew installGithubDebug
-
-# Saveur Play Store : APK de développement
-./gradlew assemblePlayDebug
-
-# Saveur Play Store : bundle (AAB) non signé, pour vérification locale seulement
-./gradlew bundlePlayRelease -Psynxio.unsigned=true
-
-# Tests JVM des deux saveurs
-./gradlew testGithubDebugUnitTest testPlayDebugUnitTest
+```powershell
+.\synxio.ps1 Doctor
+.\synxio.ps1 Fast
+.\synxio.ps1 Dev
+.\synxio.ps1 Test
+.\synxio.ps1 Package
 ```
 
-Sans `keystore.properties`, un build *release* échoue explicitement ; `-Psynxio.unsigned=true` autorise un AAB non signé (impossible à publier). Le test de lancement instrumenté (`app/src/androidTest`) se lance avec `./gradlew connectedGithubDebugAndroidTest` sur un appareil autorisé en ADB.
+Les APK de test sont dans `dist/local`. Pour les versions signées, les canaux, la reprise et la publication, suivre le [guide de compilation Windows](docs/BUILD_WINDOWS.md). Le test instrumenté requiert un appareil ADB autorisé et se lance avec `.\gradlew.bat :app:connectedGithubDebugAndroidTest`.
 
 ---
 

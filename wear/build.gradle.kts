@@ -1,4 +1,3 @@
-import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -8,16 +7,11 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
-// Même clé que le téléphone : le Data Layer exige applicationId et signature identiques.
-val keystoreProperties = Properties().apply {
-    val file = rootProject.file("keystore.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
+// Aucune clé de production dans la JVM Gradle ou son cache. La signature est une étape séparée.
+if (gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) } &&
+    providers.gradleProperty("synxio.unsigned").orNull != "true") {
+    throw GradleException("Utiliser synxio.ps1 Release ou -Psynxio.unsigned=true pour un contrôle sans signature.")
 }
-val releaseKeyPresent = keystoreProperties.getProperty("storeFile")
-    ?.let { rootProject.file(it).exists() } == true
-// Même échappatoire que le téléphone : -Psynxio.unsigned=true sans clé = release non signé,
-// pour vérification locale uniquement (jamais publiable). Sans effet si la clé existe.
-val unsignedAllowed = !releaseKeyPresent && providers.gradleProperty("synxio.unsigned").orNull == "true"
 
 android {
     namespace = "fr.synxio.player.watch"
@@ -35,26 +29,6 @@ android {
         vectorDrawables.useSupportLibrary = true
     }
 
-    signingConfigs {
-        create("release") {
-            val storePath = keystoreProperties.getProperty("storeFile")
-            val releaseRequested = gradle.startParameter.taskNames.any {
-                it.contains("Release", ignoreCase = true) || it.contains("bundle", ignoreCase = true)
-            }
-            if (storePath != null && rootProject.file(storePath).exists()) {
-                storeFile = rootProject.file(storePath)
-                storePassword = keystoreProperties.getProperty("storePassword")
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
-            } else if (releaseRequested && !unsignedAllowed) {
-                throw GradleException(
-                    "Clé de release absente : créer keystore.properties à la racine " +
-                        "(voir docs/KEY_ROTATION.md)."
-                )
-            }
-        }
-    }
-
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -64,7 +38,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = if (unsignedAllowed) null else signingConfigs.getByName("release")
+            signingConfig = null
         }
     }
 

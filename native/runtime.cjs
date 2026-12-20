@@ -40,3 +40,5 @@ for (const name of ['GPL-3.0.txt','Apache-2.0.txt','runtime.txt']) put('app/src/
 put('app/src/github/assets/licenses/youtubedl-android-0.18.1.zip','scripts/youtubedl-android-0.18.1.zip')
 execFileSync('jar',['--create','--no-manifest','--file',output+'/synxio-native-source.zip','-C',kit,'.'])
 console.log('Verified and packaged',records.length,'runtime inputs')
+
+fs.rmSync(kit,{recursive:true})
