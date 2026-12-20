@@ -99,6 +99,7 @@ fun DetailScreen(
                 item(key = "header", contentType = "header") {
                     DetailHeader(
                         title = state.title,
+                        fallbackName = state.songs.firstOrNull()?.takeIf { it.isAudiobook }?.title ?: state.title,
                         subtitle = state.subtitle,
                         artworkModel = state.artwork,
                         onPlay = actions.onPlay,

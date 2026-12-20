@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens.library
 
+import fr.synxio.player.ui.theme.calm.AuroraPalette
 import androidx.compose.foundation.layout.PaddingValues
 import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.design.ArtworkMosaic
@@ -216,7 +217,7 @@ private fun FavoritesCard(subtitle: String, onClick: () -> Unit) {
             .padding(horizontal = Space.m, vertical = Space.xs)
             .fillMaxWidth()
             .clip(shape)
-            .background(scheme.primaryContainer, shape)
+            .background(AuroraPalette.Favorites, shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(Space.l),
         verticalAlignment = Alignment.CenterVertically,
@@ -232,13 +233,13 @@ private fun FavoritesCard(subtitle: String, onClick: () -> Unit) {
             Text(
                 stringResource(R.string.library_favorites_title),
                 style = CalmTheme.type.title,
-                color = scheme.onPrimaryContainer,
+                color = androidx.compose.ui.graphics.Color.White,
                 maxLines = 1,
             )
             Text(
                 subtitle,
                 style = CalmTheme.type.caption,
-                color = scheme.onPrimaryContainer.copy(alpha = 0.8f),
+                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.8f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )

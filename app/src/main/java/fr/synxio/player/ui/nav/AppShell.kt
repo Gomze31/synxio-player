@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.nav
 
+import fr.synxio.player.ui.theme.calm.auroraAction
 import fr.synxio.player.ui.theme.calm.Fluid
 import android.content.Intent
 import kotlin.math.roundToInt
@@ -120,6 +121,8 @@ fun AppShell(
     modifier: Modifier = Modifier,
     showNav: Boolean = true,
     snackbarHost: @Composable () -> Unit = {},
+    sidebar: (@Composable () -> Unit)? = null,
+    deck: (@Composable () -> Unit)? = null,
     bottomAccessory: @Composable ColumnScope.() -> Unit = {},
     overlay: @Composable BoxScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
@@ -130,7 +133,9 @@ fun AppShell(
     CompositionLocalProvider(LocalHazeState provides haze) {
     Box(modifier.fillMaxSize()) {
         Row(Modifier.fillMaxSize()) {
-            if (onRail && showNav) CalmNavRail(selected, onSelect)
+            if (onRail && showNav) {
+                if (sidebar != null) sidebar() else CalmNavRail(selected, onSelect)
+            }
             Scaffold(
                 modifier = Modifier.weight(1f),
                 containerColor = Color.Transparent,
@@ -155,6 +160,7 @@ fun AppShell(
                 },
                 content = { padding -> Box(Modifier.fillMaxSize().glassSource()) { content(padding) } },
             )
+            if (showNav) deck?.invoke()
         }
         overlay()
     }
@@ -178,7 +184,7 @@ private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
         animationSpec = if (reduce) snap() else spring(dampingRatio = Fluid.Motion.Damping, stiffness = Fluid.Motion.Stiffness),
         label = "navCapsule",
     )
-    val pill = RoundedCornerShape(50)
+    val pill = RoundedCornerShape(12.dp)
     Box(
         Modifier
             .testTag(AppShellTags.BAR)
@@ -202,7 +208,7 @@ private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
                             val travel = kotlin.math.abs(positionState.value - index)
                             scaleX = 1f + 0.4f * travel.coerceAtMost(1f)
                         }
-                        .background(c.accent.copy(.14f), pill),
+                        .background(auroraAction(), pill),
                 )
             }
             Row(Modifier.fillMaxSize()) {
@@ -222,7 +228,7 @@ private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
                         Icon(
                             tab.icon,
                             contentDescription = null,
-                            tint = if (isSelected) c.accent else c.inkMuted,
+                            tint = if (isSelected) Color.White else c.inkMuted,
                             modifier = Modifier.size(24.dp),
                         )
                         Spacer(Modifier.height(7.dp))
@@ -287,7 +293,7 @@ private fun NavLabel(tab: TopLevel) {
         style = CalmTheme.type.caption.merge(color = LocalContentColor.current),
         maxLines = 1,
         softWrap = false,
-        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = CalmTheme.type.caption.fontSize, stepSize = 0.5.sp),
+        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = CalmTheme.type.caption.fontSize, stepSize = 0.5.sp),
     )
 }
 
@@ -319,6 +325,8 @@ internal fun MainShell(
     val route = backStackEntry?.destination?.route
     val showNav = route == null || !isFullScreenRoute(route)
     val selectedTab = rememberSelectedTab(route)
+    val window = LocalWindowInfo.current.containerDpSize
+    val landscape = window.width >= 1060.dp && window.height >= 540.dp
     val snackbarHost = remember { SnackbarHostState() }
     val playerState by viewModel.playerState.collectAsStateWithLifecycle()
     val miniHidden by viewModel.miniPlayerHidden.collectAsStateWithLifecycle()
@@ -449,6 +457,18 @@ internal fun MainShell(
             selected = selectedTab,
             onSelect = { navController.selectTopLevel(it, selectedTab) },
             showNav = showNav,
+            sidebar = if (landscape) {
+                {
+                    val select: (TopLevel) -> Unit = { navController.selectTopLevel(it, selectedTab) }
+                    AuroraSidebar(selectedTab, select) { chip ->
+                        viewModel.setLibraryLastChip(chip.name)
+                        select(TopLevel.LIBRARY)
+                    }
+                }
+            } else null,
+            deck = if (landscape && !miniHidden && playerState.currentSong != null) {
+                { AuroraDeck(viewModel, playerState, ::openPlayer) }
+            } else null,
             // Lecteur ouvert : les messages (dont « Annuler » après un retrait de la file) passent
             // au-dessus de lui ; sinon ils resteraient cachés dessous jusqu'à sa fermeture.
             snackbarHost = { if (!fullyExpanded) SnackbarHost(snackbarHost) { CalmSnackbar(it) } },
@@ -463,7 +483,7 @@ internal fun MainShell(
                     MetadataProgressPill(metadataProgress)
                 }
                 AnimatedVisibility(
-                    visible = playerState.currentSong != null && !fullyExpanded && !miniHidden,
+                    visible = playerState.currentSong != null && !fullyExpanded && !miniHidden && !(landscape && showNav),
                     enter = barEnter,
                     exit = barExit,
                 ) {

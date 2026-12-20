@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.design
 
+import fr.synxio.player.ui.theme.calm.AuroraPalette
 import fr.synxio.player.ui.theme.calm.Fluid
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -19,12 +20,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.synxio.player.ui.theme.calm.CalmTheme
-import fr.synxio.player.ui.theme.calm.lightEdge
 import fr.synxio.player.ui.theme.calm.Space
 
 /**
  * Feuille modale Onde : fond `surfaceRaised` opaque (le texte reste net au-dessus du voile),
- * liseré de lumière, coins hauts `large`, poignée tonale, titre facultatif.
+ * coins arrondis, poignée dégradée et titre facultatif.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,7 +38,7 @@ fun CalmSheet(
     val shape = Fluid.Sheet
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        modifier = modifier.lightEdge(shape),
+        modifier = modifier,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = shape,
         containerColor = c.surfaceRaised,
@@ -50,7 +50,7 @@ fun CalmSheet(
                 Modifier
                     .padding(vertical = Space.m)
                     .size(width = 42.dp, height = 4.dp)
-                    .background(c.inkMuted.copy(.46f), CircleShape),
+                    .background(AuroraPalette.handle(c), CircleShape),
             )
         },
     ) {
@@ -58,7 +58,7 @@ fun CalmSheet(
             if (title != null) {
                 Text(
                     title,
-                    style = CalmTheme.type.headline,
+                    style = CalmTheme.type.title,
                     color = c.ink,
                     modifier = Modifier.padding(horizontal = Space.screen, vertical = Space.s).semantics { heading() },
                 )

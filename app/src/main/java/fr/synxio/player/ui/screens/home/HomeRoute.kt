@@ -27,6 +27,7 @@ private const val RECENT_ROWS = 8
 @Composable
 fun HomeRoute(
     viewModel: AppViewModel,
+    onSearch: () -> Unit,
     onOpenAlbum: (Long) -> Unit,
     onOpenArtist: (String) -> Unit,
     onOpenPlaylist: (Long) -> Unit,
@@ -94,6 +95,7 @@ fun HomeRoute(
             )
         }
         HomeState(
+            hasMusic = library.songs.isNotEmpty(),
             playlists = playlists.take(12), albums = albums, artists = artists,
             homeLayout = settings.homeLayout,
             isLoading = library.isLoading && library.songs.isEmpty(),
@@ -116,6 +118,9 @@ fun HomeRoute(
 
     val actions = remember(viewModel) {
         HomeActions(
+            onCreatePlaylist = { viewModel.createPlaylist(it) },
+            onSearch = onSearch,
+            onShuffle = { viewModel.shufflePlay(viewModel.library.value.songs) },
             onOpenAlbum = onOpenAlbum, onOpenArtist = onOpenArtist, onOpenPlaylist = onOpenPlaylist,
             onRescan = { viewModel.rescan() },
             onPlay = { song, queue -> viewModel.playSong(song, queue) },

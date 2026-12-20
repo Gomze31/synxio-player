@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.components
 
+import fr.synxio.player.ui.theme.calm.AuroraPalette
 import androidx.compose.ui.draw.clip
 import fr.synxio.player.ui.theme.calm.LocalArtworkPalette
 import fr.synxio.player.ui.design.WaveLine
@@ -135,7 +136,7 @@ fun MiniPlayer(
             .testTag(MiniPlayerTags.ROOT)
             .graphicsLayer { translationX = dragX.value }
             .clip(cardShape)
-            .background(androidx.compose.ui.graphics.lerp(c.surfaceRaised, art.dominant ?: c.accent, .12f), cardShape)
+            .background(AuroraPalette.dock(c, art.dominant), cardShape)
             .pointerInput(threshold, reduceMotion) {
                 val tracker = VelocityTracker()
                 // L'axe est fixé au premier mouvement après le seuil tactile : un balayage
@@ -237,7 +238,7 @@ fun MiniPlayer(
             ) { current ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Artwork(
-                        model = current.artworkUri,
+                        model = current.artworkUri, seed = current.title,
                         size = 44.dp,
                         modifier = Modifier.sharedPlayerElement(SharedKeys.playerArt(current.id), RoundedCornerShape(Radii.medium)),
                     )

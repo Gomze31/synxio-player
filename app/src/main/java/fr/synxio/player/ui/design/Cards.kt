@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.design
 
+import fr.synxio.player.ui.theme.calm.auroraPanel
 import fr.synxio.player.ui.theme.calm.Fluid
 import androidx.compose.foundation.clickable
 import fr.synxio.player.ui.theme.calm.rememberNamedTone
@@ -47,8 +48,7 @@ fun MediaCard(
     Column(
         modifier
             .width(size.dp)
-            // Garder le bas rectangulaire pour ne pas couper la première lettre du sous-titre.
-            .clip(RoundedCornerShape(topStart = Radii.medium, topEnd = Radii.medium))
+            .auroraPanel()
             .combinedClickable(
                 role = Role.Button,
                 onLongClickLabel = onLongClickLabel,
@@ -56,17 +56,17 @@ fun MediaCard(
                 onClick = onClick,
             ),
     ) {
-        Artwork(artworkModel, size.dp, radius = if (round) size.dp / 2 else Radii.medium)
+        Artwork(artworkModel, size.dp, radius = if (round) size.dp / 2 else 0.dp, seed = title)
         Text(
             title,
             style = if (size == MediaCardSize.S) CalmTheme.type.label else CalmTheme.type.bodyStrong,
             color = c.ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = Space.s),
+            modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = Space.s, bottom = if (subtitle == null) Space.s else 0.dp),
         )
         if (subtitle != null) {
-            Text(subtitle, style = CalmTheme.type.caption, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, Modifier.padding(start = 10.dp, end = 10.dp, bottom = 9.dp), style = CalmTheme.type.caption, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -92,11 +92,11 @@ fun MediaTile(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = Radii.medium, topEnd = Radii.medium))
+                .auroraPanel()
                 .clickable(role = Role.Button, onClick = onClick),
             horizontalAlignment = if (circle) Alignment.CenterHorizontally else Alignment.Start,
         ) {
-            Artwork(artworkModel, side, radius = if (circle) side / 2 else Radii.medium)
+            Artwork(artworkModel, side, radius = if (circle) side / 2 else 0.dp, seed = title)
             Text(
                 title,
                 style = CalmTheme.type.bodyStrong,
@@ -104,7 +104,7 @@ fun MediaTile(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = align,
-                modifier = Modifier.fillMaxWidth().padding(top = Space.s),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
             )
             if (subtitle != null) {
                 Text(
@@ -114,7 +114,7 @@ fun MediaTile(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     textAlign = align,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, bottom = 10.dp),
                 )
             }
         }

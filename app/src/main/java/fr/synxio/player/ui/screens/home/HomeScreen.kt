@@ -1,20 +1,18 @@
 package fr.synxio.player.ui.screens.home
 
+import fr.synxio.player.ui.theme.calm.auroraPanel
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.foundation.layout.BoxWithConstraints
 import fr.synxio.player.ui.design.CalmSheet
 import fr.synxio.player.core.util.asDuration
-import fr.synxio.design.AdaptiveLayout
 import fr.synxio.design.Signature
 import fr.synxio.design.haptics.LocalSynxioHaptics
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import fr.synxio.design.auroraHorizon
 import fr.synxio.player.ui.text.songsCount
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -22,7 +20,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import fr.synxio.player.ui.theme.calm.Ambience
 import fr.synxio.player.ui.theme.calm.Radii
@@ -46,7 +43,6 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -69,9 +65,7 @@ import fr.synxio.player.data.model.UiText
 import fr.synxio.player.data.model.chapterText
 import fr.synxio.player.data.model.remainingText
 import fr.synxio.player.ui.design.Artwork
-import fr.synxio.player.ui.design.DestinationHeader
 import fr.synxio.player.ui.design.EmptyState
-import fr.synxio.player.ui.design.IconAction
 import fr.synxio.player.ui.design.LoadingList
 import fr.synxio.player.ui.design.MediaCard
 import fr.synxio.player.ui.design.MediaCardSize
@@ -126,58 +120,69 @@ private fun HomeContent(state: HomeState, actions: HomeActions) {
                 onAction = actions.onRescan,
                 modifier = Modifier.weight(1f),
             )
-            else -> BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                if (maxWidth >= AdaptiveLayout.split.dp && maxHeight >= 480.dp && state.flow != null && state.homeLayout.isEmpty()) {
-                    Row(Modifier.fillMaxSize()) {
-                        LazyColumn(Modifier.weight(0.44f), contentPadding = PaddingValues(bottom = Space.xl)) {
-                            item { FlowHero(state.flow, actions) }
-                            state.resume?.let { song ->
-                                item {
-                                    SectionHeader(stringResource(R.string.home_resume_title))
-                                    ResumeCard(song, state, actions)
-                                }
-                            }
-                            if (state.recentlyPlayed.isNotEmpty()) recentTracks(state, actions)
-                        }
-                        HomeSections(state.copy(flow = null, resume = null, recentlyPlayed = emptyList()), actions, Modifier.weight(0.56f))
-                    }
-                } else HomeSections(state, actions, Modifier.fillMaxSize())
-            }
+            else -> HomeSections(state, actions, Modifier.weight(1f))
         }
     }
 }
 
 @Composable
 private fun HomeHeader(state: HomeState, actions: HomeActions) {
-    DestinationHeader(title = stringResource(state.greetingRes)) {
-        IconAction(Icons.Rounded.Settings, stringResource(R.string.nav_settings), actions.onOpenSettings)
-    }
+    AuroraMasthead(stringResource(state.greetingRes), actions)
 }
 
 @Composable
 private fun HomeSections(state: HomeState, actions: HomeActions, modifier: Modifier) {
+    val create = rememberSaveable { mutableStateOf(false) }
+    if (create.value) {
+        fr.synxio.player.ui.design.NameSheet(
+            title = stringResource(R.string.playlist_sheet_new_title),
+            confirmLabel = stringResource(R.string.common_action_create),
+            initialName = "",
+            onDismiss = { create.value = false },
+            onConfirm = { actions.onCreatePlaylist(it); create.value = false },
+        )
+    }
+    val window = androidx.compose.ui.platform.LocalWindowInfo.current.containerDpSize
+    val paired = state.homeLayout.isEmpty() && state.book != null && state.resume != null &&
+        window.width >= 1200.dp && window.height >= 540.dp &&
+        androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.1f
     LazyColumn(modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = Space.xxl)) {
         homeSections(state.homeLayout).filter { it.visible }.forEach { section ->
             when (section.kind) {
                 HomeSection.RESUME -> state.resume?.let { song ->
                     item(key = "resume") {
-                        SectionHeader(stringResource(R.string.home_resume_title))
-                        ResumeCard(song, state, actions)
+                        if (paired && state.book != null) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                                Column(Modifier.weight(1f)) {
+                                    SectionHeader(stringResource(R.string.home_resume_title))
+                                    ResumeCard(song, state, actions)
+                                }
+                                Column(Modifier.weight(1f)) {
+                                    SectionHeader(stringResource(R.string.home_book_title))
+                                    BookCard(state.book, actions)
+                                }
+                            }
+                        } else {
+                            SectionHeader(stringResource(R.string.home_resume_title))
+                            ResumeCard(song, state, actions)
+                        }
                     }
                 }
-                HomeSection.BOOK -> state.book?.let { book ->
+                HomeSection.BOOK -> if (!paired) state.book?.let { book ->
                     item(key = "book") {
                         SectionHeader(stringResource(R.string.home_book_title))
                         BookCard(book, actions)
                     }
                 }
-                HomeSection.FLOW -> if (state.flow != null || state.showRun) {
+                HomeSection.FLOW -> if (state.flow != null || state.showRun || state.hasMusic) {
                     item(key = "flow") {
                         // Le bandeau porte déjà son titre : l'en-tête de section ne sert qu'à la course seule.
                         val flow = state.flow
                         if (flow != null) {
                             Spacer(Modifier.height(Space.xs))
                             FlowHero(flow, actions)
+                        } else if (state.hasMusic) {
+                            StageBanner(actions.onShuffle)
                         } else {
                             SectionHeader(stringResource(R.string.home_flow_title))
                         }
@@ -197,11 +202,25 @@ private fun HomeSections(state: HomeState, actions: HomeActions, modifier: Modif
                         Shelf(state.mixes, { it.key }) { MixCard(it, MediaCardSize.M, actions.onPlayMix) }
                     }
                 }
-                HomeSection.PLAYLISTS -> if (state.playlists.isNotEmpty()) item(key = "playlists") {
+                HomeSection.PLAYLISTS -> if (state.hasMusic || state.playlists.isNotEmpty()) item(key = "playlists") {
                     SectionHeader(stringResource(section.kind.title))
-                    Shelf(state.playlists, { it.id }) { playlist ->
-                        MediaCard(playlist.name, songsCount(playlist.songCount), { actions.onOpenPlaylist(playlist.id) },
-                            artworkModel = playlist.artworkUris.firstOrNull(), size = MediaCardSize.S)
+                    LazyRow(contentPadding = PaddingValues(horizontal = Space.screen),
+                        horizontalArrangement = Arrangement.spacedBy(Space.m)) {
+                        item(key = "create") {
+                            Column(Modifier.width(112.dp).heightIn(min = 166.dp).auroraPanel()
+                                .clickable(role = Role.Button) { create.value = true }.padding(9.dp),
+                                verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(Icons.Rounded.Add, null, Modifier.size(42.dp).background(
+                                    CalmTheme.colors.ink.copy(.10f), CircleShape).padding(7.dp), tint = CalmTheme.colors.ink)
+                                Spacer(Modifier.height(10.dp))
+                                Text(stringResource(R.string.playlist_sheet_new_title), style = CalmTheme.type.label,
+                                    color = CalmTheme.colors.ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            }
+                        }
+                        items(state.playlists, key = { it.id }) { playlist ->
+                            MediaCard(playlist.name, songsCount(playlist.songCount), { actions.onOpenPlaylist(playlist.id) },
+                                artworkModel = playlist.artworkUris.firstOrNull(), size = MediaCardSize.S)
+                        }
                     }
                 }
                 HomeSection.ALBUMS -> if (state.albums.isNotEmpty()) item(key = "albums") {
@@ -315,10 +334,8 @@ private fun FlowHero(mix: DailyMix, actions: HomeActions) {
     val details = rememberSaveable(mix.key) { mutableStateOf(false) }
     val start = { haptics.tap(); actions.onPlayMix(mix) }
     val c = CalmTheme.colors
-    val shape = Signature.Fold
     val title = mix.title.resolve()
     val subtitle = mix.subtitle.resolve()
-    val skyline = remember(mix) { mix.songs.take(8).map { it.id }.hashCode() }
     if (details.value) {
         CalmSheet(onDismiss = { details.value = false }, title = title) {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 440.dp)) {
@@ -340,35 +357,7 @@ private fun FlowHero(mix: DailyMix, actions: HomeActions) {
             }
         }
     }
-    BoxWithConstraints(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = Space.screen, vertical = Space.xs)
-            .clip(shape)
-            .auroraHorizon(skyline, if (c.isDark) c.accent else Signature.Cyan)
-            .clickable(role = Role.Button, onClickLabel = title, onClick = start),
-    ) {
-        val compact = AdaptiveLayout.compact(maxWidth.value, androidx.compose.ui.platform.LocalDensity.current.fontScale)
-        Column(Modifier.fillMaxWidth().padding(Space.screen)) {
-            Text("SYNXIO", style = CalmTheme.type.overline, color = Signature.Cyan)
-            Text(title, style = CalmTheme.type.display, color = Color.White)
-            Spacer(Modifier.height(Space.xs))
-            Text(subtitle, Modifier.fillMaxWidth(if (compact) 1f else .61f)
-                .then(if (compact) Modifier.background(Signature.Night.copy(.78f), RoundedCornerShape(8.dp)).padding(6.dp) else Modifier),
-                style = CalmTheme.type.caption.tabular(), color = Signature.Pearl)
-            Spacer(Modifier.height(Space.l))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-                Box(Modifier.size(48.dp).background(Color.White, CircleShape)
-                    .clip(CircleShape).clickable(role = Role.Button, onClick = start), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.PlayArrow, stringResource(R.string.design_play), tint = Signature.Night, modifier = Modifier.size(30.dp))
-                }
-                Text(stringResource(R.string.signature_explore_flow), color = Color.White, style = CalmTheme.type.label,
-                    modifier = Modifier.clip(CircleShape).background(Signature.Graphite.copy(.9f))
-                        .clickable(role = Role.Button) { haptics.tap(); details.value = true }
-                        .padding(horizontal = Space.l, vertical = 14.dp))
-            }
-        }
-    }
+    StageBanner(start, title, subtitle) { haptics.tap(); details.value = true }
 }
 
 @Composable
@@ -449,7 +438,7 @@ private fun ResumeCard(song: Song, state: HomeState, actions: HomeActions) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
-        Artwork(song.artworkUri, 58.dp, radius = Radii.medium, contentDescription = stringResource(R.string.home_artwork_of, song.title))
+        Artwork(song.artworkUri, 58.dp, seed = song.title, radius = Radii.medium, contentDescription = stringResource(R.string.home_artwork_of, song.title))
         Column(Modifier.weight(1f)) {
             if (isCurrent) {
                 Text(
@@ -481,12 +470,12 @@ private fun BookCard(book: HomeBook, actions: HomeActions) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
-        Artwork(book.chapters.firstOrNull()?.artworkUri, 64.dp)
+        Artwork(book.chapters.firstOrNull()?.artworkUri, 64.dp, seed = book.chapters.firstOrNull()?.title.orEmpty())
         Column(Modifier.weight(1f)) {
             Text(book.name, style = CalmTheme.type.bodyStrong, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 bookProgressText(book.progress),
-                style = CalmTheme.type.caption.tabular(), color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = CalmTheme.type.caption.tabular(), color = c.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
         }
         PlayButton(book.isPlaying, { actions.onResumeBook(book) }, Modifier.testTag(HOME_BOOK_PLAY_TAG), PlayButtonSize.Small)

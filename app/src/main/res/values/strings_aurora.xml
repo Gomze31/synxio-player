@@ -3,4 +3,10 @@
     <string name="aurora_albums">Albums de tes favoris</string>
     <string name="aurora_artists">Artistes de tes favoris</string>
     <string name="aurora_jump">Aller à un titre</string>
+    <string name="aurora_headline">Votre musique,</string>
+    <string name="aurora_promise">simplement.</string>
+    <string name="aurora_shuffle">Lecture aléatoire</string>
+    <string name="aurora_search">Rechercher</string>
+    <string name="aurora_hint">Titres, artistes, albums</string>
+    <string name="aurora_playing">En écoute</string>
 </resources>

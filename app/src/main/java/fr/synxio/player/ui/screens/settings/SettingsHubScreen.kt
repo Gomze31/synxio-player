@@ -1,5 +1,13 @@
 package fr.synxio.player.ui.screens.settings
 
+import fr.synxio.player.ui.theme.calm.auroraPanel
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.Role
+import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.design.IconBadge
 import androidx.compose.foundation.layout.Spacer
 import fr.synxio.player.ui.design.RowGroup
 import androidx.compose.foundation.layout.height
@@ -68,21 +76,28 @@ fun SettingsHubScreen(state: SettingsHubState, actions: SettingsHubActions, modi
         Spacer(Modifier.height(Space.m))
         when {
             state.query.isBlank() -> {
-                val groups = listOf(
-                    listOf(SettingsPage.APPEARANCE, SettingsPage.LIBRARY),
-                    listOf(SettingsPage.PLAYBACK, SettingsPage.SOUND, SettingsPage.LYRICS),
-                    listOf(SettingsPage.CONNECTIONS, SettingsPage.PRIVACY),
-                )
-                groups.forEachIndexed { index, pages ->
-                    if (index > 0) Spacer(Modifier.height(Space.m))
-                    RowGroup {
-                        pages.forEach { page ->
-                            NavRow(
-                                icon = page.icon,
-                                title = stringResource(page.titleRes),
-                                subtitle = stringResource(page.subtitleRes),
-                                onClick = { actions.onOpenPage(page) },
-                            )
+                val pages = listOf(SettingsPage.APPEARANCE, SettingsPage.LIBRARY,
+                    SettingsPage.PLAYBACK, SettingsPage.SOUND, SettingsPage.LYRICS,
+                    SettingsPage.CONNECTIONS, SettingsPage.PRIVACY)
+                val width = androidx.compose.ui.platform.LocalWindowInfo.current.containerDpSize.width
+                val largeText = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.25f
+                val columns = when {
+                    largeText || width < 360.dp -> 1
+                    width >= 800.dp -> 3
+                    else -> 2
+                }
+                pages.chunked(columns).forEach { group ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = 5.dp)
+                        .height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        group.forEach { page ->
+                            Column(Modifier.weight(1f).fillMaxHeight().auroraPanel(18.dp, .18f)
+                                .clickable(role = Role.Button) { actions.onOpenPage(page) }.padding(14.dp)) {
+                                IconBadge(page.icon)
+                                Spacer(Modifier.height(10.dp))
+                                Text(stringResource(page.titleRes), color = CalmTheme.colors.ink, style = CalmTheme.type.bodyStrong)
+                                Text(stringResource(page.subtitleRes), color = CalmTheme.colors.inkMuted,
+                                    style = CalmTheme.type.caption)
+                            }
                         }
                     }
                 }

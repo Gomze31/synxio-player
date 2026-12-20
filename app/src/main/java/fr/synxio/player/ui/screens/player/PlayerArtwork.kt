@@ -54,7 +54,7 @@ internal fun PlayerArtwork(
     val colors = CalmTheme.colors
     val rim = androidx.compose.runtime.remember(colors) { Fluid.coverRim(colors) }
     val scale by animateFloatAsState(
-        targetValue = if (playing) 1f else 0.92f,
+        targetValue = if (playing) 1f else 0.98f,
         animationSpec = if (reduceMotion) snap() else spring(dampingRatio = Fluid.Motion.Damping, stiffness = Fluid.Motion.Stiffness),
         label = "artworkPresence",
     )
@@ -69,7 +69,7 @@ internal fun PlayerArtwork(
         // Radio ou flux sans file : une seule pochette, sans balayage.
         BoxWithConstraints(modifier.fillMaxSize().testTag(PlayerTags.ARTWORK), contentAlignment = Alignment.Center) {
             Artwork(
-                model = song.artworkUri,
+                model = song.artworkUri, seed = song.title,
                 size = min(maxWidth, maxHeight),
                 radius = Radii.large,
                 modifier = spotlight.sharedPlayerElement(SharedKeys.playerArt(song.id), shape),
@@ -110,7 +110,7 @@ internal fun PlayerArtwork(
             Box(
                 if (page == queueIndex) spotlight.sharedPlayerElement(SharedKeys.playerArt(item.id), shape) else Modifier,
             ) {
-                Artwork(model = item.artworkUri, size = side, radius = Radii.large)
+                Artwork(model = item.artworkUri, seed = item.title, size = side, radius = Radii.large)
             }
         }
     }

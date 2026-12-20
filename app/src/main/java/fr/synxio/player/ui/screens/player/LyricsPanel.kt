@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens.player
 
+import fr.synxio.player.ui.theme.calm.auroraPanel
 import androidx.compose.animation.animateColorAsState
 import fr.synxio.player.ui.theme.calm.fadeEdges
 import androidx.compose.animation.core.snap
@@ -242,6 +243,7 @@ private fun LyricRow(line: LyricLine, active: Boolean, synced: Boolean, adjusted
         color = color,
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (active && synced) Modifier.auroraPanel(strength = .24f).padding(horizontal = Space.m) else Modifier)
             .heightIn(min = Space.touchTarget)
             .clickable(enabled = synced, onClickLabel = stringResource(R.string.player_lyrics_play_from_line), onClick = onClick)
             .padding(vertical = Space.xs),

@@ -115,6 +115,7 @@ internal fun AppNavHost(
     ) {
         screen(TopLevel.HOME.route) {
             HomeRoute(
+                onSearch = { navController.selectTopLevel(TopLevel.SEARCH, TopLevel.HOME) },
                 onOpenAlbum = { navController.go(Routes.album(it)) },
                 onOpenArtist = { navController.go(Routes.artist(it)) },
                 onOpenPlaylist = { navController.go(Routes.playlist(it)) },

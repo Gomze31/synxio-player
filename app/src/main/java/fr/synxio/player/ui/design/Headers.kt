@@ -1,10 +1,10 @@
 package fr.synxio.player.ui.design
 
-import fr.synxio.player.ui.theme.calm.Fluid
+import fr.synxio.player.ui.theme.calm.auroraAction
+import fr.synxio.player.ui.theme.calm.auroraPanel
 import fr.synxio.design.auroraLight
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
-import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
@@ -86,6 +86,7 @@ fun DetailHeader(
     onMore: () -> Unit,
     modifier: Modifier = Modifier,
     artworkSize: Dp = 240.dp,
+    fallbackName: String = title,
     meta: String? = null,
     onSubtitleClick: (() -> Unit)? = null,
     subtitleClickLabel: String? = null,
@@ -98,43 +99,51 @@ fun DetailHeader(
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(Space.xs),
     ) {
-        // Onde : la pochette flotte au-dessus de son environnement, sur une ombre neutre.
-        val lifted = Modifier.align(Alignment.CenterHorizontally).shadow(Fluid.Depth.Focus, RoundedCornerShape(Radii.large), clip = false)
-        if (artworkModel is List<*>) {
-            ArtworkMosaic(artworkModel, artworkSize, radius = Radii.large, modifier = lifted)
-        } else {
-            Artwork(artworkModel, artworkSize, radius = Radii.large, modifier = lifted)
-        }
-        Text(
-            title,
-            style = CalmTheme.type.headline,
-            color = c.ink,
-            textAlign = TextAlign.Start,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(top = Space.l).semantics { heading() },
-        )
-        if (subtitle != null) {
-            val clickable = if (onSubtitleClick != null) {
-                Modifier
-                    .clip(RoundedCornerShape(Radii.small))
-                    .clickable(onClickLabel = subtitleClickLabel, role = Role.Button, onClick = onSubtitleClick)
-                    .heightIn(min = Space.touchTarget)
-                    .padding(horizontal = Space.s)
-                    .wrapContentHeight(Alignment.CenterVertically)
-            } else Modifier
-            Text(
-                subtitle,
-                style = if (onSubtitleClick != null) CalmTheme.type.label else CalmTheme.type.caption,
-                color = if (onSubtitleClick != null) c.accent else c.inkMuted,
-                textAlign = TextAlign.Start,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = clickable,
-            )
-        }
-        if (meta != null) {
-            Text(meta, style = CalmTheme.type.caption.tabular(), color = c.inkMuted, textAlign = TextAlign.Start)
+        androidx.compose.foundation.layout.Row(
+            Modifier.fillMaxWidth().auroraPanel(20.dp).padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            val side = minOf(artworkSize, 116.dp)
+            if (artworkModel is List<*> && artworkModel.filterNotNull().distinct().size > 1) {
+                ArtworkMosaic(artworkModel.filterNotNull(), side, radius = Radii.medium)
+            } else {
+                val model = if (artworkModel is List<*>) artworkModel.filterNotNull().firstOrNull() else artworkModel
+                Artwork(model, side, radius = Radii.medium, seed = fallbackName)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+                Text(
+                    title,
+                    style = CalmTheme.type.title,
+                    color = c.ink,
+                    textAlign = TextAlign.Start,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.semantics { heading() },
+                )
+                if (subtitle != null) {
+                    val clickable = if (onSubtitleClick != null) {
+                        Modifier
+                            .clip(RoundedCornerShape(Radii.small))
+                            .clickable(onClickLabel = subtitleClickLabel, role = Role.Button, onClick = onSubtitleClick)
+                            .heightIn(min = Space.touchTarget)
+                            .padding(horizontal = Space.s)
+                            .wrapContentHeight(Alignment.CenterVertically)
+                    } else Modifier
+                    Text(
+                        subtitle,
+                        style = if (onSubtitleClick != null) CalmTheme.type.label else CalmTheme.type.caption,
+                        color = if (onSubtitleClick != null) c.accent else c.inkMuted,
+                        textAlign = TextAlign.Start,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = clickable,
+                    )
+                }
+                if (meta != null) {
+                    Text(meta, style = CalmTheme.type.caption.tabular(), color = c.inkMuted, textAlign = TextAlign.Start)
+                }
+            }
         }
         FlowRow(
             Modifier.fillMaxWidth().padding(top = Space.m),
@@ -187,6 +196,8 @@ fun SectionHeader(
         modifier.fillMaxWidth().padding(top = Space.s).heightIn(min = Space.touchTarget).padding(horizontal = Space.screen),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        androidx.compose.foundation.layout.Box(Modifier.padding(end = 9.dp).size(5.dp, 19.dp)
+            .background(auroraAction(), RoundedCornerShape(3.dp)))
         Text(
             title,
             style = CalmTheme.type.title,

@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.design
 
+import fr.synxio.player.ui.theme.calm.auroraPanel
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,13 +53,11 @@ val LocalRowInset = compositionLocalOf<Dp> { Space.screen }
  */
 @Composable
 fun RowGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(Radii.medium)
     Column(
         modifier
             .fillMaxWidth()
             .padding(horizontal = Space.m)
-            .clip(shape)
-            .background(CalmTheme.colors.surface, shape)
+            .auroraPanel()
             .padding(vertical = Space.xs),
     ) {
         CompositionLocalProvider(LocalRowInset provides Space.l) { content() }
@@ -114,7 +113,7 @@ fun TrackRow(
         if (leading != null) {
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { leading() }
         } else {
-            Artwork(artworkModel, if (compact) 38.dp else 46.dp)
+            Artwork(artworkModel, if (compact) 40.dp else 48.dp, seed = title)
         }
         Column(Modifier.weight(1f)) {
             Text(

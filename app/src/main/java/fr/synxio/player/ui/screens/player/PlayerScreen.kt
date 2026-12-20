@@ -1,5 +1,7 @@
 package fr.synxio.player.ui.screens.player
 
+import fr.synxio.player.ui.theme.calm.auroraPanel
+import fr.synxio.player.ui.theme.calm.AuroraPalette
 import androidx.compose.ui.platform.LocalWindowInfo
 import fr.synxio.player.ui.theme.calm.LocalGlowEffects
 import androidx.compose.animation.AnimatedContent
@@ -81,7 +83,8 @@ fun PlayerScreen(
             veilTop = if (state.panel == PlayerPanel.LYRICS) 0.76f else 0.58f,
             veilBottom = 0.94f,
         )
-        Box(Modifier.matchParentSize().auroraLight(state.tint ?: CalmTheme.colors.accent, .13f))
+        val colors = CalmTheme.colors
+        Box(Modifier.matchParentSize().background(AuroraPalette.player(colors)).auroraLight(state.tint ?: colors.accent, .32f))
         val song = state.song
         if (song == null) {
             Column(Modifier.fillMaxSize().systemBarsPadding()) {
@@ -183,7 +186,7 @@ private fun PanelHost(
                 queueIndex = state.queueIndex,
                 onSkipTo = actions.onSkipTo,
                 playing = state.isPlaying,
-                modifier = Modifier.padding(vertical = Space.m),
+                modifier = Modifier.padding(vertical = Space.xs),
             )
             PlayerPanel.LYRICS -> LyricsPanel(state.lyrics, position, actions)
             PlayerPanel.QUEUE -> QueuePanel(state, actions)
@@ -201,8 +204,8 @@ private fun ControlsBlock(
     position: () -> PlayerPosition,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.fillMaxWidth().padding(horizontal = Space.screen)) {
-        Spacer(Modifier.height(Space.s))
+    Column(modifier.fillMaxWidth().padding(horizontal = Space.s)
+        .auroraPanel(radius = 24.dp, strength = .16f).padding(horizontal = Space.m, vertical = 6.dp)) {
         TrackInfo(song, state.isFavorite, actions)
         if (LocalSpectrum.current != null && !CalmTheme.reduceMotion && LocalGlowEffects.current) {
             Box(Modifier.fillMaxWidth().height(22.dp)) {
@@ -210,7 +213,6 @@ private fun ControlsBlock(
             }
         }
         state.book?.let { BookControls(it, song, position, actions) }
-        Spacer(Modifier.height(Space.s))
         SeekSection(song.durationMs, position, actions.onSeek, playing = state.isPlaying)
         TransportRow(state, actions)
         FlowReason(state)

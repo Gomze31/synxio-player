@@ -57,7 +57,7 @@ fun SearchField(
 ) {
     val requester = focusRequester ?: remember { FocusRequester() }
     val c = CalmTheme.colors
-    val shape = androidx.compose.foundation.shape.CircleShape
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     Row(

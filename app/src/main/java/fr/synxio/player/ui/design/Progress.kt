@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.design
 
+import fr.synxio.player.ui.theme.calm.AuroraPalette
 import androidx.compose.runtime.remember
 import androidx.compose.material3.SliderState
 import androidx.compose.foundation.background
@@ -73,7 +74,20 @@ fun ProgressSlider(
         },
         track = { state ->
             val fraction = state.value.coerceIn(0f, 1f)
-            Canvas(Modifier.fillMaxWidth().height(24.dp)) {
+            // Graduations fixes, sans simuler une analyse audio. Le spectre réel
+            // reste un calque distinct activé dans les réglages.
+            val ink = c.ink
+            val gradient = AuroraPalette.scale(active)
+            Canvas(Modifier.fillMaxWidth().height(36.dp)) {
+                val count = (size.width / 4.dp.toPx()).toInt().coerceIn(1, 120)
+                for (i in 0 until count) {
+                    val dx = (i + .5f) * size.width / count
+                    val h = if (i % 5 == 0) 10.dp.toPx() else 5.dp.toPx()
+                    val mid = size.height / 2f
+                    drawLine(gradient, Offset(dx, mid-h), Offset(dx, mid+h),
+                        strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round,
+                        alpha = if (i < fraction * count) .9f else .24f)
+                }
                 val stroke = 4.dp.toPx()
                 val gap = 7.dp.toPx()
                 val cy = size.height / 2f
@@ -90,7 +104,7 @@ fun ProgressSlider(
                 )
                 val restFrom = x + gap
                 val restTo = size.width - stroke / 2f
-                if (restFrom < restTo) drawLine(rest, Offset(restFrom, cy), Offset(restTo, cy), stroke, StrokeCap.Round)
+                if (restFrom < restTo) drawLine(ink.copy(.25f), Offset(restFrom, cy), Offset(restTo, cy), stroke, StrokeCap.Round)
             }
         },
     )

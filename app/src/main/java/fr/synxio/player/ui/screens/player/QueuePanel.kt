@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens.player
 
+import fr.synxio.player.ui.theme.calm.auroraPanel
 import fr.synxio.player.core.util.asDuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.rounded.Search
@@ -88,7 +89,7 @@ internal fun QueuePanel(state: PlayerState, actions: PlayerActions, modifier: Mo
     val remaining = remember(queue, state.queueIndex, state.shuffle, state.repeatMode) {
         remainingQueueDuration(state)
     }
-    Column(modifier.fillMaxSize().background(c.background.copy(.62f), fr.synxio.design.Signature.Dock).testTag(PlayerTags.QUEUE)) {
+    Column(modifier.fillMaxSize().auroraPanel(20.dp).testTag(PlayerTags.QUEUE)) {
         Row(
             Modifier.fillMaxWidth().padding(start = Space.screen, end = Space.s, top = Space.m, bottom = Space.xs),
             verticalAlignment = Alignment.CenterVertically,

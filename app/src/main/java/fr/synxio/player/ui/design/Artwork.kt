@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,7 +25,7 @@ import fr.synxio.player.ui.theme.calm.Radii
 
 /**
  * Pochette carrée, seule image forte de l'interface. Charge [model] via Coil ; tant que l'image
- * n'est pas là (ou si elle échoue, ou si [model] est nul) on voit l'icône de repli sur fond creusé.
+ * n'est pas là (ou si elle échoue, ou si [model] est nul) on voit un paysage Aurora stable.
  * [contentDescription] nul = décorative.
  */
 @Composable
@@ -38,6 +35,7 @@ fun Artwork(
     modifier: Modifier = Modifier,
     radius: Dp = Radii.small,
     contentDescription: String? = null,
+    seed: String = model?.toString().orEmpty(),
 ) {
     val colors = CalmTheme.colors
     val shape = RoundedCornerShape(radius)
@@ -52,7 +50,14 @@ fun Artwork(
         contentAlignment = Alignment.Center,
     ) {
         if (!loaded) {
-            Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = colors.inkFaint, modifier = Modifier.size(size * 0.4f))
+            val cover = when (seed.hashCode() and 3) {
+                1 -> fr.synxio.player.R.drawable.aurora_cover_1
+                2 -> fr.synxio.player.R.drawable.aurora_cover_2
+                3 -> fr.synxio.player.R.drawable.aurora_cover_3
+                else -> fr.synxio.player.R.drawable.aurora_cover_0
+            }
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(cover), null,
+                modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop)
         }
         if (model != null) {
             AsyncImage(

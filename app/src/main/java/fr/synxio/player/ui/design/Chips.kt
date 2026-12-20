@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.design
 
+import fr.synxio.player.ui.theme.calm.auroraAction
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.border
@@ -40,7 +41,7 @@ fun CalmChip(
     role: Role = Role.RadioButton,
 ) {
     val c = CalmTheme.colors
-    val shape = androidx.compose.foundation.shape.CircleShape
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
 
     Box(
         modifier
@@ -53,7 +54,7 @@ fun CalmChip(
         Box(
             Modifier
                 .defaultMinSize(minHeight = 36.dp)
-                .background(if (selected) c.accent.copy(.14f) else c.surface, shape)
+                .then(if (selected) Modifier.background(auroraAction(), shape) else Modifier.background(c.surface, shape))
                 .border(BorderStroke(1.dp, if (selected) c.accent.copy(.38f) else Color.Transparent), shape)
                 .padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center,
@@ -61,7 +62,7 @@ fun CalmChip(
             Text(
                 label,
                 style = CalmTheme.type.label,
-                color = if (selected) c.accent else c.inkMuted,
+                color = if (selected) Color.White else c.inkMuted,
                 maxLines = 1,
             )
         }

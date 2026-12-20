@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.design
 
-import fr.synxio.player.ui.theme.calm.fluxPlayShape
+import fr.synxio.player.ui.theme.calm.auroraAction
+import fr.synxio.player.ui.theme.calm.AuroraPalette
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -52,7 +53,7 @@ import fr.synxio.player.ui.theme.calm.Space
 private fun pressShape(pressed: Boolean): RoundedCornerShape {
     val reduce = CalmTheme.reduceMotion
     val percent by animateFloatAsState(
-        targetValue = if (pressed && !reduce) 32f else 50f,
+        targetValue = if (pressed && !reduce) 18f else 29f,
         animationSpec = spring(dampingRatio = 0.6f, stiffness = 800f),
         label = "buttonPress",
     )
@@ -67,13 +68,19 @@ private fun CalmButtonBody(
     enabled: Boolean,
     icon: ImageVector?,
     container: Color?,
+    primary: Boolean = false,
     content: Color,
     outline: Color?,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val shape = pressShape(interaction.collectIsPressedAsState().value)
     var m = modifier.defaultMinSize(minWidth = Space.touchTarget, minHeight = Space.touchTarget).clip(shape)
-    if (container != null) m = m.background(container, shape)
+    m = when {
+        enabled && primary ->
+            m.background(auroraAction(), shape)
+        container != null -> m.background(container, shape)
+        else -> m
+    }
     if (outline != null) m = m.border(1.dp, outline, shape)
     Row(
         m.clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
@@ -98,8 +105,9 @@ fun PrimaryButton(
     val c = CalmTheme.colors
     CalmButtonBody(
         text, onClick, modifier, enabled, icon,
+        primary = true,
         container = if (enabled) c.accent else c.surfaceSunken,
-        content = if (enabled) c.onAccent else c.inkFaint,
+        content = if (enabled) Color.White else c.inkFaint,
         outline = null,
     )
 }
@@ -229,11 +237,6 @@ fun PlayButton(
     val c = CalmTheme.colors
     val reduce = CalmTheme.reduceMotion
     val label = stringResource(if (isPlaying) R.string.design_pause else R.string.design_play)
-    val morph by animateFloatAsState(
-        targetValue = if (isPlaying) 1f else 0f,
-        animationSpec = if (reduce) snap() else spring(dampingRatio = 0.55f, stiffness = 300f),
-        label = "playShape",
-    )
     val interaction = remember { MutableInteractionSource() }
     val pressed = interaction.collectIsPressedAsState().value
     val scale by animateFloatAsState(
@@ -241,7 +244,7 @@ fun PlayButton(
         animationSpec = spring(dampingRatio = 0.5f, stiffness = 700f),
         label = "playPress",
     )
-    val shape = fluxPlayShape(morph)
+    val shape = CircleShape
     Box(
         modifier
             .size(size.dp)
@@ -249,16 +252,15 @@ fun PlayButton(
                 scaleX = scale
                 scaleY = scale
             }
-            .then(if (size == PlayButtonSize.Large) {
-                Modifier.border(1.dp, c.accent.copy(.50f), CircleShape).padding(5.dp)
-            } else Modifier)
             .clip(shape)
-            .background(c.accent, shape)
+            .background(AuroraPalette.Disc, shape)
+            .border(if (size == PlayButtonSize.Large) 2.dp else 1.dp,
+                AuroraPalette.discRim(c.accent), shape)
             .clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        PlayPauseMorph(isPlaying, c.onAccent, Modifier.size(size.dp * 0.42f))
+        PlayPauseMorph(isPlaying, Color.White, Modifier.size(size.dp * 0.42f))
     }
 }
 

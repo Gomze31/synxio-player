@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.design
 
+import fr.synxio.player.ui.theme.calm.auroraPanel
 import fr.synxio.player.ui.theme.calm.Fluid
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +46,7 @@ private fun CenteredState(
         verticalArrangement = Arrangement.spacedBy(Space.s, Alignment.CenterVertically),
     ) {
         Box(
-            Modifier.size(92.dp).background(c.accent.copy(.07f), androidx.compose.foundation.shape.CircleShape),
+            Modifier.size(92.dp).auroraPanel(32.dp, .23f),
             contentAlignment = Alignment.Center,
         ) {
             Box(Modifier.size(68.dp).background(c.accent.copy(.10f), androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {

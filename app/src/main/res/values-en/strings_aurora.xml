@@ -3,4 +3,10 @@
     <string name="aurora_albums">Albums from your favorites</string>
     <string name="aurora_artists">Artists from your favorites</string>
     <string name="aurora_jump">Jump to a track</string>
+    <string name="aurora_headline">Your music,</string>
+    <string name="aurora_promise">made simple.</string>
+    <string name="aurora_shuffle">Shuffle play</string>
+    <string name="aurora_search">Search</string>
+    <string name="aurora_hint">Songs, artists, albums</string>
+    <string name="aurora_playing">Now playing</string>
 </resources>

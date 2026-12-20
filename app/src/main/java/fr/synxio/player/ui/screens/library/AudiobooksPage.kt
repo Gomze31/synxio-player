@@ -196,7 +196,7 @@ private fun ResumeBook(book: LibraryBook, playing: Boolean, actions: LibraryActi
         verticalArrangement = Arrangement.spacedBy(Space.m),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-            Artwork(book.chapters.firstOrNull()?.artworkUri, 72.dp)
+            Artwork(book.chapters.firstOrNull()?.artworkUri, 72.dp, seed = book.chapters.firstOrNull()?.title.orEmpty())
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                 Text(stringResource(if (playing) R.string.home_now_playing else R.string.home_book_title),
                     style = CalmTheme.type.caption, color = c.accent)

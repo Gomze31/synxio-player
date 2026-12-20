@@ -89,7 +89,7 @@ internal fun TrackInfo(song: Song, isFavorite: Boolean, actions: PlayerActions) 
         Column(Modifier.weight(1f)) {
             Text(
                 song.title,
-                style = CalmTheme.type.headline,
+                style = CalmTheme.type.title,
                 color = c.ink,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -165,7 +165,9 @@ internal fun SeekSection(fallbackDurationMs: Long, position: () -> PlayerPositio
     val value = if (dragging) dragValue else progress.coerceIn(0f, 1f)
     val shownMs = if (dragging) (durationMs * dragValue).toLong() else current.positionMs
     val elapsed = elapsedLabel(shownMs, durationMs)
-    Column(Modifier.fillMaxWidth()) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(elapsed, style = CalmTheme.type.caption.tabular(), color = c.ink,
+            modifier = Modifier.testTag(PlayerTags.ELAPSED))
         ProgressSlider(
             value = value,
             onValueChange = { dragging = true; dragValue = it },
@@ -176,31 +178,23 @@ internal fun SeekSection(fallbackDurationMs: Long, position: () -> PlayerPositio
             playing = playing && !dragging,
             contentDescription = stringResource(R.string.player_seek_description),
             valueDescription = stringResource(R.string.player_seek_state, elapsed, durationMs.asDuration()),
-            modifier = Modifier.fillMaxWidth().testTag(PlayerTags.SEEK),
+            modifier = Modifier.weight(1f).testTag(PlayerTags.SEEK),
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                elapsed,
-                style = CalmTheme.type.caption.tabular(),
-                color = if (dragging) c.accent else c.inkMuted,
-                modifier = Modifier.testTag(PlayerTags.ELAPSED),
-            )
-            Text(
-                if (showRemaining) remainingLabel(shownMs, durationMs) else durationMs.asDuration(),
-                style = CalmTheme.type.caption.tabular(),
-                color = c.inkMuted,
-                modifier = Modifier
-                    .testTag(PlayerTags.REMAINING)
-                    .clickable(
-                        role = Role.Button,
-                        onClickLabel = stringResource(
-                            if (showRemaining) R.string.player_seek_show_total else R.string.player_seek_show_remaining,
-                        ),
-                    ) { showRemaining = !showRemaining }
-                    .heightIn(min = Space.touchTarget)
-                    .padding(start = Space.l, top = Space.m),
-            )
-        }
+        Text(
+            if (showRemaining) remainingLabel(shownMs, durationMs) else durationMs.asDuration(),
+            style = CalmTheme.type.caption.tabular(),
+            color = c.inkMuted,
+            modifier = Modifier
+                .testTag(PlayerTags.REMAINING)
+                .clickable(
+                    role = Role.Button,
+                    onClickLabel = stringResource(
+                        if (showRemaining) R.string.player_seek_show_total else R.string.player_seek_show_remaining,
+                    ),
+                ) { showRemaining = !showRemaining }
+                .heightIn(min = Space.touchTarget)
+                .wrapContentHeight(Alignment.CenterVertically),
+        )
     }
 }
 
@@ -252,22 +246,26 @@ internal fun TransportRow(state: PlayerState, actions: PlayerActions) {
 @Composable
 internal fun PlayerActionRow(state: PlayerState, actions: PlayerActions) {
     val shown = state.shown
-    Row(Modifier.fillMaxWidth().background(CalmTheme.colors.surface.copy(.72f), fr.synxio.design.Signature.Dock).padding(vertical = Space.xs), horizontalArrangement = Arrangement.SpaceEvenly) {
-        if (!state.wide) {
-            BottomAction(
-                Icons.Rounded.Lyrics,
-                stringResource(R.string.player_np_chip_lyrics),
-                selected = shown == PlayerPanel.LYRICS,
-                onClick = { actions.onPanel(PlayerPanel.LYRICS) },
-            )
-            val upNext = state.upNextCount
-            BottomAction(
-                Icons.AutoMirrored.Rounded.QueueMusic,
-                if (upNext > 0) stringResource(R.string.player_np_chip_queue_count, upNext) else stringResource(R.string.player_np_chip_queue),
-                selected = shown == PlayerPanel.QUEUE,
-                onClick = { actions.onPanel(PlayerPanel.QUEUE) },
-            )
-        }
+    val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val split = !state.wide && (LocalWindowInfo.current.containerDpSize.width < 380.dp || scale > 1.1f)
+    val bar = Modifier.fillMaxWidth().background(CalmTheme.colors.background.copy(.66f),
+        androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).padding(vertical = Space.xs)
+    val panels: @Composable RowScope.() -> Unit = {
+        BottomAction(
+            Icons.Rounded.Lyrics,
+            stringResource(R.string.player_np_chip_lyrics),
+            selected = shown == PlayerPanel.LYRICS,
+            onClick = { actions.onPanel(PlayerPanel.LYRICS) },
+        )
+        val upNext = state.upNextCount
+        BottomAction(
+            Icons.AutoMirrored.Rounded.QueueMusic,
+            if (upNext > 0) stringResource(R.string.player_np_chip_queue_count, upNext) else stringResource(R.string.player_np_chip_queue),
+            selected = shown == PlayerPanel.QUEUE,
+            onClick = { actions.onPanel(PlayerPanel.QUEUE) },
+        )
+    }
+    val tools: @Composable RowScope.() -> Unit = {
         val output = state.output
         BottomAction(
             icon = output?.kind.icon(),
@@ -288,6 +286,17 @@ internal fun PlayerActionRow(state: PlayerState, actions: PlayerActions) {
             },
         )
         BottomAction(Icons.Rounded.MoreHoriz, stringResource(R.string.player_action_more), selected = null, onClick = actions.onMore)
+    }
+    if (split) {
+        Column(bar) {
+            Row(Modifier.fillMaxWidth(), content = panels)
+            Row(Modifier.fillMaxWidth(), content = tools)
+        }
+    } else {
+        Row(bar, horizontalArrangement = Arrangement.SpaceEvenly) {
+            if (!state.wide) panels()
+            tools()
+        }
     }
 }
 
@@ -375,7 +384,7 @@ internal fun BookControls(book: PlayerBook, song: Song, position: () -> PlayerPo
         "${progress.chapterText().resolve()} · ${progress.percent} % · ${progress.remainingText().resolve()}",
         style = CalmTheme.type.caption.tabular(),
         color = c.inkMuted,
-        maxLines = 1,
+        maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier
             .fillMaxWidth()

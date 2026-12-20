@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens.library
 
+import fr.synxio.player.ui.text.labelRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,6 +59,22 @@ fun LibraryScreen(
 
     Column(modifier.fillMaxSize()) {
         DestinationHeader(stringResource(R.string.library_header_title)) {
+            IconAction(Icons.Rounded.Add, stringResource(R.string.playlist_sheet_new_title), { creating = true })
+        }
+        LibraryChips(state.chip, actions.onChip)
+        if (state.chip.sortable || state.chip.hasLayout) androidx.compose.foundation.layout.Row(
+            Modifier.fillMaxWidth().padding(start = Space.screen, end = Space.xs),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            val order = when (state.chip) {
+                LibraryChip.SONGS -> state.songSort.labelRes()
+                LibraryChip.ALBUMS -> state.albumSort.labelRes()
+                LibraryChip.ARTISTS -> state.artistSort.labelRes()
+                else -> null
+            }
+            if (order != null) androidx.compose.material3.Text(
+                stringResource(order), Modifier.weight(1f), style = CalmTheme.type.label, color = CalmTheme.colors.inkMuted)
+            else androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             if (state.chip == LibraryChip.SONGS && state.songs.isNotEmpty() && !state.isLoading) {
                 IconAction(Icons.Rounded.Search, stringResource(R.string.aurora_jump), { jump = true })
             }
@@ -71,10 +88,8 @@ fun LibraryScreen(
             if (state.chip.sortable) {
                 IconAction(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.library_sort_change), { showSort = true })
             }
-            IconAction(Icons.Rounded.Add, stringResource(R.string.playlist_sheet_new_title), { creating = true })
         }
         if (state.isRefreshing) SyncBar()
-        LibraryChips(state.chip, actions.onChip)
         val page = Modifier.weight(1f).fillMaxWidth()
         when (state.chip) {
             LibraryChip.PLAYLISTS -> PlaylistsPage(state, actions, page)
