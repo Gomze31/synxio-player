@@ -1,6 +1,6 @@
 # 🎧 Synxio Player
 
-> **[Synxio Player 8.4.0](docs/release-notes/v8.4.0.md)** — [Guide du design](SYNXIO_DESIGN_SYSTEM.md) · [Comparatif et audit](docs/SIGNATURE_AUDIT.md) · [Authentification](docs/AUTHENTIFICATION.md) · [Vérifications](docs/VERIFICATION_8_1.md) · [Journal](CHANGELOG.md) · [Licences des dépendances](docs/LICENCES_8_1.md). Les liens publics de téléchargement concernent la dernière version publiée.
+> **[Synxio Player 9.0.0](docs/release-notes/v9.0.0.md)** — [Guide du design](SYNXIO_DESIGN_SYSTEM.md) · [Comparatif et audit](docs/SIGNATURE_AUDIT.md) · [Authentification](docs/AUTHENTIFICATION.md) · [Vérifications](docs/VERIFICATION_8_1.md) · [Journal](CHANGELOG.md) · [Licences des dépendances](docs/LICENCES_8_1.md). Les liens publics de téléchargement concernent la dernière version publiée.
 
 <div align="center">
 
@@ -25,7 +25,7 @@
 
 **Synxio Player** a été pensé pour offrir l'expérience d'écoute locale ultime sur Android. Conçu avec **Jetpack Compose** et propulsé par le moteur haute performance **Media3 (ExoPlayer)**, il combine l'interface **« Onde »** (glassmorphism et Material 3 Expressive : la pochette en cours, floutée, en fond, des couleurs tirées d'elle partout, du verre sur ce qui flotte, une progression qui ondule) et un ensemble complet d'outils pour audiophiles et mélomanes.
 
-**Nouveautés de la 8.0** : nouvelle identité « Onde » (pochette floutée en fond, couleurs de la pochette sur tout le schéma, verre réel, onde de progression, bouton lecture qui change de forme, Google Sans Flex), réglage « Effets visuels » pour tout couper. Voir les [notes de version](docs/release-notes/v8.0.0.md) et le [système de design](docs/DESIGN_ONDE.md). La 7.0 avait refondu la navigation (quatre destinations, Réglages en sept pages) et ajouté la saveur Play Store ([notes 7.0](docs/release-notes/v7.0.0.md)).
+**Nouveautés de la 9.0** : nouvelle identité « Onde » (pochette floutée en fond, couleurs de la pochette sur tout le schéma, verre réel, onde de progression, bouton lecture qui change de forme, Google Sans Flex), réglage « Effets visuels » pour tout couper. Voir les [notes de version](docs/release-notes/v8.0.0.md) et le [système de design](docs/DESIGN_ONDE.md). La 7.0 avait refondu la navigation (quatre destinations, Réglages en sept pages) et ajouté la saveur Play Store ([notes 7.0](docs/release-notes/v7.0.0.md)).
 
 ---
 

@@ -1,5 +1,44 @@
 # Journal des modifications
 
+## 9.0.0 · 2026-12-20
+
+## Aurora
+
+- Le Flow du jour ouvre l’accueil sur un paysage qui change avec la sélection. Consulte les titres et la courbe de tempo avant de lancer le mix.
+- Retrouve tes playlists, les albums et les artistes de tes favoris sur l’accueil. Réorganise ou masque les sections dans Réglages → Apparence.
+- Dans Bibliothèque → Titres, touche la loupe pour rejoindre un morceau par titre, artiste ou album, sans interrompre la lecture.
+
+## L’interface en images
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.0.0/site/assets/screens/fr/home-dark.png" width="30%" alt="Accueil et Flow">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.0.0/site/assets/screens/fr/player-dark.png" width="30%" alt="Lecteur Aurora">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.0.0/site/assets/screens/fr/library-dark.png" width="30%" alt="Bibliothèque en grille">
+</p>
+
+[Explorer la galerie](https://gomze31.github.io/synxio-player/assets/screens/) · [Télécharger les 66 captures et la galerie hors ligne](https://github.com/Gomze31/synxio-player/releases/download/v9.0.0/synxio-player-v9.0.0-screenshots.zip)
+
+Les captures utilisent une bibliothèque de démonstration. La galerie montre les thèmes clair et sombre, le texte agrandi, les petits écrans, la tablette et Wear OS.
+
+## Lecture et personnalisation
+
+- Le mini-lecteur et les quatre destinations partagent une barre flottante. Fais glisser la pochette pour changer de titre ou réduis le lecteur d’un geste vertical.
+- La pochette colore le lecteur. Les commandes de transport, la progression, les paroles synchronisées et la file ont été réorganisées. Le spectre audio reste facultatif.
+- Passe de la grille à la liste directement depuis les pages Albums et Artistes. Les recherches récentes prennent moins de place.
+- Les livres audio conservent leurs chapitres, leurs signets et la reprise de lecture. Sur tablette, les dernières écoutes rejoignent le Flow à gauche.
+- Le nouveau monogramme, les couleurs graphite, violet et cyan et la typographie Aurora se retrouvent dans le lancement, les commandes, les widgets et la montre.
+
+## Mises à jour et installation
+
+- Synxio vérifie la provenance, la taille et l’empreinte SHA-256 des mises à jour GitHub, puis contrôle la signature de l’APK. Le canal stable exclut les préversions.
+- La compilation Android et celle de FFmpeg sont réalisées sur le PC de développement. La signature de production est séparée de la compilation.
+
+**Téléphones Android 9 et plus** · [ARM64, recommandé](https://github.com/Gomze31/synxio-player/releases/download/v9.0.0/synxio-player-v9.0.0-arm64-v8a.apk) · [Universel en cas de doute](https://github.com/Gomze31/synxio-player/releases/download/v9.0.0/synxio-player-v9.0.0.apk) · [Montre Wear OS](https://github.com/Gomze31/synxio-player/releases/download/v9.0.0/synxio-player-wear-v9.0.0.apk)
+
+Pour mettre à jour la version GitHub officielle, installe l’APK par-dessus l’application existante sans la désinstaller. Les APK de test avec le suffixe debug ont des données séparées. Les variantes ARM 32 bits, x86 et x86_64 sont aussi jointes. Le fichier `SHA256SUMS.txt` permet de vérifier les téléchargements.
+
+[Historique complet depuis la 8.4.0](https://github.com/Gomze31/synxio-player/compare/v8.4.0...v9.0.0)
+
 ## 8.4.1-dev.1 · 2026-12-20
 
 - Vérification obligatoire de la taille et de l’empreinte SHA-256 des mises à jour GitHub avant installation.
