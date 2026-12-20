@@ -10,10 +10,16 @@ main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),
 a{color:inherit;text-decoration:none}a:hover b{color:#22d3ee}
 img{display:block;width:100%;border-radius:18px;border:1px solid #303344;margin-bottom:12px}
 p,small{color:#babed1}small{display:block;margin-top:3px}
-@media(min-width:650px){a[data-group=Tablette]{grid-column:span 2}}
-</style><header><span>SYNXIO PLAYER</span><h1>Aurora</h1>
-<p>Rendus Android avec bibliothèque de démonstration. Sélectionnez une capture pour l’ouvrir en pleine taille.</p>
-<nav aria-label="Filtrer les captures"></nav></header><main><a href="fr/home-dark.png" data-group="Sombre"><img loading="lazy" src="fr/home-dark.png" alt="Accueil"><b>Accueil</b><small>Sombre</small></a>
+@media(min-width:650px){a[data-group=Tablette],a.wide{grid-column:span 2}}
+</style><header><span>SYNXIO PLAYER</span><h1>Aurora <span>9.0.1</span></h1>
+<p>6 captures sur émulateur Android 14 et 66 rendus avec une bibliothèque de démonstration. Sélectionnez une capture pour l’ouvrir en pleine taille.</p>
+<nav aria-label="Filtrer les captures"></nav></header><main><a href="fr/device-tablet.png" data-group="Émulateur" class="wide"><img loading="lazy" src="fr/device-tablet.png" alt="Accueil sur tablette"><b>Accueil sur tablette</b><small>Émulateur · Android 14</small></a>
+<a href="fr/device-home.png" data-group="Émulateur"><img loading="lazy" src="fr/device-home.png" alt="Accueil"><b>Accueil</b><small>Émulateur · Android 14</small></a>
+<a href="fr/device-player.png" data-group="Émulateur"><img loading="lazy" src="fr/device-player.png" alt="Lecteur musical"><b>Lecteur musical</b><small>Émulateur · Android 14</small></a>
+<a href="fr/device-lyrics.png" data-group="Émulateur"><img loading="lazy" src="fr/device-lyrics.png" alt="Paroles synchronisées"><b>Paroles synchronisées</b><small>Émulateur · Android 14</small></a>
+<a href="fr/device-after.png" data-group="Émulateur"><img loading="lazy" src="fr/device-after.png" alt="Livre audio et signet"><b>Livre audio et signet</b><small>Émulateur · Android 14</small></a>
+<a href="fr/device-smallcontrols.png" data-group="Émulateur"><img loading="lazy" src="fr/device-smallcontrols.png" alt="Petit écran · texte à 130 %"><b>Petit écran · texte à 130 %</b><small>Émulateur · Android 14</small></a>
+<a href="fr/home-dark.png" data-group="Sombre"><img loading="lazy" src="fr/home-dark.png" alt="Accueil"><b>Accueil</b><small>Sombre</small></a>
 <a href="fr/home-light.png" data-group="Clair"><img loading="lazy" src="fr/home-light.png" alt="Accueil"><b>Accueil</b><small>Clair</small></a>
 <a href="fr/player-dark.png" data-group="Sombre"><img loading="lazy" src="fr/player-dark.png" alt="Lecteur"><b>Lecteur</b><small>Sombre</small></a>
 <a href="fr/player-light.png" data-group="Clair"><img loading="lazy" src="fr/player-light.png" alt="Lecteur"><b>Lecteur</b><small>Clair</small></a>
@@ -81,7 +87,7 @@ p,small{color:#babed1}small{display:block;margin-top:3px}
 <a href="fr/error-dark.png" data-group="Sombre"><img loading="lazy" src="fr/error-dark.png" alt="Erreur"><b>Erreur</b><small>Sombre</small></a>
 </main><script>
 const nav=document.querySelector('nav')
-for(const group of ['Tout','Sombre','Clair','Tablette','Montre']){
+for(const group of ['Tout','Émulateur','Sombre','Clair','Tablette','Montre']){
  const b=document.createElement('button')
  b.textContent=group
  b.setAttribute('aria-pressed',group==='Tout')

@@ -15,6 +15,7 @@
 
 [🌐 Page du projet](https://gomze31.github.io/synxio-player/) • [📥 Télécharger l'APK](https://github.com/Gomze31/synxio-player/releases/latest) • [✨ Fonctionnalités](#-fonctionnalités) • [📦 Deux distributions](#-deux-distributions) • [🚀 Démarrage](#-démarrage--compilation) • [🔒 Vie Privée](#-vie-privée--sécurité)
 
+<img src="site/assets/screens/fr/device-tablet.png" width="740" alt="Accueil et lecteur sur tablette"><br><br>
 <img src="site/assets/screens/fr/home-dark.png" width="240" alt="Accueil">&nbsp;&nbsp;<img src="site/assets/screens/fr/library-dark.png" width="240" alt="Bibliothèque">&nbsp;&nbsp;<img src="site/assets/screens/fr/player-dark.png" width="240" alt="Lecteur">
 
 ---
@@ -23,7 +24,7 @@
 
 ## 🌟 Pourquoi Synxio Player ?
 
-**Synxio Player Aurora** réunit vos fichiers locaux, vos livres audio et vos webradios. Le Flow du jour ouvre l’accueil sur un paysage inspiré de votre sélection. Retrouvez vos playlists et les artistes de vos favoris, puis rejoignez un titre dans la bibliothèque sans interrompre la lecture.
+**Synxio Player Aurora** réunit vos fichiers locaux, vos livres audio et vos webradios. L’accueil propose le Flow du jour ou la lecture aléatoire selon votre bibliothèque. Retrouvez vos playlists et les artistes de vos favoris, puis rejoignez un titre dans la bibliothèque sans interrompre la lecture.
 
 [Explorer les captures Aurora](https://gomze31.github.io/synxio-player/assets/screens/) · [Voir toutes les versions](https://github.com/Gomze31/synxio-player/releases)
 
@@ -48,7 +49,7 @@
 - **Pochette et verre** : la pochette en cours, floutée, remplit le lecteur, l'en-tête de l'Accueil, des albums et des playlists ; navigation et mini-lecteur en verre réel (Android 12+). Réglage « Effets visuels » pour revenir à des surfaces pleines.
 - **Accent** : tiré de la pochette en cours (*Palette*), de Material You (Android 12+) ou choisi parmi douze teintes. Le cyan Synxio est proposé par défaut et tout le schéma de couleurs en découle, en fondu, contrastes vérifiés.
 - **Thèmes** : clair, sombre et **Noir AMOLED** (économie de batterie sur OLED), ou suivi du système.
-- **Lecteur** : pochette en grand sur son environnement flouté, progression en onde, bouton lecture Material 3 Expressive qui change de forme, paroles et file dans le lecteur, deux colonnes sur tablette et en paysage.
+- **Lecteur** avec grande pochette, barre de progression graduée, bouton de lecture circulaire, paroles synchronisées et file d’attente.
 - **« Réduire les animations »** : réglage ou animation système coupée, tout devient un fondu bref, l'onde se met à plat et la pochette se fige.
 - **Police Google Sans Flex** (embarquée), cibles tactiles de 48 dp minimum, français et anglais.
 
@@ -58,7 +59,7 @@
 - **🎮 Discord** : publication du titre en cours dans un salon par webhook (toutes distributions) ; *Rich Presence* sur votre profil par le client Discord installé (distribution GitHub seulement).
 - **📊 Scrobbling Last.fm et ListenBrainz** : Synchronisation de vos statistiques d'écoute, avec file d'attente hors ligne.
 - **🌍 Français et anglais** : Interface entièrement traduite, langue au choix dans les réglages.
-- **📱 Tablettes et paysage** : Rail de navigation, grilles adaptatives et lecteur en deux colonnes.
+- **Tablettes et paysage** avec grilles adaptatives et lecteur en deux colonnes. Sur les grandes tablettes en paysage, la navigation et les commandes de lecture restent accessibles de chaque côté de la bibliothèque.
 
 ### 📚 Gestion Complète de la Bibliothèque
 - **Bibliothèque instantanée** : Cache local des titres et synchronisation différentielle avec MediaStore (`GENERATION_MODIFIED`) : la bibliothèque s'affiche dès l'ouverture, même avec des milliers de titres, et les ajouts apparaissent sans rescan.

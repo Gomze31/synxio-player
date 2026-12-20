@@ -39,10 +39,10 @@ class ShowcaseScreenshotsStoreTest {
 
     private fun update(name: String, downloading: Boolean) = capture(name) {
         val release = Release(
-            fr.synxio.player.BuildConfig.VERSION_NAME.removeSuffix("-debug"), "- Découvre le Flow du jour et son paysage Aurora.\n- Retrouve tes playlists et les artistes de tes favoris sur l’accueil.\n- Rejoins un titre sans interrompre la lecture.",
+            fr.synxio.player.BuildConfig.VERSION_NAME.removeSuffix("-debug"), "- Découvre le nouvel accueil Aurora.\n- Reprends ton livre après une playlist.\n- Ouvre un signet depuis un autre titre.",
             "", 69_478_055, "2026-12-20",
         )
-        UpdatePage(UpdateUiState(currentVersion = "8.4.0", available = release, downloading = downloading, progress = 0.62f),
+        UpdatePage(UpdateUiState(currentVersion = "9.0.0", available = release, downloading = downloading, progress = 0.62f),
             true, 0L, {}, {}, {}, {})
     }
 
