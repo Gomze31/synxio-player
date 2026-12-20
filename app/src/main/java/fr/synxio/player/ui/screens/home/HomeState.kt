@@ -26,6 +26,9 @@ data class HomeBook(
 @Immutable
 data class HomeState(
     val homeLayout: String = "",
+    val playlists: List<fr.synxio.player.data.model.Playlist> = emptyList(),
+    val albums: List<fr.synxio.player.data.model.Album> = emptyList(),
+    val artists: List<fr.synxio.player.data.model.Artist> = emptyList(),
     val isLoading: Boolean = false,
     /** Bibliothèque scannée mais vide : l'écran propose de rescanner. */
     val isEmpty: Boolean = false,
@@ -52,6 +55,9 @@ data class HomeState(
 
 @Immutable
 data class HomeActions(
+    val onOpenAlbum: (Long) -> Unit = {},
+    val onOpenArtist: (String) -> Unit = {},
+    val onOpenPlaylist: (Long) -> Unit = {},
     val onRescan: () -> Unit = {},
     /** Lance [Song] dans la file [List]. */
     val onPlay: (Song, List<Song>) -> Unit = { _, _ -> },

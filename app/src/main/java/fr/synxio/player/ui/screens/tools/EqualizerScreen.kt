@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Text
+import fr.synxio.design.auroraLight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
@@ -203,6 +204,7 @@ private fun EqCurveCard(state: EqualizerState, locale: Locale, onBand: (Int, Sho
             .padding(horizontal = Space.m, vertical = Space.s)
             .clip(shape)
             .background(c.surface, shape)
+            .auroraLight(line, .14f)
             .padding(Space.l)
             .clearAndSetSemantics {},
     ) {

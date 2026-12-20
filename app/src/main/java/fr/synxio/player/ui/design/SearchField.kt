@@ -1,6 +1,5 @@
 package fr.synxio.player.ui.design
 
-import fr.synxio.player.ui.theme.calm.Fluid
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -58,7 +57,7 @@ fun SearchField(
 ) {
     val requester = focusRequester ?: remember { FocusRequester() }
     val c = CalmTheme.colors
-    val shape = Fluid.Control
+    val shape = androidx.compose.foundation.shape.CircleShape
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     Row(
@@ -66,8 +65,8 @@ fun SearchField(
             .fillMaxWidth()
             .heightIn(min = Space.touchTarget)
             .padding(horizontal = Space.screen)
-            .background(c.surfaceSunken, shape)
-            .border(if (focused) BorderStroke(2.dp, c.accent) else BorderStroke(1.dp, c.hairline), shape)
+            .background(c.surface, shape)
+            .border(if (focused) BorderStroke(2.dp, c.accent) else BorderStroke(1.dp, c.hairline.copy(.55f)), shape)
             // Geste sans nœud d'accessibilité : TalkBack n'annonce que le champ lui-même.
             .pointerInput(requester) { detectTapGestures { requester.requestFocus() } }
             .padding(start = Space.l, end = if (value.isEmpty()) Space.s else 0.dp),

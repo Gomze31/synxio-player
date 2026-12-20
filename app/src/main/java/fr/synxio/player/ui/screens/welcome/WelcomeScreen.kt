@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,7 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -75,7 +75,7 @@ fun WelcomeScreen(
     val c = CalmTheme.colors
     val t = CalmTheme.type
     Box(modifier.fillMaxSize()) {
-      Ambience(artwork = null, modifier = Modifier.matchParentSize(), veilTop = 0f, veilBottom = 0.6f)
+      Ambience(artwork = null, modifier = Modifier.matchParentSize(), veilTop = .48f, veilBottom = .90f)
       Box(
         Modifier
             .fillMaxSize()
@@ -90,18 +90,20 @@ fun WelcomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
+            fr.synxio.design.SignatureMark(Modifier.size(88.dp), c.accent)
+            Spacer(Modifier.height(Space.m))
             Text(
-                text = "Synxio",
+                text = "Synxio Player",
                 style = t.display,
-                color = c.accent,
+                color = c.ink,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() },
             )
             Spacer(Modifier.height(Space.l))
             Text(
                 text = stringResource(R.string.welcome_sentence),
-                style = t.headline,
-                color = c.ink,
+                style = t.title,
+                color = c.inkMuted,
                 textAlign = TextAlign.Center,
             )
             when (state) {

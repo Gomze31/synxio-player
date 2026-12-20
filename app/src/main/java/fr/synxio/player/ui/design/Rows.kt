@@ -4,7 +4,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
@@ -53,7 +52,7 @@ val LocalRowInset = compositionLocalOf<Dp> { Space.screen }
  */
 @Composable
 fun RowGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(Radii.large)
+    val shape = RoundedCornerShape(Radii.medium)
     Column(
         modifier
             .fillMaxWidth()
@@ -70,7 +69,7 @@ fun RowGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
 @Composable
 fun IconBadge(icon: ImageVector, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
-    Box(modifier.size(40.dp).background(scheme.secondaryContainer, CircleShape), contentAlignment = Alignment.Center) {
+    Box(modifier.size(40.dp).background(scheme.secondaryContainer, RoundedCornerShape(Radii.small)), contentAlignment = Alignment.Center) {
         Icon(icon, contentDescription = null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(22.dp))
     }
 }
@@ -101,12 +100,13 @@ fun TrackRow(
     Row(
         modifier
             .fillMaxWidth()
+            .then(if (isCurrent) Modifier.background(c.accent.copy(.075f)) else Modifier)
             .then(
                 if (onLongClick != null) Modifier.combinedClickable(role = Role.Button, onLongClick = onLongClick, onClick = onClick)
                 else Modifier.clickable(role = Role.Button, onClick = onClick)
             )
             .semantics { if (isCurrent) stateDescription = nowPlaying }
-            .heightIn(min = if (compact) 52.dp else 64.dp)
+            .heightIn(min = if (compact) 52.dp else 60.dp)
             .padding(horizontal = Space.screen, vertical = if (compact) 2.dp else Space.xs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (compact) Space.s else Space.m),
@@ -114,7 +114,7 @@ fun TrackRow(
         if (leading != null) {
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { leading() }
         } else {
-            Artwork(artworkModel, if (compact) 36.dp else 48.dp)
+            Artwork(artworkModel, if (compact) 38.dp else 46.dp)
         }
         Column(Modifier.weight(1f)) {
             Text(
@@ -157,7 +157,7 @@ fun NavRow(
     ) {
         IconBadge(icon)
         Column(Modifier.weight(1f)) {
-            Text(title, style = CalmTheme.type.body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = CalmTheme.type.bodyStrong, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) {
                 Text(subtitle, style = CalmTheme.type.caption, color = c.inkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }

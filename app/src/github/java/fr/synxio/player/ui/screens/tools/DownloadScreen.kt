@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.SystemUpdateAlt
 import androidx.compose.material.icons.rounded.VideoLibrary
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
+import fr.synxio.design.auroraLight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -180,7 +181,7 @@ private fun PageLoadingBar(visible: Boolean, fraction: () -> Float, label: Strin
 private fun EngineRow(state: DownloadState, onUpdate: () -> Unit) {
     val c = CalmTheme.colors
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.xs),
+        Modifier.fillMaxWidth().auroraLight(if (state.engineOutdated) c.danger else c.accent).padding(horizontal = Space.screen, vertical = Space.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = Space.m)) {

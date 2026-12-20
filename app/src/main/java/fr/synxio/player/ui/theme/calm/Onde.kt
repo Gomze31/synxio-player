@@ -315,6 +315,6 @@ fun DrawScope.drawWave(
 
 /** Flux : le ressort peut dépasser sa cible, les coins restent dans la zone tactile. */
 internal fun fluxPlayShape(progress: Float): androidx.compose.foundation.shape.RoundedCornerShape {
-    val corner = (28f + 22f * progress.coerceIn(0f, 1f)).toInt()
-    return androidx.compose.foundation.shape.RoundedCornerShape(corner, 50, corner, 50)
+    val corner = (42f + 8f * progress.coerceIn(0f, 1f)).toInt()
+    return androidx.compose.foundation.shape.RoundedCornerShape(corner)
 }

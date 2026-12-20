@@ -27,7 +27,7 @@
             android:importantForAccessibility="no"
             android:scaleType="center"
             android:src="@drawable/ic_widget_note"
-            android:tint="#FFB8BBD3" />
+            android:tint="#FFBABED1" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -43,7 +43,7 @@
                 android:maxLines="1"
                 android:text="@string/widget_eyebrow_paused"
                 android:textAllCaps="true"
-                android:textColor="#FFB8BBD3"
+                android:textColor="#FFBABED1"
                 android:textSize="12sp" />
 
             <TextView
@@ -53,7 +53,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/widget_preview_title"
-                android:textColor="#FFF4F1F8"
+                android:textColor="#FFF4F4FA"
                 android:textSize="18sp"
                 android:textStyle="normal" />
 
@@ -63,7 +63,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/widget_preview_artist"
-                android:textColor="#FFB8BBD3"
+                android:textColor="#FFBABED1"
                 android:textSize="14sp" />
         </LinearLayout>
     </LinearLayout>
@@ -74,8 +74,8 @@
         android:layout_height="4dp"
         android:layout_marginTop="14dp"
         android:progress="40"
-        android:progressBackgroundTint="#FF303148"
-        android:progressTint="#FF54E5FF" />
+        android:progressBackgroundTint="#FF303344"
+        android:progressTint="#FF22D3EE" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -90,7 +90,7 @@
             android:layout_weight="1"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_widget_shuffle"
-            android:tint="#FFB8BBD3" />
+            android:tint="#FFBABED1" />
 
         <ImageView
             android:layout_width="0dp"
@@ -98,7 +98,7 @@
             android:layout_weight="1"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_widget_previous"
-            android:tint="#FFF4F1F8" />
+            android:tint="#FFF4F4FA" />
 
         <ImageView
             android:layout_width="60dp"
@@ -112,7 +112,7 @@
             android:layout_weight="1"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_widget_next"
-            android:tint="#FFF4F1F8" />
+            android:tint="#FFF4F4FA" />
 
         <ImageView
             android:layout_width="0dp"
@@ -120,6 +120,6 @@
             android:layout_weight="1"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_widget_repeat"
-            android:tint="#FFB8BBD3" />
+            android:tint="#FFBABED1" />
     </LinearLayout>
 </LinearLayout>

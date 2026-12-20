@@ -34,7 +34,7 @@ import fr.synxio.player.ui.theme.calm.tabular
 private fun SettingTexts(title: String, subtitle: String?, enabled: Boolean, modifier: Modifier) {
     val c = CalmTheme.colors
     Column(modifier) {
-        Text(title, style = CalmTheme.type.body, color = if (enabled) c.ink else c.inkFaint)
+        Text(title, style = CalmTheme.type.bodyStrong, color = if (enabled) c.ink else c.inkFaint)
         if (subtitle != null) Text(subtitle, style = CalmTheme.type.caption, color = c.inkMuted)
     }
 }
@@ -56,7 +56,7 @@ fun SettingRow(
         modifier
             .fillMaxWidth()
             .let { if (onClick != null) it.clickable(enabled = enabled, role = Role.Button, onClick = onClick) else it }
-            .heightIn(min = 56.dp)
+            .heightIn(min = 60.dp)
             .padding(horizontal = LocalRowInset.current, vertical = Space.s),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.l),
@@ -81,7 +81,7 @@ fun SwitchRow(
         modifier
             .fillMaxWidth()
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
-            .heightIn(min = 56.dp)
+            .heightIn(min = 60.dp)
             .padding(horizontal = LocalRowInset.current, vertical = Space.s),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.l),
@@ -130,7 +130,7 @@ fun SliderRow(
     val haptics = fr.synxio.design.haptics.LocalSynxioHaptics.current
     Column(modifier.fillMaxWidth().padding(horizontal = LocalRowInset.current, vertical = Space.s)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = CalmTheme.type.body, color = if (enabled) c.ink else c.inkFaint, modifier = Modifier.weight(1f))
+            Text(title, style = CalmTheme.type.bodyStrong, color = if (enabled) c.ink else c.inkFaint, modifier = Modifier.weight(1f))
             Text(valueLabel, style = CalmTheme.type.caption.tabular(), color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Slider(
@@ -169,7 +169,7 @@ fun ChoiceRow(
     val c = CalmTheme.colors
     SettingRow(title, modifier, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(selectedLabel, style = CalmTheme.type.label, color = c.inkMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(selectedLabel, style = CalmTheme.type.label, color = c.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = c.inkFaint, modifier = Modifier.size(24.dp))
         }
     }

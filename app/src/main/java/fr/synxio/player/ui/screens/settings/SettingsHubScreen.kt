@@ -67,14 +67,24 @@ fun SettingsHubScreen(state: SettingsHubState, actions: SettingsHubActions, modi
         )
         Spacer(Modifier.height(Space.m))
         when {
-            state.query.isBlank() -> RowGroup {
-                SettingsPage.entries.forEach { page ->
-                    NavRow(
-                        icon = page.icon,
-                        title = stringResource(page.titleRes),
-                        subtitle = stringResource(page.subtitleRes),
-                        onClick = { actions.onOpenPage(page) },
-                    )
+            state.query.isBlank() -> {
+                val groups = listOf(
+                    listOf(SettingsPage.APPEARANCE, SettingsPage.LIBRARY),
+                    listOf(SettingsPage.PLAYBACK, SettingsPage.SOUND, SettingsPage.LYRICS),
+                    listOf(SettingsPage.CONNECTIONS, SettingsPage.PRIVACY),
+                )
+                groups.forEachIndexed { index, pages ->
+                    if (index > 0) Spacer(Modifier.height(Space.m))
+                    RowGroup {
+                        pages.forEach { page ->
+                            NavRow(
+                                icon = page.icon,
+                                title = stringResource(page.titleRes),
+                                subtitle = stringResource(page.subtitleRes),
+                                onClick = { actions.onOpenPage(page) },
+                            )
+                        }
+                    }
                 }
             }
             state.results.isEmpty() -> {

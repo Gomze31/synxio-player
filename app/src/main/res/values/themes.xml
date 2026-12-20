@@ -4,7 +4,7 @@
     <style name="Theme.Synxio" parent="Theme.AppCompat.NoActionBar" />
 
     <style name="Theme.Synxio.Splash" parent="Theme.Synxio">
-        <item name="android:windowBackground">@color/splash_background</item>
+        <item name="android:windowBackground">@drawable/aurora_splash</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
     </style>

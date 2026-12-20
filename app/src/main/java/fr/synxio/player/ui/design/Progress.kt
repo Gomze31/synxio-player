@@ -68,21 +68,21 @@ fun ProgressSlider(
         thumb = {
             // Zone tactile de 48 dp ; le pouce visible est une barre de 4 × 28 dp.
             Box(Modifier.size(Space.touchTarget), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(width = 4.dp, height = 28.dp).background(active, CircleShape))
+                Box(Modifier.size(width = 14.dp, height = 14.dp).background(active, CircleShape))
             }
         },
         track = { state ->
             val fraction = state.value.coerceIn(0f, 1f)
             Canvas(Modifier.fillMaxWidth().height(24.dp)) {
                 val stroke = 4.dp.toPx()
-                val gap = 6.dp.toPx()
+                val gap = 7.dp.toPx()
                 val cy = size.height / 2f
                 val x = size.width * fraction
                 drawWave(
                     from = stroke / 2f,
                     to = (x - gap).coerceAtLeast(stroke / 2f),
                     centerY = cy,
-                    amplitude = 3.dp.toPx() * wave.amplitude.value,
+                    amplitude = 2.dp.toPx() * wave.amplitude.value,
                     wavelength = 30.dp.toPx(),
                     phase = wave.phase.value,
                     color = active,

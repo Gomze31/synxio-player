@@ -105,5 +105,5 @@ internal object WidgetMetrics {
     val progressHeight: Dp = Space.xs
 
     /** Rayon de la pochette cuit dans l'image, proportionnel au côté (≈ Radii.medium sur 140 dp). */
-    const val ART_CORNER_FRACTION = 0.075f
+    const val ART_CORNER_FRACTION = 0.110f
 }

@@ -28,7 +28,7 @@ import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.Space
 
 /** Largeur (= côté de la pochette) d'une [MediaCard]. */
-enum class MediaCardSize(val dp: Dp) { S(120.dp), M(148.dp), L(176.dp) }
+enum class MediaCardSize(val dp: Dp) { S(112.dp), M(136.dp), L(164.dp) }
 
 /** Pochette `medium` carrée, titre, sous-titre. Sans fond ni ombre : c'est la pochette qui porte. */
 @Composable
@@ -41,6 +41,7 @@ fun MediaCard(
     size: MediaCardSize = MediaCardSize.M,
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
+    round: Boolean = false,
 ) {
     val c = CalmTheme.colors
     Column(
@@ -55,7 +56,7 @@ fun MediaCard(
                 onClick = onClick,
             ),
     ) {
-        Artwork(artworkModel, size.dp, radius = Radii.medium)
+        Artwork(artworkModel, size.dp, radius = if (round) size.dp / 2 else Radii.medium)
         Text(
             title,
             style = if (size == MediaCardSize.S) CalmTheme.type.label else CalmTheme.type.bodyStrong,

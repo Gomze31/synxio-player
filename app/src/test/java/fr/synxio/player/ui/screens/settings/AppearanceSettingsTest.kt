@@ -44,7 +44,7 @@ class AppearanceSettingsTest {
         rule.onNode(hasContentDescription("${str(R.string.reorder_move_up)} · ${str(R.string.home_book_title)}")).performClick()
         assertEquals("", layout)
         rule.onNodeWithText(str(R.string.common_action_save)).performClick()
-        assertEquals("BOOK,-RESUME", layout.split(",").take(2).joinToString(","))
+        assertEquals("FLOW,BOOK,-RESUME", layout.split(",").take(3).joinToString(","))
     }
 
     @Test

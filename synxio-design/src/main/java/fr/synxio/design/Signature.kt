@@ -7,18 +7,20 @@ import androidx.compose.ui.unit.dp
 
 /** Stable roles shared by touch, wearable and web adapters. No application or data model. */
 object Signature {
-    val Indigo = Color(0xFF818CFF)
-    val Violet = Color(0xFFC09BFF)
-    val Cyan = Color(0xFF54E5FF)
-    val Graphite = Color(0xFF101118)
+    val Indigo = Color(0xFF6366F1)
+    val Violet = Color(0xFF8B5CF6)
+    val Cyan = Color(0xFF22D3EE)
+    val Night = Color(0xFF090B12)
+    val Pearl = Color(0xFFF4F4FA)
+    val Graphite = Color(0xFF171923)
     val LightAccent = Color(0xFF4542AC)
     val gradient = Brush.horizontalGradient(listOf(Indigo, Violet, Cyan))
-    val Control = RoundedCornerShape(12.dp, 28.dp, 12.dp, 28.dp)
-    val Dock = RoundedCornerShape(28.dp)
-    val Sheet = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)
-    val Fold = RoundedCornerShape(32.dp, 12.dp, 32.dp, 12.dp)
+    val Control = RoundedCornerShape(16.dp)
+    val Dock = RoundedCornerShape(24.dp)
+    val Sheet = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    val Fold = RoundedCornerShape(24.dp)
     val Target = 48.dp
-    val Inset = 20.dp
+    val Inset = 18.dp
     val WideInset = 32.dp
 }
 

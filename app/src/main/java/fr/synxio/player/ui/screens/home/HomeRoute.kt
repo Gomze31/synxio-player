@@ -27,6 +27,9 @@ private const val RECENT_ROWS = 8
 @Composable
 fun HomeRoute(
     viewModel: AppViewModel,
+    onOpenAlbum: (Long) -> Unit,
+    onOpenArtist: (String) -> Unit,
+    onOpenPlaylist: (Long) -> Unit,
     onOpenPlayer: () -> Unit,
     onSeeRecents: () -> Unit,
     onOpenBook: (String) -> Unit,
@@ -62,7 +65,18 @@ fun HomeRoute(
     }
     val greetingRes = greetingFor(hour)
 
+    val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+    val favorites by viewModel.favoriteSongs.collectAsStateWithLifecycle()
+    val albums = remember(library.albums, favorites) {
+        val ids = favorites.mapTo(hashSetOf()) { it.albumId }
+        library.albums.asSequence().filter { it.id in ids }.take(12).toList()
+    }
+    val artists = remember(library.artists, favorites) {
+        val names = favorites.mapTo(hashSetOf()) { it.displayArtist }
+        library.artists.asSequence().filter { it.name in names }.take(12).toList()
+    }
     val state = remember(
+        playlists, albums, artists,
         settings.homeLayout, library, bookProgress, recentlyAdded, recentlyPlayed, dailyMixes, memories, insights, runDone,
         currentSongId, isPlaying, hasStepDetector, greetingRes,
     ) {
@@ -80,6 +94,7 @@ fun HomeRoute(
             )
         }
         HomeState(
+            playlists = playlists.take(12), albums = albums, artists = artists,
             homeLayout = settings.homeLayout,
             isLoading = library.isLoading && library.songs.isEmpty(),
             isEmpty = library.isEmpty,
@@ -101,6 +116,7 @@ fun HomeRoute(
 
     val actions = remember(viewModel) {
         HomeActions(
+            onOpenAlbum = onOpenAlbum, onOpenArtist = onOpenArtist, onOpenPlaylist = onOpenPlaylist,
             onRescan = { viewModel.rescan() },
             onPlay = { song, queue -> viewModel.playSong(song, queue) },
             onTogglePlayPause = { viewModel.togglePlayPause() },

@@ -45,15 +45,15 @@ private fun CenteredState(
         verticalArrangement = Arrangement.spacedBy(Space.s, Alignment.CenterVertically),
     ) {
         Box(
-            Modifier.size(76.dp).background(Fluid.Signature, Fluid.Control),
+            Modifier.size(92.dp).background(c.accent.copy(.07f), androidx.compose.foundation.shape.CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.size(72.dp).background(c.surface, Fluid.Control), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(68.dp).background(c.accent.copy(.10f), androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, tint = if (icon == Icons.Rounded.ErrorOutline) c.danger else c.accent,
                     modifier = Modifier.size(36.dp))
             }
         }
-        Text(title, style = CalmTheme.type.title, color = c.ink, textAlign = TextAlign.Center)
+        Text(title, style = CalmTheme.type.headline, color = c.ink, textAlign = TextAlign.Center)
         if (message != null) {
             Text(message, style = CalmTheme.type.body, color = c.inkMuted, textAlign = TextAlign.Center)
         }
@@ -102,7 +102,7 @@ fun LoadingList(
     ) {
         repeat(rows) {
             Row(
-                Modifier.fillMaxWidth().height(64.dp).padding(horizontal = Space.screen, vertical = Space.xs),
+                Modifier.fillMaxWidth().height(60.dp).padding(horizontal = Space.screen, vertical = Space.xs),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.m),
             ) {

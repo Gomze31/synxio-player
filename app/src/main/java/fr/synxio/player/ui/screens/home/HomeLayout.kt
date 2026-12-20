@@ -29,10 +29,13 @@ import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Space
 
 internal enum class HomeSection(@StringRes val title: Int) {
+    FLOW(R.string.home_flow_title),
     RESUME(R.string.home_resume_title),
     BOOK(R.string.home_book_title),
-    FLOW(R.string.home_flow_title),
     MIXES(R.string.home_mixes_title),
+    PLAYLISTS(R.string.aurora_playlists),
+    ALBUMS(R.string.aurora_albums),
+    ARTISTS(R.string.aurora_artists),
     MEMORIES(R.string.home_memories_title),
     ADDED(R.string.home_added_title),
     RECENT(R.string.home_recent_title),

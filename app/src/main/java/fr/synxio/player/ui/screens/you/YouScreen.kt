@@ -1,6 +1,19 @@
 package fr.synxio.player.ui.screens.you
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.design.RowGroup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -93,7 +106,25 @@ fun YouScreen(state: YouState, actions: YouActions, modifier: Modifier = Modifie
         YouSection.entries.forEach { section ->
             Spacer(Modifier.height(Space.s))
             SectionHeader(title = stringResource(section.titleRes))
-            RowGroup { visible.filter { it.section == section }.forEach { entry -> EntryRow(entry, actions) } }
+            val entries = visible.filter { it.section == section }
+            if (section == YouSection.MODES && LocalDensity.current.fontScale <= 1.3f) {
+                RowGroup {
+                    entries.chunked(2).forEach { pair ->
+                        Row(Modifier.fillMaxWidth()) {
+                            pair.forEach { entry ->
+                                Row(Modifier.weight(1f).heightIn(min = 60.dp)
+                                    .clickable(role = Role.Button) { actions.onOpen(entry) }
+                                    .padding(horizontal = Space.m, vertical = Space.s),
+                                    horizontalArrangement = Arrangement.spacedBy(Space.s),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(entry.icon, null, tint = CalmTheme.colors.accent)
+                                    Text(stringResource(entry.titleRes), style = CalmTheme.type.label, color = CalmTheme.colors.ink)
+                                }
+                            }
+                        }
+                    }
+                }
+            } else RowGroup { entries.forEach { EntryRow(it, actions) } }
         }
         Spacer(Modifier.height(Space.l))
         RowGroup { visible.filter { it.section == null }.forEach { entry -> EntryRow(entry, actions) } }

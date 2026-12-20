@@ -17,11 +17,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
 
-/** Le S et ses deux échos partagent la géométrie des icônes Android et du SVG. */
+/** Le S et son éclat partagent la géométrie des icônes Android et du SVG. */
 @Composable
 fun SignatureMark(modifier: Modifier, color: Color) {
-    val wave = remember { PathParser().parsePathString("M72 30 C69 38 63 40 56 40 H51 C44 40 44 45 50 47 L65 52 C81 58 74 78 57 78 H36 C39 70 45 68 52 68 H57 C64 68 64 63 58 61 L43 56 C27 50 34 30 51 30 Z").toPath() }
-    val echoes = remember { PathParser().parsePathString("M27 50 Q26 57 34 62 L39 65 L34 71 Q21 64 27 50 Z M81 58 Q82 51 74 46 L69 43 L74 37 Q87 44 81 58 Z").toPath() }
+    val wave = remember { PathParser().parsePathString("M78 29 L71 40 H47 Q42 40 42 44 Q42 47 47 48 L64 50 C83 52 79 79 60 79 H29 L36 68 H60 Q66 68 66 64 Q66 61 61 60 L44 58 C25 56 29 29 48 29 Z").toPath() }
+    val spark = remember { PathParser().parsePathString("M74 40 Q75 46 81 47 Q75 48 74 54 Q73 48 67 47 Q73 46 74 40 Z").toPath() }
     val gradient = remember {
         Brush.linearGradient(
             0f to Signature.Indigo, .46f to Signature.Violet, 1f to Signature.Cyan,
@@ -36,7 +36,7 @@ fun SignatureMark(modifier: Modifier, color: Color) {
             scale(factor, factor, Offset.Zero)
         }) {
             drawPath(wave, gradient)
-            drawPath(echoes, color)
+            drawPath(spark, color)
         }
     }
 }

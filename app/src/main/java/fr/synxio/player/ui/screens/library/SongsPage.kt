@@ -11,6 +11,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.produceState
+import fr.synxio.player.ui.design.CalmSheet
+import fr.synxio.player.ui.design.SearchField
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.ensureActive
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
@@ -56,7 +63,11 @@ import fr.synxio.player.ui.design.ConfirmSheet
  * sélection multiple (lire, à la suite, file, playlist, favoris, supprimer).
  */
 @Composable
-internal fun SongsPage(state: LibraryState, actions: LibraryActions, modifier: Modifier) {
+internal fun SongsPage(
+    state: LibraryState, actions: LibraryActions, modifier: Modifier,
+    jump: Boolean, dismissJump: () -> Unit,
+) {
+    val list = rememberLazyListState()
     val songs = state.songs
     // Dans l'ordre où l'on a coché (un Set Kotlin le conserve) : c'est cet ordre qu'on retrouve
     // dans la playlist ou la file, pas celui du tri.
@@ -94,7 +105,11 @@ internal fun SongsPage(state: LibraryState, actions: LibraryActions, modifier: M
                     actions = actions,
                 )
             }
-            LazyColumn(Modifier.weight(1f).testTag(LIBRARY_LIST_TAG), contentPadding = PaddingValues(bottom = Space.xxl)) {
+            if (jump) SongIndex(songs, dismissJump) { index ->
+                list.requestScrollToItem(index + if (selectionMode) 0 else 1)
+                dismissJump()
+            }
+            LazyColumn(Modifier.weight(1f).testTag(LIBRARY_LIST_TAG), state = list, contentPadding = PaddingValues(bottom = Space.xxl)) {
                 if (!selectionMode) {
                     playShuffleItem(songs.size, { actions.onPlay(songs) }, { actions.onShuffle(songs) })
                 }
@@ -113,6 +128,45 @@ internal fun SongsPage(state: LibraryState, actions: LibraryActions, modifier: M
                         onQuickAdd = if (state.quickPlaylist) ({ actions.onAddToPlaylist(listOf(song)) }) else null,
                         onMenu = { actions.onSongMenu(song) },
                     )
+                }
+            }
+        }
+    }
+}
+
+/** Evenly spaced positions reflect the current sort, including date and duration. */
+@Composable
+private fun SongIndex(songs: List<Song>, dismiss: () -> Unit, jump: (Int) -> Unit) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val term = query.trim()
+    val anchors = remember(songs) {
+        val stride = (songs.size / 20).coerceAtLeast(1)
+        ((songs.indices step stride).toList() + songs.lastIndex).distinct()
+    }
+    val matches by androidx.compose.runtime.key(songs, term) {
+        produceState<List<Int>?>(if (term.isEmpty()) anchors else null) {
+            if (term.isNotEmpty()) value = withContext(Dispatchers.Default) {
+                songs.indices.filter { index ->
+                    if (index % 256 == 0) ensureActive()
+                    val song = songs[index]
+                    song.title.contains(term, true) || song.displayArtist.contains(term, true) ||
+                        song.displayAlbum.contains(term, true)
+                }
+            }
+        }
+    }
+    CalmSheet(onDismiss = dismiss, title = stringResource(R.string.aurora_jump)) {
+        SearchField(query, { query = it }, stringResource(R.string.home_search_placeholder),
+            stringResource(R.string.home_search_field_description))
+        val indices = matches
+        when {
+            indices == null -> LoadingList(Modifier.weight(1f))
+            indices.isEmpty() -> EmptyState(title = stringResource(R.string.home_search_none_title))
+            else -> LazyColumn(Modifier.weight(1f, fill = false)) {
+                items(indices, key = { it }) { index ->
+                    val song = songs[index]
+                    TrackRow(title = song.title, subtitle = song.displayArtist, artworkModel = song.artworkUri,
+                        duration = (index + 1).toString(), onClick = { jump(index) })
                 }
             }
         }

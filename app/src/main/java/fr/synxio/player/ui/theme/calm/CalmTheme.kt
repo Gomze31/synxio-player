@@ -100,14 +100,14 @@ object OndeScheme {
             surfaceContainerLowest = base.surfaceSunken, surfaceContainerLow = base.background,
             surfaceContainer = base.surface, surfaceContainerHigh = base.surfaceRaised,
             surfaceContainerHighest = lerp(base.surfaceRaised, base.ink, 0.06f),
-            outlineVariant = base.hairline,
-            secondaryContainer = if (dark) Color(0xFF393057) else Color(0xFFE9E0FF),
+            outline = base.inkFaint, outlineVariant = base.hairline,
+            secondaryContainer = if (dark) Color(0xFF30284D) else Color(0xFFE9E0FF),
             onSecondaryContainer = if (dark) Color(0xFFEDE5FF) else Color(0xFF382060),
         )
     }
 }
 
-/** Formes Material 3 Expressive : 8 / 12 / 20 / 28 / 36 dp. */
+/** Formes partagées Aurora. */
 val OndeShapes = Shapes(
     extraSmall = RoundedCornerShape(Radii.xsmall),
     small = RoundedCornerShape(Radii.small),

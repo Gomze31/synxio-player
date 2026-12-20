@@ -50,6 +50,20 @@ class LibraryScreenTest {
     }
 
     @Test
+    fun acces_rapide_saute_dans_la_liste_sans_lire() {
+        val tracks = (1L..100L).map { song(id = it, title = "Song $it", artist = "Alice") }
+        render(LibraryState(chip = LibraryChip.SONGS, songs = tracks),
+            LibraryActions(onPlaySong = { _, _ -> error("Lecture inattendue") }))
+        rule.onNodeWithContentDescription(str(R.string.aurora_jump)).performClick()
+        rule.onNode(hasSetTextAction()).performTextInput("ng 93")
+        rule.waitUntil(5000) { rule.onAllNodes(androidx.compose.ui.test.hasText("Song 93")).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Song 93").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Song 93").assertIsDisplayed()
+        rule.onNode(hasSetTextAction()).assertDoesNotExist()
+    }
+
+    @Test
     fun toutes_les_puces_sont_presentes_dans_l_ordre_de_la_spec() {
         render(LibraryState())
         LibraryChip.entries.forEach { chip ->

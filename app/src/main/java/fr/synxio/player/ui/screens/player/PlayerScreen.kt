@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Text
+import fr.synxio.design.auroraLight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -78,8 +79,9 @@ fun PlayerScreen(
             modifier = Modifier.matchParentSize(),
             drifting = state.isPlaying,
             veilTop = if (state.panel == PlayerPanel.LYRICS) 0.76f else 0.58f,
-            veilBottom = 0.80f,
+            veilBottom = 0.94f,
         )
+        Box(Modifier.matchParentSize().auroraLight(state.tint ?: CalmTheme.colors.accent, .13f))
         val song = state.song
         if (song == null) {
             Column(Modifier.fillMaxSize().systemBarsPadding()) {
@@ -128,7 +130,7 @@ private fun PlayerHeader(state: PlayerState, actions: PlayerActions, showMenu: B
                 if (position != null) stringResource(R.string.player_np_eyebrow_position, position)
                 else stringResource(R.string.player_np_eyebrow),
                 style = CalmTheme.type.overline.copy(fontFeatureSettings = "tnum"),
-                color = c.inkMuted,
+                color = c.accent,
                 maxLines = 1,
             )
             val album = state.song?.displayAlbum.orEmpty()
@@ -181,7 +183,7 @@ private fun PanelHost(
                 queueIndex = state.queueIndex,
                 onSkipTo = actions.onSkipTo,
                 playing = state.isPlaying,
-                modifier = Modifier.padding(vertical = Space.l),
+                modifier = Modifier.padding(vertical = Space.m),
             )
             PlayerPanel.LYRICS -> LyricsPanel(state.lyrics, position, actions)
             PlayerPanel.QUEUE -> QueuePanel(state, actions)
@@ -202,18 +204,6 @@ private fun ControlsBlock(
     Column(modifier.fillMaxWidth().padding(horizontal = Space.screen)) {
         Spacer(Modifier.height(Space.s))
         TrackInfo(song, state.isFavorite, actions)
-        if (!state.wide && state.shown == PlayerPanel.NONE && !state.shuffle && state.hasNext &&
-            state.repeatMode != fr.synxio.player.data.model.RepeatMode.ONE && state.queueIndex >= 0 &&
-            state.book == null && LocalDensity.current.fontScale <= 1.25f &&
-            LocalWindowInfo.current.containerDpSize.height.value >= 800) {
-            state.queue.getOrNull(state.queueIndex + 1)?.let { next ->
-                fr.synxio.player.ui.design.CalmTextButton(
-                    stringResource(R.string.signature_up_next, next.title),
-                    onClick = { actions.onPanel(PlayerPanel.QUEUE) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        }
         if (LocalSpectrum.current != null && !CalmTheme.reduceMotion && LocalGlowEffects.current) {
             Box(Modifier.fillMaxWidth().height(22.dp)) {
                 FluidSpectrum(state.isPlaying, Modifier.matchParentSize())
@@ -226,6 +216,18 @@ private fun ControlsBlock(
         FlowReason(state)
         Spacer(Modifier.height(Space.s))
         PlayerActionRow(state, actions)
+        if (!state.wide && state.shown == PlayerPanel.NONE && !state.shuffle && state.hasNext &&
+            state.repeatMode != fr.synxio.player.data.model.RepeatMode.ONE && state.queueIndex >= 0 &&
+            state.book == null && LocalDensity.current.fontScale <= 1.25f &&
+            LocalWindowInfo.current.containerDpSize.height.value >= 800) {
+            state.queue.getOrNull(state.queueIndex + 1)?.let { next ->
+                fr.synxio.player.ui.design.CalmTextButton(
+                    stringResource(R.string.signature_up_next, next.title),
+                    onClick = { actions.onPanel(PlayerPanel.QUEUE) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
     }
 }
 

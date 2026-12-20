@@ -120,7 +120,7 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
     @get:Rule
     val rule = createComposeRule()
 
-    private val outDir = File("../site/assets/screens/$lang")
+    private val outDir = File(System.getenv("SYNXIO_GALLERY") ?: "../site/assets/screens", lang)
     private val artDir = File(System.getProperty("java.io.tmpdir"), "synxio-showcase-art").apply { mkdirs() }
 
     // Jeu de démonstration autonome. Aucune pochette issue de la bibliothèque de l'utilisateur.
@@ -152,6 +152,27 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
             g.fill(ridge)
             g.color = tone(-14f, 0.54f, 1f - 0.027f * i)
             g.draw(ridge)
+        }
+        // Several original cover styles make clipping and tint errors easier to see.
+        if (index % 3 == 1) {
+            g.paint = GradientPaint(0f, 0f, tone(-20f, .9f, .22f), 500f, 500f, tone(42f, .84f, .95f))
+            g.fillRect(0, 0, size, size)
+            g.translate(256, 256)
+            for (i in 0..105) {
+                g.rotate(.056)
+                g.color = tone(i * .6f, .26f + i * .005f, 1f)
+                g.drawOval(-190 + i, -200, 320 - i, 275)
+            }
+        } else if (index % 3 == 2) {
+            g.paint = GradientPaint(0f, 0f, tone(-60f, .5f, .97f), 0f, 450f, tone(36f, .9f, .18f))
+            g.fillRect(0, 0, size, size)
+            g.color = java.awt.Color(255, 249, 218)
+            g.fillOval(195, 115, 122, 122)
+            for (i in 0..10) {
+                g.color = tone(i * 5f, .7f, .62f - .05f * i)
+                g.fillPolygon(intArrayOf(0, 140, 276, 410, 512, 512, 0),
+                    intArrayOf(126+i*32, 235+i*21, 174+i*32, 110+i*34, 210+i*20, 512, 512), 7)
+            }
         }
         g.dispose()
         ImageIO.write(img, "png", file)
@@ -234,28 +255,28 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
             EqualizerActions(),
         )
     }
-    @Test fun audit_queue_dark() = audit("queue", true, tint = Color(0xFF54E5FF)) {
+    @Test fun audit_queue_dark() = audit("queue", true, tint = Color(0xFF22D3EE)) {
         PlayerScreen(
-            state = PlayerState(song = songs[0], isPlaying = true, hasNext = true, queue = songs, queueIndex = 0, tint = Color(0xFF54E5FF), panel = PlayerPanel.QUEUE),
+            state = PlayerState(song = songs[0], isPlaying = true, hasNext = true, queue = songs, queueIndex = 0, tint = Color(0xFF22D3EE), panel = PlayerPanel.QUEUE),
             actions = PlayerActions(),
             position = { PlayerPosition(positionMs = 72_000, durationMs = 225_000) },
         )
     }
-    @Test fun audit_lyrics_dark() = audit("lyrics", true, tint = Color(0xFF54E5FF)) {
+    @Test fun audit_lyrics_dark() = audit("lyrics", true, tint = Color(0xFF22D3EE)) {
         val lines = listOf("Les nuits claires tombent sur la ville", "On marche au bord des quais", "La lumière reste accrochée aux vitres", "Et rien ne presse encore", "On compte les fenêtres allumées", "Jusqu'au matin")
             .mapIndexed { i, t -> LyricLine(i * 8_000L + 60_000L, t) }
         PlayerScreen(
             state = PlayerState(
-                song = songs[0], isPlaying = true, hasNext = true, queue = songs, queueIndex = 0, tint = Color(0xFF54E5FF),
+                song = songs[0], isPlaying = true, hasNext = true, queue = songs, queueIndex = 0, tint = Color(0xFF22D3EE),
                 panel = PlayerPanel.LYRICS, lyrics = LyricsUiState(lyrics = Lyrics(lines, synced = true, source = "lrc"), songId = 1),
             ),
             actions = PlayerActions(),
             position = { PlayerPosition(positionMs = 77_000, durationMs = 225_000) },
         )
     }
-    @Test fun audit_player_paused_light() = audit("player-paused", false, tint = Color(0xFF54E5FF)) {
+    @Test fun audit_player_paused_light() = audit("player-paused", false, tint = Color(0xFF22D3EE)) {
         PlayerScreen(
-            state = PlayerState(song = songs[0], isPlaying = false, hasNext = true, queue = songs, queueIndex = 0, tint = Color(0xFF54E5FF)),
+            state = PlayerState(song = songs[0], isPlaying = false, hasNext = true, queue = songs, queueIndex = 0, tint = Color(0xFF22D3EE)),
             actions = PlayerActions(),
             position = { PlayerPosition(positionMs = 72_000, durationMs = 225_000) },
         )
@@ -487,6 +508,18 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
         PlayerScreen(PlayerState(song = songs.first(), isPlaying = true, queue = songs, queueIndex = 0, hasNext = true, wide = true, panel = PlayerPanel.QUEUE), PlayerActions())
     }
 
+    @Config(qualifiers = "fr-w320dp-h568dp-xhdpi")
+    @Test fun audit_compact() = audit("compact", true) {
+        WithShell(TopLevel.LIBRARY) {
+            LibraryScreen(LibraryState(chip = LibraryChip.ALBUMS, albums = albums, songs = songs),
+                LibraryActions(), Modifier.padding(it))
+        }
+    }
+
+    @Test fun audit_collection() = audit("collection", true) {
+        HomeScreen(homeState().copy(homeLayout = "PLAYLISTS,ARTISTS,ALBUMS"), HomeActions())
+    }
+
     @Test fun audit_large() = audit("large", true) {
         HomeScreen(homeState(), HomeActions())
     }
@@ -521,7 +554,7 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
 
     private fun audit(base: String, dark: Boolean, tint: Color? = null, content: @Composable () -> Unit) {
         assumeTrue("Audit en français seulement", lang == "fr")
-        shoot(base, dark, tint, coverArt, File("build/design-audit"), content)
+        shoot(base, dark, tint, coverArt, if (System.getenv("SYNXIO_GALLERY") != null) outDir else File("build/design-audit"), content)
     }
 
     private fun homeShot(dark: Boolean) = shoot("home", dark, art = coverArt) {
@@ -529,7 +562,7 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
     }
 
     /** Couleurs de la pochette en cours (celle de « Les Nuits Claires ») : elles éclairent l'aurore. */
-    private val coverArt = ArtworkColors(seed = Color(0xFF54E5FF), dominant = Color(0xFF7068CD))
+    private val coverArt = ArtworkColors(seed = Color(0xFF22D3EE), dominant = Color(0xFF7068CD))
 
     /** La coquille de l'app : barre de navigation et mini-lecteur, comme sur le téléphone. */
     @Composable
@@ -548,11 +581,11 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
         )
     }
 
-    private fun playerShot(dark: Boolean) = shoot("player", dark, tint = Color(0xFF54E5FF), art = coverArt) {
+    private fun playerShot(dark: Boolean) = shoot("player", dark, tint = Color(0xFF22D3EE), art = coverArt) {
         PlayerScreen(
             state = PlayerState(
                 song = songs[0], isPlaying = true, isFavorite = true, hasNext = true,
-                queue = songs, queueIndex = 0, tint = Color(0xFF54E5FF),
+                queue = songs, queueIndex = 0, tint = Color(0xFF22D3EE),
             ),
             actions = PlayerActions(),
             position = { PlayerPosition(positionMs = 72_000, bufferedMs = 130_000, durationMs = 225_000) },
@@ -570,6 +603,10 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
     }
 
     private fun homeState() = HomeState(
+        albums = albums,
+        artists = albums.mapIndexed { i, a -> Artist(i.toLong(), a.artist, listOf(a)) },
+        playlists = listOf(Playlist(1, "Dimanche lent", 0, 0, songs.take(6)),
+            Playlist(2, "Route de nuit", 0, 0, songs.drop(4)), Playlist(3, "Café", 0, 0, songs.drop(8))),
         greetingRes = R.string.home_greeting_evening,
         resume = songs[0],
         currentSongId = songs[0].id,
@@ -581,7 +618,7 @@ abstract class ShowcaseScreenshotsBase(private val lang: String) {
             DailyMix("disc", DailyMixKind.DISCOVERY, songs.drop(6)),
         ),
         recentlyAdded = songs.reversed().take(8),
-        recentlyPlayed = songs.take(8),
+        recentlyPlayed = songs.drop(1).take(8),
     )
 
     private fun shoot(

@@ -43,7 +43,7 @@ data class DailyMix(
     val subtitle: UiText
         get() = when (kind) {
             DailyMixKind.DAILY -> res(R.string.mix_daily_subtitle)
-            DailyMixKind.FLOW -> res(R.string.mix_flow_subtitle, count, bpmStart, bpmPeak, bpmEnd)
+            DailyMixKind.FLOW -> plural(R.plurals.mix_flow_subtitle, count, count, bpmStart, bpmPeak, bpmEnd)
             DailyMixKind.DISCOVERY -> res(R.string.mix_discovery_subtitle)
             DailyMixKind.ARTIST -> res(R.string.mix_artist_subtitle, artist!!)
             DailyMixKind.SIMILAR -> res(R.string.mix_similar_subtitle)

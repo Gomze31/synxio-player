@@ -13,6 +13,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,11 +52,22 @@ fun LibraryScreen(
     modifier: Modifier = Modifier,
     radiosContent: @Composable () -> Unit = {},
 ) {
+    var jump by rememberSaveable(state.chip) { mutableStateOf(false) }
     var showSort by rememberSaveable { mutableStateOf(false) }
     var creating by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier.fillMaxSize()) {
         DestinationHeader(stringResource(R.string.library_header_title)) {
+            if (state.chip == LibraryChip.SONGS && state.songs.isNotEmpty() && !state.isLoading) {
+                IconAction(Icons.Rounded.Search, stringResource(R.string.aurora_jump), { jump = true })
+            }
+            if (state.chip.hasLayout) {
+                IconAction(
+                    if (state.grid) Icons.AutoMirrored.Rounded.ViewList else Icons.Rounded.GridView,
+                    stringResource(if (state.grid) R.string.library_view_list else R.string.library_view_grid),
+                    { actions.onGridChange(!state.grid) },
+                )
+            }
             if (state.chip.sortable) {
                 IconAction(Icons.AutoMirrored.Rounded.Sort, stringResource(R.string.library_sort_change), { showSort = true })
             }
@@ -66,7 +80,7 @@ fun LibraryScreen(
             LibraryChip.PLAYLISTS -> PlaylistsPage(state, actions, page)
             LibraryChip.ALBUMS -> AlbumsPage(state, actions, page)
             LibraryChip.ARTISTS -> ArtistsPage(state, actions, page)
-            LibraryChip.SONGS -> SongsPage(state, actions, page)
+            LibraryChip.SONGS -> SongsPage(state, actions, page, jump) { jump = false }
             LibraryChip.FOLDERS -> FoldersPage(state, actions, page)
             LibraryChip.GENRES -> GenresPage(state, actions, page)
             LibraryChip.AUDIOBOOKS -> AudiobooksPage(state, actions, page)
@@ -96,7 +110,7 @@ fun LibraryScreen(
 @Composable
 private fun LibraryChips(selected: LibraryChip, onChip: (LibraryChip) -> Unit) {
     val haptics = fr.synxio.design.haptics.LocalSynxioHaptics.current
-    ChipRow(Modifier.padding(vertical = Space.s).selectableGroup()) {
+    ChipRow(Modifier.padding(vertical = Space.xs).selectableGroup()) {
         LibraryChip.entries.forEach { chip ->
             val requester = remember { BringIntoViewRequester() }
             val isSelected = chip == selected

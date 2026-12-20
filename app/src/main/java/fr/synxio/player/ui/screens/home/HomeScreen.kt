@@ -4,28 +4,28 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import fr.synxio.player.ui.design.CalmSheet
-import fr.synxio.player.ui.design.CalmTextButton
 import fr.synxio.player.core.util.asDuration
 import fr.synxio.design.AdaptiveLayout
 import fr.synxio.design.Signature
 import fr.synxio.design.haptics.LocalSynxioHaptics
-import fr.synxio.player.ui.theme.calm.Fluid
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import fr.synxio.design.auroraHorizon
+import fr.synxio.player.ui.text.songsCount
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import fr.synxio.player.ui.theme.calm.lightEdge
-import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import fr.synxio.player.ui.theme.calm.Ambience
 import fr.synxio.player.ui.theme.calm.Radii
-import fr.synxio.player.ui.theme.calm.glass
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -103,7 +103,7 @@ fun HomeScreen(state: HomeState, actions: HomeActions, modifier: Modifier = Modi
             artwork = state.ambienceArtwork,
             modifier = Modifier.fillMaxWidth().height(AmbienceHeight),
             drifting = state.isPlaying,
-            veilTop = 0.25f,
+            veilTop = 0.78f,
         )
         HomeContent(state, actions)
     }
@@ -137,8 +137,9 @@ private fun HomeContent(state: HomeState, actions: HomeActions) {
                                     ResumeCard(song, state, actions)
                                 }
                             }
+                            if (state.recentlyPlayed.isNotEmpty()) recentTracks(state, actions)
                         }
-                        HomeSections(state.copy(flow = null, resume = null), actions, Modifier.weight(0.56f))
+                        HomeSections(state.copy(flow = null, resume = null, recentlyPlayed = emptyList()), actions, Modifier.weight(0.56f))
                     }
                 } else HomeSections(state, actions, Modifier.fillMaxSize())
             }
@@ -175,7 +176,7 @@ private fun HomeSections(state: HomeState, actions: HomeActions, modifier: Modif
                         // Le bandeau porte déjà son titre : l'en-tête de section ne sert qu'à la course seule.
                         val flow = state.flow
                         if (flow != null) {
-                            Spacer(Modifier.height(Space.l))
+                            Spacer(Modifier.height(Space.xs))
                             FlowHero(flow, actions)
                         } else {
                             SectionHeader(stringResource(R.string.home_flow_title))
@@ -193,7 +194,27 @@ private fun HomeSections(state: HomeState, actions: HomeActions, modifier: Modif
                 HomeSection.MIXES -> if (state.mixes.isNotEmpty()) {
                     item(key = "mixes") {
                         SectionHeader(stringResource(R.string.home_mixes_title))
-                        Shelf(state.mixes, { it.key }) { MixCard(it, MediaCardSize.L, actions.onPlayMix) }
+                        Shelf(state.mixes, { it.key }) { MixCard(it, MediaCardSize.M, actions.onPlayMix) }
+                    }
+                }
+                HomeSection.PLAYLISTS -> if (state.playlists.isNotEmpty()) item(key = "playlists") {
+                    SectionHeader(stringResource(section.kind.title))
+                    Shelf(state.playlists, { it.id }) { playlist ->
+                        MediaCard(playlist.name, songsCount(playlist.songCount), { actions.onOpenPlaylist(playlist.id) },
+                            artworkModel = playlist.artworkUris.firstOrNull(), size = MediaCardSize.S)
+                    }
+                }
+                HomeSection.ALBUMS -> if (state.albums.isNotEmpty()) item(key = "albums") {
+                    SectionHeader(stringResource(section.kind.title))
+                    Shelf(state.albums, { it.id }) { album ->
+                        MediaCard(album.title, album.artist, { actions.onOpenAlbum(album.id) }, artworkModel = album.artworkUri)
+                    }
+                }
+                HomeSection.ARTISTS -> if (state.artists.isNotEmpty()) item(key = "artists") {
+                    SectionHeader(stringResource(section.kind.title))
+                    Shelf(state.artists, { it.name }) { artist ->
+                        MediaCard(artist.name, songsCount(artist.songCount), { actions.onOpenArtist(artist.name) },
+                            artworkModel = artist.artworkUri, size = MediaCardSize.S, round = true)
                     }
                 }
                 HomeSection.MEMORIES -> if (state.memories.isNotEmpty()) {
@@ -226,16 +247,7 @@ private fun HomeSections(state: HomeState, actions: HomeActions, modifier: Modif
                     }
                 }
                 HomeSection.RECENT -> if (state.recentlyPlayed.isNotEmpty()) {
-                    item(key = "recent-title") { SectionHeader(stringResource(R.string.home_recent_title)) }
-                    items(state.recentlyPlayed, key = { "recent-${it.id}" }) { song ->
-                        TrackRow(
-                            title = song.title,
-                            subtitle = song.displayArtist,
-                            artworkModel = song.artworkUri,
-                            isCurrent = song.id == state.currentSongId,
-                            onClick = { actions.onPlay(song, state.recentlyPlayed) },
-                        )
-                    }
+                    recentTracks(state, actions)
                 }
                 HomeSection.WEEK -> state.insights?.let { insights ->
                     item(key = "week") {
@@ -261,6 +273,19 @@ private fun HomeSections(state: HomeState, actions: HomeActions, modifier: Modif
     }
 }
 
+private fun androidx.compose.foundation.lazy.LazyListScope.recentTracks(state: HomeState, actions: HomeActions) {
+    item(key = "recent-title") { SectionHeader(stringResource(R.string.home_recent_title)) }
+    items(state.recentlyPlayed, key = { "recent-${it.id}" }) { song ->
+        TrackRow(
+            title = song.title,
+            subtitle = song.displayArtist,
+            artworkModel = song.artworkUri,
+            isCurrent = song.id == state.currentSongId,
+            onClick = { actions.onPlay(song, state.recentlyPlayed) },
+        )
+    }
+}
+
 /** Rangée horizontale de cartes sous une section. */
 @Composable
 private fun <T> Shelf(items: List<T>, key: (T) -> Any, card: @Composable (T) -> Unit) {
@@ -283,11 +308,7 @@ private fun MixCard(mix: DailyMix, size: MediaCardSize, onPlay: (DailyMix) -> Un
     )
 }
 
-/**
- * Flow du jour, en grand : sa pochette floutée en fond, trois pochettes superposées, et l'arc de
- * tempo (départ, pic, fin). Toute la carte lance le Flow. Quand le texte est agrandi,
- * il dispose de toute la largeur. Sans tempo analysé, la courbe reste horizontale.
- */
+/** Flow personnalisé. La courbe détaillée reste accessible avec la sélection. */
 @Composable
 private fun FlowHero(mix: DailyMix, actions: HomeActions) {
     val haptics = LocalSynxioHaptics.current
@@ -297,10 +318,14 @@ private fun FlowHero(mix: DailyMix, actions: HomeActions) {
     val shape = Signature.Fold
     val title = mix.title.resolve()
     val subtitle = mix.subtitle.resolve()
-    val covers = remember(mix) { mix.artworkUris }
+    val skyline = remember(mix) { mix.songs.take(8).map { it.id }.hashCode() }
     if (details.value) {
         CalmSheet(onDismiss = { details.value = false }, title = title) {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 440.dp)) {
+                item {
+                    Text(subtitle, Modifier.padding(horizontal = Space.screen), style = CalmTheme.type.caption, color = c.inkMuted)
+                    TempoArc(mix, Modifier.fillMaxWidth().padding(horizontal = Space.screen).height(44.dp))
+                }
                 items(mix.songs) { song ->
                     TrackRow(
                         title = song.title, subtitle = song.displayArtist, artworkModel = song.artworkUri,
@@ -318,60 +343,34 @@ private fun FlowHero(mix: DailyMix, actions: HomeActions) {
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = Space.screen - Space.xs, vertical = Space.xs)
+            .padding(horizontal = Space.screen, vertical = Space.xs)
             .clip(shape)
-            .background(c.surface)
-            .lightEdge(shape)
+            .auroraHorizon(skyline, if (c.isDark) c.accent else Signature.Cyan)
             .clickable(role = Role.Button, onClickLabel = title, onClick = start),
     ) {
         val compact = AdaptiveLayout.compact(maxWidth.value, androidx.compose.ui.platform.LocalDensity.current.fontScale)
-        Ambience(artwork = covers.firstOrNull(), modifier = Modifier.matchParentSize(), veilTop = 0.3f, veilBottom = 0.75f)
-        Box(Modifier.matchParentSize().background(remember(c) { Fluid.mixVeil(c) }))
-        Column(Modifier.fillMaxWidth().padding(Space.xl)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f).padding(end = Space.s)) {
-                    Text(title, style = CalmTheme.type.headline, color = c.ink)
-                    Spacer(Modifier.height(Space.xs))
-                    Text(subtitle, style = CalmTheme.type.caption.tabular(), color = c.inkMuted)
+        Column(Modifier.fillMaxWidth().padding(Space.screen)) {
+            Text("SYNXIO", style = CalmTheme.type.overline, color = Signature.Cyan)
+            Text(title, style = CalmTheme.type.display, color = Color.White)
+            Spacer(Modifier.height(Space.xs))
+            Text(subtitle, Modifier.fillMaxWidth(if (compact) 1f else .61f)
+                .then(if (compact) Modifier.background(Signature.Night.copy(.78f), RoundedCornerShape(8.dp)).padding(6.dp) else Modifier),
+                style = CalmTheme.type.caption.tabular(), color = Signature.Pearl)
+            Spacer(Modifier.height(Space.l))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.m)) {
+                Box(Modifier.size(48.dp).background(Color.White, CircleShape)
+                    .clip(CircleShape).clickable(role = Role.Button, onClick = start), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.PlayArrow, stringResource(R.string.design_play), tint = Signature.Night, modifier = Modifier.size(30.dp))
                 }
-                if (!compact) {
-                    CoverStack(covers.take(3))
-                }
-            }
-            Spacer(Modifier.height(Space.s))
-            TempoArc(mix, Modifier.fillMaxWidth().height(44.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                CalmTextButton(
-                    stringResource(R.string.signature_explore_flow),
-                    onClick = { haptics.tap(); details.value = true },
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(Space.l))
-                PlayButton(isPlaying = false, onClick = start, size = PlayButtonSize.Medium)
+                Text(stringResource(R.string.signature_explore_flow), color = Color.White, style = CalmTheme.type.label,
+                    modifier = Modifier.clip(CircleShape).background(Signature.Graphite.copy(.9f))
+                        .clickable(role = Role.Button) { haptics.tap(); details.value = true }
+                        .padding(horizontal = Space.l, vertical = 14.dp))
             }
         }
     }
 }
 
-@Composable
-private fun CoverStack(covers: List<Any?>) {
-    Box {
-        covers.reversed().forEachIndexed { i, model ->
-            val rank = covers.size - 1 - i
-            Artwork(
-                model,
-                68.dp,
-                radius = Radii.small,
-                modifier = Modifier
-                    .padding(start = (rank * 14).dp)
-                    .rotate(if (covers.size == 1) 0f else rank * 10f - 6f)
-                    .shadow(Fluid.Depth.Card, RoundedCornerShape(Radii.small), clip = false),
-            )
-        }
-    }
-}
-
-/** Trois repères de tempo. Le pic est schématique, sans indication de durée. */
 @Composable
 private fun TempoArc(mix: DailyMix, modifier: Modifier) {
     val accent = CalmTheme.colors.accent
@@ -438,21 +437,19 @@ private fun ResumeCard(song: Song, state: HomeState, actions: HomeActions) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = Space.screen - Space.xs, vertical = Space.xs)
+            .padding(horizontal = Space.screen, vertical = Space.xs)
             .clip(shape)
-            .glass(shape)
             .testTag(HOME_RESUME_TAG)
             .clickable(
                 role = Role.Button,
                 onClickLabel = stringResource(if (isCurrent) R.string.mini_player_open else R.string.home_action_resume),
                 onClick = if (isCurrent) actions.onOpenPlayer else onPlay,
             )
-            .semantics { if (isCurrent) stateDescription = nowPlaying }
-            .padding(Space.m),
+            .semantics { if (isCurrent) stateDescription = nowPlaying },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.m),
     ) {
-        Artwork(song.artworkUri, 72.dp, radius = Radii.medium, contentDescription = stringResource(R.string.home_artwork_of, song.title))
+        Artwork(song.artworkUri, 58.dp, radius = Radii.medium, contentDescription = stringResource(R.string.home_artwork_of, song.title))
         Column(Modifier.weight(1f)) {
             if (isCurrent) {
                 Text(

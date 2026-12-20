@@ -72,6 +72,24 @@ class HomeScreenTest {
     }
 
     @Test
+    fun les_raccourcis_ouvrent_les_collections_sans_lancer_de_lecture() {
+        val clicks = mutableListOf<String>()
+        val album = fr.synxio.player.data.model.Album(25, "Atlas", "Bob", 35, 2025, played, null)
+        render(HomeState(
+            playlists = listOf(fr.synxio.player.data.model.Playlist(17, "Train", 0, 0, played)),
+            artists = listOf(fr.synxio.player.data.model.Artist(35, "Alice", listOf(album))),
+            albums = listOf(album),
+        ), HomeActions(
+            onOpenPlaylist = { clicks += "p$it" }, onOpenArtist = { clicks += it },
+            onOpenAlbum = { clicks += "a$it" }, onPlay = { _, _ -> error("Lecture inattendue") },
+        ))
+        scrolled("Train").performClick()
+        scrolled("Atlas").performClick()
+        scrolled("Alice").performClick()
+        assertEquals(listOf("p17", "a25", "Alice"), clicks)
+    }
+
+    @Test
     fun bibliotheque_vide_propose_de_rescanner() {
         var rescans = 0
         render(HomeState(isEmpty = true), HomeActions(onRescan = { rescans++ }))
@@ -166,7 +184,7 @@ class HomeScreenTest {
                 HomeScreen(HomeState(flow = flow), HomeActions(onPlayMix = { mixes += it }))
             }
         }
-        val tempo = str(R.string.mix_flow_subtitle, flow.count, flow.bpmStart, flow.bpmPeak, flow.bpmEnd)
+        val tempo = RuntimeEnvironment.getApplication().resources.getQuantityString(R.plurals.mix_flow_subtitle, flow.count, flow.count, flow.bpmStart, flow.bpmPeak, flow.bpmEnd)
         rule.onNodeWithText(tempo).assertIsDisplayed().performClick()
         assertEquals(listOf(flow), mixes)
     }

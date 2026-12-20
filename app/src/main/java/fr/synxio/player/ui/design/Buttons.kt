@@ -52,7 +52,7 @@ import fr.synxio.player.ui.theme.calm.Space
 private fun pressShape(pressed: Boolean): RoundedCornerShape {
     val reduce = CalmTheme.reduceMotion
     val percent by animateFloatAsState(
-        targetValue = if (pressed && !reduce) 20f else 34f,
+        targetValue = if (pressed && !reduce) 32f else 50f,
         animationSpec = spring(dampingRatio = 0.6f, stiffness = 800f),
         label = "buttonPress",
     )
@@ -77,7 +77,7 @@ private fun CalmButtonBody(
     if (outline != null) m = m.border(1.dp, outline, shape)
     Row(
         m.clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = Space.xl),
+            .padding(horizontal = Space.l),
         horizontalArrangement = Arrangement.spacedBy(Space.s, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -197,19 +197,17 @@ fun TonalIconAction(
     enabled: Boolean = true,
 ) {
     val c = CalmTheme.colors
-    val scheme = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val shape = pressShape(interaction.collectIsPressedAsState().value)
     Box(
         modifier
-            .size(width = 64.dp, height = 56.dp)
+            .size(Space.touchTarget)
             .clip(shape)
-            .background(if (enabled) scheme.secondaryContainer else c.surfaceSunken, shape)
             .clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = if (enabled) scheme.onSecondaryContainer else c.inkFaint, modifier = Modifier.size(28.dp))
+        Icon(icon, contentDescription = null, tint = if (enabled) c.ink else c.inkFaint, modifier = Modifier.size(32.dp))
     }
 }
 
@@ -251,6 +249,9 @@ fun PlayButton(
                 scaleX = scale
                 scaleY = scale
             }
+            .then(if (size == PlayButtonSize.Large) {
+                Modifier.border(1.dp, c.accent.copy(.50f), CircleShape).padding(5.dp)
+            } else Modifier)
             .clip(shape)
             .background(c.accent, shape)
             .clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)

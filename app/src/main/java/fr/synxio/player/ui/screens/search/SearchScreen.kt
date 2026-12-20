@@ -2,18 +2,12 @@ package fr.synxio.player.ui.screens.search
 
 import androidx.compose.foundation.interaction.DragInteraction
 import fr.synxio.player.ui.design.ToneTile
-import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.rememberNamedTone
-import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.design.RowGroup
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
-import androidx.compose.material3.Text
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -32,7 +26,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
@@ -193,8 +186,10 @@ private fun IdlePane(
                 }
             }
             item(key = "recent") {
-                RowGroup {
-                    state.recent.forEach { query -> NavRow(Icons.Rounded.History, query, onClick = { actions.onPickRecent(query) }) }
+                ChipRow {
+                    state.recent.forEach { query ->
+                        CalmChip(query, selected = false, onClick = { actions.onPickRecent(query) }, role = androidx.compose.ui.semantics.Role.Button)
+                    }
                 }
             }
         }

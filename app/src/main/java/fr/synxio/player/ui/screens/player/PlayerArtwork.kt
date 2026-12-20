@@ -54,7 +54,7 @@ internal fun PlayerArtwork(
     val colors = CalmTheme.colors
     val rim = androidx.compose.runtime.remember(colors) { Fluid.coverRim(colors) }
     val scale by animateFloatAsState(
-        targetValue = if (playing) 1f else 0.86f,
+        targetValue = if (playing) 1f else 0.92f,
         animationSpec = if (reduceMotion) snap() else spring(dampingRatio = Fluid.Motion.Damping, stiffness = Fluid.Motion.Stiffness),
         label = "artworkPresence",
     )
@@ -92,7 +92,7 @@ internal fun PlayerArtwork(
         state = pager,
         modifier = modifier.fillMaxSize().testTag(PlayerTags.ARTWORK),
         contentPadding = PaddingValues(horizontal = Space.screen),
-        pageSpacing = Space.l,
+        pageSpacing = Space.xl,
         key = { page -> "${queue.getOrNull(page)?.id}#$page" },
     ) { page ->
         val item = queue[page]

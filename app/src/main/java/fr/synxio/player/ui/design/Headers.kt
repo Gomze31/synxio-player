@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.design
 
 import fr.synxio.player.ui.theme.calm.Fluid
+import fr.synxio.design.auroraLight
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.shadow
@@ -39,24 +40,27 @@ import fr.synxio.player.ui.theme.calm.Radii
 import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.theme.calm.tabular
 
-/** Titre `display` d'une destination + actions à droite (2 icônes au plus). */
+/** Une largeur réduite réserve les cibles de 48 dp aux actions de la destination. */
 @Composable
 fun DestinationHeader(
     title: String,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    val width = androidx.compose.ui.platform.LocalWindowInfo.current.containerDpSize.width
+    val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val compact = width < 390.dp || scale > 1.15f
     Row(
-        modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = Space.screen),
+        modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = Space.screen, end = if (compact) Space.xs else Space.screen),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        fr.synxio.design.SignatureMark(
-            Modifier.padding(end = Space.m).size(24.dp, 32.dp),
+        if (!compact || title.length < 9) fr.synxio.design.SignatureMark(
+            Modifier.padding(end = Space.m).size(32.dp),
             CalmTheme.colors.accent,
         )
         Text(
             title,
-            style = CalmTheme.type.display,
+            style = if (compact) CalmTheme.type.title else CalmTheme.type.headline,
             color = CalmTheme.colors.ink,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -90,12 +94,12 @@ fun DetailHeader(
 ) {
     val c = CalmTheme.colors
     Column(
-        modifier.fillMaxWidth().padding(horizontal = Space.screen),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier.fillMaxWidth().auroraLight(c.accent).padding(horizontal = Space.screen),
+        horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(Space.xs),
     ) {
         // Onde : la pochette flotte au-dessus de son environnement, sur une ombre neutre.
-        val lifted = Modifier.shadow(Fluid.Depth.Focus, RoundedCornerShape(Radii.large), clip = false)
+        val lifted = Modifier.align(Alignment.CenterHorizontally).shadow(Fluid.Depth.Focus, RoundedCornerShape(Radii.large), clip = false)
         if (artworkModel is List<*>) {
             ArtworkMosaic(artworkModel, artworkSize, radius = Radii.large, modifier = lifted)
         } else {
@@ -105,7 +109,7 @@ fun DetailHeader(
             title,
             style = CalmTheme.type.headline,
             color = c.ink,
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Start,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = Space.l).semantics { heading() },
@@ -122,19 +126,19 @@ fun DetailHeader(
             Text(
                 subtitle,
                 style = if (onSubtitleClick != null) CalmTheme.type.label else CalmTheme.type.caption,
-                color = if (onSubtitleClick != null) c.ink else c.inkMuted,
-                textAlign = TextAlign.Center,
+                color = if (onSubtitleClick != null) c.accent else c.inkMuted,
+                textAlign = TextAlign.Start,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = clickable,
             )
         }
         if (meta != null) {
-            Text(meta, style = CalmTheme.type.caption.tabular(), color = c.inkMuted, textAlign = TextAlign.Center)
+            Text(meta, style = CalmTheme.type.caption.tabular(), color = c.inkMuted, textAlign = TextAlign.Start)
         }
         FlowRow(
-            Modifier.padding(top = Space.l),
-            horizontalArrangement = Arrangement.spacedBy(Space.s, Alignment.CenterHorizontally),
+            Modifier.fillMaxWidth().padding(top = Space.m),
+            horizontalArrangement = Arrangement.spacedBy(Space.s, Alignment.Start),
             verticalArrangement = Arrangement.spacedBy(Space.s),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
@@ -154,7 +158,7 @@ fun CalmTopBar(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
-        modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = if (onBack != null) Space.xs else Space.screen),
+        modifier.fillMaxWidth().auroraLight(CalmTheme.colors.accent, .065f).heightIn(min = 60.dp).padding(horizontal = if (onBack != null) Space.xs else Space.screen),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
@@ -180,13 +184,9 @@ fun SectionHeader(
     onSeeAll: (() -> Unit)? = null,
 ) {
     Row(
-        modifier.fillMaxWidth().heightIn(min = Space.touchTarget).padding(horizontal = Space.screen),
+        modifier.fillMaxWidth().padding(top = Space.s).heightIn(min = Space.touchTarget).padding(horizontal = Space.screen),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        androidx.compose.foundation.layout.Spacer(
-            Modifier.padding(end = Space.s).size(5.dp, 18.dp)
-                .background(Fluid.Signature, RoundedCornerShape(3.dp)),
-        )
         Text(
             title,
             style = CalmTheme.type.title,

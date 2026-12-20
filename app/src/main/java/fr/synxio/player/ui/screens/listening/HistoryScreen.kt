@@ -39,7 +39,9 @@ import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Text
+import fr.synxio.design.auroraLight
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -254,7 +256,7 @@ private fun HistorySummary(state: HistoryState) {
     val duration = if (state.listenedMs < 60_000L) state.listenedMs.asDuration() else formatListening(state.listenedMs)
     Column(
         Modifier.fillMaxWidth().padding(horizontal = Space.l, vertical = Space.s)
-            .background(c.surfaceRaised, Signature.Fold).padding(Space.l),
+            .clip(Signature.Fold).background(c.surface).auroraLight(c.accent).padding(Space.l),
         verticalArrangement = Arrangement.spacedBy(Space.m),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {

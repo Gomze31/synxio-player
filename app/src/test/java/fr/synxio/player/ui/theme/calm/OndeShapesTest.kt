@@ -19,9 +19,9 @@ class OndeShapesTest {
             .roundRect
 
     @Test
-    fun les_angles_opposes_se_rejoignent_en_lecture() {
-        assertEquals(28f, bounds(0f).topLeftCornerRadius.x, 0.01f)
-        assertEquals(50f, bounds(0f).topRightCornerRadius.x, 0.01f)
+    fun les_quatre_angles_arrondis_deviennent_un_cercle_en_lecture() {
+        assertEquals(42f, bounds(0f).topLeftCornerRadius.x, 0.01f)
+        assertEquals(42f, bounds(0f).topRightCornerRadius.x, 0.01f)
         assertEquals(50f, bounds(1f).topLeftCornerRadius.x, 0.01f)
     }
 

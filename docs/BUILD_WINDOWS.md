@@ -26,6 +26,7 @@ Doctor affiche les outils disponibles et vérifie aussi la connexion GitHub. Fas
 | Test | Détection de secrets connus, traductions, tests Python, inventaire de dépendances, licences, Lint, tests JVM et Robolectric. |
 | Native | Reconstruit les quatre ABI avec le NDK r29 dans Docker. |
 | Clean | Nettoie les quatre modules puis reconstruit les trois variantes debug sans Build Cache. Utiliser Native en complément pour repartir des sources natives. |
+| Gallery | Génère la galerie Android locale dans dist/aurora/index.html avec des données de démonstration. |
 | Benchmark | Mesure les tâches universelles avec une méthode Kotlin temporaire dans les sources debug. Résultats dans build/benchmark.csv. |
 | Package | Contrôles complets, APK et AAB optimisés non signés, sources et reçu de contrôle. |
 | Version --bump minor --channel beta | Crée un commit local avec version et notes, sans tag. |

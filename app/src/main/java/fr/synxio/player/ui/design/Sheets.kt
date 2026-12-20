@@ -49,8 +49,8 @@ fun CalmSheet(
             Box(
                 Modifier
                     .padding(vertical = Space.m)
-                    .size(width = 36.dp, height = 4.dp)
-                    .background(Fluid.Signature, CircleShape),
+                    .size(width = 42.dp, height = 4.dp)
+                    .background(c.inkMuted.copy(.46f), CircleShape),
             )
         },
     ) {
@@ -58,7 +58,7 @@ fun CalmSheet(
             if (title != null) {
                 Text(
                     title,
-                    style = CalmTheme.type.title,
+                    style = CalmTheme.type.headline,
                     color = c.ink,
                     modifier = Modifier.padding(horizontal = Space.screen, vertical = Space.s).semantics { heading() },
                 )

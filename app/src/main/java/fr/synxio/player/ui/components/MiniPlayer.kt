@@ -1,6 +1,5 @@
 package fr.synxio.player.ui.components
 
-import fr.synxio.player.ui.theme.calm.Fluid
 import androidx.compose.ui.draw.clip
 import fr.synxio.player.ui.theme.calm.LocalArtworkPalette
 import fr.synxio.player.ui.design.WaveLine
@@ -14,7 +13,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -129,15 +127,15 @@ fun MiniPlayer(
     val returnSpec = tween<Float>(CalmMotion.effective(CalmMotion.QUICK, reduceMotion), easing = CalmMotion.Spatial)
 
     val art = LocalArtworkPalette.current
-    val cardShape = Fluid.Control
+    val cardShape = fr.synxio.design.Signature.Control
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = Space.s, vertical = Space.xs)
+            .padding(horizontal = 5.dp, vertical = 4.dp)
             .testTag(MiniPlayerTags.ROOT)
             .graphicsLayer { translationX = dragX.value }
             .clip(cardShape)
-            .glass(cardShape, tint = art.dominant, strength = 0.85f)
+            .background(androidx.compose.ui.graphics.lerp(c.surfaceRaised, art.dominant ?: c.accent, .12f), cardShape)
             .pointerInput(threshold, reduceMotion) {
                 val tracker = VelocityTracker()
                 // L'axe est fixé au premier mouvement après le seuil tactile : un balayage
@@ -212,7 +210,7 @@ fun MiniPlayer(
             },
     ) {
         Row(
-            modifier = Modifier.padding(start = Space.s, end = Space.xs, top = Space.s, bottom = Space.s),
+            modifier = Modifier.padding(start = Space.s, end = Space.xs, top = 6.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Changement de piste : fondu court. La clé partagée porte l'id du morceau :

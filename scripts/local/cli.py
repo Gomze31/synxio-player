@@ -30,7 +30,7 @@ def doctor():
 def main():
     parser = argparse.ArgumentParser(description='Synxio Player Windows')
     parser.add_argument('mode', type=str.lower, choices=['doctor','fast','dev','clean','test','native',
-                        'package','release','publish','resume','version','benchmark'])
+                        'package','release','publish','resume','version','benchmark','gallery'])
     parser.add_argument('--abi', choices=(*ABIS, 'universal'), default='arm64-v8a')
     parser.add_argument('--module', choices=['app','wear','all','play'], default='app')
     parser.add_argument('--bump', choices=['auto','patch','minor','major'])
@@ -47,6 +47,10 @@ def main():
         return doctor()
     if mode == 'native':
         return compile_native(force=True)
+    if mode == 'gallery':
+        from gallery import gallery
+        prepare()
+        return gallery()
     if mode == 'test':
         prepare()
         return quality()

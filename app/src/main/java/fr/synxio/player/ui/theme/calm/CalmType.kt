@@ -42,7 +42,7 @@ private fun sansFlex(weights: List<FontWeight>, width: Float, round: Float, opti
 /** Flux : titres légèrement élargis et angles plus nets que le texte courant. */
 val OndeDisplay: FontFamily = sansFlex(
     listOf(FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold, FontWeight.ExtraBold),
-    width = 103f, round = 28f, opticalSize = 44f,
+    width = 99f, round = 8f, opticalSize = 44f,
 )
 
 /** Texte Onde : Google Sans Flex droite, taille optique de lecture. */
@@ -78,15 +78,15 @@ data class CalmTypography(
                     letterSpacing = tracking,
                 )
             return CalmTypography(
-                display = style(display, 36, 42, FontWeight.ExtraBold, (-1.2).sp),
-                headline = style(display, 29, 34, FontWeight.ExtraBold, (-0.8).sp),
-                title = style(display, 20, 26, FontWeight.Bold, (-0.4).sp),
+                display = style(display, 34, 40, FontWeight.ExtraBold, (-1.2).sp),
+                headline = style(display, 27, 33, FontWeight.ExtraBold, (-0.8).sp),
+                title = style(display, 21, 27, FontWeight.Bold, (-0.4).sp),
                 body = style(text, 16, 24, FontWeight.Normal),
                 bodyStrong = style(text, 16, 24, FontWeight.SemiBold),
                 label = style(text, 14, 20, FontWeight.Medium, 0.1.sp),
-                caption = style(text, 12, 16, FontWeight.Medium, 0.2.sp),
-                overline = style(text, 11, 16, FontWeight.Bold, 1.0.sp),
-                lyrics = style(display, 28, 36, FontWeight.Bold, (-0.4).sp),
+                caption = style(text, 13, 18, FontWeight.Medium, 0.2.sp),
+                overline = style(text, 11, 16, FontWeight.Bold, 1.65.sp),
+                lyrics = style(display, 30, 39, FontWeight.Bold, (-0.4).sp),
             )
         }
     }

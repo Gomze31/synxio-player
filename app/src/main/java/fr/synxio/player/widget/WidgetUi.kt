@@ -197,10 +197,10 @@ internal fun WidgetArtwork(snapshot: WidgetSnapshot, palette: WidgetPalette, siz
             contentAlignment = Alignment.Center,
         ) {
             Image(
-                provider = ImageProvider(R.drawable.ic_widget_note),
+                provider = ImageProvider(R.drawable.ic_stat_music),
                 contentDescription = widgetString(R.string.widgets_action_open_player),
                 colorFilter = ColorFilter.tint(palette.accent),
-                modifier = GlanceModifier.size(size * 0.42f),
+                modifier = GlanceModifier.size(size * 0.54f),
             )
         }
     }

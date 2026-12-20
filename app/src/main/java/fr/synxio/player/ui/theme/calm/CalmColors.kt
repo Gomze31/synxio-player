@@ -10,7 +10,7 @@ enum class CalmThemeMode { SYSTEM, LIGHT, DARK, BLACK }
 enum class AccentSource { ARTWORK, MATERIAL_YOU, FIXED }
 
 /**
- * Palette Lumen 2 : une scène (fond encre ou papier chaud), trois niveaux de surface, trois niveaux
+ * Palette Aurora : une scène (fond encre ou papier chaud), trois niveaux de surface, trois niveaux
  * d'encre, un accent. `accent` et `onAccent` sont ceux de la palette tant qu'aucune graine n'est
  * appliquée ; [CalmTheme] les remplace par l'accent résolu (voir [AccentResolver]).
  */
@@ -46,13 +46,13 @@ object CalmPalettes {
     val EmberDark = Fluid.Cyan
 
     val Light = CalmColors(
-        background = Color(0xFFF6F6FE),
+        background = Color(0xFFF6F7FC),
         surface = Color(0xFFFFFFFF),
         surfaceRaised = Color(0xFFFFFFFF),
         surfaceSunken = Color(0xFFEAEAF8),
         ink = Color(0xFF131426),
         inkMuted = Color(0xFF585970),
-        inkFaint = Color(0xFF9A929F),
+        inkFaint = Color(0xFF68697D),
         hairline = Color(0xFFDEDFF0),
         danger = Color(0xFFC2341B),
         accent = EmberLight,
@@ -61,14 +61,14 @@ object CalmPalettes {
     )
 
     val Dark = CalmColors(
-        background = Fluid.Graphite,
-        surface = Color(0xFF191A2D),
-        surfaceRaised = Color(0xFF24253B),
-        surfaceSunken = Color(0xFF090A14),
-        ink = Color(0xFFF4F1F8),
-        inkMuted = Color(0xFFB8BBD3),
-        inkFaint = Color(0xFF7A7385),
-        hairline = Color(0xFF303148),
+        background = fr.synxio.design.Signature.Night,
+        surface = Fluid.Graphite,
+        surfaceRaised = Color(0xFF202333),
+        surfaceSunken = Color(0xFF10121C),
+        ink = fr.synxio.design.Signature.Pearl,
+        inkMuted = Color(0xFFBABED1),
+        inkFaint = Color(0xFF969BB2),
+        hairline = Color(0xFF303344),
         danger = Color(0xFFFF7A66),
         accent = EmberDark,
         onAccent = AccentResolver.onAccent(EmberDark),

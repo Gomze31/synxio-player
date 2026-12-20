@@ -1,7 +1,7 @@
 package fr.synxio.player.ui.screens.library
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -25,8 +25,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.layout.PaddingValues
 import fr.synxio.player.R
 import fr.synxio.player.ui.design.IconAction
-import fr.synxio.player.ui.design.PrimaryButton
-import fr.synxio.player.ui.design.SecondaryButton
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.theme.calm.tabular
@@ -40,17 +38,19 @@ internal fun PlayShuffleBar(
     modifier: Modifier = Modifier,
     horizontalPadding: Dp = Space.screen,
 ) {
-    Column(modifier.fillMaxWidth().padding(horizontal = horizontalPadding, vertical = Space.s)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.m)) {
-            PrimaryButton(stringResource(R.string.library_action_play), onPlay, Modifier.weight(1f), icon = Icons.Rounded.PlayArrow)
-            SecondaryButton(stringResource(R.string.folders_shuffle), onShuffle, Modifier.weight(1f), icon = Icons.Rounded.Shuffle)
-        }
+    val c = CalmTheme.colors
+    Row(modifier.fillMaxWidth().padding(horizontal = horizontalPadding, vertical = Space.xs),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Space.s)) {
         Text(
             pluralStringResource(R.plurals.library_items_count, count, count),
             style = CalmTheme.type.caption.tabular(),
-            color = CalmTheme.colors.inkMuted,
-            modifier = Modifier.padding(top = Space.s),
+            color = c.inkMuted,
+            modifier = Modifier.weight(1f),
         )
+        IconAction(Icons.Rounded.Shuffle, stringResource(R.string.folders_shuffle), onShuffle, tint = c.ink)
+        IconAction(Icons.Rounded.PlayArrow, stringResource(R.string.library_action_play), onPlay,
+            modifier = Modifier.background(c.accent, androidx.compose.foundation.shape.CircleShape), tint = c.onAccent)
     }
 }
 

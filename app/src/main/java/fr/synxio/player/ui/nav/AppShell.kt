@@ -136,7 +136,11 @@ fun AppShell(
                 containerColor = Color.Transparent,
                 snackbarHost = snackbarHost,
                 bottomBar = {
-                    Column {
+                    val docked = showNav && !onRail
+                    val dock = if (docked) Modifier.navigationBarsPadding()
+                        .padding(horizontal = Space.m, vertical = Space.s)
+                        .glass(Fluid.Dock, strength = .82f) else Modifier
+                    Column(dock) {
                         bottomAccessory()
                         if (showNav && !onRail) {
                             // La barre absorbe déjà l'encoche de navigation système (navigationBarsPadding).
@@ -174,15 +178,11 @@ private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
         animationSpec = if (reduce) snap() else spring(dampingRatio = Fluid.Motion.Damping, stiffness = Fluid.Motion.Stiffness),
         label = "navCapsule",
     )
-    val plate = Fluid.Dock
-    val pill = RoundedCornerShape(12.dp, 24.dp, 12.dp, 24.dp)
+    val pill = RoundedCornerShape(50)
     Box(
         Modifier
             .testTag(AppShellTags.BAR)
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = Space.s, vertical = Space.xs)
-            .glass(plate, strength = 0.9f),
+            .fillMaxWidth(),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().height(NAV_HEIGHT)) {
             val itemWidth = maxWidth / tabs.size
@@ -202,7 +202,7 @@ private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
                             val travel = kotlin.math.abs(positionState.value - index)
                             scaleX = 1f + 0.4f * travel.coerceAtMost(1f)
                         }
-                        .background(c.accent, pill),
+                        .background(c.accent.copy(.14f), pill),
                 )
             }
             Row(Modifier.fillMaxSize()) {
@@ -222,11 +222,11 @@ private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
                         Icon(
                             tab.icon,
                             contentDescription = null,
-                            tint = if (isSelected) c.onAccent else c.inkMuted,
+                            tint = if (isSelected) c.accent else c.inkMuted,
                             modifier = Modifier.size(24.dp),
                         )
-                        Spacer(Modifier.height(10.dp))
-                        CompositionLocalProvider(LocalContentColor provides if (isSelected) c.ink else c.inkMuted) {
+                        Spacer(Modifier.height(7.dp))
+                        CompositionLocalProvider(LocalContentColor provides if (isSelected) c.accent else c.inkMuted) {
                             NavLabel(tab)
                         }
                     }
@@ -236,10 +236,10 @@ private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
     }
 }
 
-private val NAV_HEIGHT = 76.dp
-private val CAPSULE_TOP = 10.dp
-private val CAPSULE_WIDTH = 54.dp
-private val CAPSULE_HEIGHT = 34.dp
+private val NAV_HEIGHT = 68.dp
+private val CAPSULE_TOP = 6.dp
+private val CAPSULE_WIDTH = 50.dp
+private val CAPSULE_HEIGHT = 32.dp
 
 /** Rail des grands écrans : mêmes destinations, filet vertical à droite. */
 @Composable
@@ -247,9 +247,9 @@ private fun CalmNavRail(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
     val c = CalmTheme.colors
     val haptics = LocalSynxioHaptics.current
     val colors = NavigationRailItemDefaults.colors(
-        selectedIconColor = c.onAccent,
+        selectedIconColor = c.accent,
         selectedTextColor = c.ink,
-        indicatorColor = c.accent,
+        indicatorColor = c.accent.copy(.15f),
         unselectedIconColor = c.inkMuted,
         unselectedTextColor = c.inkMuted,
     )
@@ -283,10 +283,11 @@ private fun CalmNavRail(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
 private fun NavLabel(tab: TopLevel) {
     BasicText(
         text = stringResource(tab.labelRes),
-        style = CalmTheme.type.label.merge(color = LocalContentColor.current),
+        modifier = Modifier.padding(horizontal = 3.dp),
+        style = CalmTheme.type.caption.merge(color = LocalContentColor.current),
         maxLines = 1,
         softWrap = false,
-        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = CalmTheme.type.label.fontSize, stepSize = 0.5.sp),
+        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = CalmTheme.type.caption.fontSize, stepSize = 0.5.sp),
     )
 }
 

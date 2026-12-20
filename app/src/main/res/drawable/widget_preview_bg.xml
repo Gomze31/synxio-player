@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Fond de l'aperçu des widgets : scène encre Lumen (le widget réel suit le mode du téléphone). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#FF101118" />
+    <solid android:color="#FF090B12" />
     <corners android:radius="16dp" />
 </shape>

@@ -54,7 +54,7 @@ class ShowcaseScreenshotsStoreTest {
             }
         }
         rule.waitForIdle()
-        val out = File("build/design-audit").apply { mkdirs() }
+        val out = (System.getenv("SYNXIO_GALLERY")?.let { File(it, "fr") } ?: File("build/design-audit")).apply { mkdirs() }
         File(out, "$name-dark.png").outputStream().use {
             rule.onRoot().captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
         }

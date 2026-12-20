@@ -348,7 +348,11 @@
     <string name="mix_daily_title">Ton mix du jour</string>
     <string name="mix_daily_subtitle">Tes classiques et quelques titres à redécouvrir</string>
     <string name="mix_flow_title">Flow du jour</string>
-    <string name="mix_flow_subtitle">Enchaînement de titres (%1$d) · %2$d → %3$d → %4$d BPM</string>
+    <plurals name="mix_flow_subtitle">
+        <item quantity="one">%1$d titre · %2$d → %3$d → %4$d&#160;BPM</item>
+        <item quantity="many">%1$d de titres · %2$d → %3$d → %4$d&#160;BPM</item>
+        <item quantity="other">%1$d titres · %2$d → %3$d → %4$d&#160;BPM</item>
+    </plurals>
     <string name="mix_discovery_title">Découverte du jour</string>
     <string name="mix_discovery_subtitle">Des titres de ta bibliothèque que tu n\'écoutes presque jamais</string>
     <string name="mix_artist_subtitle">%1$s et des titres dans la même veine</string>

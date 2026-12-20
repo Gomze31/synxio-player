@@ -96,7 +96,7 @@ internal fun TrackInfo(song: Song, isFavorite: Boolean, actions: PlayerActions) 
                 modifier = Modifier
                     .clickable(role = Role.Button, onClickLabel = stringResource(R.string.player_np_open_album), onClick = actions.onOpenAlbum)
                     .heightIn(min = Space.touchTarget)
-                    .wrapContentHeight(Alignment.CenterVertically),
+                    .wrapContentHeight(Alignment.Bottom).padding(bottom = 2.dp),
             )
             Text(
                 song.displayArtist,
@@ -107,7 +107,7 @@ internal fun TrackInfo(song: Song, isFavorite: Boolean, actions: PlayerActions) 
                 modifier = Modifier
                     .clickable(role = Role.Button, onClickLabel = stringResource(R.string.player_np_open_artist), onClick = actions.onOpenArtist)
                     .heightIn(min = Space.touchTarget)
-                    .wrapContentHeight(Alignment.CenterVertically),
+                    .wrapContentHeight(Alignment.Top).padding(top = 2.dp),
             )
         }
         val format = when (song.mimeType.lowercase(java.util.Locale.ROOT)) {
@@ -122,7 +122,7 @@ internal fun TrackInfo(song: Song, isFavorite: Boolean, actions: PlayerActions) 
             LocalWindowInfo.current.containerDpSize.width.value >= 360) {
             val label = stringResource(R.string.signature_format, format)
             Text(
-                text = format, style = CalmTheme.type.overline, color = c.ink,
+                text = format, style = CalmTheme.type.overline, color = c.accent,
                 modifier = Modifier
                     .semantics { contentDescription = label }
                     .background(c.surfaceRaised, fr.synxio.design.Signature.Control)
@@ -252,7 +252,7 @@ internal fun TransportRow(state: PlayerState, actions: PlayerActions) {
 @Composable
 internal fun PlayerActionRow(state: PlayerState, actions: PlayerActions) {
     val shown = state.shown
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+    Row(Modifier.fillMaxWidth().background(CalmTheme.colors.surface.copy(.72f), fr.synxio.design.Signature.Dock).padding(vertical = Space.xs), horizontalArrangement = Arrangement.SpaceEvenly) {
         if (!state.wide) {
             BottomAction(
                 Icons.Rounded.Lyrics,
@@ -382,7 +382,7 @@ internal fun BookControls(book: PlayerBook, song: Song, position: () -> PlayerPo
             .clickable(onClickLabel = stringResource(R.string.player_book_show_chapters), onClick = showChapters)
             .padding(vertical = Space.xs),
     )
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+    Row(Modifier.fillMaxWidth().background(CalmTheme.colors.surface.copy(.72f), fr.synxio.design.Signature.Dock).padding(vertical = Space.xs), horizontalArrangement = Arrangement.SpaceEvenly) {
         val previous = book.chapters.previousFrom(progress)
         IconAction(
             Icons.Rounded.SkipPrevious,

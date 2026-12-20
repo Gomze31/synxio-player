@@ -342,7 +342,10 @@
     <string name="mix_daily_title">Your daily mix</string>
     <string name="mix_daily_subtitle">Your classics and a few songs to rediscover</string>
     <string name="mix_flow_title">Daily Flow</string>
-    <string name="mix_flow_subtitle">Continuous mix (%1$d) · %2$d → %3$d → %4$d BPM</string>
+    <plurals name="mix_flow_subtitle">
+        <item quantity="one">%1$d track · %2$d → %3$d → %4$d&#160;BPM</item>
+        <item quantity="other">%1$d tracks · %2$d → %3$d → %4$d&#160;BPM</item>
+    </plurals>
     <string name="mix_discovery_title">Daily discovery</string>
     <string name="mix_discovery_subtitle">Songs from your library you almost never play</string>
     <string name="mix_artist_subtitle">%1$s and songs in the same vein</string>

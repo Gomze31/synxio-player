@@ -158,14 +158,14 @@ class CalmThemeTest {
     fun jetons_d_espacement_et_rayons() {
         assertEquals(4.dp, Space.xs)
         assertEquals(48.dp, Space.xxxl)
-        assertEquals(20.dp, Space.screen)
+        assertEquals(18.dp, Space.screen)
         assertEquals(32.dp, Space.screenWide)
-        assertEquals(20.dp, Space.screenFor(400.dp))
+        assertEquals(18.dp, Space.screenFor(400.dp))
         assertEquals(32.dp, Space.screenFor(600.dp))
         assertEquals(8.dp, Radii.xsmall)
-        assertEquals(12.dp, Radii.small)
-        assertEquals(20.dp, Radii.medium)
-        assertEquals(28.dp, Radii.large)
-        assertEquals(36.dp, Radii.xlarge)
+        assertEquals(10.dp, Radii.small)
+        assertEquals(14.dp, Radii.medium)
+        assertEquals(21.dp, Radii.large)
+        assertEquals(28.dp, Radii.xlarge)
     }
 }

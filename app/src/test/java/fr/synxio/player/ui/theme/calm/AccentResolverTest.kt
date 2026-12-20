@@ -95,7 +95,7 @@ class AccentResolverTest {
     @Test
     fun la_signature_synxio_est_le_premier_accent_fixe() {
         assertEquals(Color(0xFF4542AC), CalmPalettes.FixedAccents.first().first)
-        assertEquals(Color(0xFF54E5FF), CalmPalettes.FixedAccents.first().second)
+        assertEquals(Color(0xFF22D3EE), CalmPalettes.FixedAccents.first().second)
         assertEquals(OndeSeed, CalmPalettes.FixedAccents.first().second)
     }
 
