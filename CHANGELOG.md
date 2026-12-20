@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 8.4.1-dev.1 · 2026-12-20
+
+- Vérification obligatoire de la taille et de l’empreinte SHA-256 des mises à jour GitHub avant installation.
+- Sélection des versions stables, bêta ou de développement selon le canal installé.
+- Compilation Windows des APK téléphone, montre et du bundle Play, avec signature séparée et reprise de distribution.
+
 ## 8.4.0 · 17 décembre 2026
 
 - Ajout rapide depuis le lecteur ou la bibliothèque, recherche de playlists et ajout à plusieurs destinations avec annulation groupée.
