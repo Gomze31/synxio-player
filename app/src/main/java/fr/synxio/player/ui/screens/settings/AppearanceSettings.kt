@@ -52,6 +52,7 @@ data class AppearanceSettingsState(
     /** Android 12 ou plus : l'accent Material You (fond d'écran) est proposé. */
     val materialYouAvailable: Boolean = true,
     val language: AppLanguageChoice = AppLanguageChoice.SYSTEM,
+    val accelerometerAvailable: Boolean = false,
 )
 
 /** Actions de la page Apparence ; chacune ne fait rien par défaut. */
@@ -67,6 +68,7 @@ interface AppearanceSettingsActions {
     fun setQuickPlaylist(value: Boolean) {}
     fun setAlbumColumns(value: Int) {}
     fun setKeepScreenOn(value: Boolean) {}
+    fun setShakeToSkip(value: Boolean) {}
     fun setReduceAnimations(value: Boolean) {}
     fun setSpectrum(value: Boolean) {}
     fun setGlowEffects(value: Boolean) {}
@@ -118,12 +120,6 @@ fun AppearanceSettingsScreen(state: AppearanceSettingsState, actions: Appearance
             if (s.accentSource == AccentSource.FIXED) {
                 FixedAccentPicker(selected = s.accentFixed, onSelect = actions::setAccentFixed)
             }
-            SwitchRow(
-                title = stringResource(R.string.settings_player_tint_title),
-                subtitle = stringResource(R.string.settings_player_tint_subtitle),
-                checked = s.playerTint,
-                onCheckedChange = actions::setPlayerTint,
-            )
         }
 
         SettingsSection(page, "display") {
@@ -131,13 +127,6 @@ fun AppearanceSettingsScreen(state: AppearanceSettingsState, actions: Appearance
                 title = stringResource(R.string.layout_home),
                 subtitle = stringResource(R.string.layout_hint),
                 onClick = { editingHome.value = true },
-            )
-            val sizes = TextSize.entries
-            ChipsSetting(
-                title = stringResource(R.string.settings_text_size_title),
-                options = sizes.map { it.label() },
-                selectedIndex = sizes.indexOfFirst { it.name == s.textSize }.takeIf { it >= 0 } ?: sizes.indexOf(TextSize.NORMAL),
-                onSelect = { actions.setTextSize(sizes[it]) },
             )
             SwitchRow(
                 title = stringResource(R.string.rows_compact),
@@ -160,12 +149,6 @@ fun AppearanceSettingsScreen(state: AppearanceSettingsState, actions: Appearance
                 steps = 1,
             )
             SettingNote(stringResource(R.string.settings_album_columns_subtitle))
-            SwitchRow(
-                title = stringResource(R.string.settings_keep_screen_on_title),
-                subtitle = stringResource(R.string.settings_keep_screen_on_subtitle),
-                checked = s.keepScreenOnNowPlaying,
-                onCheckedChange = actions::setKeepScreenOn,
-            )
         }
 
         SettingsSection(page, "motion") {
@@ -175,12 +158,45 @@ fun AppearanceSettingsScreen(state: AppearanceSettingsState, actions: Appearance
                 checked = s.glowEffects,
                 onCheckedChange = actions::setGlowEffects,
             )
+        }
+
+        SettingsSection(page, "player") {
+            SwitchRow(
+                title = stringResource(R.string.settings_player_tint_title),
+                subtitle = stringResource(R.string.settings_player_tint_subtitle),
+                checked = s.playerTint,
+                onCheckedChange = actions::setPlayerTint,
+            )
             SwitchRow(
                 title = stringResource(R.string.fluid_spectrum),
                 subtitle = stringResource(R.string.fluid_spectrum_hint),
                 checked = s.spectrumEnabled,
                 enabled = s.glowEffects && !CalmTheme.reduceMotion,
                 onCheckedChange = actions::setSpectrum,
+            )
+            SwitchRow(
+                title = stringResource(R.string.settings_keep_screen_on_title),
+                subtitle = stringResource(R.string.settings_keep_screen_on_subtitle),
+                checked = s.keepScreenOnNowPlaying,
+                onCheckedChange = actions::setKeepScreenOn,
+            )
+            if (state.accelerometerAvailable) {
+                SwitchRow(
+                    title = stringResource(R.string.settings_center_gesture),
+                    subtitle = stringResource(R.string.settings_center_gesture_desc),
+                    checked = s.shakeToSkip,
+                    onCheckedChange = actions::setShakeToSkip,
+                )
+            }
+        }
+
+        SettingsSection(page, "accessibility") {
+            val sizes = TextSize.entries
+            ChipsSetting(
+                title = stringResource(R.string.settings_text_size_title),
+                options = sizes.map { it.label() },
+                selectedIndex = sizes.indexOfFirst { it.name == s.textSize }.takeIf { it >= 0 } ?: sizes.indexOf(TextSize.NORMAL),
+                onSelect = { actions.setTextSize(sizes[it]) },
             )
             SwitchRow(
                 title = stringResource(R.string.settings_reduce_animations_title),

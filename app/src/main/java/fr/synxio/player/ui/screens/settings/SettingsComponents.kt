@@ -1,6 +1,13 @@
 package fr.synxio.player.ui.screens.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.Box
+import fr.synxio.player.ui.theme.calm.auroraPanel
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -18,6 +25,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.RestartAlt
+import fr.synxio.player.ui.design.IconAction
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -52,6 +61,12 @@ import fr.synxio.player.ui.design.LocalRowInset
 import fr.synxio.player.ui.design.RowGroup
 import fr.synxio.player.ui.theme.calm.tabular
 
+internal data class SettingsPageScope(val destination: SettingsDestination, val onReset: (() -> Unit)? = null)
+internal val LocalSettingsPageScope = compositionLocalOf<SettingsPageScope?> { null }
+
+@Composable
+internal fun showsSettingsSection(page: SettingsPage, key: String): Boolean =
+    LocalSettingsPageScope.current?.destination?.let { it.page == page && key in it.sections } ?: true
 /**
  * Cadre d'une page des Réglages (et du hub) : barre Calme avec retour, puis contenu défilant.
  * Les pages sont des routes secondaires : la barre de navigation reste visible.
@@ -61,26 +76,49 @@ internal fun SettingsPageScaffold(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    wide: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier.fillMaxSize().statusBarsPadding()) {
-        CalmTopBar(title = title, onBack = onBack)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            content()
-            Spacer(Modifier.height(Space.xxl))
+    val scope = LocalSettingsPageScope.current
+    val actualTitle = scope?.destination?.title?.let { stringResource(it) } ?: title
+    var reset by remember { mutableStateOf(false) }
+    Column(modifier.fillMaxSize()) {
+        CalmTopBar(title = actualTitle, onBack = onBack) {
+            if (scope?.onReset != null) IconAction(Icons.Rounded.RestartAlt, stringResource(R.string.settings_center_reset), { reset = true })
+        }
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            Column(Modifier.widthIn(max = if (wide) 1120.dp else 760.dp).fillMaxWidth().verticalScroll(rememberScrollState())) {
+                if (scope != null) SettingNote(stringResource(scope.destination.description))
+                content()
+                Spacer(Modifier.height(Space.xxl))
+            }
         }
     }
+    if (reset) {
+        AlertDialog(
+            onDismissRequest = { reset = false },
+            title = { Text(stringResource(R.string.settings_center_reset_title)) },
+            text = { Text(stringResource(R.string.settings_center_reset_message)) },
+            confirmButton = { TextButton(onClick = { reset = false; scope?.onReset?.invoke() }) {
+                Text(stringResource(R.string.settings_center_reset_confirm))
+            } },
+            dismissButton = { TextButton(onClick = { reset = false }) { Text(stringResource(R.string.settings_center_cancel)) } },
+        )
+    }
 }
-
 /**
  * Section de [page] : titre tiré du catalogue (la recherche affiche le même), puis ses lignes
  * rassemblées dans une carte tonale ([RowGroup]).
  */
 @Composable
 internal fun SettingsSection(page: SettingsPage, key: String, content: @Composable ColumnScope.() -> Unit) {
-    Spacer(Modifier.height(Space.l))
-    SectionHeader(title = stringResource(SettingsCatalog.sectionTitleRes(page, key)))
-    RowGroup(content = content)
+    if (!showsSettingsSection(page, key)) return
+    val sectionTitle = stringResource(SettingsCatalog.sectionTitleRes(page, key))
+    val destinationTitle = LocalSettingsPageScope.current?.destination?.title?.let { stringResource(it) }
+    if (sectionTitle != destinationTitle) CenterHeading(sectionTitle) else Spacer(Modifier.height(Space.s))
+    Column(Modifier.fillMaxWidth().padding(horizontal = Space.m).auroraPanel(16.dp, .12f).padding(vertical = Space.xs)) {
+        CompositionLocalProvider(LocalRowInset provides Space.l) { content() }
+    }
 }
 
 /** Ligne qui mène ailleurs (écran, feuille) : titre, sous-titre, chevron. */

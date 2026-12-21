@@ -33,7 +33,9 @@ import fr.synxio.player.ui.screens.library.LibraryRoute
 import fr.synxio.player.ui.screens.library.RadiosRoute
 import fr.synxio.player.ui.screens.search.AdvancedSearchRoute
 import fr.synxio.player.ui.screens.search.SearchRoute
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.synxio.player.ui.screens.settings.SettingsHubRoute
+import fr.synxio.player.ui.screens.settings.SettingsCenter
 import fr.synxio.player.ui.screens.settings.SettingsNavigation
 import fr.synxio.player.ui.screens.settings.SettingsPage
 import fr.synxio.player.ui.screens.settings.SettingsPageRoute
@@ -186,14 +188,18 @@ internal fun AppNavHost(
         screen(Routes.SETTINGS) {
             SettingsHubRoute(
                 onBack = { navController.back() },
-                onOpenPage = { page -> navController.go(Routes.settingsPage(page.key)) },
+                onOpenDestination = { destination -> navController.go(Routes.settingsPage(destination.key)) },
+                trackCount = viewModel.library.collectAsStateWithLifecycle().value.songs.size,
             )
         }
 
         screen(Routes.SETTINGS_PAGE) { entry ->
-            val page = SettingsPage.fromKey(entry.arguments?.getString("page")) ?: SettingsPage.PLAYBACK
+            val key = entry.arguments?.getString("page")
+            val destination = SettingsCenter.fromKey(key)
+            val page = destination?.page ?: SettingsPage.fromKey(key) ?: SettingsPage.PLAYBACK
             SettingsPageRoute(
                 page = page,
+                destination = destination,
                 viewModel = viewModel,
                 nav = SettingsNavigation(
                     onBack = { navController.back() },
@@ -206,6 +212,7 @@ internal fun AppNavHost(
                     onOpenBackup = { navController.go(Routes.BACKUP) },
                     onOpenAbout = { navController.go(Routes.ABOUT) },
                     onOpenAlarms = { navController.go(Routes.ALARMS) },
+                    onOpenDownloads = { navController.go(Routes.DOWNLOAD) },
                 ),
             )
         }

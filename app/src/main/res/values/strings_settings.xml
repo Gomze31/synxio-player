@@ -2,7 +2,7 @@
 <resources>
     <!-- Écran des réglages (ui/screens/SettingsScreen.kt). -->
     <string name="settings_widget_pin_hint">Ajoute-le par un appui long sur l\'écran d\'accueil › Widgets › Synxio</string>
-    <string name="settings_caches_cleared">Caches des pochettes et données temporaires nettoyés !</string>
+    <string name="settings_caches_cleared">Caches des pochettes et couleurs nettoyés.</string>
     <string name="settings_scan_last_sync">Dernière synchronisation : %s</string>
     <string name="settings_lyrics_translate_subtitle">Dans la langue du téléphone, sur l\'appareil (ML Kit). Les paroles déjà dans cette langue ne sont pas touchées.</string>
     <string name="settings_lastfm_connected_as">Connecté en tant que %s</string>
@@ -115,7 +115,7 @@
     <string name="settings_language_system_description">Suit la langue du téléphone</string>
     <string name="settings_language_french_description">Toujours en français</string>
     <string name="settings_caches_title">Nettoyer les caches</string>
-    <string name="settings_caches_subtitle">Pochettes d\'album décodées et fichiers temporaires</string>
+    <string name="settings_caches_subtitle">Pochettes d\'album et couleurs calculées</string>
     <string name="settings_about_title">À propos de Synxio</string>
     <string name="settings_search_placeholder">Rechercher un réglage</string>
     <string name="settings_search_clear">Effacer la recherche</string>

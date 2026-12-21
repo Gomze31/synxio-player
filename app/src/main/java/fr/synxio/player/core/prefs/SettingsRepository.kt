@@ -49,6 +49,11 @@ import javax.inject.Singleton
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "synxio_settings")
 
+/** MP3 encoding preference for future local downloads. */
+enum class DownloadAudioQuality(val argument: String) {
+    BEST("0"), STANDARD("192K"), COMPACT("128K")
+}
+
 /** Instantané complet des réglages : un seul objet à observer côté UI. */
 data class Settings(
     // Apparence 7.0 (clés theme_mode, accent_source, accent_fixed, player_tint), lue à travers
@@ -227,6 +232,7 @@ data class Settings(
     val karaokeEnabled: Boolean = false,
     val partyEnabled: Boolean = false,
     val autoDjEnabled: Boolean = false,
+    val downloadAudioQuality: DownloadAudioQuality = DownloadAudioQuality.BEST,
 )
 
 
@@ -385,6 +391,7 @@ class SettingsRepository @Inject constructor(
         /** Une course au tempo a déjà été lancée (carte « Course » de l'accueil, 6.0). */
         val RUN_DONE = booleanPreferencesKey("run_done")
         val AUTO_DJ_ENABLED = booleanPreferencesKey("auto_dj_enabled")
+        val DOWNLOAD_AUDIO_QUALITY = stringPreferencesKey("download_audio_quality")
         // `last_scan` (date du dernier scan) a quitté ce DataStore en 6.0 : voir `library_scan_state` (Room).
     }
 
@@ -523,6 +530,7 @@ class SettingsRepository @Inject constructor(
                 karaokeEnabled = p[Keys.KARAOKE_ENABLED] ?: false,
                 partyEnabled = p[Keys.PARTY_ENABLED] ?: false,
                 autoDjEnabled = p[Keys.AUTO_DJ_ENABLED] ?: false,
+                downloadAudioQuality = p.enum(Keys.DOWNLOAD_AUDIO_QUALITY, DownloadAudioQuality.BEST),
             )
         }.distinctUntilChanged().flowOn(Dispatchers.IO)
 
@@ -536,6 +544,119 @@ class SettingsRepository @Inject constructor(
         key: Preferences.Key<String>,
         default: E,
     ): E = this[key]?.let { name -> runCatching { enumValueOf<E>(name) }.getOrNull() } ?: default
+
+    /**
+     * Portable preferences are explicitly typed and bounded. No secrets, connection identities,
+     * Bluetooth addresses, history, file paths or internal migration flags leave this device.
+     */
+    private fun archiveRules(): List<PortablePreference<*>> = listOf(
+        portableChoice(Keys.THEME_MODE, CalmThemeMode.SYSTEM.name, CalmThemeMode.entries.map { it.name }.toSet()),
+        portableChoice(Keys.ACCENT_SOURCE, AccentSource.ARTWORK.name, AccentSource.entries.map { it.name }.toSet()),
+        portableInt(Keys.ACCENT_FIXED, 0, 0 until AppearanceMigration.FIXED_COUNT),
+        portableBool(Keys.PLAYER_TINT, true),
+        portableChoice(Keys.TEXT_SIZE, TextSize.NORMAL.name, TextSize.entries.map { it.name }.toSet()),
+        PortablePreference(Keys.HOME_LAYOUT, "") { it.takeIf { value -> value.length <= 512 && value.matches(Regex("[A-Z_,-]*")) } },
+        portableBool(Keys.COMPACT_ROWS, false), portableBool(Keys.QUICK_PLAYLIST, true),
+        portableInt(Keys.ALBUM_COLUMNS, 2, 2..4),
+        portableBool(Keys.GLOW_EFFECTS, true), portableBool(Keys.SPECTRUM, false),
+        portableBool(Keys.REDUCE_ANIMATIONS, false), portableBool(Keys.HAPTICS_ENABLED, true),
+        portableBool(Keys.KEEP_SCREEN_ON, false), portableBool(Keys.SHAKE_TO_SKIP, false),
+        portableInt(Keys.CROSSFADE_MS, 0, 0..12000),
+        portableChoice(Keys.CROSSFADE_CURVE, fr.synxio.player.playback.engine.CrossfadeCurve.EQUAL_POWER.name,
+            fr.synxio.player.playback.engine.CrossfadeCurve.entries.map { it.name }.toSet()),
+        portableBool(Keys.CROSSFADE_ENERGY_ALIGNED, false), portableBool(Keys.SKIP_SILENCE, false),
+        portableBool(Keys.AUTO_DJ_ENABLED, false), portableBool(Keys.SHUFFLE_SKIPS_DISLIKED, false),
+        portableBool(Keys.REMEMBER_QUEUE, true),
+        PortablePreference(Keys.AUTO_REWIND_SEC, 0) { it.toIntOrNull()?.takeIf { n -> n in listOf(0, 3, 5) } },
+        portableBool(Keys.RESUME_ON_HEADSET, false), portableBool(Keys.HEADSET_MULTI_CLICK, true),
+        PortablePreference(Keys.STOP_AFTER_INACTIVITY, 0) { it.toIntOrNull()?.takeIf { n -> n == 0 || n in 5..120 } },
+        PortablePreference(Keys.STILLNESS_PAUSE_MIN, 10) { it.toIntOrNull()?.takeIf { n -> n in listOf(5, 10, 20) } },
+        portableBool(Keys.NORMALIZE_VOLUME, false), portableFloat(Keys.NORMALIZE_TARGET_DBFS, -14f, -24f..-6f),
+        portableBool(Keys.MAX_VOLUME_LIMIT, false), portableFloat(Keys.MAX_VOLUME_VALUE, 1f, 0.5f..1f),
+        portableInt(Keys.MIN_DURATION, 30, 0..120),
+        portableChoice(Keys.DEFAULT_TAB, LibraryTab.SONGS.name, LibraryTab.entries.map { it.name }.toSet()),
+        portableChoice(Keys.SONG_SORT, SongSort.TITLE.name, SongSort.entries.map { it.name }.toSet()),
+        portableBool(Keys.SONG_SORT_DESC, false),
+        portableChoice(Keys.ALBUM_SORT, AlbumSort.TITLE.name, AlbumSort.entries.map { it.name }.toSet()),
+        portableBool(Keys.ALBUM_SORT_DESC, false),
+        portableChoice(Keys.ARTIST_SORT, ArtistSort.NAME.name, ArtistSort.entries.map { it.name }.toSet()),
+        portableBool(Keys.ARTIST_SORT_DESC, false),
+        portableBool(Keys.LIBRARY_GRID, true), portableBool(Keys.ANALYSE_ONLY_CHARGING, false),
+        portableBool(Keys.LYRICS_ONLINE, true), portableBool(Keys.AUTO_TRANSLATE_LYRICS, true),
+        portableBool(Keys.ONLINE_METADATA, true), portableBool(Keys.AUTO_CHECK_UPDATES, true),
+        portableChoice(Keys.DOWNLOAD_AUDIO_QUALITY, DownloadAudioQuality.BEST.name, DownloadAudioQuality.entries.map { it.name }.toSet()),
+        portableBool(Keys.EQ_ENABLED, false), portableInt(Keys.EQ_PRESET, -1, -1..100),
+        PortablePreference(Keys.EQ_BANDS, "") { value ->
+            value.takeIf { it.length <= 256 && (it.isEmpty() || it.split(',').all { band -> band.trim().toIntOrNull()?.let { n -> n in -2000..2000 } == true }) }
+        },
+        PortablePreference(Keys.EQ_CURVE, "") { it.takeIf { value -> value.length <= 64 && value.matches(Regex("[A-Za-z0-9_-]*")) } },
+        portableInt(Keys.BASS_BOOST, 0, 0..1000), portableInt(Keys.VIRTUALIZER, 0, 0..1000),
+        portableInt(Keys.REVERB_PRESET, 0, 0..6), portableInt(Keys.LOUDNESS, 0, 0..2000),
+    )
+
+    suspend fun exportPreferences(): String {
+        val prefs = preferences.first()
+        val values = archiveRules().associate { it.name to it.export(prefs) }.toMutableMap()
+        val appearance = AppearanceMigration.migrate(prefs.storedAppearance())
+        values[Keys.THEME_MODE.name] = appearance.themeMode.name
+        values[Keys.ACCENT_SOURCE.name] = appearance.accentSource.name
+        values[Keys.ACCENT_FIXED.name] = appearance.accentFixed.toString()
+        values[Keys.PLAYER_TINT.name] = appearance.playerTint.toString()
+        return PreferenceArchiveCodec.encode(values)
+    }
+
+    suspend fun importPreferences(text: String) {
+        val values = PreferenceArchiveCodec.decode(text)
+        val rules = archiveRules().associateBy { it.name }
+        require(values.keys.all { it in rules })
+        context.dataStore.edit { prefs ->
+            values.forEach { (name, value) -> rules.getValue(name).apply(prefs, value) }
+            values[Keys.DEFAULT_TAB.name]?.let { applyDefaultTab(prefs, LibraryTab.valueOf(it)) }
+        }
+    }
+    /** Reset only user-facing preferences owned by the selected settings sections. */
+    suspend fun resetSections(sections: Set<String>) {
+        context.dataStore.edit { prefs ->
+            if ("theme" in sections || "player" in sections) {
+                val defaults = Appearance()
+                applyAppearance(prefs) { current ->
+                    current.copy(
+                        themeMode = if ("theme" in sections) defaults.themeMode else current.themeMode,
+                        accentSource = if ("theme" in sections) defaults.accentSource else current.accentSource,
+                        accentFixed = if ("theme" in sections) defaults.accentFixed else current.accentFixed,
+                        playerTint = if ("player" in sections) defaults.playerTint else current.playerTint,
+                    )
+                }
+            }
+            val keysBySection = mapOf(
+                "motion" to listOf(Keys.GLOW_EFFECTS),
+                "display" to listOf(Keys.HOME_LAYOUT, Keys.COMPACT_ROWS, Keys.QUICK_PLAYLIST, Keys.ALBUM_COLUMNS),
+                "player" to listOf(Keys.SPECTRUM, Keys.KEEP_SCREEN_ON, Keys.SHAKE_TO_SKIP),
+                "accessibility" to listOf(Keys.TEXT_SIZE, Keys.REDUCE_ANIMATIONS, Keys.HAPTICS_ENABLED),
+                "transitions" to listOf(Keys.CROSSFADE_MS, Keys.CROSSFADE_CURVE, Keys.CROSSFADE_ENERGY_ALIGNED, Keys.SKIP_SILENCE),
+                "queue" to listOf(Keys.AUTO_DJ_ENABLED, Keys.SHUFFLE_SKIPS_DISLIKED, Keys.REMEMBER_QUEUE),
+                "resume" to listOf(Keys.AUTO_REWIND_SEC, Keys.RESUME_ON_HEADSET, Keys.HEADSET_MULTI_CLICK),
+                "sleep" to listOf(Keys.STOP_AFTER_INACTIVITY, Keys.STILLNESS_PAUSE_MIN),
+                "eq" to listOf(Keys.EQ_ENABLED, Keys.EQ_PRESET, Keys.EQ_BANDS, Keys.EQ_CURVE, Keys.BASS_BOOST, Keys.VIRTUALIZER, Keys.REVERB_PRESET, Keys.LOUDNESS),
+                "normalize" to listOf(Keys.NORMALIZE_VOLUME, Keys.NORMALIZE_TARGET_DBFS),
+                "limit" to listOf(Keys.MAX_VOLUME_LIMIT, Keys.MAX_VOLUME_VALUE),
+                "index" to listOf(Keys.MIN_DURATION, Keys.DEFAULT_TAB, Keys.LIBRARY_LAST_CHIP),
+                "metadata" to listOf(Keys.ONLINE_METADATA),
+                "radio" to listOf(Keys.ANALYSE_ONLY_CHARGING),
+                "lyrics" to listOf(Keys.LYRICS_ONLINE, Keys.AUTO_TRANSLATE_LYRICS),
+                "lastfm" to listOf(Keys.SCROBBLE),
+                "listenbrainz" to listOf(Keys.LISTENBRAINZ_ENABLED),
+                "discord" to listOf(Keys.DISCORD_ENABLED, Keys.DISCORD_PRESENCE_ENABLED),
+                "car-connect" to listOf(Keys.CAR_NOTIFY, Keys.CAR_AUTO_PLAY, Keys.CAR_PLAY_SOURCE, Keys.CAR_PLAYLIST_ID, Keys.CAR_OPEN_DRIVE_MODE),
+                "car-disconnect" to listOf(Keys.CAR_EXIT_WITH_CAR, Keys.CAR_PAUSE_ON_DISCONNECT),
+                "buds" to listOf(Keys.BUDS_AUTO_EQ, Keys.BUDS_DOUBLE_TAP, Keys.BUDS_TRIPLE_TAP, Keys.BUDS_CONNECT_SOURCE, Keys.BUDS_BATTERY_ALERT, Keys.SPATIAL_AUDIO),
+                "updates" to listOf(Keys.AUTO_CHECK_UPDATES),
+                "downloads" to listOf(Keys.DOWNLOAD_AUDIO_QUALITY),
+            )
+            sections.flatMap { keysBySection[it].orEmpty() }.forEach { prefs.remove(it) }
+        }
+    }
+    suspend fun setDownloadAudioQuality(value: DownloadAudioQuality) = put(Keys.DOWNLOAD_AUDIO_QUALITY, value.name)
 
     suspend fun setThemeMode(value: CalmThemeMode) = editAppearance { it.copy(themeMode = value) }
     suspend fun setAccentSource(value: AccentSource) = editAppearance { it.copy(accentSource = value) }

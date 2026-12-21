@@ -2,7 +2,7 @@
 <resources>
     <!-- Settings screen (ui/screens/SettingsScreen.kt). -->
     <string name="settings_widget_pin_hint">Add it with a long press on the home screen › Widgets › Synxio</string>
-    <string name="settings_caches_cleared">Artwork caches and temporary data cleared!</string>
+    <string name="settings_caches_cleared">Artwork and color caches cleared.</string>
     <string name="settings_scan_last_sync">Last sync: %s</string>
     <string name="settings_lyrics_translate_subtitle">Into your phone\'s language, on device (ML Kit). Lyrics already in that language are left untouched.</string>
     <string name="settings_lastfm_connected_as">Signed in as %s</string>
@@ -115,7 +115,7 @@
     <string name="settings_language_system_description">Follows your phone\'s language</string>
     <string name="settings_language_french_description">Always in French</string>
     <string name="settings_caches_title">Clear caches</string>
-    <string name="settings_caches_subtitle">Decoded album artwork and temporary files</string>
+    <string name="settings_caches_subtitle">Decoded artwork and computed colors</string>
     <string name="settings_about_title">About Synxio</string>
     <string name="settings_search_placeholder">Search settings</string>
     <string name="settings_search_clear">Clear search</string>

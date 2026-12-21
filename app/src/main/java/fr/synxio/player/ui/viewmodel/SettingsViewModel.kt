@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.viewmodel
 
 import android.content.Context
+import coil3.imageLoader
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -48,6 +49,67 @@ class SettingsViewModel @Inject constructor(
     @ApplicationScope private val appScope: kotlinx.coroutines.CoroutineScope,
 ) : ViewModel() {
 
+    fun resetSections(sections: Set<String>, onResult: (Boolean) -> Unit) = viewModelScope.launch {
+        try {
+            settings.resetSections(sections)
+            if ("language" in sections) setAppLanguage(fr.synxio.player.core.util.AppLanguageChoice.SYSTEM)
+            onResult(true)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Settings reset failed", e)
+            onResult(false)
+        }
+    }
+
+    fun exportPreferences(uri: android.net.Uri, onResult: (Boolean) -> Unit) = viewModelScope.launch {
+        val ok = try {
+            withContext(Dispatchers.IO) {
+                val text = settings.exportPreferences()
+                val output = context.contentResolver.openOutputStream(uri, "wt") ?: error("No output")
+                output.bufferedWriter(Charsets.UTF_8).use { it.write(text) }
+            }
+            true
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { false }
+        onResult(ok)
+    }
+
+    fun importPreferences(uri: android.net.Uri, onResult: (Boolean) -> Unit) = viewModelScope.launch {
+        val ok = try {
+            withContext(Dispatchers.IO) {
+                val input = context.contentResolver.openInputStream(uri) ?: error("No input")
+                val limit = fr.synxio.player.core.prefs.PreferenceArchiveCodec.MAX_BYTES
+                val text = input.use { stream ->
+                    val bytes = java.io.ByteArrayOutputStream()
+                    val buffer = ByteArray(4096)
+                    while (true) {
+                        val count = stream.read(buffer)
+                        if (count < 0) break
+                        require(bytes.size() + count <= limit)
+                        bytes.write(buffer, 0, count)
+                    }
+                    bytes.toString(Charsets.UTF_8.name())
+                }
+                settings.importPreferences(text)
+            }
+            if (settings.settings.first().normalizeVolume) loudness.analyseLibrary(music.library.value.songs)
+            true
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { false }
+        onResult(ok)
+    }
+    fun setDownloadAudioQuality(value: fr.synxio.player.core.prefs.DownloadAudioQuality) = update { settings.setDownloadAudioQuality(value) }
+    fun setShakeToSkip(value: Boolean) = update { settings.setShakeToSkip(value) }
+
+    fun hasAccelerometer(): Boolean =
+        context.getSystemService(android.hardware.SensorManager::class.java)
+            ?.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER) != null
+
+    fun nominalOutputSampleRate(): Int? =
+        context.getSystemService(android.media.AudioManager::class.java)
+            ?.getProperty(android.media.AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)
+            ?.toIntOrNull()?.takeIf { it > 0 }
     /**
      * Change la langue de l'app. AppCompat recrée l'activité ; le rafraîchissement des widgets
      * part sur la portée application pour survivre à la recréation.
@@ -285,18 +347,36 @@ class SettingsViewModel @Inject constructor(
     fun setAutoRewindSec(value: Int) = update { settings.setAutoRewindSec(value) }
     fun setKeepScreenOnNowPlaying(value: Boolean) = update { settings.setKeepScreenOnNowPlaying(value) }
 
-    /** Nettoyer tous les caches (pochettes, temporaires) */
-    fun clearAllCaches(onComplete: () -> Unit = {}) = viewModelScope.launch {
-        artworkColorRepository.clearCache()
-        withContext(Dispatchers.IO) {
-            runCatching {
-                context.cacheDir.deleteRecursively()
-                context.cacheDir.mkdirs()
-            }
+    private val cacheBytes = MutableStateFlow<Long?>(null)
+    val usedStorage = cacheBytes.asStateFlow()
+
+    fun refreshCacheSize() = viewModelScope.launch {
+        cacheBytes.value = withContext(Dispatchers.IO) {
+            runCatching { context.cacheDir.walkTopDown().filter { it.isFile }.sumOf { it.length() } }.getOrNull()
         }
-        onComplete()
     }
 
+    /** Only clear regenerable artwork caches: active downloads, updates and diagnostics are separate. */
+    fun clearAllCaches(onComplete: (Boolean) -> Unit = {}) = viewModelScope.launch {
+        val cleared = try {
+            artworkColorRepository.clearCache()
+            withContext(Dispatchers.IO) {
+                context.imageLoader.memoryCache?.clear()
+                context.imageLoader.diskCache?.clear()
+                listOf("auto-art", "auto-radio-art", "auto-mosaic").map { name ->
+                    val dir = java.io.File(context.cacheDir, name)
+                    !dir.exists() || dir.deleteRecursively()
+                }.all { it }
+            }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Cache clearing failed", e)
+            false
+        }
+        refreshCacheSize()
+        onComplete(cleared)
+    }
     // ========================================================================
     // UTILITAIRES
     // ========================================================================
@@ -309,13 +389,7 @@ class SettingsViewModel @Inject constructor(
 
     fun logoutLastFm() = update { scrobbler.logout() }
 
-    /**
-     * Récupère l'espace utilisé par les caches.
-     */
-    val usedStorage: StateFlow<Long> = MutableStateFlow(0L).asStateFlow()
-    // À implémenter : calculer l'espace utilisé
-
-    /**
+/**
      * Version de l'application.
      */
     val appVersion: String by lazy {

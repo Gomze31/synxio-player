@@ -14,6 +14,8 @@ import androidx.annotation.StringRes
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.R
 import fr.synxio.player.core.diag.Diagnostics
+import fr.synxio.player.core.prefs.SettingsRepository
+import kotlinx.coroutines.flow.first
 import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.ui.text.ContextUiTextResolver
 import fr.synxio.player.data.repo.ytdlp.YtDlpOutdated
@@ -40,6 +42,7 @@ class DownloadRepository @Inject constructor(
     private val musicRepository: MusicRepository,
     private val http: OkHttpClient,
     private val diagnostics: Diagnostics,
+    private val settings: SettingsRepository,
 ) {
     /** Jamais une commande yt-dlp pendant une mise à jour, ni l'inverse. */
     private val ytDlpLock = Mutex()
@@ -87,7 +90,7 @@ class DownloadRepository @Inject constructor(
             request.addOption("-o", "${workDir.absolutePath}/%(title)s.%(ext)s")
             request.addOption("--extract-audio")
             request.addOption("--audio-format", "mp3")
-            request.addOption("--audio-quality", "0")
+            request.addOption("--audio-quality", settings.settings.first().downloadAudioQuality.argument)
             request.addOption("--embed-thumbnail")
             request.addOption("--add-metadata")
 

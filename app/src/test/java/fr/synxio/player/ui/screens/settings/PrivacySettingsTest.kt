@@ -37,8 +37,11 @@ class PrivacySettingsTest {
         }
         rule.onNodeWithText(str(R.string.settings_page_privacy_title)).assertIsDisplayed()
         rule.onNodeWithText("SECTION-MISES-A-JOUR").performScrollTo().assertIsDisplayed()
-        listOf(R.string.settings_backup_title, R.string.settings_history_title, R.string.settings_caches_title, R.string.settings_about_title)
+        listOf(R.string.settings_backup_title, R.string.settings_history_title, R.string.settings_caches_title)
             .forEach { rule.onNodeWithText(str(it)).performScrollTo().performClick() }
+        assertEquals(listOf("backup", "history"), opened)
+        rule.onNodeWithText(str(R.string.settings_center_cache_confirm)).performClick()
+        rule.onNodeWithText(str(R.string.settings_about_title)).performScrollTo().performClick()
         assertEquals(listOf("backup", "history", "caches", "about"), opened)
         rule.onNodeWithText(str(R.string.settings_about_subtitle, "7.0.0", 700)).performScrollTo().assertIsDisplayed()
     }

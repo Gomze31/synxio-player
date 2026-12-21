@@ -6,6 +6,11 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +54,7 @@ data class SettingsNavigation(
     val onOpenBackup: () -> Unit = {},
     val onOpenAbout: () -> Unit = {},
     val onOpenAlarms: () -> Unit = {},
+    val onOpenDownloads: () -> Unit = {},
 )
 
 /**
@@ -56,19 +62,30 @@ data class SettingsNavigation(
  * la logique des réglages dans [SettingsViewModel] ; elles ne font que l'appeler.
  */
 @Composable
-fun SettingsPageRoute(page: SettingsPage, viewModel: AppViewModel, nav: SettingsNavigation) {
+fun SettingsPageRoute(page: SettingsPage, viewModel: AppViewModel, nav: SettingsNavigation, destination: SettingsDestination? = null) {
     val settingsViewModel: SettingsViewModel = hiltViewModel()
-    when (page) {
-        SettingsPage.PLAYBACK -> PlaybackRoute(viewModel, settingsViewModel, nav)
-        SettingsPage.SOUND -> SoundRoute(viewModel, settingsViewModel, nav)
-        SettingsPage.LIBRARY -> LibraryRoute(viewModel, settingsViewModel, nav)
-        SettingsPage.APPEARANCE -> AppearanceRoute(viewModel, settingsViewModel, nav)
-        SettingsPage.LYRICS -> LyricsRoute(viewModel, settingsViewModel, nav)
-        SettingsPage.CONNECTIONS -> ConnectionsRoute(viewModel, settingsViewModel, nav)
-        SettingsPage.PRIVACY -> PrivacyRoute(viewModel, settingsViewModel, nav)
+    val successful = stringResource(R.string.settings_center_reset_success)
+    val failed = stringResource(R.string.settings_center_reset_error)
+    val resettable = setOf("theme", "motion", "display", "player", "accessibility", "language",
+        "transitions", "queue", "resume", "sleep", "eq", "normalize", "limit", "index", "metadata", "radio",
+        "lyrics", "lastfm", "listenbrainz", "discord", "car-connect", "car-disconnect", "buds", "updates", "downloads")
+    val scope = destination?.let { category ->
+        SettingsPageScope(category, if (category.sections.any { it in resettable }) {
+            { settingsViewModel.resetSections(category.sections) { viewModel.showMessage(if (it) successful else failed) }; Unit }
+        } else null)
+    }
+    CompositionLocalProvider(LocalSettingsPageScope provides scope) {
+        when (page) {
+            SettingsPage.PLAYBACK -> PlaybackRoute(viewModel, settingsViewModel, nav)
+            SettingsPage.SOUND -> SoundRoute(viewModel, settingsViewModel, nav)
+            SettingsPage.LIBRARY -> LibraryRoute(viewModel, settingsViewModel, nav)
+            SettingsPage.APPEARANCE -> AppearanceRoute(viewModel, settingsViewModel, nav)
+            SettingsPage.LYRICS -> LyricsRoute(viewModel, settingsViewModel, nav)
+            SettingsPage.CONNECTIONS -> ConnectionsRoute(viewModel, settingsViewModel, nav)
+            SettingsPage.PRIVACY -> PrivacyRoute(viewModel, settingsViewModel, nav)
+        }
     }
 }
-
 @Composable
 private fun PlaybackRoute(viewModel: AppViewModel, vm: SettingsViewModel, nav: SettingsNavigation) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -98,7 +115,7 @@ private fun SoundRoute(viewModel: AppViewModel, vm: SettingsViewModel, nav: Sett
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val loudness by vm.loudnessProgress.collectAsStateWithLifecycle()
     SoundSettingsScreen(
-        SoundSettingsState(settings, loudness, pendingLoudness = vm.pendingLoudnessCount()),
+        SoundSettingsState(settings, loudness, pendingLoudness = vm.pendingLoudnessCount(), nominalSampleRate = remember { vm.nominalOutputSampleRate() }),
         object : SoundSettingsActions {
             override fun onBack() = nav.onBack()
             override fun openEqualizer() = nav.onOpenEqualizer()
@@ -196,6 +213,7 @@ private fun AppearanceRoute(viewModel: AppViewModel, vm: SettingsViewModel, nav:
             settings = settings,
             materialYouAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
             language = language,
+            accelerometerAvailable = remember { vm.hasAccelerometer() },
         ),
         object : AppearanceSettingsActions {
             override fun onBack() = nav.onBack()
@@ -209,6 +227,7 @@ private fun AppearanceRoute(viewModel: AppViewModel, vm: SettingsViewModel, nav:
             override fun setQuickPlaylist(value: Boolean) { vm.setQuickPlaylist(value) }
             override fun setAlbumColumns(value: Int) { vm.setAlbumColumns(value) }
             override fun setKeepScreenOn(value: Boolean) { vm.setKeepScreenOnNowPlaying(value) }
+            override fun setShakeToSkip(value: Boolean) { vm.setShakeToSkip(value) }
             override fun setReduceAnimations(value: Boolean) { vm.setReduceAnimations(value) }
             override fun setSpectrum(value: Boolean) { vm.setSpectrum(value) }
             override fun setGlowEffects(value: Boolean) { vm.setGlowEffects(value) }
@@ -342,13 +361,53 @@ private fun ConnectionsRoute(viewModel: AppViewModel, vm: SettingsViewModel, nav
 @Composable
 private fun PrivacyRoute(viewModel: AppViewModel, vm: SettingsViewModel, nav: SettingsNavigation) {
     val cachesCleared = stringResource(R.string.settings_caches_cleared)
+    val cacheError = stringResource(R.string.settings_center_cache_error)
+    val context = LocalContext.current
+    val cacheBytes by vm.usedStorage.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val library by viewModel.library.collectAsStateWithLifecycle()
+    val showDownloads = showsSettingsSection(SettingsPage.PRIVACY, "downloads")
+    val downloadBytes = remember(library.songs, showDownloads) {
+        if (StoreFeatures.YTDLP_DOWNLOAD && showDownloads) library.songs.filter { it.folderPath.endsWith("/Music/Synxio", ignoreCase = true) }.sumOf { it.sizeBytes.coerceAtLeast(0L) } else null
+    }
+    if (showsSettingsSection(SettingsPage.PRIVACY, "maintenance")) { LifecycleResumeEffect(Unit) { vm.refreshCacheSize(); onPauseOrDispose { } } }
+    val exportSuccess = stringResource(R.string.settings_center_export_success)
+    val importSuccess = stringResource(R.string.settings_center_import_success)
+    val archiveError = stringResource(R.string.settings_center_archive_error)
+    val permissionError = stringResource(R.string.settings_center_permission_error)
+    var pendingImport by rememberSaveable { mutableStateOf<android.net.Uri?>(null) }
+    val exportPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) vm.exportPreferences(uri) { viewModel.showMessage(if (it) exportSuccess else archiveError) }
+    }
+    val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        pendingImport = uri
+    }
+    pendingImport?.let { uri ->
+        AlertDialog(
+            onDismissRequest = { pendingImport = null },
+            title = { Text(stringResource(R.string.settings_center_import_prefs)) },
+            text = { Text(stringResource(R.string.settings_center_import_confirm)) },
+            confirmButton = { TextButton(onClick = {
+                pendingImport = null
+                vm.importPreferences(uri) { viewModel.showMessage(if (it) importSuccess else archiveError) }
+            }) { Text(stringResource(R.string.settings_center_import_apply)) } },
+            dismissButton = { TextButton(onClick = { pendingImport = null }) { Text(stringResource(R.string.settings_center_cancel)) } },
+        )
+    }
     PrivacySettingsScreen(
-        PrivacySettingsState(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+        PrivacySettingsState(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, cacheBytes, downloadBytes, settings.downloadAudioQuality),
         object : PrivacySettingsActions {
             override fun onBack() = nav.onBack()
             override fun openBackup() = nav.onOpenBackup()
             override fun openHistory() = nav.onOpenHistory()
-            override fun clearCaches() { vm.clearAllCaches { viewModel.showMessage(cachesCleared) } }
+            override fun clearCaches() { vm.clearAllCaches { viewModel.showMessage(if (it) cachesCleared else cacheError) } }
+            override fun exportPreferences() { exportPicker.launch("synxio-preferences.json") }
+            override fun importPreferences() { importPicker.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
+            override fun openDownloads() = nav.onOpenDownloads()
+            override fun setDownloadAudioQuality(value: fr.synxio.player.core.prefs.DownloadAudioQuality) { vm.setDownloadAudioQuality(value) }
+            override fun openPermissions() {
+                runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", context.packageName, null))) }.onFailure { viewModel.showMessage(permissionError) }
+            }
             override fun openAbout() = nav.onOpenAbout()
         },
         // Saveur github : section des mises à jour, masquée d'elle-même sans dépôt de

@@ -19,6 +19,7 @@ data class SoundSettingsState(
     val loudness: LoudnessProgress = LoudnessProgress(),
     /** Titres dont le volume n'est pas encore mesuré. */
     val pendingLoudness: Int = 0,
+    val nominalSampleRate: Int? = null,
 )
 
 /** Actions de la page Son ; chacune ne fait rien par défaut. */
@@ -46,6 +47,10 @@ fun SoundSettingsScreen(state: SoundSettingsState, actions: SoundSettingsActions
                 onClick = actions::openEqualizer,
             )
             SettingNote(stringResource(R.string.settings_eq_note))
+            state.nominalSampleRate?.let { rate ->
+                SettingRow(title = stringResource(R.string.settings_center_audio_device), subtitle = stringResource(R.string.settings_center_audio_rate, rate))
+                SettingNote(stringResource(R.string.settings_center_audio_rate_note))
+            }
         }
 
         // Interrupteur, analyse et niveau cible vont ensemble : l'analyse n'est pas une option,

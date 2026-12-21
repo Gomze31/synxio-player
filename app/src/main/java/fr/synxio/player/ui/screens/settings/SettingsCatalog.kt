@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.screens.settings
 
 import android.content.Context
+import fr.synxio.player.BuildConfig
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.LibraryMusic
@@ -104,6 +105,8 @@ object SettingsCatalog {
         SettingsPage.APPEARANCE to listOf(
             SettingSectionDef("theme", R.string.settings_catalog_group_theme),
             SettingSectionDef("display", R.string.settings_catalog_group_display),
+            SettingSectionDef("player", R.string.settings_center_player),
+            SettingSectionDef("accessibility", R.string.settings_center_accessibility),
             SettingSectionDef("motion", R.string.settings_catalog_group_motion),
             SettingSectionDef("language", R.string.settings_catalog_group_language),
             SettingSectionDef("widgets", R.string.settings_catalog_group_widgets),
@@ -122,6 +125,7 @@ object SettingsCatalog {
         ),
         SettingsPage.PRIVACY to listOf(
             SettingSectionDef("backup", R.string.settings_catalog_group_backup),
+            SettingSectionDef("downloads", R.string.settings_center_downloads),
             SettingSectionDef("updates", R.string.settings_catalog_group_updates),
             SettingSectionDef("maintenance", R.string.settings_catalog_group_maintenance),
             SettingSectionDef("about", R.string.settings_catalog_group_about),
@@ -185,17 +189,18 @@ object SettingsCatalog {
         val a = SettingsPage.APPEARANCE
         add(d("theme_mode", a, "theme", R.string.settings_catalog_theme_mode, R.string.settings_catalog_theme_mode_keywords))
         add(d("accent_color", a, "theme", R.string.settings_catalog_accent_color, R.string.settings_catalog_accent_color_keywords))
-        add(d("player_tint", a, "theme", R.string.settings_catalog_player_tint, R.string.settings_catalog_player_tint_keywords))
+        add(d("player_tint", a, "player", R.string.settings_catalog_player_tint, R.string.settings_catalog_player_tint_keywords))
         add(d("home_layout", a, "display", R.string.layout_home, R.string.layout_hint))
-        add(d("text_size", a, "display", R.string.settings_catalog_text_size, R.string.settings_catalog_text_size_keywords))
+        add(d("text_size", a, "accessibility", R.string.settings_catalog_text_size, R.string.settings_catalog_text_size_keywords))
         add(d("compact_rows", a, "display", R.string.rows_compact, R.string.rows_compact_help))
         add(d("quick_playlist", a, "display", R.string.pick_quick, R.string.pick_quick_help))
         add(d("album_grid_columns", a, "display", R.string.settings_catalog_album_grid_columns, R.string.settings_catalog_album_grid_columns_keywords))
-        add(d("keep_screen_on", a, "display", R.string.settings_catalog_keep_screen_on, R.string.settings_catalog_keep_screen_on_keywords))
-        add(d("fluid_spectrum", a, "motion", R.string.fluid_spectrum, R.string.fluid_spectrum_hint))
+        add(d("keep_screen_on", a, "player", R.string.settings_catalog_keep_screen_on, R.string.settings_catalog_keep_screen_on_keywords))
+        add(d("fluid_spectrum", a, "player", R.string.fluid_spectrum, R.string.fluid_spectrum_hint))
         add(d("glow_effects", a, "motion", R.string.settings_catalog_glow_effects, R.string.settings_catalog_glow_effects_keywords))
-        add(d("reduce_motion", a, "motion", R.string.settings_catalog_reduce_motion, R.string.settings_catalog_reduce_motion_keywords))
-        add(d("haptics", a, "motion", R.string.settings_catalog_haptics, R.string.settings_catalog_haptics_keywords))
+        add(d("reduce_motion", a, "accessibility", R.string.settings_catalog_reduce_motion, R.string.settings_catalog_reduce_motion_keywords))
+        add(d("haptics", a, "accessibility", R.string.settings_catalog_haptics, R.string.settings_catalog_haptics_keywords))
+        add(d("shake_to_skip", a, "player", R.string.settings_center_gesture, R.string.settings_center_gesture_desc))
         add(d("app_language", a, "language", R.string.settings_catalog_app_language, R.string.settings_catalog_app_language_keywords))
         add(d("widget_compact", a, "widgets", R.string.settings_catalog_widget_compact, R.string.settings_catalog_widget_compact_keywords))
         add(d("widget_large", a, "widgets", R.string.settings_catalog_widget_large, R.string.settings_catalog_widget_large_keywords))
@@ -229,10 +234,15 @@ object SettingsCatalog {
         add(d("buds_anc", c, "buds", R.string.settings_catalog_buds_anc, R.string.settings_catalog_buds_anc_keywords))
 
         val v = SettingsPage.PRIVACY
+        add(d("download_quality", v, "downloads", R.string.settings_center_download_quality, R.string.settings_center_downloads_desc, available = StoreFeatures.YTDLP_DOWNLOAD))
+        add(d("open_downloads", v, "downloads", R.string.settings_center_download_open, R.string.settings_center_downloads_desc, available = StoreFeatures.YTDLP_DOWNLOAD))
+        add(d("export_prefs", v, "backup", R.string.settings_center_export_prefs, R.string.settings_center_export_desc))
+        add(d("import_prefs", v, "backup", R.string.settings_center_import_prefs, R.string.settings_center_import_desc))
         add(d("backup_restore", v, "backup", R.string.settings_catalog_backup_restore, R.string.settings_catalog_backup_restore_keywords))
         add(d("play_history", v, "backup", R.string.settings_catalog_play_history, R.string.settings_catalog_play_history_keywords))
         // Section portée par StoreScreens (saveur github), hors du source de la page.
-        add(d("check_update", v, "updates", R.string.settings_catalog_check_update, R.string.settings_catalog_check_update_keywords, inSource = false, available = StoreFeatures.SELF_UPDATE))
+        add(d("check_update", v, "updates", R.string.settings_catalog_check_update, R.string.settings_catalog_check_update_keywords, inSource = false, available = StoreFeatures.SELF_UPDATE && BuildConfig.UPDATE_REPO.isNotBlank()))
+        add(d("app_permissions", v, "maintenance", R.string.settings_center_app_permissions, R.string.settings_center_app_permissions_desc))
         add(d("clear_caches", v, "maintenance", R.string.settings_catalog_clear_caches, R.string.settings_catalog_clear_caches_keywords))
         add(d("about_synxio", v, "about", R.string.settings_catalog_about_synxio, R.string.settings_catalog_about_synxio_keywords))
     }
@@ -240,7 +250,13 @@ object SettingsCatalog {
     /** Réglages résolus dans la langue de l'app. */
     fun entries(context: Context): List<SettingEntry> {
         val localized = AppLocale.localized(context)
-        return entries { id -> localized.getString(id) }
+        return entries { id -> localized.getString(id) }.filter { entry ->
+            when (entry.id) {
+                "shake_to_skip" -> context.getSystemService(android.hardware.SensorManager::class.java)?.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER) != null
+                "lastfm_scrobbling" -> BuildConfig.LASTFM_API_KEY.isNotBlank() && BuildConfig.LASTFM_SECRET.isNotBlank()
+                else -> true
+            }
+        }
     }
 
     fun entries(resolve: (Int) -> String): List<SettingEntry> = definitions.filter { it.available }.map { def ->
