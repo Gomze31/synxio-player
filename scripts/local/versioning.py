@@ -67,7 +67,7 @@ def bump_version(bump, channel, notes=None):
             text = f.read_text(encoding='utf-8')
             text = re.sub(r'docs/release-notes/v\d+\.\d+\.\d+\.md(?=\)\*\* —|">Nouveautés)', str(path.as_posix()), text)
             text = re.sub(r'(?<=\*\*\[Synxio Player )\d+\.\d+\.\d+', name, text)
-            text = re.sub(r'Nouveautés de la \d+\.\d+', f'Nouveautés de la {major_minor(name)}', text)
+            text = re.sub(r'Nouveautés de la \d+\.\d+(?:\.\d+)?', f'Nouveautés de la {name}', text)
             f.write_text(text, encoding='utf-8')
             files.append(f)
     git('add', '--', *files)
@@ -75,7 +75,3 @@ def bump_version(bump, channel, notes=None):
     run('node', 'scripts/verify-signature.cjs')
     git('commit', '-m', 'Synxio Player '+name, '--', *files)
     return name
-
-
-def major_minor(name):
-    return '.'.join(name.split('.')[:2])

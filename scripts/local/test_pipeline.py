@@ -41,7 +41,7 @@ class Pipeline(unittest.TestCase):
         git('config','commit.gpgsign','false')
         Path('docs/release-notes').mkdir(parents=True)
         Path('site').mkdir()
-        Path('site/index.html').write_text('Nouveautés de la 8.4',encoding='utf-8')
+        Path('site/index.html').write_text('Nouveautés de la 8.4.0',encoding='utf-8')
         Path('README.md').write_text('**[Synxio Player 8.4.0](docs/release-notes/v8.4.0.md)** —',encoding='utf-8')
         Path('CHANGELOG.md').write_text('# Log\n')
         Path('gradle.properties').write_text('synxio.versionName=8.4.0\nsynxio.versionCode=17\n')
@@ -55,6 +55,7 @@ class Pipeline(unittest.TestCase):
         self.assertEqual('',git('status','--porcelain'))
         self.assertIn('Lecture',Path('docs/release-notes/v8.5.0.md').read_text(encoding='utf-8'))
         self.assertIn('v8.5.0.md',Path('README.md').read_text(encoding='utf-8'))
+        self.assertEqual('Nouveautés de la 8.5.0', Path('site/index.html').read_text(encoding='utf-8'))
 
     def test_recovery_refuses_different_asset(self):
         files = [Path(name) for name in names('8.5.0')]
