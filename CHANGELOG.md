@@ -1,5 +1,51 @@
 # Journal des modifications
 
+## 9.0.2 · 2026-12-21
+
+## Le nouveau centre de réglages Aurora
+
+- Seize catégories sur la distribution GitHub, regroupées par usage : personnalisation, écoute, bibliothèque, appareils et système. Plus de 80 entrées sont recherchables par mot-clé, avec ouverture de la sous-section pertinente.
+- L’apparence, l’accueil, les gestes du lecteur, le Flow, l’accessibilité et la langue disposent de rubriques dédiées. Le centre adapte sa disposition aux smartphones, aux tablettes et au texte agrandi.
+- Les catégories qui contiennent des préférences disposent d’une réinitialisation confirmée. Elle préserve les autres réglages, les comptes, les playlists, les signets et les positions de lecture.
+
+## Audio, stockage et données
+
+- Exportation et importation des préférences dans un fichier JSON sans identifiants de services ni historique. Les valeurs sont contrôlées avant enregistrement ; un fichier invalide est refusé intégralement.
+- Choix de la qualité MP3 des futurs téléchargements (variable élevée, 192 ou 128 kb/s) et taille des fichiers indexés dans le dossier Music/Synxio.
+- Affichage de la fréquence nominale de sortie déclarée par Android. Ajout du geste de secousse pour passer au titre suivant sur les appareils équipés d’un accéléromètre.
+- Mesure de l’espace utilisé par le cache, accès aux permissions Android et conservation des sauvegardes complètes.
+
+## Corrections et fiabilité
+
+- Le nettoyage des caches vise les pochettes et couleurs régénérables, afin de préserver les fichiers temporaires des téléchargements et mises à jour en cours.
+- Les réglages indisponibles selon la distribution ou les capacités du téléphone sont écartés. Les services existants conservent leurs identifiants protégés.
+- Conservation vérifiée des playlists, de leurs titres, des signets et de la progression des livres audio lors des mises à jour de recette. Les nouvelles préférences utilisent les clés existantes et ne nécessitent aucune réinitialisation de la bibliothèque.
+
+Synxio Player reste un lecteur local et radio. La configuration Jellyfin et le transcodage ne font pas partie de cette version.
+
+## Captures d’écran
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.0.2/site/assets/screens/fr/device-settings-tablet.png" width="95%" alt="Centre de réglages Aurora sur tablette">
+</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.0.2/site/assets/screens/fr/device-settings-phone.png" width="30%" alt="Centre de réglages sur téléphone">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.0.2/site/assets/screens/fr/device-settings-appearance.png" width="30%" alt="Personnalisation Aurora">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.0.2/site/assets/screens/fr/device-settings-search.png" width="30%" alt="Recherche des réglages">
+</p>
+
+[Explorer la galerie](https://gomze31.github.io/synxio-player/assets/screens/) · [Télécharger les captures et la galerie hors ligne](https://github.com/Gomze31/synxio-player/releases/download/v9.0.2/synxio-player-v9.0.2-screenshots.zip)
+
+Les rendus et captures Android utilisent exclusivement des données de démonstration. Les captures émulateur proviennent des versions de recette de la refonte.
+
+## Installation
+
+[Android ARM64](https://github.com/Gomze31/synxio-player/releases/download/v9.0.2/synxio-player-v9.0.2-arm64-v8a.apk) · [APK universel](https://github.com/Gomze31/synxio-player/releases/download/v9.0.2/synxio-player-v9.0.2.apk) · [Wear OS](https://github.com/Gomze31/synxio-player/releases/download/v9.0.2/synxio-player-wear-v9.0.2.apk)
+
+Sur Android 9 ou ultérieur, installez l’APK sur la version GitHub officielle existante sans la désinstaller. Les versions de test « debug » ont leurs propres données. Les variantes ARM 32 bits, x86 et x86_64 et les empreintes SHA-256 sont jointes.
+
+[Audit des réglages](https://github.com/Gomze31/synxio-player/blob/v9.0.2/docs/SETTINGS-AURORA.md) · [Historique complet depuis la 9.0.1](https://github.com/Gomze31/synxio-player/compare/v9.0.1...v9.0.2)
+
 ## 9.0.1 · 2026-12-20
 
 ## Aurora sur téléphone et tablette
