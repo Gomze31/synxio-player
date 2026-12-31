@@ -248,7 +248,7 @@ fun Settings.carSettings() = CarSettings(
 )
 @Singleton
 class SettingsRepository internal constructor(
-    private val context: Context,
+    private val dataStore: DataStore<Preferences>,
     private val secretStore: SecretStore,
     private val outputFlow: Flow<fr.synxio.player.playback.AudioOutput>,
     private val diagnostics: Diagnostics,
@@ -260,7 +260,7 @@ class SettingsRepository internal constructor(
         outputs: fr.synxio.player.playback.AudioOutputMonitor,
         diagnostics: Diagnostics,
         @ApplicationScope scope: CoroutineScope,
-    ) : this(context, secretStore, outputs.output, diagnostics, scope)
+    ) : this(context.dataStore, secretStore, outputs.output, diagnostics, scope)
 
     /** Sérialise la migration et les écritures de secrets : pas de vérifier-puis-écrire entrelacé. */
     private val secretsMutex = Mutex()
@@ -410,7 +410,7 @@ class SettingsRepository internal constructor(
         // `last_scan` (date du dernier scan) a quitté ce DataStore en 6.0 : voir `library_scan_state` (Room).
     }
 
-    private val preferences: Flow<Preferences> = context.dataStore.data
+    private val preferences: Flow<Preferences> = dataStore.data
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
 
     // Après `preferences` : lancé plus haut, la coroutine pouvait lire le champ encore nul
@@ -632,7 +632,7 @@ class SettingsRepository internal constructor(
         val values = PreferenceArchiveCodec.decode(text)
         val rules = archiveRules().associateBy { it.name }
         require(values.keys.all { it in rules })
-        context.dataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             values.forEach { (name, value) -> rules.getValue(name).apply(prefs, value) }
             values[Keys.DEFAULT_TAB.name]?.let { applyDefaultTab(prefs, LibraryTab.valueOf(it)) }
         }
@@ -640,7 +640,7 @@ class SettingsRepository internal constructor(
     /** Reset only user-facing preferences owned by the selected settings sections. */
     suspend fun resetSections(sections: Set<String>) {
         val output = outputFlow.first()
-        context.dataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             if ("theme" in sections || "player" in sections) {
                 val defaults = Appearance()
                 applyAppearance(prefs) { current ->
@@ -702,7 +702,7 @@ class SettingsRepository internal constructor(
     suspend fun restoreAppearance(
         value: Appearance, layout: String?, compact: Boolean?, quickAdd: Boolean?, columns: Int?,
     ) {
-        context.dataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             applyAppearance(prefs) { value }
             layout?.takeIf { it.length <= 512 }?.let { prefs[Keys.HOME_LAYOUT] = it }
             compact?.let { prefs[Keys.COMPACT_ROWS] = it }
@@ -712,7 +712,7 @@ class SettingsRepository internal constructor(
     }
 
     private suspend fun editAppearance(change: (Appearance) -> Appearance) {
-        context.dataStore.edit { applyAppearance(it, change) }
+        dataStore.edit { applyAppearance(it, change) }
     }
 
     suspend fun setCrossfadeMs(value: Int) = put(Keys.CROSSFADE_MS, value)
@@ -734,24 +734,24 @@ class SettingsRepository internal constructor(
 
     suspend fun setMinDurationSec(value: Int) = put(Keys.MIN_DURATION, value)
     suspend fun setDefaultTab(value: LibraryTab) {
-        context.dataStore.edit { applyDefaultTab(it, value) }
+        dataStore.edit { applyDefaultTab(it, value) }
     }
     suspend fun setSongSort(sort: SongSort, descending: Boolean) {
-        context.dataStore.edit {
+        dataStore.edit {
             it[Keys.SONG_SORT] = sort.name
             it[Keys.SONG_SORT_DESC] = descending
         }
     }
 
     suspend fun setAlbumSort(sort: AlbumSort, descending: Boolean) {
-        context.dataStore.edit {
+        dataStore.edit {
             it[Keys.ALBUM_SORT] = sort.name
             it[Keys.ALBUM_SORT_DESC] = descending
         }
     }
 
     suspend fun setArtistSort(sort: ArtistSort, descending: Boolean) {
-        context.dataStore.edit {
+        dataStore.edit {
             it[Keys.ARTIST_SORT] = sort.name
             it[Keys.ARTIST_SORT_DESC] = descending
         }
@@ -760,7 +760,7 @@ class SettingsRepository internal constructor(
     suspend fun rememberPlaylist(id: Long) = put(Keys.LAST_PLAYLIST, id)
 
     suspend fun togglePlaylistPin(id: Long) {
-        context.dataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             val ids = prefs[Keys.PINNED_PLAYLISTS].orEmpty()
             val key = id.toString()
             prefs[Keys.PINNED_PLAYLISTS] = if (key in ids) ids - key else ids + key
@@ -768,7 +768,7 @@ class SettingsRepository internal constructor(
     }
 
     suspend fun saveHome(layout: String, pins: Set<String>) {
-        context.dataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             prefs[Keys.HOME_LAYOUT] = layout
             prefs[Keys.HOME_PINS] = pins
         }
@@ -910,7 +910,7 @@ class SettingsRepository internal constructor(
             // est gardée.
             migrateOne(SecretStore.Key.DISCORD_WEBHOOK_URL, webhook)
             migrateOne(SecretStore.Key.LASTFM_SESSION, session)
-            context.dataStore.edit {
+            dataStore.edit {
                 it.remove(Keys.DISCORD_WEBHOOK_URL)
                 it.remove(Keys.LASTFM_SESSION)
             }
@@ -948,7 +948,7 @@ class SettingsRepository internal constructor(
                     // Né dans le Keystore : aucune ancienne copie en clair à effacer.
                     SecretStore.Key.LISTENBRAINZ_TOKEN -> null
                 }
-                if (legacy != null) context.dataStore.edit { it.remove(legacy) }
+                if (legacy != null) dataStore.edit { it.remove(legacy) }
                 true
             }
         }
@@ -992,7 +992,7 @@ class SettingsRepository internal constructor(
 
     suspend fun setOutputProfile(output: fr.synxio.player.playback.AudioOutput, enabled: Boolean) {
         val id = profileId(output)
-        context.dataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             if (enabled == (prefs.profileFor(output) != null)) return@edit
             if (enabled) {
                 profileKeys.forEach { prefs.copyAudioValue(prefs, it, null, id) }
@@ -1008,7 +1008,7 @@ class SettingsRepository internal constructor(
         val output = outputFlow.first()
         if (output.name != name) return
         val id = profileId(output)
-        context.dataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             if (prefs.profileFor(output) != null) return@edit
             profileKeys.forEach { prefs.copyAudioValue(prefs, it, null, id) }
             prefs[booleanPreferencesKey(id)] = true
@@ -1020,7 +1020,7 @@ class SettingsRepository internal constructor(
 
     private suspend fun <T> put(key: Preferences.Key<T>, value: T) {
         val output = if (key in profileKeys) outputFlow.first() else null
-        context.dataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             val profile = output?.let { prefs.profileFor(it) }
             prefs[key.scoped(profile)] = value
         }

@@ -124,8 +124,8 @@ data class LibraryActions(
     // Sélection multiple
     val onPlayNext: (List<Song>) -> Unit = {},
     val onAddToQueue: (List<Song>) -> Unit = {},
-    val onQuickAdd: (Song) -> Unit = {},
     val onAddToPlaylist: (List<Song>) -> Unit = {},
+    val onQuickAdd: (Song) -> Unit = { onAddToPlaylist(listOf(it)) },
     val onToggleFavorites: (List<Song>) -> Unit = {},
     val onDeleteSongs: (List<Song>) -> Unit = {},
     // Navigation
