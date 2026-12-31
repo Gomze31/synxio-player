@@ -30,6 +30,14 @@
 
 ## ✨ Fonctionnalités
 
+### Nouveautés Aurora 9.1
+
+- Ajout express à la dernière playlist et sélection par appui long.
+- Retour au début de la séance ou recul de 30 secondes ou de 2 minutes après la veille.
+- Bascule entre musique et livre audio avec conservation des deux files.
+- Profils audio pour le fondu, la normalisation et l’égaliseur par sortie.
+- Aperçu de l’accueil et épingles pour les playlists, livres et radios favorites.
+
 ### 🎵 Expérience Audio Haute Qualité
 - **Moteur Media3 (ExoPlayer)** : Lecture continue et stable avec service d'avant-plan persistant.
 - **Fondu réel à deux lecteurs** : Le titre suivant démarre sur un second lecteur pendant que le courant s'éteint (0 à 12 s, courbes Equal-power / Linéaire / Douce, calage sur la vraie fin du son) ; enchaînement gapless natif à 0 s.
