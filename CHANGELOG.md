@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## 9.1.0-dev.1 · 2026-12-31
+
+## Aurora
+
+- Ajout express à la dernière playlist utilisée, sélection par appui long et épingles dans le sélecteur.
+- Reprise après la veille au point d’arrêt, 30 secondes ou 2 minutes avant, ou au début de la séance.
+- Bascule entre musique et livre audio avec reprise de la position et de la file.
+- Profils audio par sortie pour le fondu, la normalisation et l’égaliseur.
+- Édition de l’accueil avec aperçu et raccourcis vers les playlists, livres et radios favorites.
+
 ## 9.0.2 · 2026-12-21
 
 ## Le nouveau centre de réglages Aurora
