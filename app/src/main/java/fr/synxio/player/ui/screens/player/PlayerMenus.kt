@@ -169,6 +169,7 @@ internal fun PlayerMoreSheet(
     karaoke: Boolean,
     abLoop: AbLoopState,
     onSpeed: () -> Unit,
+    onProfile: () -> Unit,
     onEqualizer: () -> Unit,
     onKaraoke: () -> Unit,
     onAbLoop: () -> Unit,
@@ -180,6 +181,7 @@ internal fun PlayerMoreSheet(
     CalmSheet(onDismiss = onDismiss, title = stringResource(R.string.player_more_title)) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             MenuRow(Icons.Rounded.Speed, stringResource(R.string.player_menu_speed), subtitle = "${trimRatio(speed)}×") { run(onSpeed) }
+            MenuRow(Icons.Rounded.Equalizer, stringResource(R.string.aurora_device_profile)) { run(onProfile) }
             MenuRow(Icons.Rounded.Equalizer, stringResource(R.string.player_eq_title)) { run(onEqualizer) }
             MenuRow(
                 Icons.Rounded.Mic,

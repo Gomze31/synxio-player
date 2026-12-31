@@ -142,6 +142,8 @@ internal fun TrackInfo(song: Song, isFavorite: Boolean, actions: PlayerActions) 
                 IconAction(
                     Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.pick_quick_song, song.title),
                     actions.onQuickAdd, tint = c.accent,
+                    onLongClick = actions.onChoosePlaylist,
+                    onLongClickLabel = stringResource(R.string.aurora_choose_list),
                 )
             }
         }

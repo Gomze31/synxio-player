@@ -58,6 +58,7 @@ fun PlayerRoute(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val favorites by viewModel.favoriteIds.collectAsStateWithLifecycle()
     val rating by viewModel.currentRating.collectAsStateWithLifecycle()
+    val listening by viewModel.listeningState.collectAsStateWithLifecycle()
     val sleepTimer by viewModel.sleepTimerState.collectAsStateWithLifecycle()
     val audioOutput by viewModel.audioOutput.collectAsStateWithLifecycle()
     val buds by viewModel.buds.collectAsStateWithLifecycle()
@@ -82,7 +83,9 @@ fun PlayerRoute(
 
     var panel by rememberSaveable { mutableStateOf(PlayerPanel.NONE) }
     var showSongMenu by remember { mutableStateOf(false) }
+    var showProfile by remember { mutableStateOf(false) }
     var showMore by remember { mutableStateOf(false) }
+    var showResume by remember(bookPath) { mutableStateOf(false) }
     var showSleepTimer by remember { mutableStateOf(false) }
     var showSpeed by remember { mutableStateOf(false) }
     var namingQueue by remember { mutableStateOf(false) }
@@ -104,6 +107,10 @@ fun PlayerRoute(
         panel = panel,
         wide = wide,
         lyrics = lyrics,
+        sleepRange = listening.sleep?.takeIf { range ->
+            bookPath == range.end.book && book?.files?.any { it.id == range.end.songId } == true
+        },
+        alternateBook = listening.parked?.book?.takeIf { song != null && !song.isPodcast && it != song.isAudiobook },
         sleepRemainingMs = sleepTimer.remainingMs.takeIf { sleepTimer.active },
         output = outputOf(audioOutput, buds),
         flowActive = player.flowActive,
@@ -138,16 +145,23 @@ fun PlayerRoute(
     val latestCollapse by rememberUpdatedState(onCollapse)
     val latestAlbum by rememberUpdatedState(onOpenAlbum)
     val latestArtist by rememberUpdatedState(onOpenArtist)
-    val actions = remember(viewModel, lyricsViewModel, haptics, context, settings.quickPlaylist) {
+    val actions = remember(viewModel, lyricsViewModel, haptics, context, settings.quickPlaylist, bookPath) {
         PlayerActions(
             onCollapse = { latestCollapse() },
             onSongMenu = { showSongMenu = true },
             onMore = { showMore = true },
             onOpenAlbum = { current.song?.let { latestAlbum(it.albumId) } },
             onOpenArtist = { current.song?.let { latestArtist(it.displayArtist) } },
-            onQuickAdd = if (settings.quickPlaylist) ({ playlistSong = current.song }) else null,
+            onChoosePlaylist = { playlistSong = current.song },
+            onQuickAdd = if (settings.quickPlaylist) ({
+                current.song?.let { song -> viewModel.quickAdd(song) { playlistSong = song } }
+            }) else null,
             onToggleFavorite = { current.song?.let { haptics.confirm(); viewModel.toggleFavorite(it) } },
-            onPlayPause = { haptics.tap(); viewModel.togglePlayPause() },
+            onPlayPause = {
+                haptics.tap()
+                if (!current.isPlaying && current.sleepRange != null) showResume = true
+                else viewModel.togglePlayPause()
+            },
             onPrevious = { haptics.tick(); viewModel.previous() },
             onNext = { haptics.tick(); viewModel.next() },
             onShuffle = viewModel::toggleShuffle,
@@ -156,6 +170,8 @@ fun PlayerRoute(
             onSkipTo = viewModel::skipToQueueIndex,
             onPanel = { haptics.tap(); panel = togglePanel(current.shown, it, current.wide) },
             onOutput = { openSystemOutputSwitcher(context) },
+            onResumeSleep = { showResume = true },
+            onSwitchQueue = viewModel::switchQueue,
             onSleepTimer = { showSleepTimer = true },
             onRemoveFromQueue = viewModel::removeFromQueueWithUndo,
             onMoveInQueue = viewModel::moveInQueue,
@@ -202,6 +218,7 @@ fun PlayerRoute(
             karaoke = settings.karaokeEnabled,
             abLoop = player.loopState,
             onSpeed = { showSpeed = true },
+            onProfile = { showProfile = true },
             onEqualizer = onOpenEqualizer,
             onKaraoke = { viewModel.toggleKaraoke() },
             onAbLoop = viewModel::cycleAbLoop,
@@ -210,8 +227,18 @@ fun PlayerRoute(
             onDismiss = { showMore = false },
         )
     }
+    val range = state.sleepRange
+    if (showResume && range != null && book != null) {
+        SleepResumeSheet(range, book.files, viewModel::rewindSleep) { showResume = false }
+    }
     if (showSleepTimer) {
         BookAwareSleepTimer(viewModel, sleepTimer, song?.id, book, player.speed, positionState::value) { showSleepTimer = false }
+    }
+    if (showProfile) {
+        OutputProfileSheet(viewModel, settings, audioOutput, onEqualizer = {
+            showProfile = false
+            onOpenEqualizer()
+        }) { showProfile = false }
     }
     if (showSpeed) {
         SpeedSheet(

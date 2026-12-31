@@ -255,12 +255,14 @@ fun AddToPlaylistSheet(
     onDismiss: () -> Unit,
     songs: List<Song> = emptyList(),
     onBatch: (List<Long>) -> Unit = {},
+    pinned: Set<Long> = emptySet(),
+    onPin: (Long) -> Unit = {},
 ) {
     var creating by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
 
     if (!creating) {
-        PlaylistDestinations(playlists, songs, query, { query = it }, { creating = true }, onDismiss, onSelect, onBatch)
+        PlaylistDestinations(playlists, songs, query, { query = it }, { creating = true }, onDismiss, onSelect, onBatch, pinned, onPin)
     } else {
         NameSheet(
             title = stringResource(R.string.playlist_sheet_new_title),

@@ -97,8 +97,11 @@ fun AddToPlaylistHost(
 ) {
     if (songs.isNullOrEmpty()) return
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
     AddToPlaylistSheet(
         playlists = playlists,
+        pinned = settings.pinnedPlaylists,
+        onPin = { viewModel.togglePlaylistPin(it) },
         songs = songs,
         onBatch = { viewModel.addToPlaylists(it, songs) },
         onSelect = { viewModel.addToPlaylist(it.id, songs) },

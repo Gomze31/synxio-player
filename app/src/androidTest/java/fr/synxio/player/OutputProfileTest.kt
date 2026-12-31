@@ -1,0 +1,69 @@
+package fr.synxio.player
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import fr.synxio.player.core.diag.Diagnostics
+import fr.synxio.player.core.prefs.SecretStore
+import fr.synxio.player.core.prefs.SettingsRepository
+import fr.synxio.player.playback.AudioOutput
+import fr.synxio.player.playback.AudioOutputKind
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class OutputProfileTest {
+    @Test
+    fun les_profils_suivent_la_sortie_et_preservent_les_reglages_generaux() = runBlocking {
+        // Le contexte du APK de test isole le DataStore des réglages de l'utilisateur.
+        val context = InstrumentationRegistry.getInstrumentation().context
+        val diagnostics = Diagnostics(context)
+        val headphones = AudioOutput(AudioOutputKind.BLUETOOTH, "Casque test")
+        val speaker = AudioOutput(AudioOutputKind.BLUETOOTH, "Enceinte test")
+        val output = MutableStateFlow(AudioOutput.Speaker)
+        val repository = SettingsRepository(context, SecretStore(context, diagnostics), output, diagnostics, this)
+        withTimeout(15_000) {
+            repository.setOutputProfile(headphones, false)
+            repository.setOutputProfile(speaker, false)
+            repository.setCrossfadeMs(1000)
+            repository.setNormalizeVolume(false)
+            repository.setEqualizerEnabled(false)
+            output.value = headphones
+            repository.setOutputProfile(headphones, true)
+            repository.setCrossfadeMs(3000)
+            repository.setNormalizeVolume(true)
+            repository.setNormalizeTargetDbfs(-18f)
+            repository.setEqualizerEnabled(true)
+            repository.setEqualizerBands(listOf(100, 0, -100))
+            output.value = speaker
+            assertFalse(repository.settings.first().outputProfile)
+            repository.setOutputProfile(speaker, true)
+            repository.setCrossfadeMs(6000)
+            assertEquals(6000, repository.settings.first().crossfadeMs)
+            output.value = headphones
+            val restored = repository.settings.first()
+            assertTrue(restored.outputProfile)
+            assertEquals(3000, restored.crossfadeMs)
+            assertEquals(-18f, restored.normalizeTargetDbfs, 0f)
+            assertTrue(restored.normalizeVolume)
+            assertTrue(restored.equalizerEnabled)
+            assertEquals("100,0,-100", restored.equalizerBands)
+            output.value = AudioOutput.Speaker
+            val general = repository.settings.first()
+            assertFalse(general.outputProfile)
+            assertEquals(1000, general.crossfadeMs)
+            assertFalse(general.normalizeVolume)
+            assertFalse(general.equalizerEnabled)
+            repository.setOutputProfile(headphones, false)
+            repository.setOutputProfile(speaker, false)
+            output.value = headphones
+            assertFalse(repository.settings.first().outputProfile)
+        }
+    }
+}

@@ -210,3 +210,99 @@ internal fun SpeedSheet(
 }
 
 private fun ratio(value: Float): String = String.format(Locale.getDefault(), "%.2f", value)
+
+@Composable
+internal fun SleepResumeSheet(
+    range: fr.synxio.player.playback.SleepRange,
+    files: List<fr.synxio.player.data.model.Song>,
+    onResume: (fr.synxio.player.playback.BookPoint) -> Unit,
+    dismiss: () -> Unit,
+) {
+    CalmSheet(onDismiss = dismiss, title = stringResource(R.string.aurora_sleep_resume)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Space.screen)) {
+            val options = listOf(
+                R.string.aurora_sleep_end to range.end,
+                R.string.aurora_sleep_short to range.rewind(files, 30_000),
+                R.string.aurora_sleep_long to range.rewind(files, 120_000),
+                R.string.aurora_sleep_start to range.start,
+            )
+            options.forEach { (label, point) ->
+                val file = files.firstOrNull { it.id == point?.songId }
+                if (point != null && file != null) {
+                    fr.synxio.player.ui.design.TrackRow(
+                        title = stringResource(label),
+                        subtitle = "${file.title} · ${point.positionMs.asDuration()}",
+                        onClick = { onResume(point); dismiss() },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun OutputProfileSheet(
+    viewModel: fr.synxio.player.ui.viewmodel.AppViewModel,
+    settings: fr.synxio.player.core.prefs.Settings,
+    output: fr.synxio.player.playback.AudioOutput,
+    onEqualizer: () -> Unit,
+    dismiss: () -> Unit,
+) {
+    var confirm by remember(output) { mutableStateOf(false) }
+    CalmSheet(onDismiss = dismiss, title = stringResource(R.string.aurora_device_profile)) {
+        Column(Modifier.verticalScroll(rememberScrollState())) {
+            Text(output.name, Modifier.padding(horizontal = Space.screen, vertical = Space.s),
+                style = CalmTheme.type.title, color = CalmTheme.colors.ink)
+            SwitchRow(
+                title = stringResource(R.string.aurora_profile_use),
+                subtitle = stringResource(R.string.aurora_profile_hint),
+                checked = settings.outputProfile,
+                onCheckedChange = { enabled ->
+                    if (enabled) viewModel.setOutputProfile(output, true) else confirm = true
+                },
+            )
+            if (settings.outputProfile) {
+                SliderRow(
+                    title = stringResource(R.string.settings_crossfade_title),
+                    value = settings.crossfadeMs / 1000f,
+                    onValueChange = { viewModel.setProfileFade(it.toInt()) },
+                    valueLabel = "${settings.crossfadeMs / 1000} s",
+                    valueRange = 0f..12f, steps = 11,
+                )
+                SwitchRow(stringResource(R.string.aurora_normalize), settings.normalizeVolume,
+                    { viewModel.setProfileNormalization(it) })
+                if (settings.normalizeVolume) {
+                    SliderRow(
+                        title = stringResource(R.string.settings_normalize_target_title),
+                        value = settings.normalizeTargetDbfs,
+                        onValueChange = { viewModel.setProfileTarget(it) },
+                        valueLabel = "${settings.normalizeTargetDbfs.toInt()} dB",
+                        valueRange = -24f..-6f, steps = 17,
+                    )
+                }
+                SwitchRow(stringResource(R.string.player_eq_enable), settings.equalizerEnabled,
+                    { viewModel.setProfileEq(it) })
+                SecondaryButton(stringResource(R.string.player_eq_title), onEqualizer,
+                    Modifier.fillMaxWidth().padding(Space.screen))
+            }
+        }
+    }
+    if (confirm) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text(stringResource(R.string.aurora_profile_remove)) },
+            text = { Text(stringResource(R.string.aurora_profile_reset)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    viewModel.setOutputProfile(output, false)
+                    confirm = false
+                }) { Text(stringResource(R.string.aurora_profile_remove)) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { confirm = false }) {
+                    Text(stringResource(R.string.common_action_cancel))
+                }
+            },
+        )
+    }
+}

@@ -68,6 +68,7 @@ data class Settings(
     // Taille du texte
     val textSize: String = TextSize.NORMAL.name,
 
+    val outputProfile: Boolean = false,
     val crossfadeMs: Int = 0,
     /** Forme du fondu entre deux morceaux. */
     val crossfadeCurve: fr.synxio.player.playback.engine.CrossfadeCurve = fr.synxio.player.playback.engine.CrossfadeCurve.EQUAL_POWER,
@@ -115,6 +116,9 @@ data class Settings(
     val artistSortDescending: Boolean = false,
     val albumGridColumns: Int = 2,
     val homeLayout: String = "",
+    val lastPlaylist: Long? = null,
+    val pinnedPlaylists: Set<Long> = emptySet(),
+    val homePins: Set<String> = emptySet(),
     val compactRows: Boolean = false,
     val quickPlaylist: Boolean = true,
     /** Dernière puce ouverte dans la Bibliothèque (nom de `LibraryChip`), `null` avant le premier choix. */
@@ -243,12 +247,20 @@ fun Settings.carSettings() = CarSettings(
     openDriveMode = carOpenDriveMode, exitWithCar = carExitWithCar, pauseOnDisconnect = carPauseOnDisconnect,
 )
 @Singleton
-class SettingsRepository @Inject constructor(
-    @ApplicationContext private val context: Context,
+class SettingsRepository internal constructor(
+    private val context: Context,
     private val secretStore: SecretStore,
+    private val outputFlow: Flow<fr.synxio.player.playback.AudioOutput>,
     private val diagnostics: Diagnostics,
-    @ApplicationScope scope: CoroutineScope,
+    scope: CoroutineScope,
 ) {
+    @Inject constructor(
+        @ApplicationContext context: Context,
+        secretStore: SecretStore,
+        outputs: fr.synxio.player.playback.AudioOutputMonitor,
+        diagnostics: Diagnostics,
+        @ApplicationScope scope: CoroutineScope,
+    ) : this(context, secretStore, outputs.output, diagnostics, scope)
 
     /** Sérialise la migration et les écritures de secrets : pas de vérifier-puis-écrire entrelacé. */
     private val secretsMutex = Mutex()
@@ -309,6 +321,9 @@ class SettingsRepository @Inject constructor(
         val ALBUM_SORT_DESC = booleanPreferencesKey("album_sort_desc")
         val ARTIST_SORT = stringPreferencesKey("artist_sort")
         val ARTIST_SORT_DESC = booleanPreferencesKey("artist_sort_desc")
+        val LAST_PLAYLIST = androidx.datastore.preferences.core.longPreferencesKey("last_playlist")
+        val PINNED_PLAYLISTS = androidx.datastore.preferences.core.stringSetPreferencesKey("pinned_playlists")
+        val HOME_PINS = androidx.datastore.preferences.core.stringSetPreferencesKey("home_pins")
         val HOME_LAYOUT = stringPreferencesKey("home_layout")
         val COMPACT_ROWS = booleanPreferencesKey("compact_rows")
         val QUICK_PLAYLIST = booleanPreferencesKey("quick_playlist")
@@ -405,7 +420,11 @@ class SettingsRepository @Inject constructor(
     }
 
     /** Le déchiffrement des secrets touche le Keystore : jamais sur le thread principal. */
-    val settings: Flow<Settings> = combine(preferences, secretStore.changes) { p, _ ->
+    val settings: Flow<Settings> = combine(preferences, secretStore.changes, outputFlow) { raw, _, output ->
+            val profile = raw.profileFor(output)
+            val p = if (profile == null) raw else raw.toMutablePreferences().apply {
+                profileKeys.forEach { key -> copyAudioValue(raw, key, profile, null) }
+            }
             val appearance = AppearanceMigration.migrate(p.storedAppearance())
             Settings(
                 themeMode = appearance.themeMode,
@@ -414,6 +433,7 @@ class SettingsRepository @Inject constructor(
                 playerTint = appearance.playerTint,
                 textSize = p[Keys.TEXT_SIZE] ?: TextSize.NORMAL.name,
 
+                outputProfile = profile != null,
                 crossfadeMs = p[Keys.CROSSFADE_MS] ?: 0,
                 crossfadeCurve = fr.synxio.player.playback.engine.CrossfadeCurve.fromName(p[Keys.CROSSFADE_CURVE]),
                 crossfadeEnergyAligned = p[Keys.CROSSFADE_ENERGY_ALIGNED] ?: false,
@@ -451,6 +471,9 @@ class SettingsRepository @Inject constructor(
                 albumSortDescending = p[Keys.ALBUM_SORT_DESC] ?: false,
                 artistSort = p.enum(Keys.ARTIST_SORT, ArtistSort.NAME),
                 artistSortDescending = p[Keys.ARTIST_SORT_DESC] ?: false,
+                lastPlaylist = p[Keys.LAST_PLAYLIST],
+                pinnedPlaylists = p[Keys.PINNED_PLAYLISTS].orEmpty().mapNotNull { it.toLongOrNull() }.toSet(),
+                homePins = p[Keys.HOME_PINS].orEmpty(),
                 homeLayout = p[Keys.HOME_LAYOUT].orEmpty(),
                 compactRows = p[Keys.COMPACT_ROWS] ?: false,
                 quickPlaylist = p[Keys.QUICK_PLAYLIST] ?: true,
@@ -616,6 +639,7 @@ class SettingsRepository @Inject constructor(
     }
     /** Reset only user-facing preferences owned by the selected settings sections. */
     suspend fun resetSections(sections: Set<String>) {
+        val output = outputFlow.first()
         context.dataStore.edit { prefs ->
             if ("theme" in sections || "player" in sections) {
                 val defaults = Appearance()
@@ -630,7 +654,7 @@ class SettingsRepository @Inject constructor(
             }
             val keysBySection = mapOf(
                 "motion" to listOf(Keys.GLOW_EFFECTS),
-                "display" to listOf(Keys.HOME_LAYOUT, Keys.COMPACT_ROWS, Keys.QUICK_PLAYLIST, Keys.ALBUM_COLUMNS),
+                "display" to listOf(Keys.HOME_LAYOUT, Keys.HOME_PINS, Keys.PINNED_PLAYLISTS, Keys.LAST_PLAYLIST, Keys.COMPACT_ROWS, Keys.QUICK_PLAYLIST, Keys.ALBUM_COLUMNS),
                 "player" to listOf(Keys.SPECTRUM, Keys.KEEP_SCREEN_ON, Keys.SHAKE_TO_SKIP),
                 "accessibility" to listOf(Keys.TEXT_SIZE, Keys.REDUCE_ANIMATIONS, Keys.HAPTICS_ENABLED),
                 "transitions" to listOf(Keys.CROSSFADE_MS, Keys.CROSSFADE_CURVE, Keys.CROSSFADE_ENERGY_ALIGNED, Keys.SKIP_SILENCE),
@@ -653,7 +677,10 @@ class SettingsRepository @Inject constructor(
                 "updates" to listOf(Keys.AUTO_CHECK_UPDATES),
                 "downloads" to listOf(Keys.DOWNLOAD_AUDIO_QUALITY),
             )
-            sections.flatMap { keysBySection[it].orEmpty() }.forEach { prefs.remove(it) }
+            val profile = prefs.profileFor(output)
+            sections.flatMap { keysBySection[it].orEmpty() }.forEach { key ->
+                prefs.remove(key.scoped(profile.takeIf { key in profileKeys }))
+            }
         }
     }
     suspend fun setDownloadAudioQuality(value: DownloadAudioQuality) = put(Keys.DOWNLOAD_AUDIO_QUALITY, value.name)
@@ -727,6 +754,23 @@ class SettingsRepository @Inject constructor(
         context.dataStore.edit {
             it[Keys.ARTIST_SORT] = sort.name
             it[Keys.ARTIST_SORT_DESC] = descending
+        }
+    }
+
+    suspend fun rememberPlaylist(id: Long) = put(Keys.LAST_PLAYLIST, id)
+
+    suspend fun togglePlaylistPin(id: Long) {
+        context.dataStore.edit { prefs ->
+            val ids = prefs[Keys.PINNED_PLAYLISTS].orEmpty()
+            val key = id.toString()
+            prefs[Keys.PINNED_PLAYLISTS] = if (key in ids) ids - key else ids + key
+        }
+    }
+
+    suspend fun saveHome(layout: String, pins: Set<String>) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.HOME_LAYOUT] = layout
+            prefs[Keys.HOME_PINS] = pins
         }
     }
 
@@ -909,8 +953,77 @@ class SettingsRepository @Inject constructor(
             }
         }
 
+    private val profileKeys: List<Preferences.Key<*>> = listOf(
+        Keys.CROSSFADE_MS, Keys.CROSSFADE_CURVE, Keys.CROSSFADE_ENERGY_ALIGNED,
+        Keys.NORMALIZE_VOLUME, Keys.NORMALIZE_TARGET_DBFS, Keys.EQ_ENABLED, Keys.EQ_PRESET,
+        Keys.EQ_BANDS, Keys.EQ_CURVE, Keys.BASS_BOOST, Keys.VIRTUALIZER, Keys.REVERB_PRESET, Keys.LOUDNESS,
+    )
+
+    private fun profileId(output: fr.synxio.player.playback.AudioOutput): String =
+        "output_" + android.util.Base64.encodeToString(
+            "${output.kind.name}:${output.profileName}".encodeToByteArray(),
+            android.util.Base64.NO_WRAP or android.util.Base64.URL_SAFE,
+        )
+
+    private fun Preferences.profileFor(output: fr.synxio.player.playback.AudioOutput): String? =
+        profileId(output).takeIf { this[booleanPreferencesKey(it)] == true }
+
+    private fun <T> Preferences.Key<T>.scoped(id: String?): Preferences.Key<T> {
+        if (id == null) return this
+        val field = "${id}_${name}"
+        // Les clés d'un profil reprennent exactement les types des préférences audio.
+        val key = when (this) {
+            Keys.CROSSFADE_CURVE, Keys.EQ_BANDS, Keys.EQ_CURVE -> stringPreferencesKey(field)
+            Keys.CROSSFADE_ENERGY_ALIGNED, Keys.NORMALIZE_VOLUME, Keys.EQ_ENABLED -> booleanPreferencesKey(field)
+            Keys.NORMALIZE_TARGET_DBFS -> floatPreferencesKey(field)
+            else -> intPreferencesKey(field)
+        }
+        @Suppress("UNCHECKED_CAST")
+        return key as Preferences.Key<T>
+    }
+
+    private fun <T> androidx.datastore.preferences.core.MutablePreferences.copyAudioValue(
+        source: Preferences, key: Preferences.Key<T>, from: String?, to: String?,
+    ) {
+        val target = key.scoped(to)
+        val value = source[key.scoped(from)]
+        if (value != null) this[target] = value else remove(target)
+    }
+
+    suspend fun setOutputProfile(output: fr.synxio.player.playback.AudioOutput, enabled: Boolean) {
+        val id = profileId(output)
+        context.dataStore.edit { prefs ->
+            if (enabled == (prefs.profileFor(output) != null)) return@edit
+            if (enabled) {
+                profileKeys.forEach { prefs.copyAudioValue(prefs, it, null, id) }
+                prefs[booleanPreferencesKey(id)] = true
+            } else {
+                profileKeys.forEach { prefs.remove(it.scoped(id)) }
+                prefs.remove(booleanPreferencesKey(id))
+            }
+        }
+    }
+
+    suspend fun applyDeviceCurve(name: String, levels: List<Short>, curve: String) {
+        val output = outputFlow.first()
+        if (output.name != name) return
+        val id = profileId(output)
+        context.dataStore.edit { prefs ->
+            if (prefs.profileFor(output) != null) return@edit
+            profileKeys.forEach { prefs.copyAudioValue(prefs, it, null, id) }
+            prefs[booleanPreferencesKey(id)] = true
+            prefs[Keys.EQ_BANDS.scoped(id)] = levels.joinToString(",")
+            prefs[Keys.EQ_ENABLED.scoped(id)] = true
+            prefs[Keys.EQ_CURVE.scoped(id)] = curve
+        }
+    }
+
     private suspend fun <T> put(key: Preferences.Key<T>, value: T) {
-        context.dataStore.edit { it[key] = value }
+        val output = if (key in profileKeys) outputFlow.first() else null
+        context.dataStore.edit { prefs ->
+            val profile = output?.let { prefs.profileFor(it) }
+            prefs[key.scoped(profile)] = value
+        }
     }
 
     companion object {

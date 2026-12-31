@@ -174,7 +174,10 @@ class CrossfadePlayer(
 
     // --- Entrées ExoPlayer non couvertes par Player ----------------------------------
 
-    fun setShuffleOrder(order: ShuffleOrder) = eachDeck { it.setShuffleOrder(order) }
+    fun setShuffleOrder(order: ShuffleOrder) {
+        eachDeck { it.setShuffleOrder(order) }
+        invalidateState()
+    }
 
     /**
      * Recopie l'ordre aléatoire de la platine active sur la réserve. Chaque platine tire le sien
@@ -360,7 +363,10 @@ class CrossfadePlayer(
         return done()
     }
 
+    var beforeQueueReplacement: ((List<MediaItem>, Int) -> Unit)? = null
+
     override fun handleSetMediaItems(mediaItems: List<MediaItem>, startIndex: Int, startPositionMs: Long): ListenableFuture<*> {
+        beforeQueueReplacement?.invoke(mediaItems, startIndex.coerceAtLeast(0))
         applyDecision(scheduler.queueChanged())
         val a = active.player
         if (startIndex == C.INDEX_UNSET) a.setMediaItems(mediaItems, /* resetPosition = */ true)

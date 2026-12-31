@@ -99,6 +99,9 @@ class PlaybackService : MediaLibraryService() {
     @Inject lateinit var equalizer: EqualizerController
     @Inject lateinit var pulseSource: fr.synxio.player.playback.pulse.PulseSource
     @Inject lateinit var sleepTimer: SleepTimer
+    @Inject lateinit var memory: ListeningMemory
+    private var timerStart: BookPoint? = null
+    private var switching = false
     @Inject lateinit var scrobbler: LastFmScrobbler
     @Inject lateinit var listenBrainz: fr.synxio.player.data.listenbrainz.ListenBrainzScrobbler
     @Inject lateinit var queueDao: QueueDao
@@ -319,6 +322,7 @@ class PlaybackService : MediaLibraryService() {
             item.mediaId.toLongOrNull()?.let(musicRepository::songById)?.let(trackTraits::traitsFor)
                 ?.let { DualDeckScheduler.Traits(introMs = it.introMs, outroMs = it.outroMs) }
         }
+        player.beforeQueueReplacement = ::beforeQueueReplacement
         player.addListener(PlayerListener())
         player.addDeckAnalyticsListener(AudioSessionListener())
 
@@ -549,8 +553,7 @@ class PlaybackService : MediaLibraryService() {
 
                 equalizer.setEnabled(s.equalizerEnabled)
                 if (s.equalizerEnabled) {
-                    s.equalizerBands.toBandLevels().takeIf { it.isNotEmpty() }
-                        ?.let(equalizer::setBandLevels)
+                    applyBands(s)
                     equalizer.setBassBoost(s.bassBoost)
                     equalizer.setVirtualizer(s.virtualizer)
                     equalizer.setReverbPreset(s.reverbPreset.toShort())
@@ -566,6 +569,10 @@ class PlaybackService : MediaLibraryService() {
                     applyNormalization()
                 }
 
+                if (previous != null && previous.rememberQueue != s.rememberQueue) {
+                    queueDirty = true
+                    persistQueue()
+                }
                 if (s.shakeToSkip && previous?.shakeToSkip != true) {
                     sensorManager?.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER)?.also { accelerometer ->
                         sensorManager?.registerListener(shakeDetector, accelerometer, android.hardware.SensorManager.SENSOR_DELAY_NORMAL)
@@ -667,7 +674,11 @@ class PlaybackService : MediaLibraryService() {
 
     private suspend fun restoreSavedQueue() {
         // « Mémoriser la file » désactivé : on démarre à vide, comme demandé.
-        if (!settingsRepository.settings.first().rememberQueue) return
+        memory.ready()
+        if (!settingsRepository.settings.first().rememberQueue) {
+            memory.update { ListeningState(sleep = it.sleep) }
+            return
+        }
 
         val restored = runCatching { loadSavedQueue() }
             .onFailure { android.util.Log.w(TAG, "File sauvegardée illisible", it) }
@@ -679,11 +690,16 @@ class PlaybackService : MediaLibraryService() {
         // l'écrase pas avec l'ancienne.
         if (activePlayer.mediaItemCount > 0) return
 
+        // Les callbacks de changement d'aléatoire peuvent être synchrones.
+        val saved = memory.state.value
         restoring = true
         try {
             activePlayer.setMediaItems(forActivePlayer(queue.items), queue.index, queue.positionMs)
             activePlayer.shuffleModeEnabled = state?.shuffle ?: false
             activePlayer.repeatMode = state?.repeatMode ?: Player.REPEAT_MODE_OFF
+            if (state?.shuffle == true && saved.activeIds == queue.items.map { it.songId }) {
+                restoreOrder(saved.activeOrder)
+            }
             activePlayer.prepare()
             // On restaure en pause : reprendre tout seul au démarrage est intrusif.
         } catch (e: RuntimeException) {
@@ -715,7 +731,109 @@ class PlaybackService : MediaLibraryService() {
     }
 
     /** Photo de l'état du lecteur, prise sur le thread principal. */
-    private class QueueSnapshot(val ids: List<Long>?, val state: PlaybackStateEntity?)
+    private inner class QueueSnapshot(val ids: List<Long>?, val state: PlaybackStateEntity?) {
+        val listening = memory.state.value.let { saved ->
+            if (latestSettings?.rememberQueue == true) saved else ListeningState(sleep = saved.sleep)
+        }
+    }
+
+    private fun queueIds(): List<Long> =
+        (0 until activePlayer.mediaItemCount).map { activePlayer.getMediaItemAt(it).songId }
+
+    private fun playbackOrder(): List<Int> {
+        if (!activePlayer.shuffleModeEnabled) return emptyList()
+        val timeline = activePlayer.currentTimeline
+        var next = timeline.getFirstWindowIndex(true)
+        return buildList {
+            while (next in 0 until timeline.windowCount && size < timeline.windowCount) {
+                add(next)
+                next = timeline.getNextWindowIndex(next, Player.REPEAT_MODE_OFF, true)
+            }
+        }
+    }
+
+    private fun rememberOrder() {
+        if (latestSettings?.rememberQueue != true) return
+        val order = playbackOrder()
+        val ids = if (order.isNotEmpty()) queueIds() else emptyList()
+        memory.update { it.copy(activeIds = ids, activeOrder = order) }
+    }
+
+    private fun restoreOrder(order: List<Int>) {
+        if (order.size != player.mediaItemCount || order.any { it !in order.indices } ||
+            order.toSet().size != order.size || order.isEmpty()) return
+        player.setShuffleOrder(DefaultShuffleOrder(order.toIntArray(), Random.nextLong()))
+    }
+
+    private fun currentQueue(): ListeningQueue? {
+        val song = currentSong()?.takeUnless { it.isPodcast } ?: return null
+        val ids = queueIds()
+        if (ids.any { it < 0 }) return null
+        return ListeningQueue(
+            ids, activePlayer.currentMediaItemIndex, activePlayer.currentPosition.coerceAtLeast(0),
+            song.isAudiobook, activePlayer.repeatMode, playbackOrder(),
+            sleepTimer.state.value.takeIf { it.active }, timerStart,
+        ).takeIf { it.valid() }
+    }
+
+    private fun beforeQueueReplacement(items: List<MediaItem>, index: Int) {
+        if (switching || restoring || activePlayer !== player) return
+        val next = items.getOrNull(index)?.songId?.let(musicRepository::songById)
+        val old = currentSong()
+        if (next == null || old == null || next.isPodcast || old.isPodcast) return
+        if (next.isAudiobook == old.isAudiobook) {
+            if (next.isAudiobook && next.folderPath != old.folderPath) {
+                sleepTimer.cancel()
+                timerStart = null
+            }
+            return
+        }
+        val parked = currentQueue() ?: return
+        memory.update { it.copy(parked = parked) }
+        sleepTimer.cancel()
+        timerStart = null
+        activePlayer.shuffleModeEnabled = false
+        activePlayer.repeatMode = Player.REPEAT_MODE_OFF
+    }
+
+    private fun switchQueue() {
+        val target = memory.state.value.parked ?: return
+        val source = currentQueue() ?: return
+        if (source.book == target.book || activePlayer !== player) return
+        serviceScope.launch {
+            val tracks = musicRepository.songsByIds(target.ids).associateBy { it.id }
+            val queue = restoreQueue(target.ids, target.index, target.positionMs, tracks)
+            if (memory.state.value.parked !== target || currentSong()?.isAudiobook != source.book) return@launch
+            if (queue == null) {
+                memory.update { it.copy(parked = null) }
+                persistQueue()
+                return@launch
+            }
+            val outgoing = currentQueue() ?: return@launch
+            switching = true
+            try {
+                sleepTimer.cancel()
+                timerStart = target.timerStart
+                memory.update { it.copy(parked = outgoing) }
+                activePlayer.setMediaItems(queue.items.toMediaItems(), queue.index, queue.positionMs)
+                activePlayer.repeatMode = target.repeat
+                activePlayer.shuffleModeEnabled = target.shuffle
+                if (queue.items.size == target.ids.size) restoreOrder(target.order)
+                target.timer?.let { sleepTimer.start(it.remainingMs, it.finishCurrentTrack, it.adaptive) }
+                activePlayer.prepare()
+                val pending = memory.state.value.sleep
+                if (target.book && pending != null && pending.end.book == currentSong()?.folderPath) {
+                    activePlayer.pause()
+                } else {
+                    activePlayer.play()
+                }
+                queueDirty = true
+                persistQueue()
+            } finally {
+                switching = false
+            }
+        }
+    }
 
     private fun queueSnapshot(includeQueue: Boolean): QueueSnapshot {
         val p = activePlayer
@@ -742,6 +860,7 @@ class PlaybackService : MediaLibraryService() {
             ids != null && state != null -> queueDao.persist(ids, state)
             state != null -> queueDao.saveState(state)
         }
+        memory.write(snapshot.listening)
         storedPlaying = state?.isPlaying
     }
 
@@ -762,6 +881,7 @@ class PlaybackService : MediaLibraryService() {
         if (restoring || !canPersist()) return
         val includeQueue = queueDirty || activePlayer.mediaItemCount == 0
         queueDirty = false
+        if (includeQueue) rememberOrder()
         queueWrites.trySend(queueSnapshot(includeQueue))
         refreshWidgetSoon()
     }
@@ -973,8 +1093,24 @@ class PlaybackService : MediaLibraryService() {
      * Le fondu est déjà fait : `gains.sleep` descend à 0 sur la dernière minute via
      * [CrossfadePlayer]. Un second fondu ici écrasait `player.volume` hors de ce contrôleur.
      */
+    private fun bookPoint(): BookPoint? {
+        val song = currentSong()?.takeIf { it.isAudiobook } ?: return null
+        return BookPoint(song.folderPath, song.id, activePlayer.currentPosition.coerceAtLeast(0L))
+    }
+
+    private fun markSleepEnd(end: BookPoint? = bookPoint()) {
+        val start = timerStart ?: return
+        timerStart = null
+        if (end?.book != start.book) return
+        memory.update { it.copy(sleep = SleepRange(start, end)) }
+        persistQueue()
+    }
+
     private fun pauseForSleepTimer() {
-        serviceScope.launch { activePlayer.pause() }
+        serviceScope.launch {
+            markSleepEnd()
+            activePlayer.pause()
+        }
     }
 
     /** Veille adaptative : accéléromètre à cadence normale et vérification toutes les 15 s. */
@@ -1132,13 +1268,15 @@ class PlaybackService : MediaLibraryService() {
 
             // Nouvelle file lancée alors que l'aléatoire était déjà actif : l'ordre tiré
             // par ExoPlayer ne commence pas forcément par le titre choisi.
-            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED &&
+            if (!switching && !restoring && reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED &&
                 activePlayer.shuffleModeEnabled
             ) {
                 anchorShuffleOrderOnCurrent()
             }
 
             if (sleepTimer.shouldStopAtTrackEnd()) {
+                val previous = musicRepository.songById(tracker.songId)
+                markSleepEnd(previous?.let { BookPoint(it.folderPath, it.id, it.durationMs.coerceAtLeast(0)) })
                 sleepTimer.cancel()
                 activePlayer.pause()
             }
@@ -1149,7 +1287,9 @@ class PlaybackService : MediaLibraryService() {
             // Reprise d'un podcast ou d'un chapitre de livre audio là où il a été laissé.
             val current = currentSong()
             currentShowKey.value = fr.synxio.player.data.model.ShowKeys.of(current)
-            if (current != null && activePlayer.currentPosition == 0L && ResumePolicy.restoresOnTransition(current, reason)) {
+            if (!switching && !restoring && current != null && activePlayer.currentPosition == 0L &&
+                ResumePolicy.restoresOnTransition(current, reason)
+            ) {
                 val mediaId = mediaItem?.mediaId
                 restoringTrack = serviceScope.launch {
                     val progress = withContext(progressWrites) { podcastProgressDao.getProgress(current.id) }
@@ -1164,7 +1304,7 @@ class PlaybackService : MediaLibraryService() {
 
             // Auto-DJ : prolonge la file avec des titres proches, seulement si l'utilisateur
             // l'a demandé — sinon un album ou une playlist ne s'arrêterait jamais.
-            if (latestSettings?.autoDjEnabled == true &&
+            if (current?.isAudiobook != true && latestSettings?.autoDjEnabled == true &&
                 activePlayer.mediaItemCount > 0 &&
                 isNearEndOfPlaybackOrder()
             ) {
@@ -1193,7 +1333,10 @@ class PlaybackService : MediaLibraryService() {
         }
 
         override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
-            if (shuffleModeEnabled) anchorShuffleOrderOnCurrent()
+            if (!switching && !restoring) {
+                if (shuffleModeEnabled) anchorShuffleOrderOnCurrent()
+                rememberOrder()
+            }
             persistQueue()
             refreshCustomLayout()
         }
@@ -1212,6 +1355,7 @@ class PlaybackService : MediaLibraryService() {
             // « Fin du morceau » sur la dernière piste : aucune transition ne suit, et la
             // minuterie restait active à 0:00 indéfiniment.
             if (playbackState == Player.STATE_ENDED && sleepTimer.shouldStopAtTrackEnd()) {
+                markSleepEnd()
                 sleepTimer.cancel()
             }
         }
@@ -1258,7 +1402,12 @@ class PlaybackService : MediaLibraryService() {
                 // Lecture relancée après un arrêt demandé : le service redevient démarré
                 // (notification au premier plan), le contrôleur n'a plus à le lâcher.
                 _stopRequested.value = false
-                applyAutoRewind()
+                val range = memory.state.value.sleep
+                if (range == null || range.end.book != currentSong()?.folderPath) {
+                    applyAutoRewind()
+                } else {
+                    memory.update { it.copy(sleep = null) }
+                }
                 tracker.onResumed()
                 if (!tracker.isTracking) startTracking(activePlayer.currentMediaItem)
                 announceIfPlaying()
@@ -1292,6 +1441,11 @@ class PlaybackService : MediaLibraryService() {
             // Position exacte du morceau que l'on quitte, avant que le lecteur passe au suivant.
             tracker.notePosition(oldPosition.mediaItem?.songId, oldPosition.positionMs)
             if (reason == Player.DISCONTINUITY_REASON_SEEK) {
+                val range = memory.state.value.sleep
+                if (range != null && currentSong()?.folderPath == range.end.book) {
+                    memory.update { it.copy(sleep = null) }
+                    persistQueueSoon()
+                }
                 restoringTrack?.cancel()
                 // Une recherche manuelle est un point de reprise que l'on veut retrouver.
                 if (oldPosition.mediaItemIndex == newPosition.mediaItemIndex) persistQueueSoon()
@@ -1742,6 +1896,8 @@ class PlaybackService : MediaLibraryService() {
     private fun applyProfileForDevice(deviceName: String) {
         if (deviceName.isBlank()) return
         serviceScope.launch {
+            val settings = settingsRepository.settings.first()
+            if (settings.outputProfile) return@launch
             val curveId = deviceProfileDao.forDevice(deviceName)?.curveId
                 ?: fr.synxio.player.buds.GalaxyBuds.detect(deviceName)?.curveId
                     ?.takeIf { settingsRepository.settings.first().budsAutoEq }
@@ -1759,9 +1915,7 @@ class PlaybackService : MediaLibraryService() {
             equalizer.setBandLevels(levels)
             // Les bandes sont enregistrées aussi : sinon observeSettings réappliquait
             // aussitôt les anciennes et la courbe du casque était écrasée.
-            settingsRepository.setEqualizerBands(levels)
-            settingsRepository.setEqualizerEnabled(true)
-            settingsRepository.setEqualizerCurve(curve.id)
+            settingsRepository.applyDeviceCurve(deviceName, levels, curve.id)
         }
     }
 
@@ -1783,11 +1937,16 @@ class PlaybackService : MediaLibraryService() {
         serviceScope.launch { applyAudioEffectSettings() }
     }
 
+    private fun applyBands(settings: Settings) {
+        val levels = settings.equalizerBands.toBandLevels()
+        equalizer.setBandLevels(levels.ifEmpty { List(equalizer.capabilities.bands.size) { 0.toShort() } })
+    }
+
     private suspend fun applyAudioEffectSettings() {
         val s = settingsRepository.settings.first()
         equalizer.setEnabled(s.equalizerEnabled)
         if (!s.equalizerEnabled) return
-        s.equalizerBands.toBandLevels().takeIf { it.isNotEmpty() }?.let(equalizer::setBandLevels)
+        applyBands(s)
         equalizer.setBassBoost(s.bassBoost)
         equalizer.setVirtualizer(s.virtualizer)
         equalizer.setReverbPreset(s.reverbPreset.toShort())
@@ -1804,8 +1963,7 @@ class PlaybackService : MediaLibraryService() {
                 val s = settingsRepository.settings.first()
                 equalizer.setEnabled(s.equalizerEnabled)
                 if (s.equalizerEnabled) {
-                    s.equalizerBands.toBandLevels().takeIf { it.isNotEmpty() }
-                        ?.let(equalizer::setBandLevels)
+                    applyBands(s)
                     equalizer.setBassBoost(s.bassBoost)
                     equalizer.setVirtualizer(s.virtualizer)
                     equalizer.setReverbPreset(s.reverbPreset.toShort())
@@ -1840,6 +1998,8 @@ class PlaybackService : MediaLibraryService() {
                         add(SessionCommand(CMD_CYCLE_REPEAT, Bundle.EMPTY))
                         add(SessionCommand(CMD_SLEEP_TIMER, Bundle.EMPTY))
                         add(SessionCommand(CMD_CANCEL_SLEEP_TIMER, Bundle.EMPTY))
+                        add(SessionCommand(CMD_SWITCH_QUEUE, Bundle.EMPTY))
+                        add(SessionCommand(CMD_REWIND_SLEEP, Bundle.EMPTY))
                         add(SessionCommand(CMD_ALARM_MODE, Bundle.EMPTY))
                         // Menu contextuel Android Auto : l'hôte envoie l'identifiant de l'action en commande.
                         for (action in AutoKeys.ALL_ACTIONS) add(SessionCommand(action, Bundle.EMPTY))
@@ -1882,13 +2042,40 @@ class PlaybackService : MediaLibraryService() {
                     else -> Player.REPEAT_MODE_OFF
                 }
 
-                CMD_SLEEP_TIMER -> sleepTimer.start(
-                    durationMs = args.getLong(ARG_DURATION_MS, 30 * 60_000L),
-                    finishCurrentTrack = args.getBoolean(ARG_FINISH_TRACK, false),
-                    adaptive = args.getBoolean(ARG_ADAPTIVE, false),
-                )
+                CMD_SLEEP_TIMER -> {
+                    timerStart = bookPoint()
+                    memory.update { it.copy(sleep = null) }
+                    sleepTimer.start(
+                        durationMs = args.getLong(ARG_DURATION_MS, 30 * 60_000L),
+                        finishCurrentTrack = args.getBoolean(ARG_FINISH_TRACK, false),
+                        adaptive = args.getBoolean(ARG_ADAPTIVE, false),
+                    )
+                    persistQueue()
+                }
 
-                CMD_CANCEL_SLEEP_TIMER -> sleepTimer.cancel()
+                CMD_CANCEL_SLEEP_TIMER -> {
+                    timerStart = null
+                    sleepTimer.cancel()
+                }
+
+                CMD_SWITCH_QUEUE -> switchQueue()
+                CMD_REWIND_SLEEP -> {
+                    val range = memory.state.value.sleep
+                    val book = currentSong()?.folderPath
+                    if (range != null && book == range.end.book) {
+                        val target = args.getLong("songId")
+                        val position = args.getLong("position")
+                        val index = (0 until activePlayer.mediaItemCount).firstOrNull {
+                            activePlayer.getMediaItemAt(it).songId == target
+                        }
+                        if (index != null && position >= 0) {
+                            memory.update { it.copy(sleep = null) }
+                            activePlayer.seekTo(index, position)
+                            activePlayer.play()
+                            persistQueue()
+                        }
+                    }
+                }
 
                 CMD_ALARM_MODE -> enterAlarmMode(args.getInt(ARG_RAMP_SECONDS, 0))
 
@@ -2337,6 +2524,8 @@ class PlaybackService : MediaLibraryService() {
 
     companion object {
         const val CMD_TOGGLE_FAVORITE = "fr.synxio.player.TOGGLE_FAVORITE"
+        const val CMD_SWITCH_QUEUE = "fr.synxio.player.SWITCH_QUEUE"
+        const val CMD_REWIND_SLEEP = "fr.synxio.player.REWIND_SLEEP"
         const val CMD_SLEEP_TIMER = "fr.synxio.player.SLEEP_TIMER"
         const val CMD_CANCEL_SLEEP_TIMER = "fr.synxio.player.CANCEL_SLEEP_TIMER"
         const val CMD_TOGGLE_SHUFFLE = "fr.synxio.player.TOGGLE_SHUFFLE"

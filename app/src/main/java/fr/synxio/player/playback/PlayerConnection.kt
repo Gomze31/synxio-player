@@ -820,6 +820,13 @@ class PlayerConnection @Inject constructor(
         },
     )
 
+    fun switchQueue() = sendCommand(PlaybackService.CMD_SWITCH_QUEUE)
+
+    fun rewindSleep(point: BookPoint) = sendCommand(PlaybackService.CMD_REWIND_SLEEP, Bundle().apply {
+        putLong("songId", point.songId)
+        putLong("position", point.positionMs)
+    })
+
     fun cancelSleepTimer() = sendCommand(PlaybackService.CMD_CANCEL_SLEEP_TIMER)
 
     // En attente si le contrôleur se connecte encore : une commande du widget arrive

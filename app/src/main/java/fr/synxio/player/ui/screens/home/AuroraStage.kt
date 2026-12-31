@@ -57,6 +57,7 @@ internal fun AuroraMasthead(greeting: String, actions: HomeActions) {
             if (wide) Text(stringResource(R.string.aurora_hint), Modifier.padding(horizontal = 8.dp),
                 color = c.inkMuted, style = CalmTheme.type.caption)
         }
+        actions.onEditHome?.let { IconAction(Icons.Rounded.Tune, stringResource(R.string.layout_home), it) }
         IconAction(Icons.Rounded.Settings, stringResource(R.string.nav_settings), actions.onOpenSettings)
     }
 }

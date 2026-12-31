@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
+@kotlinx.serialization.Serializable
 data class SleepTimerState(
     val active: Boolean = false,
     val remainingMs: Long = 0,

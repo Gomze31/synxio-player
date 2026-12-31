@@ -392,4 +392,25 @@
     <string name="album_play_next">Lire l\'album ensuite</string>
     <string name="album_add_to_queue">Ajouter l\'album à la file</string>
     <string name="party_start_failed">Impossible d’ouvrir le serveur (ports 8080 à 8084 occupés)</string>
+    <string name="aurora_choose_list">Choisir une playlist</string>
+    <string name="aurora_pin">Épingler %1$s</string>
+    <string name="aurora_unpin">Désépingler %1$s</string>
+    <string name="aurora_shortcuts">Épinglés</string>
+    <string name="aurora_sections">Sections</string>
+    <string name="aurora_no_shortcuts">Crée une playlist, ajoute un livre audio ou mets une radio en favori.</string>
+    <string name="aurora_book">Livre audio</string>
+    <string name="aurora_radio">Radio</string>
+    <string name="aurora_sleep_resume">Reprendre après la veille</string>
+    <string name="aurora_sleep_end">Au point d’arrêt</string>
+    <string name="aurora_sleep_short">Reculer de 30 secondes</string>
+    <string name="aurora_sleep_long">Reculer de 2 minutes</string>
+    <string name="aurora_sleep_start">Au début de la séance</string>
+    <string name="aurora_switch_music">Reprendre la musique</string>
+    <string name="aurora_switch_book">Reprendre le livre audio</string>
+    <string name="aurora_device_profile">Profil de sortie audio</string>
+    <string name="aurora_profile_use">Utiliser un profil distinct</string>
+    <string name="aurora_profile_hint">Les réglages suivent cette sortie. Les appareils de même nom partagent un profil.</string>
+    <string name="aurora_profile_remove">Supprimer le profil</string>
+    <string name="aurora_profile_reset">Cette sortie utilisera à nouveau les réglages audio généraux.</string>
+    <string name="aurora_normalize">Normalisation du volume</string>
 </resources>

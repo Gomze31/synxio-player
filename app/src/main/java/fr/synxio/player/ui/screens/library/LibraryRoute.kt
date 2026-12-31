@@ -150,6 +150,7 @@ fun LibraryRoute(
             onSongMenu = { menuSong = it },
             onPlayNext = { viewModel.playNext(it) },
             onAddToQueue = { viewModel.addToQueue(it) },
+            onQuickAdd = { song -> viewModel.quickAdd(song) { pickerSongs = listOf(song) } },
             onAddToPlaylist = { pickerSongs = it },
             onToggleFavorites = { it.forEach(viewModel::toggleFavorite) },
             onDeleteSongs = { viewModel.deleteSongs(it) },

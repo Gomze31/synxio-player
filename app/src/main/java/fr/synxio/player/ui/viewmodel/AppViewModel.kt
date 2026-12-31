@@ -78,6 +78,7 @@ class AppViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val player: PlayerConnection,
     private val sleepTimer: SleepTimer,
+    private val listeningMemory: fr.synxio.player.playback.ListeningMemory,
     private val shareCardRepository: ShareCardRepository,
     private val similarityRepository: SimilarityRepository,
     private val rulePlaylistRepository: RulePlaylistRepository,
@@ -289,8 +290,8 @@ class AppViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /**
-     * Sortie audio active (casque, Bluetooth, voiture). Le rappel système n'est inscrit
-     * que pendant que le lecteur l'affiche.
+     * Sortie audio active (casque, Bluetooth, voiture). Le lecteur et les profils
+     * partagent la même observation de la sortie Android.
      */
     val audioOutput: StateFlow<fr.synxio.player.playback.AudioOutput> = audioOutputMonitor.output
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), fr.synxio.player.playback.AudioOutput.Speaker)
@@ -386,6 +387,19 @@ class AppViewModel @Inject constructor(
     val recentlyAdded: StateFlow<List<Song>> = musicRepository.recentlyAdded
     val mostPlayed: StateFlow<List<Song>> = musicRepository.mostPlayed
     val recentlyPlayed: StateFlow<List<Song>> = musicRepository.recentlyPlayed
+    val listeningState = listeningMemory.state
+    fun switchQueue() = player.switchQueue()
+
+    fun setOutputProfile(output: fr.synxio.player.playback.AudioOutput, enabled: Boolean) = viewModelScope.launch {
+        settingsRepository.setOutputProfile(output, enabled)
+    }
+
+    fun setProfileFade(seconds: Int) = viewModelScope.launch { settingsRepository.setCrossfadeMs(seconds * 1000) }
+    fun setProfileNormalization(enabled: Boolean) = viewModelScope.launch { settingsRepository.setNormalizeVolume(enabled) }
+    fun setProfileTarget(db: Float) = viewModelScope.launch { settingsRepository.setNormalizeTargetDbfs(db) }
+    fun setProfileEq(enabled: Boolean) = viewModelScope.launch { settingsRepository.setEqualizerEnabled(enabled) }
+    fun rewindSleep(point: fr.synxio.player.playback.BookPoint) = player.rewindSleep(point)
+
     val sleepTimerState: StateFlow<SleepTimerState> = sleepTimer.state
 
     // --- Course au tempo : l'écran commande, le service mesure et choisit (RunController).
@@ -781,10 +795,23 @@ class AppViewModel @Inject constructor(
 
     // --- Playlists -----------------------------------------------------------------------
 
+    fun quickAdd(song: Song, choose: () -> Unit) {
+        val target = settings.value.lastPlaylist
+        if (target == null || playlists.value.none { it.id == target }) choose()
+        else addToPlaylist(target, listOf(song))
+    }
+
+    fun saveHome(layout: String, pins: Set<String>) = viewModelScope.launch {
+        settingsRepository.saveHome(layout, pins)
+    }
+
+    fun togglePlaylistPin(id: Long) = viewModelScope.launch { settingsRepository.togglePlaylistPin(id) }
+
     fun createPlaylist(name: String, songs: List<Song> = emptyList()) = viewModelScope.launch {
         // Le nom réellement retenu : « Mix (2) » si « Mix » existait déjà.
         val unique = playlistRepository.uniqueName(name)
-        playlistRepository.create(unique, songs)
+        val id = playlistRepository.create(unique, songs)
+        if (songs.isNotEmpty()) settingsRepository.rememberPlaylist(id)
         _messages.emit(str(R.string.player_msg_playlist_created, unique))
     }
 
@@ -796,6 +823,7 @@ class AppViewModel @Inject constructor(
         if (songs.isEmpty()) return@launch
         val name = playlists.value.firstOrNull { it.id == playlistId }?.name ?: str(R.string.player_playlist_fallback_name)
         val result = playlistRepository.addSongs(playlistId, songs, skipExisting)
+        settingsRepository.rememberPlaylist(playlistId)
         if (result.added == 0) {
             _actionMessages.emit(
                 ActionMessage(

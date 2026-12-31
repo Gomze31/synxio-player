@@ -67,6 +67,7 @@ fun HomeRoute(
     val greetingRes = greetingFor(hour)
 
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+    val radios by viewModel.favoriteRadios.collectAsStateWithLifecycle()
     val favorites by viewModel.favoriteSongs.collectAsStateWithLifecycle()
     val albums = remember(library.albums, favorites) {
         val ids = favorites.mapTo(hashSetOf()) { it.albumId }
@@ -78,7 +79,8 @@ fun HomeRoute(
     }
     val state = remember(
         playlists, albums, artists,
-        settings.homeLayout, library, bookProgress, recentlyAdded, recentlyPlayed, dailyMixes, memories, insights, runDone,
+        settings.homeLayout, settings.homePins, radios, library, bookProgress, recentlyAdded, recentlyPlayed,
+        dailyMixes, memories, insights, runDone,
         currentSongId, isPlaying, hasStepDetector, greetingRes,
     ) {
         // Le titre en cours est cherché par identifiant : lire playerState recomposerait l'écran.
@@ -98,6 +100,8 @@ fun HomeRoute(
             hasMusic = library.songs.isNotEmpty(),
             playlists = playlists.take(12), albums = albums, artists = artists,
             homeLayout = settings.homeLayout,
+            homePins = settings.homePins,
+            shortcuts = homeShortcuts(playlists, library.audiobooks, radios),
             isLoading = library.isLoading && library.songs.isEmpty(),
             isEmpty = library.isEmpty,
             greetingRes = greetingRes,
@@ -118,6 +122,8 @@ fun HomeRoute(
 
     val actions = remember(viewModel) {
         HomeActions(
+            onSaveHome = { layout, pins -> viewModel.saveHome(layout, pins) },
+            onPlayRadio = viewModel::playRadio,
             onCreatePlaylist = { viewModel.createPlaylist(it) },
             onSearch = onSearch,
             onShuffle = { viewModel.shufflePlay(viewModel.library.value.songs) },

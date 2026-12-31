@@ -125,7 +125,8 @@ internal fun SongsPage(
                             else actions.onPlaySong(song, songs)
                         },
                         onLongClick = { selected = selected + song.id },
-                        onQuickAdd = if (state.quickPlaylist) ({ actions.onAddToPlaylist(listOf(song)) }) else null,
+                        onQuickAdd = if (state.quickPlaylist) ({ actions.onQuickAdd(song) }) else null,
+                        onChoosePlaylist = { actions.onAddToPlaylist(listOf(song)) },
                         onMenu = { actions.onSongMenu(song) },
                     )
                 }
@@ -182,6 +183,7 @@ private fun SongLine(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onQuickAdd: (() -> Unit)?,
+    onChoosePlaylist: () -> Unit,
     onMenu: () -> Unit,
 ) {
     val c = CalmTheme.colors
@@ -200,7 +202,10 @@ private fun SongLine(
         trailing = {
             if (selectionMode) SelectionMark(isSelected) else Row {
                 if (onQuickAdd != null) {
-                    IconAction(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.pick_quick_song, song.title), onQuickAdd)
+                    IconAction(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.pick_quick_song, song.title), onQuickAdd,
+                        onLongClick = onChoosePlaylist,
+                        onLongClickLabel = stringResource(R.string.aurora_choose_list),
+                    )
                 }
                 OptionsButton(song.title, onMenu)
             }

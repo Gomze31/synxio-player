@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PushPin
+import fr.synxio.player.ui.design.IconAction
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
@@ -85,6 +87,8 @@ internal fun PlaylistDestinations(
     dismiss: () -> Unit,
     select: (Playlist) -> Unit,
     batch: (List<Long>) -> Unit,
+    pinned: Set<Long>,
+    onPin: (Long) -> Unit,
 ) {
     var multiple by rememberSaveable { mutableStateOf(false) }
     var selectedIds by rememberSaveable { mutableStateOf(listOf<Long>()) }
@@ -96,9 +100,9 @@ internal fun PlaylistDestinations(
             }
         }
     }
-    val visible = remember(playlists, query) {
+    val visible = remember(playlists, query, pinned) {
         val key = query.trim().normalizeForSearch()
-        playlists.filter { it.name.normalizeForSearch().contains(key) }.sortedByDescending { it.updatedAt }
+        playlists.filter { it.name.normalizeForSearch().contains(key) }.sortedWith(compareByDescending<Playlist> { it.id in pinned }.thenByDescending { it.updatedAt })
     }
     CalmSheet(onDismiss = dismiss, title = stringResource(R.string.song_sheet_add_to_playlist)) {
         val focus = LocalFocusManager.current
@@ -133,7 +137,18 @@ internal fun PlaylistDestinations(
                         else { select(list); dismiss() }
                     },
                     leading = { ArtworkMosaic(list.artworkUris, 48.dp) },
-                    trailing = { if (multiple) ChoiceMark(checked) },
+                    trailing = {
+                        if (multiple) ChoiceMark(checked)
+                        else {
+                            val pin = list.id in pinned
+                            IconAction(
+                                Icons.Rounded.PushPin,
+                                stringResource(if (pin) R.string.aurora_unpin else R.string.aurora_pin, list.name),
+                                { onPin(list.id) },
+                                tint = if (pin) CalmTheme.colors.accent else CalmTheme.colors.inkMuted,
+                            )
+                        }
+                    },
                 )
             }
         }

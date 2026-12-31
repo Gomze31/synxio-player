@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Text
@@ -148,6 +149,13 @@ private fun PlayerHeader(state: PlayerState, actions: PlayerActions, showMenu: B
                 )
             }
         }
+        state.alternateBook?.let { book ->
+            IconAction(
+                Icons.Rounded.SwapHoriz,
+                stringResource(if (book) R.string.aurora_switch_book else R.string.aurora_switch_music),
+                actions.onSwitchQueue,
+            )
+        }
         if (showMenu) {
             IconAction(Icons.Rounded.MoreVert, stringResource(R.string.player_np_more_options), actions.onSongMenu)
         } else {
@@ -211,6 +219,11 @@ private fun ControlsBlock(
             Box(Modifier.fillMaxWidth().height(22.dp)) {
                 FluidSpectrum(state.isPlaying, Modifier.matchParentSize())
             }
+        }
+        if (state.sleepRange != null && !state.isPlaying) {
+            fr.synxio.player.ui.design.CalmTextButton(
+                stringResource(R.string.aurora_sleep_resume), actions.onResumeSleep, Modifier.fillMaxWidth(),
+            )
         }
         state.book?.let { BookControls(it, song, position, actions) }
         SeekSection(song.durationMs, position, actions.onSeek, playing = state.isPlaying)

@@ -3,6 +3,8 @@ package fr.synxio.player.ui.screens.home
 import fr.synxio.player.ui.theme.calm.auroraPanel
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.saveable.rememberSaveable
 import fr.synxio.player.ui.design.CalmSheet
 import fr.synxio.player.core.util.asDuration
@@ -108,11 +110,20 @@ private val AmbienceHeight = 360.dp
 
 @Composable
 private fun HomeContent(state: HomeState, actions: HomeActions) {
+    val editing = rememberSaveable { mutableStateOf(false) }
+    val draft = rememberSaveable { mutableStateOf<String?>(null) }
+    val pins = rememberSaveable { mutableStateOf<List<String>?>(null) }
+    val preview = state.copy(homeLayout = draft.value ?: state.homeLayout, homePins = pins.value?.toSet() ?: state.homePins)
+    fun closeEditor() {
+        draft.value = null
+        pins.value = null
+        editing.value = false
+    }
     Column(Modifier.fillMaxSize()) {
-        HomeHeader(state, actions)
+        HomeHeader(state, actions.copy(onEditHome = actions.onSaveHome?.let { { editing.value = true } }))
         when {
             state.isLoading -> LoadingList()
-            state.isEmpty -> EmptyState(
+            state.isEmpty && preview.homePins.isEmpty() -> EmptyState(
                 title = stringResource(R.string.home_empty_title),
                 message = stringResource(R.string.home_empty_subtitle),
                 icon = Icons.Rounded.LibraryMusic,
@@ -120,7 +131,18 @@ private fun HomeContent(state: HomeState, actions: HomeActions) {
                 onAction = actions.onRescan,
                 modifier = Modifier.weight(1f),
             )
-            else -> HomeSections(state, actions, Modifier.weight(1f))
+            else -> HomeSections(preview, actions, Modifier.weight(1f), editing.value)
+        }
+        if (editing.value) {
+            HomeLayoutSheet(
+                initial = state.homeLayout,
+                dismiss = ::closeEditor,
+                save = { actions.onSaveHome?.invoke(it, preview.homePins) },
+                shortcuts = state.shortcuts,
+                pins = preview.homePins,
+                onPins = { pins.value = it.toList() },
+                onPreview = { draft.value = it },
+            )
         }
     }
 }
@@ -131,7 +153,11 @@ private fun HomeHeader(state: HomeState, actions: HomeActions) {
 }
 
 @Composable
-private fun HomeSections(state: HomeState, actions: HomeActions, modifier: Modifier) {
+private fun HomeSections(state: HomeState, actions: HomeActions, modifier: Modifier, editing: Boolean) {
+    val list = rememberLazyListState()
+    LaunchedEffect(editing, state.homeLayout, state.homePins) {
+        if (editing) list.scrollToItem(0)
+    }
     val create = rememberSaveable { mutableStateOf(false) }
     if (create.value) {
         fr.synxio.player.ui.design.NameSheet(
@@ -146,7 +172,15 @@ private fun HomeSections(state: HomeState, actions: HomeActions, modifier: Modif
     val paired = state.homeLayout.isEmpty() && state.book != null && state.resume != null &&
         window.width >= 1200.dp && window.height >= 540.dp &&
         androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.1f
-    LazyColumn(modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = Space.xxl)) {
+    LazyColumn(modifier.fillMaxWidth(), state = list, contentPadding = PaddingValues(bottom = Space.xxl)) {
+        val pinned = state.shortcuts.filter { it.key in state.homePins }
+        if (pinned.isNotEmpty()) item(key = "shortcuts") {
+            SectionHeader(stringResource(R.string.aurora_shortcuts))
+            Shelf(pinned, { it.key }) { shortcut ->
+                MediaCard(shortcut.title, stringResource(shortcut.label), { shortcut.open(actions) },
+                    artworkModel = shortcut.artwork, size = MediaCardSize.S)
+            }
+        }
         homeSections(state.homeLayout).filter { it.visible }.forEach { section ->
             when (section.kind) {
                 HomeSection.RESUME -> state.resume?.let { song ->

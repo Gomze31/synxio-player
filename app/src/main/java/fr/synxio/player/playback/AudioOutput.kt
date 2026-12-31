@@ -13,6 +13,7 @@ import fr.synxio.player.R
 import fr.synxio.player.core.util.AppLocale
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -30,6 +31,10 @@ enum class AudioOutputKind { SPEAKER, WIRED, USB, BLUETOOTH, CAR, HEARING_AID, H
 data class AudioOutput(val kind: AudioOutputKind, val name: String) {
     /** Le haut-parleur du téléphone n'a pas besoin d'être signalé. */
     val isExternal: Boolean get() = kind != AudioOutputKind.SPEAKER
+    val profileName: String get() = when (kind) {
+        AudioOutputKind.SPEAKER, AudioOutputKind.WIRED -> ""
+        else -> name
+    }
 
     companion object {
         val Speaker = AudioOutput(AudioOutputKind.SPEAKER, "")
@@ -147,6 +152,7 @@ object AudioOutputs {
 @Singleton
 class AudioOutputMonitor @Inject constructor(
     @ApplicationContext private val context: Context,
+    @fr.synxio.player.di.ApplicationScope scope: kotlinx.coroutines.CoroutineScope,
 ) {
     val output: Flow<AudioOutput> = callbackFlow {
         val audioManager = context.getSystemService(AudioManager::class.java)
@@ -166,6 +172,7 @@ class AudioOutputMonitor @Inject constructor(
         audioManager.registerAudioDeviceCallback(callback, Handler(Looper.getMainLooper()))
         awaitClose { audioManager.unregisterAudioDeviceCallback(callback) }
     }.conflate().distinctUntilChanged()
+        .shareIn(scope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000), replay = 1)
 
     private fun current(audioManager: AudioManager): AudioOutput = runCatching {
         val connected = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).map { it.toOutputDevice() }

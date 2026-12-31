@@ -27,6 +27,8 @@ data class HomeBook(
 data class HomeState(
     val hasMusic: Boolean = false,
     val homeLayout: String = "",
+    val shortcuts: List<HomeShortcut> = emptyList(),
+    val homePins: Set<String> = emptySet(),
     val playlists: List<fr.synxio.player.data.model.Playlist> = emptyList(),
     val albums: List<fr.synxio.player.data.model.Album> = emptyList(),
     val artists: List<fr.synxio.player.data.model.Artist> = emptyList(),
@@ -56,6 +58,9 @@ data class HomeState(
 
 @Immutable
 data class HomeActions(
+    val onEditHome: (() -> Unit)? = null,
+    val onSaveHome: ((String, Set<String>) -> Unit)? = null,
+    val onPlayRadio: (fr.synxio.player.data.model.RadioStation) -> Unit = {},
     val onCreatePlaylist: (String) -> Unit = {},
     val onSearch: () -> Unit = {},
     val onShuffle: () -> Unit = {},
