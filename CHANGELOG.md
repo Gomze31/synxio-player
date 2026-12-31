@@ -1,5 +1,45 @@
 # Journal des modifications
 
+## 9.1.0 · 2026-12-31
+
+## Cinq nouveautés dans Aurora
+
+- **Playlists en un geste.** Depuis la bibliothèque ou le lecteur, touchez le bouton d’ajout pour retrouver la dernière playlist utilisée. Un appui long ouvre le sélecteur. Les playlists épinglées passent en tête de liste. Le bandeau indique la destination et permet d’annuler l’ajout.
+- **Reprise après la veille.** Le lecteur mémorise le début de la séance et le point d’arrêt du livre audio. Au réveil, reprenez à l’arrêt, 30 secondes ou 2 minutes plus tôt, ou au début de la séance. Le recul peut traverser plusieurs fichiers.
+- **Musique et livres audio.** Les deux flèches en haut du lecteur permettent de basculer entre les files. La position, l’ordre aléatoire, la répétition et la minuterie suspendue suivent la file. La vitesse reste associée au livre.
+- **Profil de sortie audio.** Dans le lecteur, ouvrez **Plus → Profil de sortie audio**. Le fondu, la normalisation et l’égaliseur peuvent suivre la sortie sélectionnée par Android. Les appareils de même type et de même nom partagent un profil.
+- **Accueil personnalisable.** Le bouton de personnalisation à côté de la recherche permet de déplacer ou masquer les sections et d’épingler des playlists, des livres ou des radios favorites. L’aperçu évolue à chaque modification. Fermez la feuille pour annuler ou enregistrez pour conserver les choix.
+
+## Corrections
+
+- La restauration de la file active conserve la permutation aléatoire après redémarrage. Les fichiers disparus sont écartés lors de la reprise.
+- La minuterie du livre reste suspendue pendant l’écoute musicale. Les choix de reprise restent accessibles après une bascule et la progression est enregistrée à la nouvelle position.
+- Le retour à une sortie sans profil rétablit les réglages généraux. Le sélecteur de playlists reste accessible si la dernière destination a été supprimée.
+- L’aperçu de l’accueil revient en tête de liste pendant l’édition pour afficher les raccourcis ajoutés.
+
+## Captures d’écran
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.1.0/site/assets/screens/fr/aurora-91-tablet.png" width="95%" alt="Accueil et épingles sur tablette">
+</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.1.0/site/assets/screens/fr/aurora-91-playlists.png" width="30%" alt="Sélecteur de playlists">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.1.0/site/assets/screens/fr/aurora-91-resume.png" width="30%" alt="Reprise après la veille">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.1.0/site/assets/screens/fr/aurora-91-profile.png" width="30%" alt="Profil de sortie audio">
+</p>
+
+[Explorer la galerie](https://gomze31.github.io/synxio-player/assets/screens/) · [Télécharger la galerie hors ligne](https://github.com/Gomze31/synxio-player/releases/download/v9.1.0/synxio-player-v9.1.0-screenshots.zip)
+
+Les captures et rendus utilisent des données de démonstration. Les changements de sortie Bluetooth ont été simulés dans les tests Android.
+
+## Installation
+
+[Android ARM64](https://github.com/Gomze31/synxio-player/releases/download/v9.1.0/synxio-player-v9.1.0-arm64-v8a.apk) · [APK universel](https://github.com/Gomze31/synxio-player/releases/download/v9.1.0/synxio-player-v9.1.0.apk) · [Wear OS](https://github.com/Gomze31/synxio-player/releases/download/v9.1.0/synxio-player-wear-v9.1.0.apk)
+
+Sur Android 9 ou ultérieur, installez l’APK sur la version officielle GitHub existante sans la désinstaller. Les variantes ARM 32 bits, x86 et x86_64 et les empreintes SHA-256 sont jointes.
+
+[Historique complet depuis la 9.0.2](https://github.com/Gomze31/synxio-player/compare/v9.0.2...v9.1.0)
+
 ## 9.1.0-dev.1 · 2026-12-31
 
 ## Aurora
