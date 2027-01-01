@@ -37,8 +37,11 @@ fun String.cleanTitle(): String {
  * Le `mediaId` est l'id MediaStore : c'est lui qui permet de retrouver le morceau
  * complet depuis le lecteur, la notification, le widget ou Android Auto.
  */
-fun Song.toMediaItem(): MediaItem {
+internal const val EXTRA_TRIP = "fr.synxio.player.trip"
+
+fun Song.toMediaItem(trip: Boolean = false): MediaItem {
     val extras = Bundle().apply {
+        if (trip) putBoolean(EXTRA_TRIP, true)
         putString(EXTRA_PATH, path)
         putLong(EXTRA_SONG_ID, id)
         putLong(EXTRA_DURATION, durationMs)

@@ -1,5 +1,6 @@
 package fr.synxio.player.ui.screens.search
 
+import fr.synxio.player.core.util.asDuration
 import androidx.compose.foundation.interaction.DragInteraction
 import fr.synxio.player.ui.design.ToneTile
 import fr.synxio.player.ui.theme.calm.rememberNamedTone
@@ -31,6 +32,8 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.Text
+import fr.synxio.player.ui.theme.calm.CalmTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -115,7 +118,7 @@ fun SearchScreen(
         SearchField(
             value = state.query,
             onValueChange = actions.onQueryChange,
-            placeholder = stringResource(R.string.home_search_placeholder),
+            placeholder = stringResource(if (state.passageMode) R.string.aurora_passages else R.string.home_search_placeholder),
             label = stringResource(R.string.home_search_field_description),
             clearLabel = stringResource(R.string.home_search_clear),
             onSearch = {
@@ -127,7 +130,17 @@ fun SearchScreen(
             focusRequester = focusRequester,
             modifier = Modifier.padding(bottom = Space.s),
         )
+        actions.onPassageMode?.let { change ->
+            ChipRow(Modifier.padding(bottom = Space.s)) {
+                CalmChip(stringResource(R.string.aurora_catalogue), !state.passageMode, { change(false) })
+                CalmChip(stringResource(R.string.aurora_passages), state.passageMode, { change(true) })
+            }
+        }
         val body = Modifier.weight(1f).fillMaxWidth()
+        if (state.passageMode) {
+            PassageResults(state, actions, body)
+            return@Column
+        }
         when (state.pane) {
             SearchPane.LOADING, SearchPane.SEARCHING -> LoadingList(body)
             SearchPane.NONE -> EmptyState(
@@ -352,4 +365,32 @@ private fun CardRow(content: LazyListScope.() -> Unit) {
         modifier = Modifier.padding(bottom = Space.s),
         content = content,
     )
+}
+
+@Composable
+private fun PassageResults(state: SearchState, actions: SearchActions, modifier: Modifier) {
+    val hits = state.passages
+    when {
+        state.query.trim().length < 2 -> Text(
+            stringResource(R.string.aurora_passage_hint), modifier.padding(Space.screen),
+            color = CalmTheme.colors.inkMuted,
+        )
+        hits == null -> LoadingList(modifier)
+        hits.isEmpty() -> Text(
+            stringResource(R.string.aurora_passage_empty), modifier.padding(Space.screen),
+            color = CalmTheme.colors.inkMuted,
+        )
+        else -> LazyColumn(modifier, contentPadding = PaddingValues(bottom = Space.xxl)) {
+            items(hits) { hit ->
+                val type = stringResource(if (hit.note) R.string.aurora_note else R.string.aurora_lyrics)
+                fr.synxio.player.ui.design.TrackRow(
+                    title = hit.text,
+                    subtitle = "$type · ${hit.song.title} · ${hit.song.fileName}",
+                    duration = hit.timeMs?.asDuration(),
+                    artworkModel = hit.song.artworkUri,
+                    onClick = { actions.onPassage(hit) },
+                )
+            }
+        }
+    }
 }

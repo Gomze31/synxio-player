@@ -37,12 +37,38 @@ data class DuplicatesUiState(
 class DuplicatesViewModel @Inject constructor(
     private val duplicates: DuplicateRepository,
     private val music: MusicRepository,
+    private val playlists: fr.synxio.player.data.repo.PlaylistRepository,
+    private val levels: fr.synxio.player.data.repo.LoudnessRepository,
+    private val analyzer: fr.synxio.player.data.media.LoudnessAnalyzer,
+    private val player: fr.synxio.player.playback.PlayerConnection,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(DuplicatesUiState())
     val state: StateFlow<DuplicatesUiState> = _state.asStateFlow()
 
     private var job: Job? = null
+
+    suspend fun measure(song: Song): Float? {
+        val cached = levels.levels.value[song.path]
+        return cached?.takeIf { it.isFinite() && it in -100f..0f }
+            ?: analyzer.analyse(song.path)?.takeIf { it.isFinite() && it in -100f..0f }
+    }
+
+    fun pauseMusic(): Boolean {
+        val playing = player.state.value.isPlaying
+        if (playing) player.pause()
+        return playing
+    }
+
+    fun resumeMusic() {
+        if (!player.state.value.isPlaying) player.resume()
+    }
+
+    fun replaceInPlaylists(source: Song, target: Song) = viewModelScope.launch {
+        val count = runCatching { playlists.replaceEverywhere(source, target) }.getOrNull()
+        val message = if (count == null) res(R.string.aurora_failed) else res(R.string.aurora_replaced, count)
+        _state.value = _state.value.copy(message = message)
+    }
 
     fun scan() {
         job?.cancel()

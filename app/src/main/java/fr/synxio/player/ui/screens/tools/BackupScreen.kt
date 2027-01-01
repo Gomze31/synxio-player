@@ -54,6 +54,7 @@ data class BackupScreenState(
 
 class BackupActions(
     val onBack: () -> Unit = {},
+    val onSync: (() -> Unit)? = null,
     val onExportAll: () -> Unit = {},
     val onExportPlaylist: (Playlist) -> Unit = {},
     val onImportPlaylist: () -> Unit = {},
@@ -89,6 +90,13 @@ fun BackupScreen(state: BackupScreenState, actions: BackupActions, modifier: Mod
                     enabled = idle,
                     icon = Icons.Rounded.Upload,
                     modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            actions.onSync?.let { sync ->
+                SettingRow(
+                    title = stringResource(R.string.aurora_sync),
+                    subtitle = stringResource(R.string.aurora_sync_summary),
+                    onClick = sync, enabled = idle,
                 )
             }
             ToolSection(stringResource(R.string.tools_backup_group_playlists))

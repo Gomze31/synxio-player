@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -38,6 +39,9 @@ fun PlaylistDetailRoute(viewModel: AppViewModel, playlistId: Long, nav: DetailNa
     val loaded by produceState<Loaded<Playlist?>?>(initialValue = null, playlistId) {
         viewModel.observePlaylist(playlistId).collect { value = Loaded(it) }
     }
+    val missing by remember(playlistId) { viewModel.missingTracks(playlistId) }.collectAsStateWithLifecycle(emptyList())
+    var repairing by rememberSaveable(playlistId) { mutableStateOf(false) }
+    var trip by rememberSaveable(playlistId) { mutableStateOf(false) }
     var adding by rememberSaveable(playlistId) { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -77,12 +81,25 @@ fun PlaylistDetailRoute(viewModel: AppViewModel, playlistId: Long, nav: DetailNa
             DetailOption(Icons.Rounded.Delete, stringResource(R.string.library_playlist_delete), destructive = true) { confirmDelete = true },
         ),
         headerExtras = {
+            if (missing.isNotEmpty()) {
+                SecondaryButton(stringResource(R.string.aurora_missing, missing.size), { repairing = true },
+                    Modifier.fillMaxWidth())
+            }
+            if (playlist.songs.any { it.durationMs > 0L }) {
+                SecondaryButton(stringResource(R.string.aurora_trip), { trip = true }, Modifier.fillMaxWidth())
+            }
             SecondaryButton(stringResource(R.string.pick_tracks), { adding = true }, Modifier.fillMaxWidth(),
                 icon = Icons.AutoMirrored.Rounded.PlaylistAdd)
         },
         onRemoveSong = { viewModel.removeFromPlaylistWithUndo(playlist.id, it) },
     )
 
+    if (repairing && missing.isNotEmpty()) {
+        RepairPlaylistSheet(viewModel, missing) { repairing = false }
+    }
+    if (trip) {
+        TripSheet(viewModel, playlist.songs) { trip = false }
+    }
     if (adding) {
         val songs by viewModel.sortedSongs.collectAsStateWithLifecycle()
         TrackPicker(playlist, songs, { adding = false }) {

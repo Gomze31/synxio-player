@@ -109,6 +109,10 @@ fun RepairRoute(onBack: () -> Unit, onMessage: (String) -> Unit, modifier: Modif
 @Composable
 fun DuplicatesRoute(onBack: () -> Unit, onMessage: (String) -> Unit, modifier: Modifier = Modifier) {
     val viewModel: DuplicatesViewModel = hiltViewModel()
+    val comparison = androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf<fr.synxio.player.data.repo.DuplicateGroup?>(null)
+    }
+    comparison.value?.let { group -> CompareCopiesSheet(viewModel, group) { comparison.value = null } }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val trash = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
@@ -128,6 +132,7 @@ fun DuplicatesRoute(onBack: () -> Unit, onMessage: (String) -> Unit, modifier: M
         actions = DuplicatesActions(
             onBack = onBack,
             onScan = viewModel::scan,
+            onCompare = { comparison.value = it },
             onToggle = viewModel::toggle,
             onDelete = viewModel::requestDelete,
         ),

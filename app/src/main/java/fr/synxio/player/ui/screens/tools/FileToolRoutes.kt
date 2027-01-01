@@ -123,6 +123,8 @@ private fun BackupState.outcome(): UiText? = when (this) {
 @Composable
 fun BackupRoute(viewModel: AppViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val backup: BackupViewModel = hiltViewModel()
+    val sync = androidx.compose.runtime.remember { mutableStateOf(false) }
+    if (sync.value) SyncSheet(viewModel) { sync.value = false }
     val context = LocalContext.current
     val state by backup.backupState.collectAsStateWithLifecycle()
     val info by backup.backupInfo.collectAsStateWithLifecycle()
@@ -171,6 +173,7 @@ fun BackupRoute(viewModel: AppViewModel, onBack: () -> Unit, modifier: Modifier 
             m3uName = m3uName.takeIf { m3uUri != null },
         ),
         actions = BackupActions(
+            onSync = { sync.value = true },
             onBack = onBack,
             onExportAll = { exportAll.launch(backup.getDefaultBackupFilename()) },
             onExportPlaylist = { playlist ->

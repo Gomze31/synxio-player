@@ -75,6 +75,9 @@ import javax.inject.Inject
 class AppViewModel @Inject constructor(
     private val musicRepository: MusicRepository,
     private val playlistRepository: PlaylistRepository,
+    private val trackTraits: fr.synxio.player.data.repo.TrackTraitsRepository,
+    private val passages: fr.synxio.player.data.repo.PassageRepository,
+    internal val sync: fr.synxio.player.data.repo.ListeningSync,
     private val settingsRepository: SettingsRepository,
     private val player: PlayerConnection,
     private val sleepTimer: SleepTimer,
@@ -895,6 +898,37 @@ class AppViewModel @Inject constructor(
 
     fun reorderPlaylist(playlistId: Long, songIds: List<Long>) = viewModelScope.launch {
         playlistRepository.reorder(playlistId, songIds)
+    }
+
+    fun missingTracks(id: Long) = playlistRepository.missing(id)
+    suspend fun suggestions(row: fr.synxio.player.data.db.PlaylistSongEntity) = playlistRepository.suggestions(row)
+    fun repairTrack(row: fr.synxio.player.data.db.PlaylistSongEntity, song: Song) = viewModelScope.launch {
+        val success = runCatching { playlistRepository.repair(row, song) }.getOrDefault(false)
+        showMessage(str(if (success) R.string.aurora_relinked else R.string.aurora_failed))
+    }
+
+    fun planTrip(songs: List<Song>, locked: Set<Int>, minutes: Int): fr.synxio.player.playback.TripPlan {
+        val s = settings.value
+        return fr.synxio.player.playback.planTrip(songs, locked, minutes, s.crossfadeMs,
+            s.crossfadeEnergyAligned, s.playbackSpeed, trackTraits::traitsFor)
+    }
+
+    internal suspend fun applySync(draft: fr.synxio.player.data.repo.SyncDraft, remote: Set<Long>) {
+        check(!player.state.value.isPlaying)
+        sync.commit(draft, remote)
+        val active = player.state.value.currentSong ?: return
+        val newPosition = draft.conflicts.firstOrNull { it.song.id == active.id && active.id in remote }?.remote
+            ?: draft.positions.firstOrNull { it.songId == active.id }
+        if (newPosition != null && !player.state.value.isPlaying) player.seekTo(newPosition.positionMs)
+    }
+
+    fun playTrip(songs: List<Song>) = player.playTrip(songs)
+    suspend fun searchPassages(query: String) = passages.search(query, musicRepository.songsById.value.values)
+    fun playPassage(hit: fr.synxio.player.data.repo.Passage) {
+        val song = hit.song
+        if (song.isAudiobook) jumpInBook(audiobooks.value.filter { it.folderPath == song.folderPath },
+            song.id, hit.timeMs ?: 0L)
+        else player.playAt(listOf(song), 0, hit.timeMs ?: 0L)
     }
 
     fun observePlaylist(id: Long) = playlistRepository.observePlaylist(id)

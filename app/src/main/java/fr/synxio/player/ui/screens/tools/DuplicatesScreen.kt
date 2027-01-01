@@ -57,6 +57,7 @@ internal fun duplicatesPhase(state: DuplicatesUiState): DuplicatesPhase = when {
 class DuplicatesActions(
     val onBack: () -> Unit = {},
     val onScan: () -> Unit = {},
+    val onCompare: ((DuplicateGroup) -> Unit)? = null,
     val onToggle: (DuplicateGroup, Song) -> Unit = { _, _ -> },
     /** Appelé une fois la mise à la corbeille confirmée dans la feuille. */
     val onDelete: () -> Unit = {},
@@ -91,6 +92,12 @@ fun DuplicatesScreen(state: DuplicatesUiState, actions: DuplicatesActions, modif
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = Space.l)) {
                     items(state.groups, key = { it.keeper.id }) { group ->
                         GroupBlock(group, onToggle = { actions.onToggle(group, it) })
+                        actions.onCompare?.let { compare ->
+                            fr.synxio.player.ui.design.SecondaryButton(
+                                stringResource(R.string.aurora_compare), { compare(group) },
+                                Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.s),
+                            )
+                        }
                     }
                 }
                 ToolFooter {

@@ -30,6 +30,7 @@ import javax.inject.Singleton
 class PlaylistRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val dao: PlaylistDao,
+    private val features: fr.synxio.player.data.db.AudioFeatureDao,
     private val musicRepository: MusicRepository,
     @ApplicationScope private val scope: CoroutineScope,
 ) {
@@ -59,6 +60,31 @@ class PlaylistRepository @Inject constructor(
         musicRepository.songsById,
     ) { entity, entries, index ->
         entity?.toPlaylist(entries.sortedBy { it.position }.mapNotNull { index[it.songId] })
+    }
+
+    fun missing(id: Long): Flow<List<PlaylistSongEntity>> = combine(
+        dao.observeEntries(id), musicRepository.songsById,
+    ) { entries, songs -> entries.filter { it.songId !in songs } }
+
+    suspend fun suggestions(missing: PlaylistSongEntity): List<Song> = withContext(Dispatchers.Default) {
+        val library = musicRepository.songsById.value.values
+        val analysed = features.all().associateBy { it.songPath }
+        val fingerprint = analysed[missing.songPath]?.vector?.takeIf { it.isNotBlank() }
+        library.filter { song ->
+            val feature = analysed[song.path]
+            song.path == missing.songPath ||
+                (fingerprint != null && feature?.vector == fingerprint && feature.fileModifiedSec == song.dateModifiedSec)
+        }.sortedByDescending { it.path == missing.songPath }
+    }
+
+    suspend fun repair(row: PlaylistSongEntity, song: Song): Boolean {
+        if (musicRepository.songById(song.id)?.path != song.path || musicRepository.songById(row.songId) != null) return false
+        return dao.rewriteMissing(row, song)
+    }
+
+    suspend fun replaceEverywhere(old: Song, replacement: Song): Int {
+        if (old.id == replacement.id || musicRepository.songById(replacement.id)?.path != replacement.path) return 0
+        return dao.replaceCopies(old.id, old.path, replacement.id, replacement.path)
     }
 
     private fun PlaylistEntity.toPlaylist(songs: List<Song>) =

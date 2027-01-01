@@ -571,6 +571,18 @@ class PlayerConnection @Inject constructor(
     }
 
     /** Lit [songs] dans l'ordre donné, aléatoire coupé (albums mélangés, titres dans l'ordre). */
+    fun playTrip(songs: List<Song>) {
+        if (songs.isEmpty()) return
+        whenConnected {
+            val c = controller ?: return@whenConnected
+            c.shuffleModeEnabled = false
+            c.repeatMode = Player.REPEAT_MODE_OFF
+            c.setMediaItems(songs.map { it.toMediaItem(trip = true) }, 0, 0L)
+            c.prepare()
+            c.play()
+        }
+    }
+
     fun playInOrder(songs: List<Song>, clearSingleRepeat: Boolean = false) {
         if (songs.isEmpty()) return
         whenConnected {

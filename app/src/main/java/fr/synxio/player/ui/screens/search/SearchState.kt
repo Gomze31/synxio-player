@@ -43,6 +43,8 @@ data class SearchState(
     val genres: List<String> = emptyList(),
     val currentSongId: Long? = null,
     val downloadAvailable: Boolean = false,
+    val passageMode: Boolean = false,
+    val passages: List<fr.synxio.player.data.repo.Passage>? = null,
 ) {
     val pane: SearchPane
         get() = when {
@@ -76,6 +78,8 @@ internal fun List<String>.withRecent(query: String): List<String> {
 }
 
 class SearchActions(
+    val onPassageMode: ((Boolean) -> Unit)? = null,
+    val onPassage: (fr.synxio.player.data.repo.Passage) -> Unit = {},
     val onQueryChange: (String) -> Unit = {},
     /** La touche « Rechercher » : la recherche est en direct, elle mémorise la requête. */
     val onSubmit: () -> Unit = {},

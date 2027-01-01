@@ -39,6 +39,31 @@ abstract class PlaylistDao {
     @Query("SELECT songId FROM playlist_songs WHERE playlistId = :id")
     abstract suspend fun songIds(id: Long): List<Long>
 
+    @Query("UPDATE playlist_songs SET songId = :newId, songPath = :newPath WHERE rowId = :rowId AND songId = :oldId AND songPath = :oldPath")
+    abstract suspend fun relink(rowId: Long, oldId: Long, oldPath: String, newId: Long, newPath: String): Int
+
+    @Transaction
+    open suspend fun rewriteMissing(row: PlaylistSongEntity, song: fr.synxio.player.data.model.Song): Boolean {
+        if (relink(row.rowId, row.songId, row.songPath, song.id, song.path) != 1) return false
+        touch(row.playlistId, System.currentTimeMillis())
+        return true
+    }
+
+    @Query("SELECT DISTINCT playlistId FROM playlist_songs WHERE songId = :songId AND songPath = :path")
+    abstract suspend fun affectedPlaylists(songId: Long, path: String): List<Long>
+
+    @Query("UPDATE playlist_songs SET songId = :newId, songPath = :newPath WHERE songId = :oldId AND songPath = :oldPath")
+    abstract suspend fun replaceEverywhere(oldId: Long, oldPath: String, newId: Long, newPath: String): Int
+
+    @Transaction
+    open suspend fun replaceCopies(oldId: Long, oldPath: String, newId: Long, newPath: String): Int {
+        val affected = affectedPlaylists(oldId, oldPath)
+        val count = replaceEverywhere(oldId, oldPath, newId, newPath)
+        val now = System.currentTimeMillis()
+        affected.forEach { touch(it, now) }
+        return count
+    }
+
     @Query("DELETE FROM playlist_songs WHERE rowId IN (:rowIds)")
     abstract suspend fun deleteEntries(rowIds: List<Long>)
 

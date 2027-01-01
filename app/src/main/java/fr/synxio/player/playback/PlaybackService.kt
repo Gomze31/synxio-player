@@ -1304,7 +1304,8 @@ class PlaybackService : MediaLibraryService() {
 
             // Auto-DJ : prolonge la file avec des titres proches, seulement si l'utilisateur
             // l'a demandé — sinon un album ou une playlist ne s'arrêterait jamais.
-            if (current?.isAudiobook != true && latestSettings?.autoDjEnabled == true &&
+            if (mediaItem?.mediaMetadata?.extras?.getBoolean(EXTRA_TRIP) != true &&
+                current?.isAudiobook != true && latestSettings?.autoDjEnabled == true &&
                 activePlayer.mediaItemCount > 0 &&
                 isNearEndOfPlaybackOrder()
             ) {

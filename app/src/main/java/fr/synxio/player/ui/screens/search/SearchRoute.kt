@@ -50,6 +50,7 @@ fun SearchRoute(
     modifier: Modifier = Modifier,
 ) {
     val query by viewModel.query.collectAsStateWithLifecycle()
+    var passageMode by rememberSaveable { mutableStateOf(false) }
     val results by viewModel.searchResults.collectAsStateWithLifecycle()
     val library by viewModel.library.collectAsStateWithLifecycle()
     // Identifiant seulement : playerState bouge 4×/s avec la position.
@@ -67,7 +68,16 @@ fun SearchRoute(
     }
 
     val genres = remember(library.genres) { library.genres.sortedByDescending { it.songCount }.take(GENRE_SUGGESTIONS).map { it.name } }
+    val hits by produceState<List<fr.synxio.player.data.repo.Passage>?>(null, passageMode, query, library) {
+        value = null
+        if (passageMode && query.trim().length >= 2) {
+            delay(300)
+            value = viewModel.searchPassages(query)
+        }
+    }
     val state = SearchState(
+        passageMode = passageMode,
+        passages = hits,
         query = query,
         isLoading = library.isLoading && library.songs.isEmpty(),
         isSearching = query != settledQuery,
@@ -90,6 +100,8 @@ fun SearchRoute(
             recent.value = recent.value.withRecent(queryNow)
         }
         SearchActions(
+            onPassageMode = { passageMode = it },
+            onPassage = { keepQuery(); viewModel.playPassage(it) },
             onQueryChange = viewModel::onQueryChange,
             onSubmit = ::keepQuery,
             onPickRecent = viewModel::onQueryChange,
