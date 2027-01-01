@@ -26,6 +26,7 @@ data class PlaylistEntity(
     ],
     indices = [Index("playlistId"), Index(value = ["playlistId", "position"])],
 )
+@kotlinx.serialization.Serializable
 data class PlaylistSongEntity(
     @PrimaryKey(autoGenerate = true) val rowId: Long = 0,
     val playlistId: Long,
@@ -34,6 +35,33 @@ data class PlaylistSongEntity(
     val songPath: String,
     val position: Int,
 )
+
+@Entity(
+    tableName = "playlist_revisions",
+    foreignKeys = [ForeignKey(
+        entity = PlaylistEntity::class, parentColumns = ["id"], childColumns = ["playlistId"],
+        onDelete = ForeignKey.CASCADE,
+    )],
+    indices = [Index("playlistId")],
+)
+data class PlaylistRevision(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val playlistId: Long,
+    val createdAt: Long,
+    val snapshot: String,
+) {
+    fun tracks(): List<PlaylistSongEntity> = kotlinx.serialization.json.Json.decodeFromString(snapshot)
+}
+
+internal fun missingOccurrences(before: List<PlaylistSongEntity>, current: List<PlaylistSongEntity>): Set<Int> {
+    val counts = current.groupingBy { it.songId to it.songPath }.eachCount().toMutableMap()
+    return before.indices.filterTo(mutableSetOf()) { index ->
+        val key = before[index].let { it.songId to it.songPath }
+        val count = counts[key] ?: 0
+        if (count > 0) counts[key] = count - 1
+        count == 0
+    }
+}
 
 @Entity(tableName = "favorites")
 data class FavoriteEntity(

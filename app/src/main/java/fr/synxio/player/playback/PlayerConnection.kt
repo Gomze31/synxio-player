@@ -75,6 +75,7 @@ data class PlayerUiState(
     val durationMs: Long = 0,
     val queue: List<Song> = emptyList(),
     val queueIndex: Int = -1,
+    val priorityCount: Int = 0,
     val shuffleEnabled: Boolean = false,
     val repeatMode: RepeatMode = RepeatMode.OFF,
     val speed: Float = 1f,
@@ -450,6 +451,7 @@ class PlayerConnection @Inject constructor(
             durationMs = c.duration.takeIf { it > 0 } ?: 0,
             queue = queue,
             queueIndex = c.currentMediaItemIndex,
+            priorityCount = (c.priorityEnd() - c.currentMediaItemIndex - 1).coerceAtLeast(0),
             shuffleEnabled = c.shuffleModeEnabled,
             repeatMode = when (c.repeatMode) {
                 Player.REPEAT_MODE_ONE -> RepeatMode.ONE
@@ -463,7 +465,7 @@ class PlayerConnection @Inject constructor(
             loopEndMs = previous.loopEndMs.takeIf { sameTrack },
             flowActive = flow != null,
             flowArc = flow?.arc ?: FlowArc.STEADY,
-            flowReason = flow?.let { flowReason(c.currentMediaItemIndex, queue) },
+            flowReason = flow?.takeIf { c.currentMediaItemIndex + 1 >= it.start }?.let { flowReason(c.currentMediaItemIndex, queue) },
         )
         _position.value = PlayerPosition(
             positionMs = c.currentPosition.coerceAtLeast(0),
@@ -615,7 +617,13 @@ class PlayerConnection @Inject constructor(
         val c = controller ?: return
         if (songs.isEmpty()) return
         if (c.mediaItemCount == 0) return play(songs)
-        c.addMediaItems(c.currentMediaItemIndex + 1, songs.toMediaItems())
+        val at = c.priorityEnd()
+        val added = songs.map { it.toMediaItem().withPriority(true) }
+        flow?.takeIf { it.start == at }?.let { active ->
+            val ids = active.ids.toMutableList().apply { addAll(at, added.map { it.mediaId }) }
+            flow = FlowState(active.arc, at + added.size, active.previous, ids)
+        }
+        c.addMediaItems(at, added)
     }
 
     fun addToQueue(songs: List<Song>) {
@@ -726,9 +734,35 @@ class PlayerConnection @Inject constructor(
         }
     }
 
+    fun changePriority(index: Int) {
+        val c = controller ?: return
+        val start = c.currentMediaItemIndex + 1
+        val end = c.priorityEnd()
+        if (index !in start until c.mediaItemCount) return
+        val promote = index >= end
+        val destination = if (promote) end else end - 1
+        val first = minOf(index, destination)
+        val last = maxOf(index, destination)
+        val items = (first..last).map(c::getMediaItemAt).toMutableList()
+        val moved = items.removeAt(index - first).withPriority(promote)
+        items.add(destination - first, moved)
+        c.replaceMediaItems(first, last + 1, items)
+    }
+
     fun moveInQueue(from: Int, to: Int) {
         val c = controller ?: return
         if (from in 0 until c.mediaItemCount && to in 0 until c.mediaItemCount) {
+            val start = c.currentMediaItemIndex + 1
+            val end = c.priorityEnd()
+            if (from < start - 1 && to == end - 1) {
+                val item = c.getMediaItemAt(from).withPriority(true)
+                c.removeMediaItem(from)
+                c.addMediaItem(to, item)
+                return
+            }
+            if (from in start until end && to !in start until end ||
+                to in start until end && from !in start until end || from == start - 1 && end > start
+            ) return
             c.moveMediaItem(from, to)
         }
     }
@@ -780,7 +814,7 @@ class PlayerConnection @Inject constructor(
             }
             return
         }
-        val start = c.currentMediaItemIndex + 1
+        val start = c.priorityEnd()
         val items = (start until c.mediaItemCount).map { c.getMediaItemAt(it) }
         if (items.size < 2) return
         val tracks = items.mapIndexed { index, item ->
@@ -791,7 +825,7 @@ class PlayerConnection @Inject constructor(
             _errors.tryEmit(text(R.string.playback_flow_not_enough_analysed))
             return
         }
-        val currentSong = c.currentMediaItem?.let { musicRepository.songById(it.songId) }
+        val currentSong = c.getMediaItemAt(start - 1).let { musicRepository.songById(it.songId) }
         val head = currentSong?.toFlowTrack(-1L, trackTraits.traitsFor(currentSong))
         val chosen = arc ?: FlowArc.STEADY
         val order = FlowEngine.order(listOfNotNull(head) + tracks, startId = head?.id, arc = chosen).filter { it >= 0 }

@@ -14,6 +14,11 @@ import fr.synxio.player.data.db.SynxioDatabase
 import fr.synxio.player.data.model.Song
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.encodeToString
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -94,12 +99,27 @@ class ListeningSync @Inject constructor(
     private val positionDao = database.podcastProgressDao()
     private val bookmarkDao = database.bookmarkDao()
 
+    private val lock = Mutex()
+    internal val pending = MutableStateFlow<SyncDraft?>(null)
+    internal val failed = MutableStateFlow(false)
+    internal val manual = MutableStateFlow(false)
+    internal val automatic get() = prefs.getBoolean("automatic", false)
+
+    fun setAutomatic(enabled: Boolean) {
+        prefs.edit().putBoolean("automatic", enabled).apply()
+        if (!enabled) pending.value = null
+        failed.value = false
+    }
+
     fun folder(): Uri? = prefs.getString("folder", null)?.let(Uri::parse)
 
     fun connect(folder: Uri) {
         val flags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         resolver.takePersistableUriPermission(folder, flags)
-        prefs.edit().putString("folder", folder.toString()).apply()
+        if (folder != folder()) {
+            prefs.edit().putString("folder", folder.toString()).remove("baseline").apply()
+            pending.value = null
+        }
     }
 
     private fun find(folder: Uri): Uri? {
@@ -209,6 +229,69 @@ class ListeningSync @Inject constructor(
     }
 
     internal suspend fun commit(draft: SyncDraft, useRemote: Set<Long>) = withContext(Dispatchers.IO) {
+        lock.withLock { applyDraft(draft, useRemote) }
+    }
+
+    // Une pause peut survenir sans activité Android. Seuls les changements locaux
+    // certains sont publiés en arrière-plan, les imports attendent le lecteur.
+    internal suspend fun autoSync(onPause: Boolean, apply: suspend (SyncDraft, Set<Long>) -> Unit = { _, _ -> }) =
+        withContext(Dispatchers.IO) { runAutomatic(onPause, apply) }
+
+    private suspend fun runAutomatic(onPause: Boolean, apply: suspend (SyncDraft, Set<Long>) -> Unit) {
+        if (!automatic || manual.value) return
+        val directory = folder() ?: return
+        try {
+            val draft = prepare(directory)
+            if (!automatic || manual.value || folder() != directory) return
+            val base = prefs.getString("baseline", null)?.let { json.decodeFromString<List<SyncPosition>>(it) }.orEmpty()
+            val byTrack = base.associateBy { it.track }
+            val remoteIds = mutableSetOf<Long>()
+            val conflicts = draft.conflicts.filter { conflict ->
+                val old = byTrack[SyncTrack(conflict.song)]?.position
+                when {
+                    old == conflict.remote.positionMs -> false
+                    old == conflict.local.positionMs -> {
+                        remoteIds += conflict.song.id
+                        false
+                    }
+                    else -> true
+                }
+            }
+            failed.value = false
+            if (conflicts.isNotEmpty()) {
+                pending.value = draft.copy(conflicts = conflicts, positions = draft.positions +
+                    draft.conflicts.filter { it.song.id in remoteIds }.map { it.remote })
+                return
+            }
+            pending.value = null
+            if (draft.local.copy(author = draft.remote?.author ?: author) == draft.remote) {
+                if (base != draft.local.positions) {
+                    prefs.edit().putString("baseline", json.encodeToString(draft.local.positions)).apply()
+                }
+                return
+            }
+            if (onPause) {
+                if (remoteIds.isEmpty() && draft.positions.isEmpty() && draft.marks.isEmpty() &&
+                    draft.playlists.all { (name, songs) ->
+                        val local = draft.local.playlists.firstOrNull { it.name == name }?.tracks
+                        val counts = local.orEmpty().groupingBy { it }.eachCount()
+                        local != null && songs.map(::SyncTrack).groupingBy { it }.eachCount().all { (ref, count) ->
+                            counts.getOrDefault(ref, 0) >= count
+                        }
+                    }
+                ) commit(draft, emptySet())
+            } else {
+                apply(draft, remoteIds)
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            failed.value = true
+        }
+    }
+
+    private suspend fun applyDraft(draft: SyncDraft, useRemote: Set<Long>) {
+        check(folder() == draft.folder)
         check(read(draft.folder) == draft.remote)
         val result = database.withTransaction {
             check(snapshot() == draft.local)
@@ -244,6 +327,11 @@ class ListeningSync @Inject constructor(
         )
         check(read(draft.folder) == remote)
         write(draft.folder, merged)
+        if (folder() == draft.folder) {
+            prefs.edit().putString("baseline", json.encodeToString(merged.positions)).apply()
+        }
+        pending.value = null
+        failed.value = false
     }
 
     private companion object {

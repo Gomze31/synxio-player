@@ -51,6 +51,7 @@ data class PlayerState(
     val hasNext: Boolean = false,
     val queue: List<Song> = emptyList(),
     val queueIndex: Int = -1,
+    val priorityCount: Int = 0,
     /** Panneau demandé ; voir [shownPanel] pour celui qui est réellement affiché. */
     val panel: PlayerPanel = PlayerPanel.NONE,
     /** Deux colonnes (largeur >= 600 dp ou téléphone couché). */
@@ -104,6 +105,7 @@ data class PlayerActions(
     val onSwitchQueue: () -> Unit = {},
     val onSleepTimer: () -> Unit = {},
     val onRemoveFromQueue: (Int) -> Unit = {},
+    val onChangePriority: (Int) -> Unit = {},
     val onMoveInQueue: (Int, Int) -> Unit = { _, _ -> },
     val onClearQueue: () -> Unit = {},
     val onSaveQueue: () -> Unit = {},

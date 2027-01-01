@@ -15,6 +15,7 @@ import androidx.media3.common.TrackSelectionParameters
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.ShuffleOrder
+import fr.synxio.player.playback.priorityEnd
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 
@@ -198,7 +199,10 @@ class CrossfadePlayer(
             index = timeline.getNextWindowIndex(index, Player.REPEAT_MODE_OFF, true)
         }
         if (filled != count) return
-        runCatching { reserve.player.setShuffleOrder(ShuffleOrder.DefaultShuffleOrder(order, kotlin.random.Random.nextLong())) }
+        val prioritized = orderedWithPriority(order.toList(), a.currentMediaItemIndex, a.priorityEnd())
+        val shuffle = ShuffleOrder.DefaultShuffleOrder(prioritized.toIntArray(), kotlin.random.Random.nextLong())
+        if (!order.contentEquals(prioritized.toIntArray())) a.setShuffleOrder(shuffle)
+        reserve.player.setShuffleOrder(shuffle)
     }
 
     fun setSkipSilenceEnabled(enabled: Boolean) = eachDeck { it.skipSilenceEnabled = enabled }
@@ -661,4 +665,13 @@ class CrossfadePlayer(
         const val MAX_FADE_MS = 12_000
         const val RESERVE_TRIM_MS = 30_000L
     }
+}
+
+/** Préserve l'ordre tiré pour le reste de la file, même si deux occurrences ont le même id. */
+internal fun orderedWithPriority(order: List<Int>, current: Int, end: Int): List<Int> {
+    val priority = current + 1 until end
+    if (priority.isEmpty() || current !in order) return order
+    val rest = order.filterNot { it in priority }.toMutableList()
+    rest.addAll(rest.indexOf(current) + 1, priority.toList())
+    return rest
 }

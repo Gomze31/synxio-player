@@ -7,6 +7,7 @@ import androidx.room.RoomDatabase
     entities = [
         PlaylistEntity::class,
         PlaylistSongEntity::class,
+        PlaylistRevision::class,
         FavoriteEntity::class,
         PlayStatEntity::class,
         QueueEntity::class,
@@ -31,7 +32,7 @@ import androidx.room.RoomDatabase
         LibrarySongEntity::class,
         LibraryScanStateEntity::class,
     ],
-    version = 17,
+    version = 18,
     exportSchema = true,
 )
 abstract class SynxioDatabase : RoomDatabase() {

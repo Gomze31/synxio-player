@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.R
+import fr.synxio.player.playback.needsRecap
 import fr.synxio.player.core.util.AppLocale
 import fr.synxio.player.core.prefs.Settings
 import fr.synxio.player.core.prefs.SettingsRepository
@@ -160,16 +161,23 @@ class AppViewModel @Inject constructor(
         }.toMap()
     }
         .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-    /**
-     * Reprend un livre au fichier en cours ; le service y replace la position enregistrée.
-     * Un livre fini repart du premier chapitre.
-     */
+    private val recapPrefs = appContext.getSharedPreferences("book_recaps", Context.MODE_PRIVATE)
+    internal val recap = kotlinx.coroutines.flow.MutableStateFlow<fr.synxio.player.playback.BookReturn?>(null)
+
+    /** Un livre fini repart du premier chapitre, une absence prolongée propose un rappel. */
     fun resumeBook(chapters: List<Song>) {
         if (chapters.isEmpty()) return
         val ordered = chapters.inBookOrder()
         val progress = bookProgress.value[ordered.first().folderPath]
+        if (progress != null && progress.needsRecap(System.currentTimeMillis() / 1000)) {
+            val previous = fr.synxio.player.data.model.bookChapters(ordered, embeddedChapters.value)
+                .getOrNull(progress.chapterIndex - 1)
+            val minutes = recapPrefs.getInt(ordered.first().folderPath, 2).coerceIn(1, 15)
+            recap.value = fr.synxio.player.playback.BookReturn(ordered, progress, previous, minutes)
+            return
+        }
         val index = if (progress == null || progress.finished) 0 else progress.fileIndex
         val position = progress?.takeUnless { it.finished }?.filePositionMs ?: 0L
         player.playAt(ordered, index.coerceIn(0, ordered.lastIndex), position)
@@ -603,7 +611,32 @@ class AppViewModel @Inject constructor(
         if (removed > 0) emit(qty(R.plurals.player_msg_skipped_removed, removed, removed))
         player.shufflePlay(pool)
     }
-    fun togglePlayPause() = player.togglePlayPause()
+    internal fun resumeWithRecap(minutes: Int?, previous: Boolean) {
+        val request = recap.value ?: return
+        val target = when {
+            previous -> request.previousEnd()
+            minutes != null -> request.rewind(minutes)
+            else -> request.point
+        } ?: return
+        if (minutes != null) recapPrefs.edit().putInt(target.book, minutes).apply()
+        recap.value = null
+        jumpInBook(request.files, target.songId, target.positionMs)
+    }
+
+    fun togglePlayPause() {
+        val state = player.state.value
+        val song = state.currentSong
+        if (!state.isPlaying && song?.isAudiobook == true &&
+            bookProgress.value[song.folderPath]?.needsRecap(System.currentTimeMillis() / 1000) == true
+        ) {
+            val files = library.value.audiobooks.filter { it.folderPath == song.folderPath }
+            if (files.isNotEmpty()) {
+                resumeBook(files)
+                return
+            }
+        }
+        player.togglePlayPause()
+    }
 
     /**
      * Parcourt la répétition A-B : poser A, poser B, effacer.
@@ -645,6 +678,7 @@ class AppViewModel @Inject constructor(
         }
     }
 
+    fun changePriority(index: Int) = player.changePriority(index)
     fun moveInQueue(from: Int, to: Int) = player.moveInQueue(from, to)
     /** Flow (étape 7) : bascule l'enchaînement par tempo et tonalité sur ce qui suit le titre courant. */
     fun toggleFlow() = player.toggleFlow()
@@ -913,6 +947,12 @@ class AppViewModel @Inject constructor(
             s.crossfadeEnergyAligned, s.playbackSpeed, trackTraits::traitsFor)
     }
 
+    internal suspend fun autoSync() {
+        if (!player.state.value.isPlaying) sync.autoSync(onPause = false) { draft, remote ->
+            withContext(Dispatchers.Main) { applySync(draft, remote) }
+        }
+    }
+
     internal suspend fun applySync(draft: fr.synxio.player.data.repo.SyncDraft, remote: Set<Long>) {
         check(!player.state.value.isPlaying)
         sync.commit(draft, remote)
@@ -922,13 +962,40 @@ class AppViewModel @Inject constructor(
         if (newPosition != null && !player.state.value.isPlaying) player.seekTo(newPosition.positionMs)
     }
 
+    internal suspend fun checkTrip(songs: List<Song>, locked: Set<Int>, minutes: Int) =
+        withContext(Dispatchers.IO) {
+            fr.synxio.player.playback.checkTrip(songs, locked, library.value.songs, { song ->
+                try {
+                    appContext.contentResolver.openAssetFileDescriptor(song.uri, "r")?.use {
+                        it.length != 0L
+                    } == true
+                } catch (_: java.io.IOException) {
+                    false
+                } catch (_: SecurityException) {
+                    false
+                } catch (_: IllegalArgumentException) {
+                    false
+                }
+            }) { list, fixed -> planTrip(list, fixed, minutes) }
+        }
+
     fun playTrip(songs: List<Song>) = player.playTrip(songs)
     suspend fun searchPassages(query: String) = passages.search(query, musicRepository.songsById.value.values)
     fun playPassage(hit: fr.synxio.player.data.repo.Passage) {
         val song = hit.song
-        if (song.isAudiobook) jumpInBook(audiobooks.value.filter { it.folderPath == song.folderPath },
+        if (song.isAudiobook) jumpInBook(library.value.audiobooks.filter { it.folderPath == song.folderPath },
             song.id, hit.timeMs ?: 0L)
         else player.playAt(listOf(song), 0, hit.timeMs ?: 0L)
+    }
+
+    fun playlistHistory(id: Long) = playlistRepository.history(id)
+    fun playlistEntries(id: Long) = playlistRepository.entries(id)
+
+    fun restorePlaylist(revision: Long, expected: List<fr.synxio.player.data.db.PlaylistSongEntity>, index: Int?) {
+        viewModelScope.launch {
+            val restored = playlistRepository.restore(revision, expected, index)
+            showMessage(str(if (restored) R.string.history_restored else R.string.history_changed))
+        }
     }
 
     fun observePlaylist(id: Long) = playlistRepository.observePlaylist(id)

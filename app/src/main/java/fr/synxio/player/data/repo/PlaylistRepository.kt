@@ -142,17 +142,18 @@ class PlaylistRepository @Inject constructor(
 
     /** Retire toutes les occurrences de [songId] ; rend les lignes d'avant, pour [undoRemove]. */
     suspend fun removeSong(playlistId: Long, songId: Long): List<PlaylistSongEntity> {
-        val before = dao.entries(playlistId).sortedBy { it.position }
-        dao.removeSong(playlistId, songId)
-        // Les positions deviennent trouées : on renumérote pour garder un ordre propre.
-        val remaining = dao.entries(playlistId).sortedBy { it.position }
-        dao.replaceEntries(
-            playlistId,
-            remaining.mapIndexed { i, e -> e.copy(rowId = 0, position = i) },
-            System.currentTimeMillis(),
-        )
+        var before = emptyList<PlaylistSongEntity>()
+        dao.rewriteIfExists(playlistId, System.currentTimeMillis()) { _, current ->
+            before = current
+            current.filterNot { it.songId == songId }.mapIndexed { i, row -> row.copy(rowId = 0, position = i) }
+        }
         return before
     }
+
+    fun history(id: Long) = dao.history(id)
+    fun entries(id: Long) = dao.observeEntries(id)
+    suspend fun restore(revision: Long, expected: List<PlaylistSongEntity>, occurrence: Int?) =
+        dao.restore(revision, expected, occurrence)
 
     /** Annule un [removeSong] : l'ordre d'avant revient, les ajouts faits entre-temps restent en fin. */
     suspend fun undoRemove(playlistId: Long, before: List<PlaylistSongEntity>) {
@@ -171,31 +172,26 @@ class PlaylistRepository @Inject constructor(
      */
     suspend fun moveSong(playlistId: Long, from: Int, to: Int) {
         val index = musicRepository.songsById.value
-        val entries = dao.entries(playlistId).sortedBy { it.position }
-        val moved = moveVisible(entries, { it.songId in index }, from, to)
-        if (moved === entries) return
-        dao.replaceEntries(
-            playlistId,
-            moved.mapIndexed { i, e -> e.copy(rowId = 0, position = i) },
-            System.currentTimeMillis(),
-        )
+        dao.rewriteIfExists(playlistId, System.currentTimeMillis()) { _, entries ->
+            val moved = moveVisible(entries, { it.songId in index }, from, to)
+            if (moved === entries) null else moved.mapIndexed { i, row -> row.copy(rowId = 0, position = i) }
+        }
     }
 
     suspend fun reorder(playlistId: Long, songIds: List<Long>) {
         val index = musicRepository.songsById.value
-        dao.replaceEntries(
-            playlistId,
-            songIds.mapIndexedNotNull { i, id ->
-                val song = index[id] ?: return@mapIndexedNotNull null
-                PlaylistSongEntity(
-                    playlistId = playlistId,
-                    songId = id,
-                    songPath = song.path,
-                    position = i,
-                )
-            },
-            System.currentTimeMillis(),
-        )
+        dao.rewriteIfExists(playlistId, System.currentTimeMillis()) { _, current ->
+            val visible = current.filter { it.songId in index }
+            if (visible.groupingBy { it.songId }.eachCount() != songIds.groupingBy { it }.eachCount()) {
+                return@rewriteIfExists null
+            }
+            val byId = visible.groupBy { it.songId }.mapValues { ArrayDeque(it.value) }
+            val order = songIds.iterator()
+            current.mapIndexed { i, row ->
+                val item = if (row.songId in index) byId.getValue(order.next()).removeFirst() else row
+                item.copy(rowId = 0, position = i)
+            }
+        }
     }
 
     suspend fun rename(playlistId: Long, name: String) =

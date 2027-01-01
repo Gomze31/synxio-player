@@ -7,6 +7,8 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 // Les DAO qui embarquent des méthodes @Transaction sont des classes abstraites : Room
 // génère alors un vrai wrapper transactionnel, ce qu'il ne fait pas de façon fiable
@@ -14,6 +16,41 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 abstract class PlaylistDao {
+    @Query("SELECT * FROM playlist_revisions WHERE playlistId = :id ORDER BY id DESC")
+    abstract fun history(id: Long): Flow<List<PlaylistRevision>>
+
+    @Query("SELECT * FROM playlist_revisions WHERE id = :id")
+    abstract suspend fun revision(id: Long): PlaylistRevision?
+
+    @Insert
+    abstract suspend fun saveRevision(revision: PlaylistRevision)
+
+    @Query("""
+        DELETE FROM playlist_revisions WHERE playlistId = :id AND id NOT IN
+        (SELECT id FROM playlist_revisions WHERE playlistId = :id ORDER BY id DESC LIMIT 20)
+    """)
+    abstract suspend fun pruneHistory(id: Long)
+
+    private suspend fun record(id: Long, before: List<PlaylistSongEntity>, now: Long) {
+        if (before.map { it.songId to it.songPath } == entries(id).map { it.songId to it.songPath }) return
+        saveRevision(PlaylistRevision(playlistId = id, createdAt = now, snapshot = Json.encodeToString(before)))
+        pruneHistory(id)
+    }
+
+    @Transaction
+    open suspend fun restore(revisionId: Long, expected: List<PlaylistSongEntity>, occurrence: Int?): Boolean {
+        val revision = revision(revisionId) ?: return false
+        val id = revision.playlistId
+        if (entries(id) != expected) return false
+        val previous = revision.tracks()
+        val restored = if (occurrence == null) previous else {
+            if (occurrence !in missingOccurrences(previous, expected)) return false
+            expected.toMutableList().apply { add(occurrence.coerceAtMost(size), previous[occurrence]) }
+        }
+        replaceEntries(id, restored.mapIndexed { i, row -> row.copy(rowId = 0, position = i) }, System.currentTimeMillis())
+        return true
+    }
+
 
     @Query("SELECT * FROM playlists ORDER BY updatedAt DESC")
     abstract fun observePlaylists(): Flow<List<PlaylistEntity>>
@@ -44,8 +81,11 @@ abstract class PlaylistDao {
 
     @Transaction
     open suspend fun rewriteMissing(row: PlaylistSongEntity, song: fr.synxio.player.data.model.Song): Boolean {
+        val before = entries(row.playlistId)
         if (relink(row.rowId, row.songId, row.songPath, song.id, song.path) != 1) return false
-        touch(row.playlistId, System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        record(row.playlistId, before, now)
+        touch(row.playlistId, now)
         return true
     }
 
@@ -58,9 +98,13 @@ abstract class PlaylistDao {
     @Transaction
     open suspend fun replaceCopies(oldId: Long, oldPath: String, newId: Long, newPath: String): Int {
         val affected = affectedPlaylists(oldId, oldPath)
+        val before = affected.associateWith { entries(it) }
         val count = replaceEverywhere(oldId, oldPath, newId, newPath)
         val now = System.currentTimeMillis()
-        affected.forEach { touch(it, now) }
+        affected.forEach {
+            record(it, before.getValue(it), now)
+            touch(it, now)
+        }
         return count
     }
 
@@ -72,9 +116,6 @@ abstract class PlaylistDao {
 
     @Query("DELETE FROM playlist_songs WHERE playlistId = :id")
     abstract suspend fun clearEntries(id: Long)
-
-    @Query("DELETE FROM playlist_songs WHERE playlistId = :id AND songId = :songId")
-    abstract suspend fun removeSong(id: Long, songId: Long)
 
     @Query("UPDATE playlists SET name = :name, updatedAt = :now WHERE id = :id")
     abstract suspend fun rename(id: Long, name: String, now: Long)
@@ -99,7 +140,9 @@ abstract class PlaylistDao {
     ): List<Long> {
         val entries = build(lastPosition(playlistId) + 1, songIds(playlistId).toHashSet())
         if (entries.isEmpty()) return emptyList()
+        val before = entries(playlistId)
         val rowIds = insertEntries(entries)
+        if (before.isNotEmpty()) record(playlistId, before, now)
         touch(playlistId, now)
         return rowIds
     }
@@ -116,7 +159,9 @@ abstract class PlaylistDao {
     @Transaction
     open suspend fun undoAppends(rows: Map<Long, List<Long>>, now: Long) {
         rows.forEach { (id, added) ->
+            val before = entries(id)
             added.chunked(900).forEach { deleteEntries(it) }
+            record(id, before, now)
             touch(id, now)
         }
     }
@@ -137,9 +182,7 @@ abstract class PlaylistDao {
     ) {
         val exists = playlistExists(playlistId)
         val entries = plan(exists, if (exists) entries(playlistId) else emptyList()) ?: return
-        clearEntries(playlistId)
-        insertEntries(entries)
-        touch(playlistId, now)
+        replaceEntries(playlistId, entries, now)
     }
 
     /** Réécrit l'ordre complet d'une playlist (glisser-déposer, tri, suppression). */
@@ -149,8 +192,10 @@ abstract class PlaylistDao {
         entries: List<PlaylistSongEntity>,
         now: Long,
     ) {
+        val before = entries(playlistId)
         clearEntries(playlistId)
         insertEntries(entries)
+        record(playlistId, before, now)
         touch(playlistId, now)
     }
 }

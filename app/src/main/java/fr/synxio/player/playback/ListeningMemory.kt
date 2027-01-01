@@ -45,6 +45,7 @@ data class ListeningQueue(
     val order: List<Int>,
     val timer: SleepTimerState? = null,
     val timerStart: BookPoint? = null,
+    val priorities: List<Int> = emptyList(),
 ) {
     val shuffle: Boolean get() = order.isNotEmpty()
 
@@ -58,6 +59,7 @@ data class ListeningState(
     val parked: ListeningQueue? = null,
     val activeOrder: List<Int> = emptyList(),
     val activeIds: List<Long> = emptyList(),
+    val priorities: List<Int> = emptyList(),
     val sleep: SleepRange? = null,
 )
 

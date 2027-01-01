@@ -222,6 +222,15 @@ private fun QueueList(state: PlayerState, actions: PlayerActions, modifier: Modi
     val reorder = rememberReorderState(listState = listState, source = keyed, keyOf = { it.first }, onCommit = actions.onMoveInQueue)
     LazyColumn(state = listState, modifier = modifier.fillMaxWidth().fadeEdges(top = 12.dp, bottom = 40.dp)) {
         itemsIndexed(reorder.items, key = { _, item -> item.first }) { index, (key, song) ->
+            val first = state.queueIndex + 1
+            val end = first + state.priorityCount
+            val priority = index in first until end
+            if (index == first || index == end) {
+                val title = if (priority) R.string.queue_move_next else R.string.queue_following
+                Text(stringResource(title), style = CalmTheme.type.bodyStrong,
+                    color = if (priority) c.accent else c.inkMuted,
+                    modifier = Modifier.padding(horizontal = Space.screen, vertical = Space.s))
+            }
             val dragged = reorder.draggingKey == key
             val dismiss = rememberSwipeToDismissBoxState(
                 confirmValueChange = { value ->
@@ -250,10 +259,16 @@ private fun QueueList(state: PlayerState, actions: PlayerActions, modifier: Modi
                 QueueRow(
                     song = song,
                     index = index,
-                    lastIndex = queue.lastIndex,
                     isCurrent = keys.getOrNull(state.queueIndex) == key,
                     dragged = dragged,
-                    nextIndex = nextQueueIndex(state, index),
+                    priority = priority,
+                    canChange = index != state.queueIndex,
+                    onChange = { position ->
+                        if (position < state.queueIndex) actions.onMoveInQueue(position, end - 1)
+                        else actions.onChangePriority(position)
+                    },
+                    canMoveUp = index > 0 && index != first && index != end,
+                    canMoveDown = index < queue.lastIndex && index + 1 != first && index + 1 != end,
                     modifier = Modifier.reorderHandle(reorder, key),
                     onClick = { keys.indexOf(key).takeIf { it >= 0 }?.let(actions.onSkipTo) },
                     onMove = actions.onMoveInQueue,
@@ -268,10 +283,13 @@ private fun QueueList(state: PlayerState, actions: PlayerActions, modifier: Modi
 private fun QueueRow(
     song: Song,
     index: Int,
-    lastIndex: Int,
     isCurrent: Boolean,
     dragged: Boolean,
-    nextIndex: Int?,
+    priority: Boolean,
+    canChange: Boolean,
+    onChange: (Int) -> Unit,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
     onClick: () -> Unit,
     onMove: (Int, Int) -> Unit,
     onRemove: (Int) -> Unit,
@@ -301,19 +319,20 @@ private fun QueueRow(
                 Box {
                     IconAction(Icons.Rounded.MoreVert, stringResource(R.string.player_queue_item_options, song.title), { menuOpen = true })
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, containerColor = c.surfaceRaised) {
-                        if (nextIndex != null) {
+                        if (canChange) {
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.queue_move_next), style = CalmTheme.type.body) },
-                                onClick = { menuOpen = false; onMove(index, nextIndex) },
+                                text = { Text(stringResource(if (priority) R.string.queue_return else R.string.queue_move_next),
+                                    style = CalmTheme.type.body) },
+                                onClick = { menuOpen = false; onChange(index) },
                             )
                         }
-                        if (index > 0) {
+                        if (canMoveUp) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.reorder_move_up), style = CalmTheme.type.body) },
                                 onClick = { menuOpen = false; onMove(index, index - 1) },
                             )
                         }
-                        if (index < lastIndex) {
+                        if (canMoveDown) {
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.reorder_move_down), style = CalmTheme.type.body) },
                                 onClick = { menuOpen = false; onMove(index, index + 1) },
@@ -380,7 +399,8 @@ private fun QueueResults(
             items(matches.size) { row ->
                 val position = matches[row]
                 val song = queue[position]
-                val target = nextQueueIndex(state, position)
+                val earlier = position < state.queueIndex
+                val target = earlier || position > state.queueIndex + state.priorityCount
                 TrackRow(
                     title = song.title,
                     subtitle = "${position + 1}  ·  ${song.displayArtist}",
@@ -388,10 +408,14 @@ private fun QueueResults(
                     isCurrent = position == state.queueIndex,
                     onClick = { close(); actions.onSkipTo(position) },
                     trailing = {
-                        if (target != null) {
+                        if (target) {
                             IconAction(Icons.AutoMirrored.Rounded.QueueMusic,
                                 stringResource(R.string.queue_move_next_song, song.title),
-                                { close(); actions.onMoveInQueue(position, target) })
+                                {
+                                    close()
+                                    if (earlier) actions.onMoveInQueue(position, state.queueIndex + state.priorityCount)
+                                    else actions.onChangePriority(position)
+                                })
                         }
                     },
                 )

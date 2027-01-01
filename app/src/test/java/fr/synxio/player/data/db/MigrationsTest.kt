@@ -64,6 +64,16 @@ class MigrationsTest {
     }
 
     @Test
+    fun `17 vers 18 - historique vide et playlists conservees`() {
+        createFromSchema(17)
+        val before = snapshot()
+        migrate(MIGRATION_17_18)
+        assertSchemaMatches(18)
+        assertEquals(before, snapshot().filterKeys { it in before })
+        assertEquals(0, rowCount("playlist_revisions"))
+    }
+
+    @Test
     fun `chaine complete depuis la version 2 - schema conforme a chaque etape, lignes conservees`() {
         createFromSchema(2)
         val seeded = snapshot()
@@ -232,6 +242,6 @@ class MigrationsTest {
 
     private companion object {
         const val SCHEMA_DIR = "schemas/fr.synxio.player.data.db.SynxioDatabase"
-        const val LATEST = 17
+        const val LATEST = 18
     }
 }

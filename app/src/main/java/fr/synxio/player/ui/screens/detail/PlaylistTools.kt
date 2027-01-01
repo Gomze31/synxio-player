@@ -21,6 +21,7 @@ import fr.synxio.player.ui.design.*
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.viewmodel.AppViewModel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -90,13 +91,48 @@ internal fun TripSheet(viewModel: AppViewModel, songs: List<Song>, dismiss: () -
     var minutes by rememberSaveable { mutableIntStateOf(45) }
     var locked by rememberSaveable(songs.map { it.id }) { mutableStateOf(emptyList<Int>()) }
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    var checking by remember { mutableStateOf(false) }
+    var review by remember { mutableStateOf<fr.synxio.player.playback.OfflineTrip?>(null) }
     val plan by produceState<fr.synxio.player.playback.TripPlan?>(null, songs, minutes, locked, settings) {
         value = null
         value = withContext(Dispatchers.Default) { viewModel.planTrip(songs, locked.toSet(), minutes) }
     }
+    val result = review
+    if (result != null) {
+        CalmSheet(onDismiss = { review = null }, title = stringResource(R.string.trip_unavailable)) {
+            LazyColumn(Modifier.weight(1f, fill = false)) {
+                items(result.changes) { change ->
+                    val replacement = change.alternative
+                    val text = when {
+                        replacement != null -> stringResource(R.string.trip_replace, replacement.title,
+                            replacement.durationMs.asDuration())
+                        change.locked -> stringResource(R.string.trip_locked_missing)
+                        else -> stringResource(R.string.trip_skip)
+                    }
+                    Text("${change.original.title} · ${change.original.durationMs.asDuration()}",
+                        Modifier.padding(horizontal = Space.screen, vertical = Space.s), color = CalmTheme.colors.ink)
+                    Text(text, Modifier.padding(horizontal = Space.screen, vertical = Space.s),
+                        color = CalmTheme.colors.accent)
+                }
+            }
+            if (result.playable) {
+                Text(stringResource(R.string.trip_ready, result.plan.songs.size, result.plan.durationMs.asDuration()),
+                    Modifier.padding(Space.screen), color = CalmTheme.colors.inkMuted)
+                PrimaryButton(stringResource(R.string.trip_accept), {
+                    viewModel.playTrip(result.plan.songs)
+                    dismiss()
+                }, Modifier.fillMaxWidth().padding(Space.screen))
+            }
+            CalmTextButton(stringResource(R.string.common_action_cancel), { review = null })
+        }
+        return
+    }
     CalmSheet(onDismiss = dismiss, title = stringResource(R.string.aurora_trip)) {
+        val canEdit = !checking
         SliderRow(
             title = stringResource(R.string.aurora_duration),
+            enabled = canEdit,
             value = minutes.toFloat(),
             valueLabel = "$minutes min",
             onValueChange = { minutes = it.toInt() },
@@ -104,7 +140,7 @@ internal fun TripSheet(viewModel: AppViewModel, songs: List<Song>, dismiss: () -
             steps = 178,
         )
         ChipRow {
-            listOf(15, 30, 45, 60).forEach { n -> CalmChip("$n min", n == minutes, { minutes = n }) }
+            listOf(15, 30, 45, 60).forEach { n -> CalmChip("$n min", n == minutes, { if (canEdit) minutes = n }) }
         }
         val current = plan
         val summary = when {
@@ -123,14 +159,31 @@ internal fun TripSheet(viewModel: AppViewModel, songs: List<Song>, dismiss: () -
                         if (fixed) R.string.aurora_locked else if (included) R.string.aurora_included else R.string.aurora_out,
                     ),
                     onClick = {
-                        if (song.durationMs > 0) locked = if (fixed) locked - index else locked + index
+                        if (canEdit && song.durationMs > 0) locked = if (fixed) locked - index else locked + index
                     },
                     trailing = { IconBadge(if (fixed) Icons.Rounded.Lock else Icons.Rounded.LockOpen) },
                 )
             }
         }
-        PrimaryButton(stringResource(R.string.aurora_play_trip), {
-            current?.takeIf { it.fits }?.let { viewModel.playTrip(it.songs); dismiss() }
-        }, Modifier.fillMaxWidth().padding(Space.screen), enabled = current?.fits == true)
+        val error = stringResource(R.string.aurora_failed)
+        PrimaryButton(stringResource(if (checking) R.string.trip_check else R.string.aurora_play_trip), {
+            checking = true
+            scope.launch {
+                try {
+                    val checked = viewModel.checkTrip(songs, locked.toSet(), minutes)
+                    if (checked.changes.isNotEmpty()) review = checked
+                    else if (checked.playable) {
+                        viewModel.playTrip(checked.plan.songs)
+                        dismiss()
+                    } else viewModel.showMessage(error)
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    viewModel.showMessage(error)
+                } finally {
+                    checking = false
+                }
+            }
+        }, Modifier.fillMaxWidth().padding(Space.screen), enabled = !checking && current?.fits == true)
     }
 }

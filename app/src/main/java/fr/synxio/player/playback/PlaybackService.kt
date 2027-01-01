@@ -100,6 +100,7 @@ class PlaybackService : MediaLibraryService() {
     @Inject lateinit var pulseSource: fr.synxio.player.playback.pulse.PulseSource
     @Inject lateinit var sleepTimer: SleepTimer
     @Inject lateinit var memory: ListeningMemory
+    @Inject lateinit var listeningSync: fr.synxio.player.data.repo.ListeningSync
     private var timerStart: BookPoint? = null
     private var switching = false
     @Inject lateinit var scrobbler: LastFmScrobbler
@@ -727,7 +728,9 @@ class PlaybackService : MediaLibraryService() {
             savedPositionMs = state?.positionMs ?: 0L,
             available = byId,
         ) ?: return null
-        return RestoredQueue(queue.items.toMediaItems(), queue.index, queue.positionMs) to state
+        val listening = memory.state.value
+        val priorities = if (ids == listening.activeIds) listening.priorities else emptyList()
+        return RestoredQueue(queue.items.withPriorities(ids, priorities), queue.index, queue.positionMs) to state
     }
 
     /** Photo de l'état du lecteur, prise sur le thread principal. */
@@ -752,11 +755,24 @@ class PlaybackService : MediaLibraryService() {
         }
     }
 
+    private fun priorityIndices(): List<Int> =
+        (0 until activePlayer.mediaItemCount).filter { activePlayer.getMediaItemAt(it).priority }
+
+    private fun List<fr.synxio.player.data.model.Song>.withPriorities(
+        ids: List<Long>, indices: List<Int>,
+    ): List<MediaItem> {
+        val marked = indices.toHashSet()
+        val available = mapTo(hashSetOf()) { it.id }
+        val retained = ids.indices.filter { ids[it] in available }
+        return mapIndexed { index, song -> song.toMediaItem().withPriority(retained.getOrNull(index) in marked) }
+    }
+
     private fun rememberOrder() {
         if (latestSettings?.rememberQueue != true) return
         val order = playbackOrder()
-        val ids = if (order.isNotEmpty()) queueIds() else emptyList()
-        memory.update { it.copy(activeIds = ids, activeOrder = order) }
+        val priorities = priorityIndices()
+        val ids = if (order.isNotEmpty() || priorities.isNotEmpty()) queueIds() else emptyList()
+        memory.update { it.copy(activeIds = ids, activeOrder = order, priorities = priorities) }
     }
 
     private fun restoreOrder(order: List<Int>) {
@@ -772,7 +788,7 @@ class PlaybackService : MediaLibraryService() {
         return ListeningQueue(
             ids, activePlayer.currentMediaItemIndex, activePlayer.currentPosition.coerceAtLeast(0),
             song.isAudiobook, activePlayer.repeatMode, playbackOrder(),
-            sleepTimer.state.value.takeIf { it.active }, timerStart,
+            sleepTimer.state.value.takeIf { it.active }, timerStart, priorityIndices(),
         ).takeIf { it.valid() }
     }
 
@@ -815,7 +831,7 @@ class PlaybackService : MediaLibraryService() {
                 sleepTimer.cancel()
                 timerStart = target.timerStart
                 memory.update { it.copy(parked = outgoing) }
-                activePlayer.setMediaItems(queue.items.toMediaItems(), queue.index, queue.positionMs)
+                activePlayer.setMediaItems(queue.items.withPriorities(target.ids, target.priorities), queue.index, queue.positionMs)
                 activePlayer.repeatMode = target.repeat
                 activePlayer.shuffleModeEnabled = target.shuffle
                 if (queue.items.size == target.ids.size) restoreOrder(target.order)
@@ -1069,7 +1085,7 @@ class PlaybackService : MediaLibraryService() {
     private var restoringTrack: Job? = null
 
     /** Enregistre la position de reprise d'un podcast ou d'un chapitre ([ResumePolicy]). */
-    private fun persistPodcastProgress(finished: Boolean = false) {
+    private fun persistPodcastProgress(finished: Boolean = false, paused: Boolean = false) {
         // Buffering the new queue can pause the deck before Room returns.
         if (!finished && restoringTrack?.isActive == true && trackedPosition() == 0L) return
         val song = musicRepository.songById(tracker.songId) ?: return
@@ -1084,6 +1100,9 @@ class PlaybackService : MediaLibraryService() {
                     lastPlayedSec = System.currentTimeMillis() / 1000
                 )
             )
+            if (paused && listeningSync.automatic) {
+                writeScope.launch { listeningSync.autoSync(onPause = true) }
+            }
         }
     }
 
@@ -1415,7 +1434,7 @@ class PlaybackService : MediaLibraryService() {
                 startPositionSaver()
             } else {
                 tracker.accumulate()
-                persistPodcastProgress()
+                persistPodcastProgress(paused = true)
                 autoRewind.onPaused(activePlayer.currentMediaItem?.mediaId)
                 scheduleInactivityStop()
             }
@@ -1517,7 +1536,8 @@ class PlaybackService : MediaLibraryService() {
         val count = p.mediaItemCount
         if (count < 2) return
         val current = p.currentMediaItemIndex.coerceIn(0, count - 1)
-        val rest = (0 until count).filter { it != current }.shuffled()
+        val priority = (current + 1 until p.priorityEnd()).toList()
+        val rest = priority + (0 until count).filter { it != current && it !in priority }.shuffled()
         val order = IntArray(count)
         order[0] = current
         rest.forEachIndexed { i, index -> order[i + 1] = index }
@@ -2214,7 +2234,7 @@ class PlaybackService : MediaLibraryService() {
                     // Ajout à la file depuis la voiture : un titre en contexte reste un titre.
                     else -> {
                         val songId = BrowseIds.parseSongInContext(item.mediaId)?.second ?: item.songId
-                        listOfNotNull(musicRepository.songById(songId)?.toMediaItem())
+                        listOfNotNull(musicRepository.songById(songId)?.toMediaItem()?.withPriority(item.priority))
                     }
                 }
             }
@@ -2484,7 +2504,7 @@ class PlaybackService : MediaLibraryService() {
             activePlayer.play()
             return
         }
-        if (next) activePlayer.addMediaItems(activePlayer.currentMediaItemIndex + 1, items)
+        if (next) activePlayer.addMediaItems(activePlayer.priorityEnd(), items.map { it.withPriority(true) })
         else activePlayer.addMediaItems(items)
     }
 

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.Tune
@@ -40,6 +41,7 @@ fun PlaylistDetailRoute(viewModel: AppViewModel, playlistId: Long, nav: DetailNa
         viewModel.observePlaylist(playlistId).collect { value = Loaded(it) }
     }
     val missing by remember(playlistId) { viewModel.missingTracks(playlistId) }.collectAsStateWithLifecycle(emptyList())
+    var history by rememberSaveable(playlistId) { mutableStateOf(false) }
     var repairing by rememberSaveable(playlistId) { mutableStateOf(false) }
     var trip by rememberSaveable(playlistId) { mutableStateOf(false) }
     var adding by rememberSaveable(playlistId) { mutableStateOf(false) }
@@ -77,6 +79,7 @@ fun PlaylistDetailRoute(viewModel: AppViewModel, playlistId: Long, nav: DetailNa
             DetailOption(Icons.Rounded.SwapVert, stringResource(R.string.library_playlist_reorder), enabled = playlist.songs.size > 1) {
                 reordering = true
             },
+            DetailOption(Icons.Rounded.History, stringResource(R.string.history_title)) { history = true },
             DetailOption(Icons.Rounded.Edit, stringResource(R.string.library_playlist_rename)) { renaming = true },
             DetailOption(Icons.Rounded.Delete, stringResource(R.string.library_playlist_delete), destructive = true) { confirmDelete = true },
         ),
@@ -94,6 +97,7 @@ fun PlaylistDetailRoute(viewModel: AppViewModel, playlistId: Long, nav: DetailNa
         onRemoveSong = { viewModel.removeFromPlaylistWithUndo(playlist.id, it) },
     )
 
+    if (history) PlaylistHistorySheet(viewModel, playlistId) { history = false }
     if (repairing && missing.isNotEmpty()) {
         RepairPlaylistSheet(viewModel, missing) { repairing = false }
     }

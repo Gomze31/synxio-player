@@ -187,6 +187,8 @@ class MainActivity : AppCompatActivity() {
                         )
                     }
                 }
+                fr.synxio.player.ui.screens.player.BookReturnSheet(viewModel)
+                fr.synxio.player.ui.screens.tools.AutomaticSync(viewModel)
             }
         }
     }

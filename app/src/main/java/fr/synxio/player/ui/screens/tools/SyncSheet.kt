@@ -18,15 +18,21 @@ import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.viewmodel.AppViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 
 @Composable
-internal fun SyncSheet(viewModel: AppViewModel, dismiss: () -> Unit) {
+internal fun SyncSheet(viewModel: AppViewModel, preview: SyncDraft? = null, dismiss: () -> Unit) {
     val sync = viewModel.sync
     var folder by remember { mutableStateOf(sync.folder()) }
-    var draft by remember { mutableStateOf<SyncDraft?>(null) }
-    var choices by remember { mutableStateOf(emptyMap<Long, Boolean>()) }
+    var draft by remember(preview) { mutableStateOf(preview) }
+    var auto by remember { mutableStateOf(sync.automatic) }
+    if (preview == null) DisposableEffect(sync) {
+        sync.manual.value = true
+        onDispose { sync.manual.value = false }
+    }
+    var choices by remember(preview) { mutableStateOf(emptyMap<Long, Boolean>()) }
     var busy by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(sync.failed.value) }
     val scope = rememberCoroutineScope()
     val done = stringResource(R.string.aurora_sync_done)
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -72,6 +78,16 @@ internal fun SyncSheet(viewModel: AppViewModel, dismiss: () -> Unit) {
             )
             if (directory != null) {
                 Text(directory.lastPathSegment.orEmpty(), Modifier.padding(Space.screen), color = CalmTheme.colors.inkMuted)
+                SwitchRow(stringResource(R.string.sync_auto), auto, {
+                    auto = it
+                    sync.setAutomatic(it)
+                    if (it) {
+                        runSync {
+                            choices = emptyMap()
+                            draft = sync.prepare(directory)
+                        }
+                    }
+                }, subtitle = stringResource(R.string.sync_auto_hint), enabled = !busy)
                 PrimaryButton(stringResource(R.string.aurora_sync_review), {
                     runSync {
                         choices = emptyMap()
@@ -106,6 +122,34 @@ internal fun SyncSheet(viewModel: AppViewModel, dismiss: () -> Unit) {
                     dismiss()
                 }
             }, Modifier.fillMaxWidth().padding(Space.screen), enabled = !busy && choices.size == current.conflicts.size)
+        }
+    }
+}
+
+@Composable
+internal fun AutomaticSync(viewModel: AppViewModel) {
+    val sync = viewModel.sync
+    val foreground by fr.synxio.player.core.util.AppVisibility.foreground.collectAsState()
+    val library by viewModel.library.collectAsState()
+    val player by viewModel.playerState.collectAsState()
+    val pending by sync.pending.collectAsState()
+    val manual by sync.manual.collectAsState()
+    val error by sync.failed.collectAsState()
+    val recap by viewModel.recap.collectAsState()
+    val ready = foreground && library.hasScanned && player.connected && !player.isPlaying
+    LaunchedEffect(foreground, library.hasScanned, player.connected) {
+        if (foreground && library.hasScanned && player.connected) {
+            snapshotFlow { player.isPlaying }.first { !it }
+            viewModel.autoSync()
+        }
+    }
+    val message = stringResource(R.string.aurora_sync_error)
+    LaunchedEffect(error, foreground) {
+        if (error && foreground) viewModel.showMessage(message)
+    }
+    if (ready && !manual && recap == null) {
+        pending?.let { preview ->
+            SyncSheet(viewModel, preview) { sync.pending.value = null }
         }
     }
 }

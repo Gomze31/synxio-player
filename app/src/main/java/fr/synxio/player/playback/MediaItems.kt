@@ -37,6 +37,22 @@ fun String.cleanTitle(): String {
  * Le `mediaId` est l'id MediaStore : c'est lui qui permet de retrouver le morceau
  * complet depuis le lecteur, la notification, le widget ou Android Auto.
  */
+private const val EXTRA_PRIORITY = "fr.synxio.player.priority"
+
+internal val MediaItem.priority: Boolean get() = mediaMetadata.extras?.getBoolean(EXTRA_PRIORITY) == true
+
+internal fun MediaItem.withPriority(value: Boolean): MediaItem {
+    if (priority == value) return this
+    val extras = Bundle(mediaMetadata.extras ?: Bundle()).apply { putBoolean(EXTRA_PRIORITY, value) }
+    return buildUpon().setMediaMetadata(mediaMetadata.buildUpon().setExtras(extras).build()).build()
+}
+
+internal fun androidx.media3.common.Player.priorityEnd(): Int {
+    var end = (currentMediaItemIndex + 1).coerceAtMost(mediaItemCount)
+    while (end < mediaItemCount && getMediaItemAt(end).priority) end++
+    return end
+}
+
 internal const val EXTRA_TRIP = "fr.synxio.player.trip"
 
 fun Song.toMediaItem(trip: Boolean = false): MediaItem {
