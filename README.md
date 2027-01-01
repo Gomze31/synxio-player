@@ -30,13 +30,13 @@
 
 ## ✨ Fonctionnalités
 
-### Nouveautés Aurora 9.1
+### Nouveautés Aurora 9.2
 
-- Ajout express à la dernière playlist et sélection par appui long.
-- Retour au début de la séance ou recul de 30 secondes ou de 2 minutes après la veille.
-- Bascule entre musique et livre audio avec conservation des deux files.
-- Profils audio pour le fondu, la normalisation et l’égaliseur par sortie.
-- Aperçu de l’accueil et épingles pour les playlists, livres et radios favorites.
+- Réparation des playlists à partir des empreintes sonores et des fichiers retrouvés.
+- Synchronisation manuelle des playlists, signets et positions via un dossier partagé.
+- Recherche dans les paroles et les notes de signets avec accès direct au passage.
+- Trajets à durée cible avec verrouillage de titres et estimation du fondu.
+- Comparaison A/B à position commune et remplacement dans les playlists.
 
 ### 🎵 Expérience Audio Haute Qualité
 - **Moteur Media3 (ExoPlayer)** : Lecture continue et stable avec service d'avant-plan persistant.
