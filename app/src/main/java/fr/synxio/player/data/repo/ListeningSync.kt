@@ -3,6 +3,7 @@ package fr.synxio.player.data.repo
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
+import android.util.AtomicFile
 import androidx.room.withTransaction
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.core.util.normalizeForSearch
@@ -80,7 +81,32 @@ internal data class SyncDraft(
     val playlists: List<Pair<String, List<Song>>>,
     val unmatched: Set<SyncTrack>,
     val skipped: Int = unmatched.size,
+    val baseline: SyncBaseline? = null,
 )
+
+@Serializable
+internal data class SyncBaseline(
+    val folder: String,
+    val positions: List<SyncPosition>,
+    val playlists: List<SyncPlaylist>,
+)
+
+/** Seules les occurrences ajoutées depuis le dernier échange sont de nouveaux titres. */
+internal fun remoteAdditions(
+    tracks: List<Song>,
+    current: List<SyncTrack>,
+    previous: List<SyncTrack>,
+): List<Song> {
+    val existing = current.groupingBy { it }.eachCount()
+    val baseline = previous.groupingBy { it }.eachCount()
+    val seen = mutableMapOf<SyncTrack, Int>()
+    return tracks.filter { song ->
+        val ref = SyncTrack(song)
+        val count = seen.getOrDefault(ref, 0) + 1
+        seen[ref] = count
+        count > maxOf(existing.getOrDefault(ref, 0), baseline.getOrDefault(ref, 0))
+    }
+}
 
 /** Synchronisation volontaire par dossier SAF. Un seul fichier de données, sans chemins ni identifiants MediaStore. */
 @Singleton
@@ -99,7 +125,34 @@ class ListeningSync @Inject constructor(
     private val positionDao = database.podcastProgressDao()
     private val bookmarkDao = database.bookmarkDao()
 
+    private val baselineFile = AtomicFile(context.noBackupFilesDir.resolve("sync-baseline.json"))
     private val lock = Mutex()
+
+    private fun baseline(directory: Uri): SyncBaseline {
+        val saved = try {
+            json.decodeFromString<SyncBaseline>(baselineFile.readFully().decodeToString())
+        } catch (_: java.io.FileNotFoundException) {
+            null
+        }
+        if (saved?.folder == directory.toString()) return saved
+        val positions = prefs.getString("baseline", null)?.let { json.decodeFromString<List<SyncPosition>>(it) }.orEmpty()
+        return SyncBaseline(directory.toString(), positions, emptyList())
+    }
+
+    private fun rememberBaseline(directory: Uri, data: SyncDocument) {
+        if (folder() != directory) return
+        val bytes = json.encodeToString(SyncBaseline(directory.toString(), data.positions, data.playlists)).encodeToByteArray()
+        val out = baselineFile.startWrite()
+        try {
+            out.write(bytes)
+            baselineFile.finishWrite(out)
+        } catch (failure: Exception) {
+            baselineFile.failWrite(out)
+            throw failure
+        }
+        prefs.edit().remove("baseline").apply()
+    }
+
     internal val pending = MutableStateFlow<SyncDraft?>(null)
     internal val failed = MutableStateFlow(false)
     internal val manual = MutableStateFlow(false)
@@ -117,6 +170,7 @@ class ListeningSync @Inject constructor(
         val flags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         resolver.takePersistableUriPermission(folder, flags)
         if (folder != folder()) {
+            baselineFile.delete()
             prefs.edit().putString("folder", folder.toString()).remove("baseline").apply()
             pending.value = null
         }
@@ -241,10 +295,10 @@ class ListeningSync @Inject constructor(
         if (!automatic || manual.value) return
         val directory = folder() ?: return
         try {
-            val draft = prepare(directory)
+            val draft = prepare(directory).copy(baseline = baseline(directory))
             if (!automatic || manual.value || folder() != directory) return
-            val base = prefs.getString("baseline", null)?.let { json.decodeFromString<List<SyncPosition>>(it) }.orEmpty()
-            val byTrack = base.associateBy { it.track }
+            val base = requireNotNull(draft.baseline)
+            val byTrack = base.positions.associateBy { it.track }
             val remoteIds = mutableSetOf<Long>()
             val conflicts = draft.conflicts.filter { conflict ->
                 val old = byTrack[SyncTrack(conflict.song)]?.position
@@ -265,19 +319,18 @@ class ListeningSync @Inject constructor(
             }
             pending.value = null
             if (draft.local.copy(author = draft.remote?.author ?: author) == draft.remote) {
-                if (base != draft.local.positions) {
-                    prefs.edit().putString("baseline", json.encodeToString(draft.local.positions)).apply()
+                if (base.positions != draft.local.positions || base.playlists != draft.local.playlists) {
+                    lock.withLock { rememberBaseline(directory, draft.local) }
                 }
                 return
             }
             if (onPause) {
                 if (remoteIds.isEmpty() && draft.positions.isEmpty() && draft.marks.isEmpty() &&
                     draft.playlists.all { (name, songs) ->
-                        val local = draft.local.playlists.firstOrNull { it.name == name }?.tracks
-                        val counts = local.orEmpty().groupingBy { it }.eachCount()
-                        local != null && songs.map(::SyncTrack).groupingBy { it }.eachCount().all { (ref, count) ->
-                            counts.getOrDefault(ref, 0) >= count
-                        }
+                        val local = draft.local.playlists.firstOrNull { it.name == name }
+                        val old = base.playlists.firstOrNull { it.name == name }
+                        (local != null || old != null) &&
+                            remoteAdditions(songs, local?.tracks.orEmpty(), old?.tracks.orEmpty()).isEmpty()
                     }
                 ) commit(draft, emptySet())
             } else {
@@ -297,12 +350,17 @@ class ListeningSync @Inject constructor(
             check(snapshot() == draft.local)
             val lists = playlistDao.observePlaylists().first().associateBy { it.name }.toMutableMap()
             val now = System.currentTimeMillis()
+            val previous = draft.baseline?.playlists.orEmpty().associateBy { it.name }
+            val local = draft.local.playlists.associateBy { it.name }
             for ((name, tracks) in draft.playlists) {
+                val old = previous[name]
+                val incoming = if (old == null) tracks else remoteAdditions(tracks, local[name]?.tracks.orEmpty(), old.tracks)
+                if (old != null && incoming.isEmpty()) continue
                 val list = lists[name] ?: PlaylistEntity(name = name, createdAt = now, updatedAt = now).let {
                     it.copy(id = playlistDao.insertPlaylist(it)).also { created -> lists[name] = created }
                 }
                 val counts = playlistDao.songIds(list.id).groupingBy { it }.eachCount().toMutableMap()
-                val additions = tracks.filter { song ->
+                val additions = incoming.filter { song ->
                     val count = counts[song.id] ?: 0
                     if (count > 0) counts[song.id] = count - 1
                     count == 0
@@ -327,9 +385,7 @@ class ListeningSync @Inject constructor(
         )
         check(read(draft.folder) == remote)
         write(draft.folder, merged)
-        if (folder() == draft.folder) {
-            prefs.edit().putString("baseline", json.encodeToString(merged.positions)).apply()
-        }
+        rememberBaseline(draft.folder, merged)
         pending.value = null
         failed.value = false
     }

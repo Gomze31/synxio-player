@@ -36,6 +36,17 @@ class ReturnAndTripTest {
     }
 
     @Test
+    fun automatic_sync_does_not_restore_removed_occurrences() {
+        val first = fr.synxio.player.data.repo.SyncTrack(a)
+        val previous = listOf(first, first)
+        val current = listOf(first)
+        val remote = listOf(a, a, b)
+        assertEquals(listOf(b), fr.synxio.player.data.repo.remoteAdditions(remote, current, previous))
+        assertEquals(listOf(a, b), fr.synxio.player.data.repo.remoteAdditions(remote, current, emptyList()))
+        assertEquals(listOf(a), fr.synxio.player.data.repo.remoteAdditions(listOf(a, a, a), current, previous))
+    }
+
+    @Test
     fun priority_preserves_shuffle_order_of_other_tracks() {
         val order = listOf(4, 2, 0, 3, 5, 1)
         assertEquals(listOf(4, 0, 1, 2, 3, 5), orderedWithPriority(order, 0, 3))
