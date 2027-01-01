@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 9.3.0-dev.1 · 2027-01-01
+
+- Synchronisation automatique facultative à l’ouverture et à la pause, avec choix de la position en cas de conflit.
+- Historique des playlists, restauration de l’ordre et récupération d’un titre.
+- Reprise des livres audio après deux jours, avec recul mémorisé par livre et accès à la fin du chapitre précédent.
+- File prioritaire Lire ensuite et retour à la suite de la playlist.
+- Vérification hors ligne des trajets et propositions de remplacement avec conservation des verrous.
+
 ## 9.2.0 · 2027-01-01
 
 ## Nouveautés
