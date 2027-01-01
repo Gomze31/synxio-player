@@ -74,6 +74,16 @@ class MigrationsTest {
     }
 
     @Test
+    fun `18 vers 19 - references aux medias deplaces`() {
+        createFromSchema(18)
+        val before = snapshot()
+        migrate(MIGRATION_18_19)
+        assertSchemaMatches(19)
+        assertEquals(before, snapshot().filterKeys { it in before })
+        assertEquals(0, rowCount("displaced_songs"))
+    }
+
+    @Test
     fun `chaine complete depuis la version 2 - schema conforme a chaque etape, lignes conservees`() {
         createFromSchema(2)
         val seeded = snapshot()
@@ -242,6 +252,6 @@ class MigrationsTest {
 
     private companion object {
         const val SCHEMA_DIR = "schemas/fr.synxio.player.data.db.SynxioDatabase"
-        const val LATEST = 18
+        const val LATEST = 19
     }
 }

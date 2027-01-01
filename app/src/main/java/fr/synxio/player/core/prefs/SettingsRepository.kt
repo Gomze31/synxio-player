@@ -803,6 +803,16 @@ class SettingsRepository internal constructor(
     suspend fun setListenBrainzToken(value: String): Boolean =
         putSecret(SecretStore.Key.LISTENBRAINZ_TOKEN, value.trim())
 
+    suspend fun applyListeningShortcut(shortcut: fr.synxio.player.data.model.ListeningShortcut) {
+        dataStore.edit {
+            it[Keys.EQ_ENABLED] = shortcut.equalizer
+            it[Keys.EQ_BANDS] = shortcut.bands
+            it[Keys.EQ_PRESET] = -1
+            it[Keys.EQ_CURVE] = ""
+            if (shortcut.book == null) it[Keys.SPEED] = shortcut.speed
+        }
+    }
+
     suspend fun setEqualizerEnabled(value: Boolean) = put(Keys.EQ_ENABLED, value)
     suspend fun setEqualizerPreset(value: Int) = put(Keys.EQ_PRESET, value)
     suspend fun setEqualizerBands(levels: List<Short>) =

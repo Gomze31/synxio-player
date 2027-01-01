@@ -34,6 +34,21 @@ class PlaylistHistoryTest {
             assertFalse(dao.restore(revision.id, expected, null))
             assertTrue(dao.restore(revision.id, dao.entries(id), null))
             assertEquals(listOf(1L, 2L, 1L), dao.entries(id).map { it.songId })
+            val destination = dao.insertPlaylist(PlaylistEntity(name = "Second", createdAt = 0, updatedAt = 0))
+            val original = dao.entries(id)
+            val added = original.first().copy(playlistId = destination, rowId = 0)
+            val batch = mapOf(
+                id to fr.synxio.player.data.db.BatchChange(original, emptyList(), 0, original.size, 0),
+                destination to fr.synxio.player.data.db.BatchChange(emptyList(), listOf(added), 1, 0, 0),
+            )
+            val applied = requireNotNull(dao.applyBatch(batch))
+            assertTrue(dao.entries(id).isEmpty())
+            assertEquals(1, dao.entries(destination).size)
+            assertTrue(dao.undoBatch(applied))
+            assertEquals(original, dao.entries(id))
+            assertTrue(dao.entries(destination).isEmpty())
+            assertNull(dao.applyBatch(batch.mapValues { (_, change) -> change.copy(before = emptyList()) }))
+            assertTrue(dao.entries(destination).isEmpty())
             repeat(25) { dao.replaceEntries(id, rows(it.toLong()), 3L + it) }
             assertEquals(20, dao.history(id).first().size)
             dao.deletePlaylist(id)

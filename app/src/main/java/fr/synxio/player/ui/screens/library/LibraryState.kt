@@ -125,6 +125,7 @@ data class LibraryActions(
     val onPlayNext: (List<Song>) -> Unit = {},
     val onAddToQueue: (List<Song>) -> Unit = {},
     val onAddToPlaylist: (List<Song>) -> Unit = {},
+    val onBulkEdit: (List<Song>) -> Unit = {},
     val onQuickAdd: (Song) -> Unit = { onAddToPlaylist(listOf(it)) },
     val onToggleFavorites: (List<Song>) -> Unit = {},
     val onDeleteSongs: (List<Song>) -> Unit = {},
@@ -149,6 +150,8 @@ data class LibraryActions(
     val onImportPlaylist: () -> Unit = {},
     val onExportPlaylist: (Playlist) -> Unit = {},
     // Livres audio
+    val onFindMoves: (() -> Unit)? = null,
+    val onSeries: (() -> Unit)? = null,
     val onManageAudiobookFolders: () -> Unit = {},
 )
 

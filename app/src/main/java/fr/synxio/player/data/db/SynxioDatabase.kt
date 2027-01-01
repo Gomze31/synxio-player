@@ -30,9 +30,10 @@ import androidx.room.RoomDatabase
         ShowSpeedEntity::class,
         BookmarkEntity::class,
         LibrarySongEntity::class,
+        DisplacedSong::class,
         LibraryScanStateEntity::class,
     ],
-    version = 18,
+    version = 19,
     exportSchema = true,
 )
 abstract class SynxioDatabase : RoomDatabase() {
@@ -58,6 +59,7 @@ abstract class SynxioDatabase : RoomDatabase() {
     abstract fun showSpeedDao(): ShowSpeedDao
     abstract fun bookmarkDao(): BookmarkDao
     abstract fun librarySongDao(): LibrarySongDao
+    abstract fun relocationDao(): RelocationDao
 
     companion object {
         const val NAME = "synxio.db"

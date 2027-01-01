@@ -47,6 +47,16 @@ data class LibrarySongEntity(
     val generation: Long,
 )
 
+@Entity(tableName = "displaced_songs")
+data class DisplacedSong(
+    @PrimaryKey val id: Long,
+    val path: String,
+    val sizeBytes: Long,
+    val durationMs: Long,
+    val title: String,
+    val artist: String,
+)
+
 /** État du dernier scan ; une seule ligne (`id = 0`). */
 @Entity(tableName = "library_scan_state")
 data class LibraryScanStateEntity(

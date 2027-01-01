@@ -111,6 +111,7 @@ fun SearchRoute(
                 viewModel.playSong(song, queue)
             },
             onSongMenu = { menuSong = it },
+            onBulkEdit = { viewModel.bulkSelection.value = listOf(it) },
             onOpenAlbum = {
                 keepQuery()
                 onOpenAlbumNow(it)

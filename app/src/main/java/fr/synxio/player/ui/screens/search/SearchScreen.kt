@@ -345,7 +345,7 @@ private fun SongResult(song: Song, isCurrent: Boolean, queue: List<Song>, action
         artworkModel = song.artworkUri,
         isCurrent = isCurrent,
         onClick = { actions.onPlaySong(song, queue) },
-        onLongClick = { actions.onSongMenu(song) },
+        onLongClick = { actions.onBulkEdit?.invoke(song) ?: actions.onSongMenu(song) },
         trailing = {
             IconAction(
                 Icons.Rounded.MoreVert,

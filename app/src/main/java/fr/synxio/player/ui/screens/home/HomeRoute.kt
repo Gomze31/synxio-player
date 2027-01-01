@@ -66,6 +66,7 @@ fun HomeRoute(
     }
     val greetingRes = greetingFor(hour)
 
+    val profiles by viewModel.profiles.collectAsStateWithLifecycle()
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val radios by viewModel.favoriteRadios.collectAsStateWithLifecycle()
     val favorites by viewModel.favoriteSongs.collectAsStateWithLifecycle()
@@ -78,7 +79,7 @@ fun HomeRoute(
         library.artists.asSequence().filter { it.name in names }.take(12).toList()
     }
     val state = remember(
-        playlists, albums, artists,
+        profiles, playlists, albums, artists,
         settings.homeLayout, settings.homePins, radios, library, bookProgress, recentlyAdded, recentlyPlayed,
         dailyMixes, memories, insights, runDone,
         currentSongId, isPlaying, hasStepDetector, greetingRes,
@@ -97,6 +98,7 @@ fun HomeRoute(
             )
         }
         HomeState(
+            listeningShortcuts = profiles.shortcuts,
             hasMusic = library.songs.isNotEmpty(),
             playlists = playlists.take(12), albums = albums, artists = artists,
             homeLayout = settings.homeLayout,
@@ -122,6 +124,8 @@ fun HomeRoute(
 
     val actions = remember(viewModel) {
         HomeActions(
+            onProfiles = { viewModel.profilePanel.value = "shortcuts" },
+            onShortcut = viewModel::playShortcut,
             onSaveHome = { layout, pins -> viewModel.saveHome(layout, pins) },
             onPlayRadio = viewModel::playRadio,
             onCreatePlaylist = { viewModel.createPlaylist(it) },

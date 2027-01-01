@@ -151,6 +151,7 @@ fun LibraryRoute(
             onPlayNext = { viewModel.playNext(it) },
             onAddToQueue = { viewModel.addToQueue(it) },
             onQuickAdd = { song -> viewModel.quickAdd(song) { pickerSongs = listOf(song) } },
+            onBulkEdit = { viewModel.bulkSelection.value = it },
             onAddToPlaylist = { pickerSongs = it },
             onToggleFavorites = { it.forEach(viewModel::toggleFavorite) },
             onDeleteSongs = { viewModel.deleteSongs(it) },
@@ -185,6 +186,8 @@ fun LibraryRoute(
                 exportTarget = playlist
                 exportLauncher.launch("${playlist.name}.m3u8")
             },
+            onFindMoves = { viewModel.movesOpen.value = true },
+            onSeries = { viewModel.profilePanel.value = "series" },
             onManageAudiobookFolders = { manageFolders = true },
         )
     }

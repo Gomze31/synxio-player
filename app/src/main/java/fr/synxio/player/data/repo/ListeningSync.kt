@@ -54,8 +54,10 @@ internal data class SyncDocument(
     val playlists: List<SyncPlaylist>,
     val marks: List<SyncMark>,
     val positions: List<SyncPosition>,
+    val session: SharedSession? = null,
 ) {
     fun validate() {
+        session?.validate()
         require(version == 1 && author.length in 1..64)
         require(playlists.size <= 5000 && playlists.sumOf { it.tracks.size } <= 100_000)
         require(positions.size <= 20_000 && marks.size <= 20_000)
@@ -218,6 +220,37 @@ class ListeningSync @Inject constructor(
         check(read(folder) == data)
     }
 
+    internal suspend fun publishSession(session: SharedSession) = withContext(Dispatchers.IO) {
+        lock.withLock {
+            val directory = requireNotNull(folder())
+            val shared = read(directory)
+            val document = shared ?: database.withTransaction { snapshot() }
+            check(read(directory) == shared && folder() == directory)
+            write(directory, document.copy(session = session.copy(author = author)))
+        }
+    }
+
+    internal suspend fun sessionPreview(): SessionPreview? = withContext(Dispatchers.IO) {
+        val session = read(requireNotNull(folder()))?.session ?: return@withContext null
+        val matching = resolverForLibrary()
+        val available = mutableMapOf<Long, Boolean>()
+        previewSession(session) { ref ->
+            matching(ref)?.takeIf { song ->
+                available.getOrPut(song.id) {
+                    try {
+                        resolver.openAssetFileDescriptor(song.uri, "r")?.use { it.length != 0L } == true
+                    } catch (_: java.io.IOException) {
+                        false
+                    } catch (_: SecurityException) {
+                        false
+                    } catch (_: IllegalArgumentException) {
+                        false
+                    }
+                }
+            }
+        }
+    }
+
     private suspend fun snapshot(): SyncDocument {
         val songs = music.songsById.value
         val entries = playlistDao.observeAllEntries().first().groupBy { it.playlistId }
@@ -239,16 +272,7 @@ class ListeningSync @Inject constructor(
     internal suspend fun prepare(folder: Uri): SyncDraft = withContext(Dispatchers.IO) {
         val remote = read(folder)
         val local = database.withTransaction { snapshot() }
-        val songs = music.songsById.value.values
-        val byFile = songs.groupBy { it.fileName.lowercase() }
-        val byTitle = songs.groupBy { it.title.normalizeForSearch() }
-        val cache = mutableMapOf<SyncTrack, Song?>()
-        fun resolve(ref: SyncTrack): Song? = cache.getOrPut(ref) {
-            val files = byFile[ref.file.lowercase()].orEmpty().filter { ref.matches(it) }
-            if (files.size == 1) files.single()
-            else byTitle[ref.title.normalizeForSearch()].orEmpty().filter { ref.matches(it) }.singleOrNull()
-        }
-
+        val resolve = resolverForLibrary()
         val existing = positionDao.observeAll().first().associateBy { it.songId }
         val positions = mutableListOf<PodcastProgressEntity>()
         val conflicts = mutableListOf<SyncConflict>()
@@ -283,6 +307,20 @@ class ListeningSync @Inject constructor(
         SyncDraft(folder, local, remote, conflicts, positions, marks, playlists, skipped)
     }
 
+    private fun resolverForLibrary(): (SyncTrack) -> Song? {
+        val songs = music.songsById.value.values
+        val byFile = songs.groupBy { it.fileName.lowercase() }
+        val byTitle = songs.groupBy { it.title.normalizeForSearch() }
+        val cache = mutableMapOf<SyncTrack, Song?>()
+        fun resolve(ref: SyncTrack): Song? = cache.getOrPut(ref) {
+            val files = byFile[ref.file.lowercase()].orEmpty().filter { ref.matches(it) }
+            if (files.size == 1) files.single()
+            else byTitle[ref.title.normalizeForSearch()].orEmpty().filter { ref.matches(it) }.singleOrNull()
+        }
+
+        return ::resolve
+    }
+
     internal suspend fun commit(draft: SyncDraft, useRemote: Set<Long>) = withContext(Dispatchers.IO) {
         lock.withLock { applyDraft(draft, useRemote) }
     }
@@ -296,6 +334,10 @@ class ListeningSync @Inject constructor(
         if (!automatic || manual.value) return
         val directory = folder() ?: return
         try {
+            // Laisser le rattachement confirmer les anciennes références avant d’importer
+            // des signets ou une position sur le nouvel identifiant.
+            val displaced = database.relocationDao().displaced()
+            if (displaced.isNotEmpty() && findMoves(displaced, music.songsById.value.values.toList()).isNotEmpty()) return
             val draft = prepare(directory).copy(baseline = baseline(directory))
             if (!automatic || manual.value || folder() != directory) return
             val base = requireNotNull(draft.baseline)
@@ -319,7 +361,7 @@ class ListeningSync @Inject constructor(
                 return
             }
             pending.value = null
-            if (draft.local.copy(author = draft.remote?.author ?: author) == draft.remote) {
+            if (draft.local.copy(author = draft.remote?.author ?: author, session = draft.remote?.session) == draft.remote) {
                 if (base.positions != draft.local.positions || base.playlists != draft.local.playlists) {
                     lock.withLock { rememberBaseline(directory, draft.local) }
                 }
@@ -379,6 +421,7 @@ class ListeningSync @Inject constructor(
         // Un appareil sans le fichier audio ne doit pas faire disparaître les données de l'autre.
         val remote = draft.remote
         val merged = if (remote == null) result else result.copy(
+            session = remote.session,
             playlists = result.playlists + remote.playlists.filter { other -> draft.playlists.none { it.first == other.name } },
             marks = (result.marks + remote.marks.filter { it.track in draft.unmatched })
                 .distinctBy { Triple(it.track, it.position, it.note) },

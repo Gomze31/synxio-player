@@ -14,6 +14,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.automirrored.rounded.ViewList
@@ -59,6 +60,9 @@ fun LibraryScreen(
 
     Column(modifier.fillMaxSize()) {
         DestinationHeader(stringResource(R.string.library_header_title)) {
+            actions.onFindMoves?.let { open ->
+                IconAction(Icons.Rounded.Folder, stringResource(R.string.move_title), open)
+            }
             IconAction(Icons.Rounded.Add, stringResource(R.string.playlist_sheet_new_title), { creating = true })
         }
         LibraryChips(state.chip, actions.onChip)

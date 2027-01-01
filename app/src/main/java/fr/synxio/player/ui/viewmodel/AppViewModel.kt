@@ -77,6 +77,7 @@ import javax.inject.Inject
 class AppViewModel @Inject constructor(
     private val musicRepository: MusicRepository,
     private val playlistRepository: PlaylistRepository,
+    private val relocation: fr.synxio.player.data.repo.LibraryRelocation,
     private val trackTraits: fr.synxio.player.data.repo.TrackTraitsRepository,
     private val passages: fr.synxio.player.data.repo.PassageRepository,
     internal val sync: fr.synxio.player.data.repo.ListeningSync,
@@ -163,6 +164,68 @@ class AppViewModel @Inject constructor(
     }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    private val profilePrefs = appContext.getSharedPreferences("listening_profiles", Context.MODE_PRIVATE)
+    private val profilesJson = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+    val profiles = kotlinx.coroutines.flow.MutableStateFlow(
+        runCatching {
+            profilesJson.decodeFromString<fr.synxio.player.data.model.ListeningProfiles>(
+                profilePrefs.getString("profiles", null) ?: "{}",
+            )
+        }.getOrDefault(fr.synxio.player.data.model.ListeningProfiles())
+    )
+    internal val nextVolume = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    internal val profilePanel = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+
+    private fun saveProfiles(value: fr.synxio.player.data.model.ListeningProfiles) {
+        profilePrefs.edit { putString("profiles", profilesJson.encodeToString(
+            fr.synxio.player.data.model.ListeningProfiles.serializer(), value,
+        )) }
+        profiles.value = value
+    }
+
+    fun saveShortcut(item: fr.synxio.player.data.model.ListeningShortcut, previous: String? = null) {
+        if (!item.valid()) return
+        val current = profiles.value
+        saveProfiles(current.copy(shortcuts = current.shortcuts.filterNot { it.name == previous || it.name == item.name } + item))
+    }
+
+    fun removeShortcut(name: String) {
+        val current = profiles.value
+        saveProfiles(current.copy(shortcuts = current.shortcuts.filterNot { it.name == name }))
+    }
+
+    fun saveSeries(series: fr.synxio.player.data.model.BookSeries, previous: String? = null) {
+        val current = profiles.value
+        if (series.name.isBlank() || series.volumes.isEmpty()) return
+        val updated = current.series.filterNot { it.name == previous || it.name == series.name }
+            .map { it.copy(volumes = it.volumes - series.volumes.toSet()) }.filter { it.volumes.isNotEmpty() }
+        saveProfiles(current.copy(series = updated + series))
+    }
+
+    fun removeSeries(name: String) {
+        val current = profiles.value
+        saveProfiles(current.copy(series = current.series.filterNot { it.name == name }))
+    }
+
+    fun playShortcut(item: fr.synxio.player.data.model.ListeningShortcut) {
+        val files = if (item.book != null) library.value.audiobooks.filter { it.folderPath == item.book }.inBookOrder()
+        else playlists.value.firstOrNull { it.id == item.playlist }?.songs.orEmpty()
+        if (!item.valid() || files.isEmpty()) {
+            showMessage(str(R.string.profile_missing))
+            return
+        }
+        viewModelScope.launch {
+            settingsRepository.applyListeningShortcut(item)
+            if (item.book != null) {
+                val key = fr.synxio.player.data.model.ShowKeys.of(files.first()) ?: return@launch
+                showSpeedDao.put(fr.synxio.player.data.db.ShowSpeedEntity(key, item.speed))
+                val saved = bookProgress.value[item.book]?.takeUnless { it.finished }
+                player.playShortcut(files, saved?.fileIndex ?: 0, saved?.filePositionMs ?: 0L, false, item.minutes)
+            } else player.playShortcut(files, 0, 0L, item.shuffle, item.minutes)
+            if (item.minutes > 0) emit(str(R.string.player_msg_sleep_in, item.minutes))
+        }
+    }
 
     private val recapPrefs = appContext.getSharedPreferences("book_recaps", Context.MODE_PRIVATE)
     internal val recap = kotlinx.coroutines.flow.MutableStateFlow<fr.synxio.player.playback.BookReturn?>(null)
@@ -341,6 +404,19 @@ class AppViewModel @Inject constructor(
         musicRepository.scanState.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val playerState: StateFlow<PlayerUiState> = player.state
+
+    init {
+        viewModelScope.launch {
+            playerState.map { state ->
+                state.currentSong?.takeIf { it.isAudiobook && state.ended }?.folderPath
+            }.distinctUntilChanged().collect { path ->
+                nextVolume.value = path?.let { book ->
+                    profiles.value.series.firstNotNullOfOrNull { it.next(book) }
+                        ?.takeIf { next -> library.value.audiobooks.any { it.folderPath == next } }
+                }
+            }
+        }
+    }
 
     /** Position de lecture, à collecter seulement là où elle s'affiche. */
     val position: StateFlow<PlayerPosition> = player.position
@@ -948,6 +1024,13 @@ class AppViewModel @Inject constructor(
             s.crossfadeEnergyAligned, s.playbackSpeed, trackTraits::traitsFor)
     }
 
+    internal suspend fun publishSession() = sync.publishSession(player.exportSession())
+
+    internal suspend fun resumeSession(preview: fr.synxio.player.data.repo.SessionPreview) {
+        check(sync.sessionPreview() == preview)
+        player.resumeSession(preview)
+    }
+
     internal suspend fun autoSync() {
         if (!player.state.value.isPlaying) sync.autoSync(onPause = false) { draft, remote ->
             withContext(Dispatchers.Main) { applySync(draft, remote) }
@@ -987,6 +1070,46 @@ class AppViewModel @Inject constructor(
         if (song.isAudiobook) jumpInBook(library.value.audiobooks.filter { it.folderPath == song.folderPath },
             song.id, hit.timeMs ?: 0L)
         else player.playAt(listOf(song), 0, hit.timeMs ?: 0L)
+    }
+
+    internal val movesOpen = kotlinx.coroutines.flow.MutableStateFlow(false)
+
+    internal suspend fun findMoves() = relocation.preview()
+
+    internal suspend fun restoreMoves(moves: List<fr.synxio.player.data.repo.Relocation>) {
+        relocation.apply(moves)
+        val paths = moves.filter { it.target.isAudiobook }.associate {
+            it.old.path.substringBeforeLast('/') to it.target.folderPath
+        }
+        if (paths.isNotEmpty()) {
+            val current = profiles.value
+            saveProfiles(current.copy(
+                shortcuts = current.shortcuts.map { it.copy(book = paths[it.book] ?: it.book) },
+                series = current.series.map { series ->
+                    series.copy(volumes = series.volumes.map { paths[it] ?: it }.distinct())
+                },
+            ))
+        }
+        showMessage(str(R.string.move_done, moves.size))
+    }
+
+    internal val bulkSelection = kotlinx.coroutines.flow.MutableStateFlow<List<Song>?>(null)
+
+    internal suspend fun previewBatch(songs: List<Song>, sources: Set<Long>, targets: Set<Long>) =
+        playlistRepository.batchPreview(songs, sources, targets)
+
+    internal suspend fun applyBatch(changes: Map<Long, fr.synxio.player.data.db.BatchChange>) {
+        val applied = playlistRepository.applyBatch(changes)
+        if (applied.isNullOrEmpty()) {
+            showMessage(str(R.string.history_changed))
+            return
+        }
+        showUndo(str(R.string.batch_done, applied.size)) {
+            viewModelScope.launch {
+                val restored = playlistRepository.undoBatch(applied)
+                showMessage(str(if (restored) R.string.history_restored else R.string.history_changed))
+            }
+        }
     }
 
     fun playlistHistory(id: Long) = playlistRepository.history(id)

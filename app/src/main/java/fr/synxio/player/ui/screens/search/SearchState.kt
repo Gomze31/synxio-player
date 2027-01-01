@@ -87,6 +87,7 @@ class SearchActions(
     val onClearRecent: () -> Unit = {},
     val onPlaySong: (Song, List<Song>) -> Unit = { _, _ -> },
     val onSongMenu: (Song) -> Unit = {},
+    val onBulkEdit: ((Song) -> Unit)? = null,
     val onOpenAlbum: (Long) -> Unit = {},
     val onOpenArtist: (String) -> Unit = {},
     val onOpenGenre: (String) -> Unit = {},

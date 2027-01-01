@@ -185,6 +185,24 @@ abstract class PlaylistDao {
         replaceEntries(playlistId, entries, now)
     }
 
+    @Transaction
+    internal open suspend fun applyBatch(changes: Map<Long, BatchChange>): Map<Long, BatchChange>? {
+        if (changes.any { (id, change) -> !playlistExists(id) || entries(id) != change.before }) return null
+        val now = System.currentTimeMillis()
+        return changes.filterValues { it.added + it.removed > 0 }.mapValues { (id, change) ->
+            replaceEntries(id, change.after, now)
+            change.copy(after = entries(id))
+        }
+    }
+
+    @Transaction
+    internal open suspend fun undoBatch(changes: Map<Long, BatchChange>): Boolean {
+        if (changes.any { (id, change) -> !playlistExists(id) || entries(id) != change.after }) return false
+        val now = System.currentTimeMillis()
+        changes.forEach { (id, change) -> replaceEntries(id, change.before, now) }
+        return true
+    }
+
     /** Réécrit l'ordre complet d'une playlist (glisser-déposer, tri, suppression). */
     @Transaction
     open suspend fun replaceEntries(

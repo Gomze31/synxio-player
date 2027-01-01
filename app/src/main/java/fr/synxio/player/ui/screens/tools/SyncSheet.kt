@@ -23,13 +23,18 @@ import kotlinx.coroutines.flow.first
 @Composable
 internal fun SyncSheet(viewModel: AppViewModel, preview: SyncDraft? = null, dismiss: () -> Unit) {
     val sync = viewModel.sync
-    var folder by remember { mutableStateOf(sync.folder()) }
-    var draft by remember(preview) { mutableStateOf(preview) }
-    var auto by remember { mutableStateOf(sync.automatic) }
     if (preview == null) DisposableEffect(sync) {
         sync.manual.value = true
         onDispose { sync.manual.value = false }
     }
+    var sessions by remember { mutableStateOf(false) }
+    if (sessions) {
+        SessionSheet(viewModel) { sessions = false }
+        return
+    }
+    var folder by remember { mutableStateOf(sync.folder()) }
+    var draft by remember(preview) { mutableStateOf(preview) }
+    var auto by remember { mutableStateOf(sync.automatic) }
     var choices by remember(preview) { mutableStateOf(emptyMap<Long, Boolean>()) }
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(sync.failed.value) }
@@ -78,6 +83,8 @@ internal fun SyncSheet(viewModel: AppViewModel, preview: SyncDraft? = null, dism
             )
             if (directory != null) {
                 Text(directory.lastPathSegment.orEmpty(), Modifier.padding(Space.screen), color = CalmTheme.colors.inkMuted)
+                SecondaryButton(stringResource(R.string.session_title), { sessions = true },
+                    Modifier.fillMaxWidth().padding(horizontal = Space.screen), enabled = !busy)
                 SwitchRow(stringResource(R.string.sync_auto), auto, {
                     auto = it
                     sync.setAutomatic(it)

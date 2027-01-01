@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.LibraryMusic
@@ -255,6 +256,7 @@ private fun SelectionBar(
             IconAction(Icons.Rounded.PlayArrow, stringResource(R.string.library_selection_play), { onAction(actions.onPlay) })
             IconAction(Icons.Rounded.SkipNext, stringResource(R.string.song_sheet_play_next), { onAction(actions.onPlayNext) })
             IconAction(Icons.AutoMirrored.Rounded.QueueMusic, stringResource(R.string.song_sheet_add_to_queue), { onAction(actions.onAddToQueue) })
+            IconAction(Icons.Rounded.Edit, stringResource(R.string.batch_title), { onAction(actions.onBulkEdit) })
             // Les titres cochés partent dans la feuille « Ajouter à une playlist » ; la sélection est vidée aussitôt.
             IconAction(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.song_sheet_add_to_playlist), { onAction(actions.onAddToPlaylist) })
             IconAction(Icons.Rounded.Favorite, stringResource(R.string.library_selection_toggle_favorites), { onAction(actions.onToggleFavorites) })

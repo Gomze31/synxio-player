@@ -323,7 +323,17 @@ class PlaybackService : MediaLibraryService() {
             item.mediaId.toLongOrNull()?.let(musicRepository::songById)?.let(trackTraits::traitsFor)
                 ?.let { DualDeckScheduler.Traits(introMs = it.introMs, outroMs = it.outroMs) }
         }
-        player.beforeQueueReplacement = ::beforeQueueReplacement
+        player.beforeQueueReplacement = { items, index ->
+            beforeQueueReplacement(items, index)
+            val options = items.getOrNull(index)?.mediaMetadata?.extras
+            pendingSessionOrder = options?.getIntArray(EXTRA_SESSION_ORDER)?.toList()
+            if (options?.containsKey(EXTRA_SHORTCUT_TIMER) == true) {
+                val minutes = options.getInt(EXTRA_SHORTCUT_TIMER)
+                sleepTimer.cancel()
+                timerStart = null
+                if (minutes in 1..180) sleepTimer.start(minutes * 60_000L, false)
+            }
+        }
         player.addListener(PlayerListener())
         player.addDeckAnalyticsListener(AudioSessionListener())
 
@@ -791,6 +801,8 @@ class PlaybackService : MediaLibraryService() {
             sleepTimer.state.value.takeIf { it.active }, timerStart, priorityIndices(),
         ).takeIf { it.valid() }
     }
+
+    private var pendingSessionOrder: List<Int>? = null
 
     private fun beforeQueueReplacement(items: List<MediaItem>, index: Int) {
         if (switching || restoring || activePlayer !== player) return
@@ -1354,7 +1366,11 @@ class PlaybackService : MediaLibraryService() {
 
         override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
             if (!switching && !restoring) {
-                if (shuffleModeEnabled) anchorShuffleOrderOnCurrent()
+                if (shuffleModeEnabled) {
+                    val order = pendingSessionOrder
+                    pendingSessionOrder = null
+                    if (order != null) restoreOrder(order) else anchorShuffleOrderOnCurrent()
+                }
                 rememberOrder()
             }
             persistQueue()
@@ -2234,7 +2250,16 @@ class PlaybackService : MediaLibraryService() {
                     // Ajout à la file depuis la voiture : un titre en contexte reste un titre.
                     else -> {
                         val songId = BrowseIds.parseSongInContext(item.mediaId)?.second ?: item.songId
-                        listOfNotNull(musicRepository.songById(songId)?.toMediaItem()?.withPriority(item.priority))
+                        val playable = musicRepository.songById(songId)?.toMediaItem()?.withPriority(item.priority)
+                        val extras = item.mediaMetadata.extras
+                        if (controller.packageName == packageName && playable != null && extras != null &&
+                            (extras.containsKey(EXTRA_SESSION_ORDER) || extras.containsKey(EXTRA_SHORTCUT_TIMER))
+                        ) {
+                            listOf(playable.withPlaybackOptions(
+                                order = extras.getIntArray(EXTRA_SESSION_ORDER),
+                                timer = extras.getInt(EXTRA_SHORTCUT_TIMER).takeIf { extras.containsKey(EXTRA_SHORTCUT_TIMER) },
+                            ))
+                        } else listOfNotNull(playable)
                     }
                 }
             }

@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
@@ -149,6 +150,14 @@ class PlaylistRepository @Inject constructor(
         }
         return before
     }
+
+    internal suspend fun batchPreview(songs: List<Song>, sources: Set<Long>, targets: Set<Long>) =
+        fr.synxio.player.data.db.batchChanges(
+            dao.observeAllEntries().first().groupBy { it.playlistId }, songs, sources, targets,
+        )
+
+    internal suspend fun applyBatch(changes: Map<Long, fr.synxio.player.data.db.BatchChange>) = dao.applyBatch(changes)
+    internal suspend fun undoBatch(changes: Map<Long, fr.synxio.player.data.db.BatchChange>) = dao.undoBatch(changes)
 
     fun history(id: Long) = dao.history(id)
     fun entries(id: Long) = dao.observeEntries(id)

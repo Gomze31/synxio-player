@@ -118,6 +118,12 @@ private fun BookList(state: LibraryState, actions: LibraryActions, modifier: Mod
                 }
             }
         }
+        val series = actions.onSeries
+        if (series != null && state.books.isNotEmpty()) item(key = "series") {
+            fr.synxio.player.ui.design.SecondaryButton(
+                stringResource(R.string.series_title), series, Modifier.fillMaxWidth().padding(horizontal = Space.screen),
+            )
+        }
         if (books.isEmpty() && state.books.isNotEmpty()) item {
             Text(stringResource(R.string.shelf_empty), Modifier.padding(Space.screen),
                 style = CalmTheme.type.body, color = CalmTheme.colors.inkMuted)

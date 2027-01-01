@@ -72,6 +72,7 @@ data class PlayerUiState(
      */
     val isPlaying: Boolean = false,
     val isBuffering: Boolean = false,
+    val ended: Boolean = false,
     val durationMs: Long = 0,
     val queue: List<Song> = emptyList(),
     val queueIndex: Int = -1,
@@ -450,6 +451,7 @@ class PlayerConnection @Inject constructor(
             currentSong = current,
             isPlaying = !Util.shouldShowPlayButton(c),
             isBuffering = c.playbackState == Player.STATE_BUFFERING,
+            ended = c.playbackState == Player.STATE_ENDED,
             durationMs = c.duration.takeIf { it > 0 } ?: 0,
             queue = queue,
             queueIndex = c.currentMediaItemIndex,
@@ -497,6 +499,19 @@ class PlayerConnection @Inject constructor(
 
     /** Remplace la file par [songs] et démarre à [startIndex]. */
     fun play(songs: List<Song>, startIndex: Int = 0) = playAt(songs, startIndex, 0L)
+
+    fun playShortcut(songs: List<Song>, index: Int, positionMs: Long, shuffle: Boolean, minutes: Int) = whenConnected {
+        val c = controller ?: return@whenConnected
+        val items = songs.toMediaItems().toMutableList()
+        val start = if (shuffle) items.indices.random() else index.coerceIn(items.indices)
+        items[start] = items[start].withPlaybackOptions(timer = minutes)
+        c.shuffleModeEnabled = false
+        c.repeatMode = Player.REPEAT_MODE_OFF
+        c.setMediaItems(items, start, positionMs.coerceAtLeast(0L))
+        c.shuffleModeEnabled = shuffle
+        c.prepare()
+        c.play()
+    }
 
     fun playAt(songs: List<Song>, startIndex: Int, positionMs: Long) {
         if (songs.isEmpty()) return
@@ -613,6 +628,46 @@ class PlayerConnection @Inject constructor(
             c.prepare()
             c.play()
         }
+    }
+
+    internal fun exportSession(): fr.synxio.player.data.repo.SharedSession {
+        val c = requireNotNull(controller)
+        val items = queueItems(c)
+        require(items.size in 1..5000 && c.currentMediaItemIndex in items.indices)
+        val tracks = items.map {
+            fr.synxio.player.data.repo.SyncTrack(requireNotNull(musicRepository.songById(it.songId)))
+        }
+        val timeline = c.currentTimeline
+        val order = mutableListOf<Int>()
+        if (c.shuffleModeEnabled) {
+            var next = timeline.getFirstWindowIndex(true)
+            while (next in items.indices && order.size < items.size) {
+                order += next
+                next = timeline.getNextWindowIndex(next, Player.REPEAT_MODE_OFF, true)
+            }
+            require(order.size == items.size)
+        }
+        val index = c.currentMediaItemIndex
+        return fr.synxio.player.data.repo.SharedSession(
+            "local", System.currentTimeMillis(), tracks, index, c.currentPosition.coerceIn(0L, tracks[index].duration),
+            order, items.indices.filter { items[it].priority }, c.repeatMode,
+        ).also { it.validate() }
+    }
+
+    internal fun resumeSession(preview: fr.synxio.player.data.repo.SessionPreview) {
+        require(preview.playable)
+        val c = requireNotNull(controller)
+        val items = preview.songs.mapIndexed { i, song ->
+            val item = song.toMediaItem().withPriority(i in preview.priority)
+            if (i == preview.index && preview.order.isNotEmpty()) item.withPlaybackOptions(order = preview.order.toIntArray())
+            else item
+        }
+        c.shuffleModeEnabled = false
+        c.setMediaItems(items, preview.index, preview.source.positionMs.coerceAtMost(preview.songs[preview.index].durationMs))
+        c.repeatMode = preview.source.repeat
+        c.shuffleModeEnabled = preview.order.isNotEmpty()
+        c.prepare()
+        c.play()
     }
 
     fun playNext(songs: List<Song>) {

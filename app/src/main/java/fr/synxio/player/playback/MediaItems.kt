@@ -53,6 +53,17 @@ internal fun androidx.media3.common.Player.priorityEnd(): Int {
     return end
 }
 
+internal const val EXTRA_SESSION_ORDER = "fr.synxio.player.sessionOrder"
+internal const val EXTRA_SHORTCUT_TIMER = "fr.synxio.player.shortcutTimer"
+
+internal fun MediaItem.withPlaybackOptions(order: IntArray? = null, timer: Int? = null): MediaItem {
+    val extras = Bundle(mediaMetadata.extras ?: Bundle()).apply {
+        if (order != null) putIntArray(EXTRA_SESSION_ORDER, order)
+        if (timer != null) putInt(EXTRA_SHORTCUT_TIMER, timer)
+    }
+    return buildUpon().setMediaMetadata(mediaMetadata.buildUpon().setExtras(extras).build()).build()
+}
+
 internal const val EXTRA_TRIP = "fr.synxio.player.trip"
 
 fun Song.toMediaItem(trip: Boolean = false): MediaItem {

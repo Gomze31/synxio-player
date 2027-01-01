@@ -181,6 +181,15 @@ private fun HomeSections(state: HomeState, actions: HomeActions, modifier: Modif
                     artworkModel = shortcut.artwork, size = MediaCardSize.S)
             }
         }
+        val openProfiles = actions.onProfiles
+        if (openProfiles != null && !state.isEmpty) item(key = "listening-profiles") {
+            fr.synxio.player.ui.design.ChipRow {
+                state.listeningShortcuts.forEach { shortcut ->
+                    fr.synxio.player.ui.design.CalmChip(shortcut.name, false, { actions.onShortcut(shortcut) })
+                }
+                fr.synxio.player.ui.design.CalmChip(stringResource(R.string.profile_title), false, openProfiles)
+            }
+        }
         homeSections(state.homeLayout).filter { it.visible }.forEach { section ->
             when (section.kind) {
                 HomeSection.RESUME -> state.resume?.let { song ->
