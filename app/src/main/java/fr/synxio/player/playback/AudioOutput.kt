@@ -11,7 +11,12 @@ import android.os.Looper
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.R
 import fr.synxio.player.core.util.AppLocale
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.callbackFlow
@@ -154,25 +159,37 @@ class AudioOutputMonitor @Inject constructor(
     @ApplicationContext private val context: Context,
     @fr.synxio.player.di.ApplicationScope scope: kotlinx.coroutines.CoroutineScope,
 ) {
-    val output: Flow<AudioOutput> = callbackFlow {
-        val audioManager = context.getSystemService(AudioManager::class.java)
-        if (audioManager == null) {
-            trySend(AudioOutput.Speaker.named())
-            awaitClose { }
-            return@callbackFlow
-        }
-        fun publish() {
-            trySend(current(audioManager).named())
-        }
-        val callback = object : AudioDeviceCallback() {
-            override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) = publish()
-            override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) = publish()
-        }
-        publish()
-        audioManager.registerAudioDeviceCallback(callback, Handler(Looper.getMainLooper()))
-        awaitClose { audioManager.unregisterAudioDeviceCallback(callback) }
-    }.conflate().distinctUntilChanged()
-        .shareIn(scope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000), replay = 1)
+    // La construction du service injecte SettingsRepository sur le thread principal.
+    // Ne démarrer le partage qu'à la première collecte, sur le dispatcher de travail.
+    private val shared by lazy {
+        callbackFlow<AudioManager?> {
+            val manager = context.getSystemService(AudioManager::class.java)
+            val callback = object : AudioDeviceCallback() {
+                override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) {
+                    trySend(manager)
+                }
+
+                override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) {
+                    trySend(manager)
+                }
+            }
+            val registered = manager != null && runCatching {
+                manager.registerAudioDeviceCallback(callback, Handler(Looper.getMainLooper()))
+            }.isSuccess
+            trySend(manager)
+            awaitClose {
+                if (registered) runCatching { manager?.unregisterAudioDeviceCallback(callback) }
+            }
+        }.conflate()
+            .map { manager ->
+                (manager?.let(::current) ?: AudioOutput.Speaker).named()
+            }
+            .distinctUntilChanged()
+            .flowOn(Dispatchers.IO)
+            .shareIn(scope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000), replay = 1)
+    }
+
+    val output: Flow<AudioOutput> = flow { emitAll(shared) }.flowOn(Dispatchers.IO)
 
     private fun current(audioManager: AudioManager): AudioOutput = runCatching {
         val connected = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).map { it.toOutputDevice() }

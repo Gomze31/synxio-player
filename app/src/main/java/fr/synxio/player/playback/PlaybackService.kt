@@ -341,7 +341,7 @@ class PlaybackService : MediaLibraryService() {
         // onAudioSessionIdChanged : sur cet appareil le callback ne se déclenchait
         // jamais, et l'égaliseur restait donc éternellement « indisponible ».
         attachAudioEffects()
-        registerHeadsetResume()
+        serviceScope.launch { registerHeadsetResume() }
 
         session = MediaLibrarySession.Builder(this, player, LibrarySessionCallback())
             .setSessionActivity(sessionActivityIntent())
@@ -1584,14 +1584,16 @@ class PlaybackService : MediaLibraryService() {
      * mise en pause — sinon brancher un casque démarrerait de la musique alors que
      * l'utilisateur n'a jamais rien lancé.
      */
-    private fun registerHeadsetResume() {
+    private suspend fun registerHeadsetResume() {
         val audioManager = getSystemService(AudioManager::class.java) ?: return
         // À l'enregistrement, Android rejoue « ajouté » pour chaque sortie déjà branchée.
         // Ces sorties-là ne sont pas des connexions : sans ce filtre, chaque démarrage du
         // service avec un casque branché réécrivait la courbe d'égaliseur choisie à la main.
-        val alreadyConnected = runCatching {
-            audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).map { it.id }.toMutableSet()
-        }.getOrDefault(mutableSetOf())
+        val alreadyConnected = withContext(Dispatchers.IO) {
+            runCatching {
+                audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).map { it.id }.toMutableSet()
+            }.getOrDefault(mutableSetOf())
+        }
 
         headsetCallback = object : AudioDeviceCallback() {
             override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) {
