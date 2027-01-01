@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## 9.2.0-dev.1 · 2027-01-01
+
+## Aurora
+
+- Réparation des titres manquants par empreinte ou choix manuel, à leur place dans les playlists.
+- Synchronisation volontaire des playlists, signets et positions par dossier partagé avec choix en cas de conflit.
+- Recherche locale dans les paroles et les notes de signets avec lecture au passage.
+- Trajet à durée cible, verrouillage des titres et estimation du fondu.
+- Comparaison A/B à position commune, alignement des niveaux mesurés et remplacement dans les playlists.
+
 ## 9.1.0 · 2026-12-31
 
 ## Cinq nouveautés dans Aurora
