@@ -23,13 +23,14 @@ internal fun ProfileSheets(viewModel: AppViewModel) {
     val panel by viewModel.profilePanel.collectAsStateWithLifecycle()
     val next by viewModel.nextVolume.collectAsStateWithLifecycle()
     val profiles by viewModel.profiles.collectAsStateWithLifecycle()
+    val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val books by viewModel.audiobooks.collectAsStateWithLifecycle()
     val progress by viewModel.bookProgress.collectAsStateWithLifecycle()
     val dismiss = { viewModel.profilePanel.value = null }
     when (panel) {
         "shortcuts" -> ProfileList(
             stringResource(R.string.profile_title), stringResource(R.string.profile_new), false, profiles.shortcuts,
-            { it.name }, { it.book?.substringAfterLast('/') ?: viewModel.playlists.value.firstOrNull { list ->
+            { it.name }, { it.book?.substringAfterLast('/') ?: playlists.firstOrNull { list ->
                 list.id == it.playlist
             }?.name.orEmpty() }, { viewModel.removeShortcut(it.name) }, dismiss,
         ) { shortcut, name, close -> ShortcutEditor(viewModel, shortcut, name, close) }
@@ -167,6 +168,8 @@ private fun SeriesEditor(old: BookSeries?, name: String, paths: List<String>, sa
         LazyColumn(Modifier.weight(1f, fill = false)) {
             itemsIndexed(volumes, key = { _, path -> path }) { index, path ->
                 val title = "${index + 1}. ${path.substringAfterLast('/')}"
+                if (path !in paths) Text(stringResource(R.string.series_missing),
+                    Modifier.padding(horizontal = Space.screen), color = CalmTheme.colors.inkMuted)
                 Text(title, Modifier.padding(horizontal = Space.screen, vertical = Space.s),
                     color = CalmTheme.colors.ink, style = CalmTheme.type.bodyStrong)
                 Row(Modifier.padding(horizontal = Space.screen)) {
