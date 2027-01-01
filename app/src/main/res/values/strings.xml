@@ -425,6 +425,7 @@
     <string name="aurora_duration">Temps disponible</string>
     <plurals name="aurora_trip_summary">
         <item quantity="one">%1$d titre · Durée estimée %2$s</item>
+        <item quantity="many">%1$d de titres · Durée estimée %2$s</item>
         <item quantity="other">%1$d titres · Durée estimée %2$s</item>
     </plurals>
     <string name="aurora_no_fit">Aucun titre ne tient dans cette durée. Augmente le temps disponible.</string>
