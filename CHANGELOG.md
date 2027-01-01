@@ -1,5 +1,44 @@
 # Journal des modifications
 
+## 9.2.0 · 2027-01-01
+
+## Nouveautés
+
+- **Réparation des playlists.** Ouvre une playlist et touche « Titres manquants ». Synxio propose les fichiers au même chemin ou dont l’empreinte sonore correspond. Tu peux aussi chercher par titre, artiste ou nom de fichier. Après confirmation, le morceau reprend sa place dans la liste.
+- **Synchronisation entre appareils.** Dans **Toi → Sauvegarde → Synchroniser les appareils**, choisis le même dossier partagé sur les deux appareils. Mets la lecture en pause, vérifie les changements puis applique-les. Le fichier Synxio-Sync.json contient les playlists, les signets et les positions de lecture. Les fichiers audio restent sur chaque appareil. En cas de conflit, choisis la position locale ou partagée.
+- **Paroles et notes.** Dans Recherche, utilise « Paroles et notes » pour retrouver les paroles locales ou en cache et les notes de signets. Un toucher lance la lecture au passage horodaté.
+- **Trajets.** Depuis une playlist, choisis « Préparer un trajet », indique le temps disponible et verrouille les titres indispensables. Synxio estime la durée en tenant compte de la vitesse et du fondu entre les morceaux.
+- **Comparaison A/B.** Dans **Toi → Doublons**, compare les fichiers à la même position. Le lecteur aligne les volumes quand les deux niveaux sont connus. Tu peux remplacer une version dans toutes tes playlists en conservant les deux fichiers.
+
+## Corrections
+
+- La position choisie à la synchronisation s’applique aussi au livre ouvert en pause. Les signets identiques ne sont ajoutés qu’une fois.
+- Les occurrences répétées d’un même titre peuvent être verrouillées séparément. Le trajet respecte l’ordre de sélection et désactive la répétition et la lecture aléatoire.
+- Le nom du fichier distingue les résultats de recherche portant le même titre. Le résumé du trajet respecte le singulier et le pluriel en français.
+
+## Captures d’écran
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.2.0/site/assets/screens/fr/aurora-92-tablet.png" width="95%" alt="Préparation du trajet sur tablette">
+</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.2.0/site/assets/screens/fr/aurora-92-repair.png" width="30%" alt="Réparation de playlist">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.2.0/site/assets/screens/fr/aurora-92-sync.png" width="30%" alt="Choix de la position de lecture">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.2.0/site/assets/screens/fr/aurora-92-compare.png" width="30%" alt="Comparaison A/B">
+</p>
+
+[Explorer la galerie](https://gomze31.github.io/synxio-player/assets/screens/) · [Télécharger la galerie hors ligne](https://github.com/Gomze31/synxio-player/releases/download/v9.2.0/synxio-player-v9.2.0-screenshots.zip)
+
+Les captures utilisent des données de démonstration. La deuxième bibliothèque a été simulée à partir d’un fichier partagé sur l’émulateur.
+
+## Installation
+
+[Android ARM64](https://github.com/Gomze31/synxio-player/releases/download/v9.2.0/synxio-player-v9.2.0-arm64-v8a.apk) · [APK universel](https://github.com/Gomze31/synxio-player/releases/download/v9.2.0/synxio-player-v9.2.0.apk) · [Wear OS](https://github.com/Gomze31/synxio-player/releases/download/v9.2.0/synxio-player-wear-v9.2.0.apk)
+
+Sur Android 9 ou ultérieur, installe l’APK sur la version officielle GitHub existante sans la désinstaller. Les variantes ARM 32 bits, x86 et x86_64 et les empreintes SHA-256 sont jointes.
+
+[Historique complet depuis la 9.1.0](https://github.com/Gomze31/synxio-player/compare/v9.1.0...v9.2.0)
+
 ## 9.2.0-dev.1 · 2027-01-01
 
 ## Aurora
