@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 9.4.0-dev.1 · 2027-01-01
+
+- Partager une file avec sa position, son ordre aléatoire et ses priorités, puis vérifier les fichiers sur l’autre appareil.
+- Créer des raccourcis d’écoute sur l’accueil avec source, vitesse, égaliseur et minuterie.
+- Organiser les livres audio en séries et proposer le tome suivant.
+- Rattacher les fichiers déplacés aux playlists, favoris, signets et positions.
+- Ajouter, déplacer ou retirer des titres dans plusieurs playlists en une opération annulable.
+
 ## 9.3.0 · 2027-01-01
 
 ## Nouveautés
