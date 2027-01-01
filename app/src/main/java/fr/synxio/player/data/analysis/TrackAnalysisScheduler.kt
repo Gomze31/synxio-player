@@ -11,7 +11,14 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.core.prefs.SettingsRepository
 import fr.synxio.player.data.db.AudioFeatureDao
 import fr.synxio.player.di.ApplicationScope
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -37,18 +44,39 @@ class TrackAnalysisScheduler @Inject constructor(
     @ApplicationScope private val scope: CoroutineScope,
 ) {
     private val workManager: WorkManager by lazy { WorkManager.getInstance(context) }
+    private val commands = Channel<List<String>?>(Channel.UNLIMITED)
+
+    init {
+        // Un seul consommateur pour garder l'ordre des demandes, y compris une annulation
+        // reçue pendant la première initialisation de WorkManager.
+        scope.launch(Dispatchers.IO) {
+            for (paths in commands) {
+                try {
+                    if (paths == null) workManager.cancelUniqueWork(NAME)
+                    else enqueueWork(paths)
+                } catch (failure: IllegalStateException) {
+                    Log.w(NAME, "Service d’analyse indisponible", failure)
+                }
+            }
+        }
+    }
 
     private val onlyWhenCharging: StateFlow<Boolean> = settingsRepository.settings
         .map { it.analyseOnlyWhenCharging }
         .stateIn(scope, SharingStarted.Eagerly, false)
 
     val progress: StateFlow<AnalysisRun?> by lazy {
-        workManager.getWorkInfosForUniqueWorkFlow(NAME)
+        flow { emitAll(workManager.getWorkInfosForUniqueWorkFlow(NAME)) }
             .map { infos -> infos.firstOrNull()?.toRun() }
+            .flowOn(Dispatchers.IO)
             .stateIn(scope, SharingStarted.Eagerly, null)
     }
 
     fun enqueue(priorityPaths: List<String> = emptyList()) {
+        commands.trySend(priorityPaths.toList())
+    }
+
+    private fun enqueueWork(priorityPaths: List<String>) {
         val constraints = Constraints.Builder()
             .setRequiresBatteryNotLow(true)
             .setRequiresStorageNotLow(true)
@@ -63,7 +91,7 @@ class TrackAnalysisScheduler @Inject constructor(
     }
 
     fun cancel() {
-        workManager.cancelUniqueWork(NAME)
+        commands.trySend(null)
     }
 
     /**

@@ -220,7 +220,9 @@ class PlayerConnection @Inject constructor(
     }
 
     init {
-        scope.launch { connect() }
+        // Une injection en arrière-plan (réveil, widget) ne doit pas démarrer les deux platines.
+        // Les commandes explicites passent par whenConnected, même sans activité.
+        if (fr.synxio.player.core.util.AppVisibility.foreground.value) scope.launch { connect() }
         scope.launch { tickPosition() }
         // Retour au premier plan après un arrêt du service : l'écran doit retrouver le lecteur.
         (context as? Application)?.registerActivityLifecycleCallbacks(

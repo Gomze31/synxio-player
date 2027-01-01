@@ -174,6 +174,16 @@ class MetadataEnricher @Inject constructor(
     }
 
     private fun enqueueCascade() {
+        scope.launch(Dispatchers.IO) {
+            try {
+                scheduleCascade()
+            } catch (failure: IllegalStateException) {
+                android.util.Log.w("MetadataEnricher", "Service de métadonnées indisponible", failure)
+            }
+        }
+    }
+
+    private fun scheduleCascade() {
         val request = OneTimeWorkRequestBuilder<MetadataCascadeWorker>()
             .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
             .addTag(MetadataCascadeWorker.NAME)

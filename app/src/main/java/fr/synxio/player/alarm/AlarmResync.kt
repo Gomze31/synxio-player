@@ -20,8 +20,8 @@ class AlarmResync internal constructor(
     private val reschedule: suspend () -> Unit,
     private val scope: CoroutineScope,
 ) {
-    @Inject constructor(scheduler: AlarmScheduler, @ApplicationScope scope: CoroutineScope) :
-        this(scheduler::rescheduleAll, scope)
+    @Inject constructor(scheduler: javax.inject.Provider<AlarmScheduler>, @ApplicationScope scope: CoroutineScope) :
+        this({ scheduler.get().rescheduleAll() }, scope)
 
     private val started = AtomicBoolean(false)
 

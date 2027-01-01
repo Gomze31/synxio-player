@@ -284,7 +284,7 @@ class AlarmReceiver : BroadcastReceiver() {
 @AndroidEntryPoint
 class AlarmBootReceiver : BroadcastReceiver() {
 
-    @Inject lateinit var scheduler: AlarmScheduler
+    @Inject lateinit var scheduler: javax.inject.Provider<AlarmScheduler>
     @Inject @ApplicationScope lateinit var scope: CoroutineScope
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -293,7 +293,7 @@ class AlarmBootReceiver : BroadcastReceiver() {
         val pending = goAsync()
         scope.launch {
             try {
-                scheduler.rescheduleAll()
+                scheduler.get().rescheduleAll()
             } finally {
                 pending.finish()
             }

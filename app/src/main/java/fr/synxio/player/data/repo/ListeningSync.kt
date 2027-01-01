@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.util.AtomicFile
+import androidx.core.content.edit
 import androidx.room.withTransaction
 import dagger.hilt.android.qualifiers.ApplicationContext
 import fr.synxio.player.core.util.normalizeForSearch
@@ -117,7 +118,7 @@ class ListeningSync @Inject constructor(
 ) {
     private val prefs = context.getSharedPreferences("listening_sync", Context.MODE_PRIVATE)
     private val author = prefs.getString("author", null) ?: UUID.randomUUID().toString().also {
-        prefs.edit().putString("author", it).apply()
+        prefs.edit { putString("author", it) }
     }
     private val resolver = context.contentResolver
     private val json = Json { encodeDefaults = true }
@@ -150,7 +151,7 @@ class ListeningSync @Inject constructor(
             baselineFile.failWrite(out)
             throw failure
         }
-        prefs.edit().remove("baseline").apply()
+        prefs.edit { remove("baseline") }
     }
 
     internal val pending = MutableStateFlow<SyncDraft?>(null)
@@ -159,7 +160,7 @@ class ListeningSync @Inject constructor(
     internal val automatic get() = prefs.getBoolean("automatic", false)
 
     fun setAutomatic(enabled: Boolean) {
-        prefs.edit().putBoolean("automatic", enabled).apply()
+        prefs.edit { putBoolean("automatic", enabled) }
         if (!enabled) pending.value = null
         failed.value = false
     }
@@ -171,7 +172,7 @@ class ListeningSync @Inject constructor(
         resolver.takePersistableUriPermission(folder, flags)
         if (folder != folder()) {
             baselineFile.delete()
-            prefs.edit().putString("folder", folder.toString()).remove("baseline").apply()
+            prefs.edit { putString("folder", folder.toString()).remove("baseline") }
             pending.value = null
         }
     }

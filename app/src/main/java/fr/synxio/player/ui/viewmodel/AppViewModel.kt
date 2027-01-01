@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import androidx.core.content.edit
 import fr.synxio.player.R
 import fr.synxio.player.playback.needsRecap
 import fr.synxio.player.core.util.AppLocale
@@ -618,7 +619,7 @@ class AppViewModel @Inject constructor(
             minutes != null -> request.rewind(minutes)
             else -> request.point
         } ?: return
-        if (minutes != null) recapPrefs.edit().putInt(target.book, minutes).apply()
+        if (minutes != null) recapPrefs.edit { putInt(target.book, minutes) }
         recap.value = null
         jumpInBook(request.files, target.songId, target.positionMs)
     }
