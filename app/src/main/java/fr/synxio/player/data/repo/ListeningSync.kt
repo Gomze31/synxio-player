@@ -247,7 +247,7 @@ class ListeningSync @Inject constructor(
     }
 
     private companion object {
-        const val FILE = "Synxio-Aurora.json"
+        const val FILE = "Synxio-Sync.json"
         const val MAX_BYTES = 16 * 1024 * 1024
     }
 }
