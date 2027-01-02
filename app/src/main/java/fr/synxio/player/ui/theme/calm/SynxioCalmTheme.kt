@@ -58,7 +58,7 @@ fun SynxioCalmTheme(
     ) {
         CalmTheme(
             mode = themeMode,
-            accentSeed = ThemeMapping.accentSeed(accentSource, artworkColors, wallpaper, accentFixed, dark),
+            accentSeed = LocalSeason.current?.seed ?: ThemeMapping.accentSeed(accentSource, artworkColors, wallpaper, accentFixed, dark),
             reduceMotion = reduceMotion,
         ) {
             CalmSystemBars(dark = CalmTheme.colors.isDark)

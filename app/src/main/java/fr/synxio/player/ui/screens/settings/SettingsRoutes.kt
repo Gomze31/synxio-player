@@ -71,7 +71,15 @@ fun SettingsPageRoute(page: SettingsPage, viewModel: AppViewModel, nav: Settings
         "lyrics", "lastfm", "listenbrainz", "discord", "car-connect", "car-disconnect", "buds", "updates", "downloads")
     val scope = destination?.let { category ->
         SettingsPageScope(category, if (category.sections.any { it in resettable }) {
-            { settingsViewModel.resetSections(category.sections) { viewModel.showMessage(if (it) successful else failed) }; Unit }
+            {
+                settingsViewModel.resetSections(category.sections) { success ->
+                    if (success && "theme" in category.sections) {
+                        viewModel.changeCalendar { fr.synxio.player.data.repo.CalendarTheme() }
+                    }
+                    viewModel.showMessage(if (success) successful else failed)
+                }
+                Unit
+            }
         } else null)
     }
     CompositionLocalProvider(LocalSettingsPageScope provides scope) {
@@ -207,6 +215,8 @@ private fun AppearanceRoute(viewModel: AppViewModel, vm: SettingsViewModel, nav:
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var language by remember { mutableStateOf(AppLocale.selectedChoice()) }
+    val showCalendar = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (showCalendar.value) CalendarSettings(viewModel) { showCalendar.value = false }
     val pinHint = stringResource(R.string.settings_widget_pin_hint)
     AppearanceSettingsScreen(
         AppearanceSettingsState(
@@ -216,6 +226,7 @@ private fun AppearanceRoute(viewModel: AppViewModel, vm: SettingsViewModel, nav:
             accelerometerAvailable = remember { vm.hasAccelerometer() },
         ),
         object : AppearanceSettingsActions {
+            override fun openCalendar() { showCalendar.value = true }
             override fun onBack() = nav.onBack()
             override fun setThemeMode(value: CalmThemeMode) { vm.setThemeMode(value) }
             override fun setAccentSource(value: AccentSource) { vm.setAccentSource(value) }

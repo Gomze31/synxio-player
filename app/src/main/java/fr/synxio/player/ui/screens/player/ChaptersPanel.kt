@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +45,8 @@ internal fun ChaptersPanel(
     songId: Long,
     position: () -> PlayerPosition,
     onSelect: (fr.synxio.player.data.model.BookChapter) -> Unit,
+    onEdit: ((ChapterRequest) -> Unit)? = null,
+    edited: Set<Long> = emptySet(),
     modifier: Modifier = Modifier,
 ) {
     val c = CalmTheme.colors
@@ -56,7 +59,8 @@ internal fun ChaptersPanel(
     val listState = rememberLazyListState()
     LaunchedEffect(currentIndex, reduceMotion) {
         if (currentIndex in book.chapters.indices) {
-            val target = (currentIndex - 1).coerceAtLeast(0)
+            val header = if (onEdit == null) 0 else 1
+            val target = (currentIndex + header - 1).coerceAtLeast(0)
             if (reduceMotion) listState.scrollToItem(target) else listState.animateScrollToItem(target)
         }
     }
@@ -65,6 +69,19 @@ internal fun ChaptersPanel(
         modifier = modifier.fillMaxSize().testTag(PlayerTags.CHAPTERS),
         contentPadding = PaddingValues(vertical = Space.s),
     ) {
+        if (onEdit != null) item(key = "edit") {
+            Column(Modifier.padding(horizontal = Space.screen)) {
+                fr.synxio.player.ui.design.SecondaryButton(
+                    stringResource(R.string.a95_add_chapter),
+                    { onEdit(ChapterRequest(songId, position().positionMs)) },
+                    Modifier.fillMaxWidth(),
+                )
+                if (songId in edited) fr.synxio.player.ui.design.CalmTextButton(
+                    stringResource(R.string.a95_chapter_reset),
+                    { onEdit(ChapterRequest(songId, 0, reset = true)) },
+                )
+            }
+        }
         itemsIndexed(book.chapters, key = { i, ch -> "${ch.songId}-${ch.startInFileMs}-$i" }) { index, chapter ->
             val isCurrent = index == currentIndex
             Row(
@@ -97,6 +114,11 @@ internal fun ChaptersPanel(
                         color = c.inkMuted,
                     )
                 }
+                if (onEdit != null) fr.synxio.player.ui.design.IconAction(
+                    androidx.compose.material.icons.Icons.Rounded.Edit,
+                    stringResource(R.string.a95_edit_chapter) + " · " + chapter.title,
+                    { onEdit(ChapterRequest(chapter.songId, chapter.startInFileMs, chapter)) },
+                )
             }
         }
     }

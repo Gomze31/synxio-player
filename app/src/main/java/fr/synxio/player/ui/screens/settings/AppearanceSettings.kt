@@ -57,6 +57,7 @@ data class AppearanceSettingsState(
 
 /** Actions de la page Apparence ; chacune ne fait rien par défaut. */
 interface AppearanceSettingsActions {
+    fun openCalendar() {}
     fun onBack() {}
     fun setThemeMode(value: CalmThemeMode) {}
     fun setAccentSource(value: AccentSource) {}
@@ -103,6 +104,11 @@ fun AppearanceSettingsScreen(state: AppearanceSettingsState, actions: Appearance
     }
     SettingsPageScaffold(stringResource(page.titleRes), actions::onBack, modifier) {
         SettingsSection(page, "theme") {
+            LinkRow(
+                title = stringResource(R.string.a95_calendar),
+                subtitle = fr.synxio.player.ui.theme.calm.LocalSeason.current?.title ?: stringResource(R.string.a95_normal),
+                onClick = actions::openCalendar,
+            )
             val modes = CalmThemeMode.entries
             ChipsSetting(
                 title = stringResource(R.string.settings_theme_mode_title),

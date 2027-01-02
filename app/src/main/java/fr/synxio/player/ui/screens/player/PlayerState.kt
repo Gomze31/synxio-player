@@ -115,6 +115,8 @@ data class PlayerActions(
     val onRevertTranslation: () -> Unit = {},
     val onNudgeLyrics: (Long) -> Unit = {},
     val onResetLyricsOffset: () -> Unit = {},
+    internal val onEditChapter: ((ChapterRequest) -> Unit)? = null,
+    internal val editedFiles: Set<Long> = emptySet(),
     val onJumpToChapter: (BookChapter) -> Unit = {},
     /** Signet à cette position (ms dans le fichier en cours). */
     val onAddBookmark: (Long) -> Unit = {},

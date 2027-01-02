@@ -188,6 +188,7 @@ object SettingsCatalog {
 
         val a = SettingsPage.APPEARANCE
         add(d("theme_mode", a, "theme", R.string.settings_catalog_theme_mode, R.string.settings_catalog_theme_mode_keywords))
+        add(d("calendar", a, "theme", R.string.a95_calendar, R.string.a95_keywords))
         add(d("accent_color", a, "theme", R.string.settings_catalog_accent_color, R.string.settings_catalog_accent_color_keywords))
         add(d("player_tint", a, "player", R.string.settings_catalog_player_tint, R.string.settings_catalog_player_tint_keywords))
         add(d("home_layout", a, "display", R.string.layout_home, R.string.layout_hint))

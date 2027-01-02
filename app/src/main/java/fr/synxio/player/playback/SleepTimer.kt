@@ -22,6 +22,7 @@ data class SleepTimerState(
     val adaptive: Boolean = false,
     /** Lecture mise en pause par l'immobilité ; une secousse dans les 30 s relance. */
     val pausedForStillness: Boolean = false,
+    val chapterEndMs: Long? = null,
 ) {
     /** Multiplicateur de volume. Classique : 1 → 0 dans la dernière minute. Adaptatif : [adaptiveFade]. */
     val fadeMultiplier: Float
@@ -113,11 +114,35 @@ class SleepTimer(
         }
     }
 
+    /** Le compteur suit la lecture réelle, y compris les pauses, les sauts et les changements de vitesse. */
+    fun startChapter(
+        endMs: Long,
+        playerScope: CoroutineScope,
+        remaining: () -> Long?,
+        stop: () -> Unit,
+    ) {
+        cancel()
+        val initial = remaining() ?: return
+        _state.value = SleepTimerState(active = true, remainingMs = initial, chapterEndMs = endMs)
+        job = playerScope.launch {
+            while (isActive) {
+                val time = remaining() ?: break
+                if (time <= 0L) {
+                    stop()
+                    break
+                }
+                _state.value = _state.value.copy(remainingMs = time)
+                delay(time.coerceIn(20L, 250L))
+            }
+            if (isActive) _state.value = SleepTimerState()
+        }
+    }
+
     /** Prolonge la minuterie en cours (bouton « +5 min » de la notification, secousse). */
     fun extend(extraMs: Long) {
         val current = _state.value
         if (!current.active) return
-        val remaining = (deadline - clock()).coerceAtLeast(0)
+        val remaining = if (current.chapterEndMs != null) current.remainingMs else (deadline - clock()).coerceAtLeast(0)
         start(remaining + extraMs, current.finishCurrentTrack, current.adaptive)
     }
 

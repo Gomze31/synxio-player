@@ -307,7 +307,7 @@ class ListeningSync @Inject constructor(
         SyncDraft(folder, local, remote, conflicts, positions, marks, playlists, skipped)
     }
 
-    private fun resolverForLibrary(): (SyncTrack) -> Song? {
+    internal fun resolverForLibrary(): (SyncTrack) -> Song? {
         val songs = music.songsById.value.values
         val byFile = songs.groupBy { it.fileName.lowercase() }
         val byTitle = songs.groupBy { it.title.normalizeForSearch() }

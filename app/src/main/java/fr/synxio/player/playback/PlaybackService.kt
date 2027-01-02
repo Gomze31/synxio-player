@@ -847,7 +847,10 @@ class PlaybackService : MediaLibraryService() {
                 activePlayer.repeatMode = target.repeat
                 activePlayer.shuffleModeEnabled = target.shuffle
                 if (queue.items.size == target.ids.size) restoreOrder(target.order)
-                target.timer?.let { sleepTimer.start(it.remainingMs, it.finishCurrentTrack, it.adaptive) }
+                target.timer?.let {
+                    if (it.chapterEndMs != null) startChapterTimer(it.chapterEndMs)
+                    else sleepTimer.start(it.remainingMs, it.finishCurrentTrack, it.adaptive)
+                }
                 activePlayer.prepare()
                 val pending = memory.state.value.sleep
                 if (target.book && pending != null && pending.end.book == currentSong()?.folderPath) {
@@ -1135,6 +1138,20 @@ class PlaybackService : MediaLibraryService() {
         if (end?.book != start.book) return
         memory.update { it.copy(sleep = SleepRange(start, end)) }
         persistQueue()
+    }
+
+    private fun startChapterTimer(endMs: Long) {
+        val start = timerStart ?: return
+        val song = currentSong() ?: return
+        if (song.id != start.songId || endMs !in 1 until song.durationMs) return
+        sleepTimer.startChapter(endMs, serviceScope, remaining = {
+            if (activePlayer.currentMediaItem?.songId != start.songId) null
+            else ((endMs - activePlayer.currentPosition) / activePlayer.playbackParameters.speed).toLong()
+        }, stop = {
+            activePlayer.pause()
+            activePlayer.seekTo(endMs)
+            markSleepEnd(start.copy(positionMs = endMs))
+        })
     }
 
     private fun pauseForSleepTimer() {
@@ -2084,7 +2101,9 @@ class PlaybackService : MediaLibraryService() {
                 CMD_SLEEP_TIMER -> {
                     timerStart = bookPoint()
                     memory.update { it.copy(sleep = null) }
-                    sleepTimer.start(
+                    if (args.containsKey(ARG_CHAPTER_END_MS)) {
+                        startChapterTimer(args.getLong(ARG_CHAPTER_END_MS))
+                    } else sleepTimer.start(
                         durationMs = args.getLong(ARG_DURATION_MS, 30 * 60_000L),
                         finishCurrentTrack = args.getBoolean(ARG_FINISH_TRACK, false),
                         adaptive = args.getBoolean(ARG_ADAPTIVE, false),
@@ -2601,6 +2620,7 @@ class PlaybackService : MediaLibraryService() {
             .build()
         private const val ALARM_START_GAIN = 0.05f
         private const val ALARM_RAMP_TICK_MS = 250L
+        const val ARG_CHAPTER_END_MS = "chapter_end_ms"
         const val ARG_DURATION_MS = "duration_ms"
         const val ARG_FINISH_TRACK = "finish_track"
         const val ARG_ADAPTIVE = "adaptive"

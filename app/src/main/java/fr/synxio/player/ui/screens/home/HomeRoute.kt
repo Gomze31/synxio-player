@@ -6,6 +6,7 @@ import android.hardware.SensorManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -122,8 +123,10 @@ fun HomeRoute(
         )
     }
 
+    val showSessions = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val actions = remember(viewModel) {
         HomeActions(
+            onSessions = { showSessions.value = true },
             onProfiles = { viewModel.profilePanel.value = "shortcuts" },
             onShortcut = viewModel::playShortcut,
             onSaveHome = { layout, pins -> viewModel.saveHome(layout, pins) },
@@ -152,6 +155,7 @@ fun HomeRoute(
         )
     }
     HomeScreen(state, actions, modifier)
+    if (showSessions.value) SavedSessions(viewModel) { showSessions.value = false }
 }
 
 private fun currentHour(): Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)

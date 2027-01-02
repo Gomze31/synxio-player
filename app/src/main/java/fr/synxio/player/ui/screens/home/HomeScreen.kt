@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.draw.clip
 import fr.synxio.player.ui.theme.calm.Ambience
+import fr.synxio.player.ui.theme.calm.SeasonalBanner
 import fr.synxio.player.ui.theme.calm.Radii
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -121,6 +122,12 @@ private fun HomeContent(state: HomeState, actions: HomeActions) {
     }
     Column(Modifier.fillMaxSize()) {
         HomeHeader(state, actions.copy(onEditHome = actions.onSaveHome?.let { { editing.value = true } }))
+        SeasonalBanner()
+        if (state.isEmpty && !state.isLoading) actions.onSessions?.let { open ->
+            fr.synxio.player.ui.design.ChipRow {
+                fr.synxio.player.ui.design.CalmChip(stringResource(R.string.a95_sessions), false, open)
+            }
+        }
         when {
             state.isLoading -> LoadingList()
             state.isEmpty && preview.homePins.isEmpty() -> EmptyState(
@@ -184,6 +191,9 @@ private fun HomeSections(state: HomeState, actions: HomeActions, modifier: Modif
         val openProfiles = actions.onProfiles
         if (openProfiles != null && !state.isEmpty) item(key = "listening-profiles") {
             fr.synxio.player.ui.design.ChipRow {
+                actions.onSessions?.let { open ->
+                    fr.synxio.player.ui.design.CalmChip(stringResource(R.string.a95_sessions), false, open)
+                }
                 state.listeningShortcuts.forEach { shortcut ->
                     fr.synxio.player.ui.design.CalmChip(shortcut.name, false, { actions.onShortcut(shortcut) })
                 }

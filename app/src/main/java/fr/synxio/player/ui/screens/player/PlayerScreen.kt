@@ -198,7 +198,7 @@ private fun PanelHost(
             )
             PlayerPanel.LYRICS -> LyricsPanel(state.lyrics, position, actions)
             PlayerPanel.QUEUE -> QueuePanel(state, actions)
-            PlayerPanel.CHAPTERS -> state.book?.let { ChaptersPanel(it, song.id, position, actions.onJumpToChapter) }
+            PlayerPanel.CHAPTERS -> state.book?.let { ChaptersPanel(it, song.id, position, actions.onJumpToChapter, actions.onEditChapter, actions.editedFiles) }
         }
     }
 }

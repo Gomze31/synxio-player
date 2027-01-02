@@ -630,6 +630,11 @@ class PlayerConnection @Inject constructor(
         }
     }
 
+    internal fun saveSession(name: String): fr.synxio.player.data.repo.SavedSession {
+        val queue = exportSession()
+        return fr.synxio.player.data.repo.SavedSession(name, queue, queueItems(requireNotNull(controller)).map { it.songId })
+    }
+
     internal fun exportSession(): fr.synxio.player.data.repo.SharedSession {
         val c = requireNotNull(controller)
         val items = queueItems(c)
@@ -914,10 +919,13 @@ class PlayerConnection @Inject constructor(
 
     fun toggleFavorite() = whenQueueReady { sendCommand(PlaybackService.CMD_TOGGLE_FAVORITE) }
 
-    fun startSleepTimer(durationMs: Long, finishCurrentTrack: Boolean, adaptive: Boolean = false) = sendCommand(
+    fun startSleepTimer(
+        durationMs: Long, finishCurrentTrack: Boolean, adaptive: Boolean = false, chapterEndMs: Long? = null,
+    ) = sendCommand(
         PlaybackService.CMD_SLEEP_TIMER,
         Bundle().apply {
             putLong(PlaybackService.ARG_DURATION_MS, durationMs)
+            if (chapterEndMs != null) putLong(PlaybackService.ARG_CHAPTER_END_MS, chapterEndMs)
             putBoolean(PlaybackService.ARG_FINISH_TRACK, finishCurrentTrack)
             putBoolean(PlaybackService.ARG_ADAPTIVE, adaptive)
         },

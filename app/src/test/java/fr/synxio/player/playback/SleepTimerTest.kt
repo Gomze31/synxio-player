@@ -22,6 +22,37 @@ class SleepTimerTest {
     }
 
     @Test
+    fun `fin de chapitre suit le lecteur et non le temps ecoule`() = runTest {
+        val timer = timer()
+        var remaining = 1200L
+        timer.startChapter(480_000, backgroundScope, { remaining }, { elapsed++ })
+        advanceTimeBy(3000)
+        assertTrue(timer.state.value.active)
+        assertEquals(1200L, timer.state.value.remainingMs)
+        remaining = 0
+        advanceTimeBy(251)
+        assertFalse(timer.state.value.active)
+        assertEquals(1, elapsed)
+    }
+
+    @Test
+    fun `annuler ou changer de piste interrompt la veille de chapitre`() = runTest {
+        val timer = timer()
+        var remaining: Long? = 200L
+        timer.startChapter(480_000, backgroundScope, { remaining }, { elapsed++ })
+        timer.cancel()
+        remaining = 0L
+        advanceTimeBy(500)
+        assertEquals(0, elapsed)
+        remaining = 200L
+        timer.startChapter(480_000, backgroundScope, { remaining }, { elapsed++ })
+        remaining = null
+        advanceTimeBy(500)
+        assertFalse(timer.state.value.active)
+        assertEquals(0, elapsed)
+    }
+
+    @Test
     fun `echeance exacte malgre des ticks en retard`() = runTest {
         val t = timer()
         t.start(10_000, finishCurrentTrack = false)

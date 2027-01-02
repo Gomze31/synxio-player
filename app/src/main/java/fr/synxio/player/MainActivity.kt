@@ -154,44 +154,48 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            SynxioCalmTheme(
-                themeMode = settings.themeMode,
-                accentSource = settings.accentSource,
-                accentFixed = settings.accentFixed,
-                artworkColors = artworkColors,
-                reduceAnimations = settings.reduceAnimations,
-                glowEffects = settings.glowEffects,
-                compactRows = settings.compactRows,
-                textScale = TextSize.entries.firstOrNull { it.name == settings.textSize }?.scale ?: 1f,
-            ) {
-                val stage = when {
-                    showSplash -> Stage.SPLASH
-                    else -> Stage.APP
-                }
-                val reduce = CalmTheme.reduceMotion
-                AnimatedContent(
-                    targetState = stage,
-                    transitionSpec = {
-                        fadeIn(CalmMotion.fade(CalmMotion.EMPHASIS, reduce)) togetherWith
-                            fadeOut(CalmMotion.fade(CalmMotion.exit(CalmMotion.EMPHASIS), reduce))
-                    },
-                    label = "stage",
-                ) { target ->
-                    when (target) {
-                        Stage.SPLASH -> SplashScreenContent()
-                        Stage.APP -> SynxioRoot(
-                            viewModel = viewModel,
-                            openPlayerRequest = openPlayerRequest,
-                            openDriveModeRequest = openDriveModeRequest,
-                            openRunRequest = openRunRequest,
-                        )
+            val calendar by viewModel.calendar.collectAsStateWithLifecycle()
+            val season = fr.synxio.player.ui.theme.calm.rememberSeason(calendar)
+            androidx.compose.runtime.CompositionLocalProvider(fr.synxio.player.ui.theme.calm.LocalSeason provides season) {
+                SynxioCalmTheme(
+                    themeMode = settings.themeMode,
+                    accentSource = settings.accentSource,
+                    accentFixed = settings.accentFixed,
+                    artworkColors = artworkColors,
+                    reduceAnimations = settings.reduceAnimations,
+                    glowEffects = settings.glowEffects,
+                    compactRows = settings.compactRows,
+                    textScale = TextSize.entries.firstOrNull { it.name == settings.textSize }?.scale ?: 1f,
+                ) {
+                    val stage = when {
+                        showSplash -> Stage.SPLASH
+                        else -> Stage.APP
                     }
-                }
-                fr.synxio.player.ui.screens.detail.RelocationSheet(viewModel)
-                fr.synxio.player.ui.screens.detail.ProfileSheets(viewModel)
-                fr.synxio.player.ui.screens.detail.BatchSheet(viewModel)
-                fr.synxio.player.ui.screens.player.BookReturnSheet(viewModel)
-                fr.synxio.player.ui.screens.tools.AutomaticSync(viewModel)
+                    val reduce = CalmTheme.reduceMotion
+                    AnimatedContent(
+                        targetState = stage,
+                        transitionSpec = {
+                            fadeIn(CalmMotion.fade(CalmMotion.EMPHASIS, reduce)) togetherWith
+                                fadeOut(CalmMotion.fade(CalmMotion.exit(CalmMotion.EMPHASIS), reduce))
+                        },
+                        label = "stage",
+                    ) { target ->
+                        when (target) {
+                            Stage.SPLASH -> SplashScreenContent()
+                            Stage.APP -> SynxioRoot(
+                                viewModel = viewModel,
+                                openPlayerRequest = openPlayerRequest,
+                                openDriveModeRequest = openDriveModeRequest,
+                                openRunRequest = openRunRequest,
+                            )
+                        }
+                    }
+                    fr.synxio.player.ui.screens.detail.RelocationSheet(viewModel)
+                    fr.synxio.player.ui.screens.detail.ProfileSheets(viewModel)
+                    fr.synxio.player.ui.screens.detail.BatchSheet(viewModel)
+                    fr.synxio.player.ui.screens.player.BookReturnSheet(viewModel)
+                    fr.synxio.player.ui.screens.tools.AutomaticSync(viewModel)
+                    }
             }
         }
     }

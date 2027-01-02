@@ -63,6 +63,7 @@ fun PlayerRoute(
     val audioOutput by viewModel.audioOutput.collectAsStateWithLifecycle()
     val buds by viewModel.buds.collectAsStateWithLifecycle()
     val audiobooks by viewModel.audiobooks.collectAsStateWithLifecycle()
+    val edited by viewModel.chapterEdits.collectAsStateWithLifecycle()
     val embeddedChapters by viewModel.embeddedChapters.collectAsStateWithLifecycle()
     // Lue seulement par les blocs qui en dépendent (curseur, paroles, chapitres) : la route ne
     // se recompose pas au tic.
@@ -86,6 +87,7 @@ fun PlayerRoute(
     var showProfile by remember { mutableStateOf(false) }
     var showMore by remember { mutableStateOf(false) }
     var showResume by remember(bookPath) { mutableStateOf(false) }
+    var chapterRequest by remember { mutableStateOf<ChapterRequest?>(null) }
     var showSleepTimer by remember { mutableStateOf(false) }
     var showSpeed by remember { mutableStateOf(false) }
     var namingQueue by remember { mutableStateOf(false) }
@@ -146,7 +148,7 @@ fun PlayerRoute(
     val latestCollapse by rememberUpdatedState(onCollapse)
     val latestAlbum by rememberUpdatedState(onOpenAlbum)
     val latestArtist by rememberUpdatedState(onOpenArtist)
-    val actions = remember(viewModel, lyricsViewModel, haptics, context, settings.quickPlaylist, bookPath) {
+    val actions = remember(viewModel, lyricsViewModel, haptics, context, settings.quickPlaylist, bookPath, edited) {
         PlayerActions(
             onCollapse = { latestCollapse() },
             onSongMenu = { showSongMenu = true },
@@ -185,6 +187,8 @@ fun PlayerRoute(
             onRevertTranslation = lyricsViewModel::revertTranslation,
             onNudgeLyrics = lyricsViewModel::nudgeOffset,
             onResetLyricsOffset = lyricsViewModel::resetOffset,
+            editedFiles = edited.keys,
+            onEditChapter = { chapterRequest = it },
             onJumpToChapter = { chapter ->
                 current.book?.let { viewModel.jumpInBook(it.files, chapter.songId, chapter.startInFileMs) }
             },
@@ -232,6 +236,9 @@ fun PlayerRoute(
     val range = state.sleepRange
     if (showResume && range != null && book != null) {
         SleepResumeSheet(range, book.files, viewModel::rewindSleep) { showResume = false }
+    }
+    chapterRequest?.let { request ->
+        if (book != null) ChapterEditor(viewModel, book, request) { chapterRequest = null }
     }
     if (showSleepTimer) {
         BookAwareSleepTimer(viewModel, sleepTimer, song?.id, book, player.speed, positionState::value) { showSleepTimer = false }
@@ -296,7 +303,8 @@ private fun BookAwareSleepTimer(
         if (book == null || songId == null) null else BookProgress.live(book.files, songId, at, book.embeddedChapters)
     }
     // Chapitre = fichier entier : arrêt exact en fin de piste, sans compte à rebours.
-    val exactEnd = live != null && book?.embeddedChapters?.get(live.chapterSongId).isNullOrEmpty()
+    val endMs = live?.let { it.filePositionMs - it.chapterPositionMs + it.chapterDurationMs }
+    val exactEnd = endMs == book?.files?.firstOrNull { it.id == songId }?.durationMs
     SleepTimerSheet(
         state = sleepTimer,
         onStart = { minutes, finishTrack, adaptive -> viewModel.startSleepTimer(minutes, finishTrack, adaptive) },
@@ -305,7 +313,7 @@ private fun BookAwareSleepTimer(
         chapterEndLabel = live?.takeIf { !exactEnd }?.let {
             stringResource(R.string.player_sleep_chapter_in, it.msToChapterEnd(speed).asDuration())
         },
-        onChapterEnd = live?.let { b -> { viewModel.sleepAtChapterEnd(if (exactEnd) null else b.msToChapterEnd(speed)) } },
+        onChapterEnd = live?.let { { viewModel.sleepAtChapterEnd(if (exactEnd) null else endMs) } },
     )
 }
 

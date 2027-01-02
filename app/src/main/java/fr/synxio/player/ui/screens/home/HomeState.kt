@@ -59,6 +59,7 @@ data class HomeState(
 
 @Immutable
 data class HomeActions(
+    val onSessions: (() -> Unit)? = null,
     val onProfiles: (() -> Unit)? = null,
     val onShortcut: (fr.synxio.player.data.model.ListeningShortcut) -> Unit = {},
     val onEditHome: (() -> Unit)? = null,

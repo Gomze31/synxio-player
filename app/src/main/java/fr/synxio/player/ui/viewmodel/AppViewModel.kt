@@ -1,6 +1,11 @@
 package fr.synxio.player.ui.viewmodel
 
 import android.content.Context
+import fr.synxio.player.data.repo.AuroraStore
+import fr.synxio.player.data.repo.CalendarTheme
+import fr.synxio.player.data.repo.Marker
+import fr.synxio.player.data.repo.SavedSession
+import fr.synxio.player.data.repo.SessionPreview
 import android.content.Intent
 import android.net.Uri
 import androidx.annotation.PluralsRes
@@ -100,6 +105,7 @@ class AppViewModel @Inject constructor(
     private val ratingRepository: fr.synxio.player.data.repo.RatingRepository,
     private val showSpeedDao: fr.synxio.player.data.db.ShowSpeedDao,
     private val podcastProgressDao: fr.synxio.player.data.db.PodcastProgressDao,
+    private val aurora: AuroraStore,
     private val chapterRepository: fr.synxio.player.data.repo.ChapterRepository,
     private val bookmarkDao: fr.synxio.player.data.db.BookmarkDao,
     private val diagnostics: fr.synxio.player.core.diag.Diagnostics,
@@ -148,9 +154,65 @@ class AppViewModel @Inject constructor(
      * Chapitres intégrés aux fichiers de livres audio (m4b, mp3 à trames CHAP), par
      * identifiant de morceau. Seuls les fichiers qui en déclarent figurent ici.
      */
+    internal val calendar = aurora.theme.stateIn(viewModelScope, SharingStarted.Eagerly, CalendarTheme())
+    internal val sessions = aurora.sessions.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    internal val chapterEdits = aurora.chapters.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    internal fun changeCalendar(change: (CalendarTheme) -> CalendarTheme) = saveAurora {
+        aurora.updateTheme(change)
+    }
+
+    private fun saveAurora(action: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                action()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                emit(str(R.string.a95_invalid))
+            }
+        }
+    }
+
+    internal fun saveSession(name: String, previous: SavedSession? = null, refresh: Boolean = false) = saveAurora {
+        val saved = if (previous == null || refresh) player.saveSession(name) else previous.copy(name = name)
+        aurora.updateSessions { list ->
+            require(previous == null || previous in list)
+            list.filterNot { it == previous } + saved
+        }
+        emit(str(R.string.a95_saved))
+    }
+
+    internal fun deleteSession(item: SavedSession) = saveAurora {
+        aurora.updateSessions { it - item }
+    }
+
+    internal suspend fun sessionPreview(item: SavedSession): SessionPreview =
+        withContext(Dispatchers.IO) { item.preview(musicRepository.songsById.value, sync.resolverForLibrary()) }
+
+    internal fun playSession(item: SavedSession, preview: SessionPreview, keep: String?) = saveAurora {
+        require(sessionPreview(item) == preview && preview.playable)
+        if (keep != null) {
+            val current = player.saveSession(keep)
+            aurora.updateSessions { it + current }
+        }
+        player.resumeSession(preview)
+    }
+
+    internal fun changeChapter(song: Song, base: List<Marker>, previous: Long?, marker: Marker?) = saveAurora {
+        aurora.updateChapter(song, base, previous, marker)
+    }
+
+    internal fun resetChapters(song: Song) = saveAurora { aurora.resetChapters(song.id) }
+
     val embeddedChapters: StateFlow<Map<Long, List<fr.synxio.player.data.media.Chapter>>> =
-        musicRepository.library.map { it.audiobooks }.distinctUntilChanged()
-            .mapLatest { books -> chapterRepository.chaptersOf(books) }
+        combine(musicRepository.library.map { it.audiobooks }.distinctUntilChanged(), chapterEdits) { books, edits ->
+            books to edits
+        }.mapLatest { (books, edits) ->
+            val chapters = chapterRepository.chaptersOf(books).toMutableMap()
+            books.forEach { book -> edits[book.id]?.chapters(book)?.let { chapters[book.id] = it } }
+            chapters
+        }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     val bookProgress: StateFlow<Map<String, fr.synxio.player.data.model.BookProgress>> = combine(
@@ -889,11 +951,10 @@ class AppViewModel @Inject constructor(
 
     /**
      * Veille à la fin du chapitre en cours d'un livre. Un chapitre qui est tout un fichier
-     * s'arrête exactement sur la fin de piste ; un chapitre intégré, au bout de [delayMs].
+     * s'arrête exactement sur la fin de piste ; un chapitre intégré, à la position [endMs].
      */
-    fun sleepAtChapterEnd(delayMs: Long?) {
-        if (delayMs == null) player.startSleepTimer(0L, finishCurrentTrack = true)
-        else player.startSleepTimer(delayMs, finishCurrentTrack = false)
+    fun sleepAtChapterEnd(endMs: Long?) {
+        player.startSleepTimer(0L, finishCurrentTrack = endMs == null, chapterEndMs = endMs)
         emit(str(R.string.player_msg_sleep_chapter_end))
     }
 

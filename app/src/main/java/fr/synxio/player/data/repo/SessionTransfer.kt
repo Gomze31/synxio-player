@@ -38,8 +38,12 @@ internal data class SessionPreview(
 
 /** Les indices identifient les occurrences, y compris les répétitions d'un même titre. */
 internal fun previewSession(source: SharedSession, resolve: (SyncTrack) -> Song?): SessionPreview {
+    return previewOccurrences(source) { _, track -> resolve(track) }
+}
+
+internal fun previewOccurrences(source: SharedSession, resolve: (Int, SyncTrack) -> Song?): SessionPreview {
     source.validate()
-    val resolved = source.tracks.map(resolve)
+    val resolved = source.tracks.mapIndexed(resolve)
     val positions = resolved.indices.filter { resolved[it] != null }
     val remap = positions.withIndex().associate { it.value to it.index }
     return SessionPreview(
