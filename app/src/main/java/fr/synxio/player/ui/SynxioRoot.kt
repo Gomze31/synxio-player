@@ -27,6 +27,7 @@ import fr.synxio.player.ui.screens.welcome.WelcomeScreen
 import fr.synxio.player.ui.screens.welcome.openAppSettings
 import fr.synxio.player.ui.screens.welcome.welcomeState
 import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.SeasonalBackdrop
 import fr.synxio.player.ui.viewmodel.AppViewModel
 
 @OptIn(ExperimentalPermissionsApi::class)
@@ -54,8 +55,9 @@ fun SynxioRoot(viewModel: AppViewModel, openPlayerRequest: Long, openDriveModeRe
         WindowLayoutPolicy(window.width.value.toInt(), window.height.value.toInt())
     }
 
-    // Fond uni commun à toute l'app : les écrans sont transparents par-dessus.
+    // Les écrans transparents partagent le décor de la saison.
     Box(Modifier.fillMaxSize().background(CalmTheme.colors.background)) {
+        SeasonalBackdrop()
         CompositionLocalProvider(LocalSynxioLayout provides synxioLayout) {
         if (permission.status.isGranted) {
             MainShell(viewModel, openPlayerRequest, openDriveModeRequest, openRunRequest)

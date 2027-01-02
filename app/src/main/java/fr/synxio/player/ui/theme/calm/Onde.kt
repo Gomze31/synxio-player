@@ -205,8 +205,9 @@ fun Ambience(
     val dominant = LocalArtworkPalette.current.dominant ?: colors.accent
     val exposure = AmbientEngine.exposure(dark, dominant.luminance(), colors.background == Color.Black)
     Box(modifier.background(colors.background).clipToBounds()) {
-        val warm = lerp(Fluid.Indigo, scheme.primaryContainer, 0.6f).copy(alpha = if (dark) 0.66f else 0.4f)
-        val cool = lerp(Fluid.Violet, scheme.tertiaryContainer, 0.65f).copy(alpha = if (dark) 0.54f else 0.3f)
+        val skin = LocalSeason.current?.occasion?.skin
+        val warm = lerp(skin?.first ?: Fluid.Indigo, scheme.primaryContainer, 0.6f).copy(alpha = if (dark) 0.66f else 0.4f)
+        val cool = lerp(skin?.second ?: Fluid.Violet, scheme.tertiaryContainer, 0.65f).copy(alpha = if (dark) 0.54f else 0.3f)
         if (effects) Canvas(Modifier.matchParentSize()) {
             drawRect(Brush.radialGradient(listOf(warm, Color.Transparent), Offset(size.width * 0.15f, size.height * 0.08f), size.maxDimension * 0.85f))
             drawRect(Brush.radialGradient(listOf(cool, Color.Transparent), Offset(size.width * 0.95f, size.height * 0.55f), size.maxDimension * 0.70f))

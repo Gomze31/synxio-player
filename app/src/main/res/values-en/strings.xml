@@ -580,9 +580,9 @@
     <string name="a95_last">End (dd/mm)</string>
     <string name="a95_invalid_date">Check the dates and event name.</string>
     <string name="a95_edit_dates">Personal dates</string>
-    <string name="a95_background">Home background</string>
+    <string name="a95_background">Interface background</string>
     <string name="a95_illustration">Illustration and greetings</string>
-    <string name="a95_motion">Subtle animation</string>
+    <string name="a95_motion">Seasonal and full-screen animations</string>
     <string name="a95_image">Choose image</string>
     <string name="a95_remove_image">Remove image</string>
     <string name="a95_color">Accent color</string>
@@ -597,4 +597,5 @@
     <string name="a95_pink">Pink</string>
     <string name="a95_green">Green</string>
     <string name="a95_keywords">Christmas, New Year, Halloween, birthday, Valentine, seasons, automatic, event</string>
+    <string name="season_play">Play animation</string>
 </resources>

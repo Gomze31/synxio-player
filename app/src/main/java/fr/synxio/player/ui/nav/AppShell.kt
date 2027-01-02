@@ -184,7 +184,7 @@ private fun CalmNavBar(selected: TopLevel?, onSelect: (TopLevel) -> Unit) {
         animationSpec = if (reduce) snap() else spring(dampingRatio = Fluid.Motion.Damping, stiffness = Fluid.Motion.Stiffness),
         label = "navCapsule",
     )
-    val pill = RoundedCornerShape(12.dp)
+    val pill = RoundedCornerShape(fr.synxio.player.ui.theme.calm.seasonalRadius(12))
     Box(
         Modifier
             .testTag(AppShellTags.BAR)

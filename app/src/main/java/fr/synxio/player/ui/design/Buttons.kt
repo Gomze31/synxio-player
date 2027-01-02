@@ -1,6 +1,7 @@
 package fr.synxio.player.ui.design
 
 import fr.synxio.player.ui.theme.calm.auroraAction
+import fr.synxio.player.ui.theme.calm.skin
 import fr.synxio.player.ui.theme.calm.AuroraPalette
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
@@ -53,8 +54,9 @@ import fr.synxio.player.ui.theme.calm.Space
 @Composable
 private fun pressShape(pressed: Boolean): RoundedCornerShape {
     val reduce = CalmTheme.reduceMotion
+    val resting = fr.synxio.player.ui.theme.calm.LocalSeason.current?.occasion?.skin?.radius?.toFloat() ?: 29f
     val percent by animateFloatAsState(
-        targetValue = if (pressed && !reduce) 18f else 29f,
+        targetValue = if (pressed && !reduce) resting * .62f else resting,
         animationSpec = spring(dampingRatio = 0.6f, stiffness = 800f),
         label = "buttonPress",
     )

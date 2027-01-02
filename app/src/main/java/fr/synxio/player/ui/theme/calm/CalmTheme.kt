@@ -61,7 +61,12 @@ fun CalmTheme(
     }
     val amoled = mode == CalmThemeMode.BLACK
     val seed = accentSeed ?: OndeSeed
-    val target = remember(seed, dark, amoled) { OndeScheme.of(seed, dark, amoled) }
+    val season = LocalSeason.current
+    val skin = season?.occasion?.skin
+    val target = remember(seed, dark, amoled, skin) {
+        val standard = OndeScheme.of(seed, dark, amoled)
+        skin?.apply(standard, seed, dark, amoled) ?: standard
+    }
     val scheme = animateScheme(target, reduceMotion)
     val colors = remember(scheme, dark) { scheme.toCalm(dark) }
     val type = remember { CalmTypography.create() }
@@ -76,7 +81,7 @@ fun CalmTheme(
         MaterialTheme(
             colorScheme = scheme,
             typography = materialType,
-            shapes = OndeShapes,
+            shapes = skin?.shapes ?: OndeShapes,
             content = content,
         )
     }

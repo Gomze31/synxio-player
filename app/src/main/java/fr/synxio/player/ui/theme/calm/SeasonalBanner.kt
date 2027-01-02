@@ -1,10 +1,12 @@
 package fr.synxio.player.ui.theme.calm
 
-import androidx.compose.animation.core.*
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import fr.synxio.player.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,18 +31,18 @@ import kotlin.math.sin
 internal fun SeasonalBanner() {
     val season = LocalSeason.current ?: return
     val style = season.style
-    if (!style.illustration && !style.background) return
+    if (!style.illustration) return
     val colors = CalmTheme.colors
     val animate = style.animation && !CalmTheme.reduceMotion
-    val phase = if (animate) {
-        rememberInfiniteTransition(label = "season").animateFloat(
-            initialValue = 0f, targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(11000, easing = LinearEasing)), label = "drift",
-        )
-    } else null
+    val phase = seasonalPhase(animate)
+    var show by remember(season) { mutableStateOf(false) }
+    if (show && animate) Celebration(season) { show = false }
+    val play = if (animate) {
+        Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.season_play)) { show = true }
+    } else Modifier
     Box(
         Modifier.fillMaxWidth().padding(horizontal = Space.screen, vertical = Space.s)
-            .clip(RoundedCornerShape(18.dp)).background(colors.surface).heightIn(min = 72.dp),
+            .clip(season.occasion.skin.shapes.large).background(colors.surface).heightIn(min = 84.dp).then(play),
         contentAlignment = Alignment.CenterStart,
     ) {
         if (style.background) {
@@ -51,23 +53,28 @@ internal fun SeasonalBanner() {
                 listOf(colors.surface, colors.surface.copy(.92f), season.seed.copy(.35f)),
             )))
         }
-        if (style.illustration) {
-            Canvas(Modifier.matchParentSize()) {
-                val t = phase?.value ?: 0f
-                val radius = minOf(size.width * .15f, size.height * .38f)
-                val center = Offset(size.width - radius * 1.65f, size.height / 2)
-                val tint = colors.accent
-                repeat(22) { i ->
-                    val x = size.width * (.58f + .41f * ((i * 17 % 23) / 23f))
-                    val y = size.height * ((i / 22f + t) % 1f)
-                    val snow = season.occasion == Occasion.CHRISTMAS || season.occasion == Occasion.WINTER
-                    val particle = if (snow) colors.ink else tint
-                    drawCircle(particle.copy(.55f), (1 + i % 3).dp.toPx(), Offset(x, y))
-                }
+        Canvas(Modifier.matchParentSize()) {
+            val t = phase?.value ?: 0f
+            val radius = minOf(size.width * .15f, size.height * .38f)
+            val center = Offset(size.width - radius * 1.65f, size.height / 2)
+            val tint = colors.accent
+            repeat(22) { i ->
+                val x = size.width * (.58f + .41f * ((i * 17 % 23) / 23f))
+                val y = size.height * ((i / 22f + t) % 1f)
+                val snow = season.occasion == Occasion.CHRISTMAS || season.occasion == Occasion.WINTER
+                val particle = if (snow) colors.ink else tint
+                drawCircle(particle.copy(.55f), (1 + i % 3).dp.toPx(), Offset(x, y))
+            }
+            if (animate && season.occasion == Occasion.NEW_YEAR) {
+                firework(center, radius, (t * 4f + .46f) % 1f, season.occasion.skin.light, 1f)
+                firework(center - Offset(radius * 1.5f, radius * .15f), radius * .66f, (t * 4f + .1f) % 1f, tint, .9f)
+            } else {
                 drawMotif(season.occasion, center, radius, tint, colors.ink)
             }
-            Text(season.title, style = CalmTheme.type.title, color = colors.ink,
-                modifier = Modifier.fillMaxWidth(.65f).padding(Space.m))
+        }
+        Column(Modifier.fillMaxWidth(.62f).padding(Space.m)) {
+            Text(season.title, style = CalmTheme.type.title, color = colors.ink)
+            if (animate) Text(stringResource(R.string.season_play), style = CalmTheme.type.caption, color = colors.inkMuted)
         }
     }
 }
@@ -100,12 +107,7 @@ private fun DrawScope.drawMotif(occasion: Occasion, center: Offset, r: Float, co
             }
         }
         Occasion.VALENTINE -> {
-            val heart = Path().apply {
-                moveTo(center.x, point(0f, .9f).y)
-                cubicTo(point(-2f, -.4f).x, point(0f, -.4f).y, point(-.5f, -1.5f).x, point(0f, -1.5f).y, center.x, point(0f, -.42f).y)
-                cubicTo(point(.5f, -1.5f).x, point(0f, -1.5f).y, point(2f, -.4f).x, point(0f, -.4f).y, center.x, point(0f, .9f).y)
-            }
-            drawPath(heart, color)
+            drawHeart(Path(), center, r, color)
         }
         Occasion.HALLOWEEN -> {
             drawCircle(color, r * .86f, center)

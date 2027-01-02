@@ -41,7 +41,7 @@ fun CalmChip(
     role: Role = Role.RadioButton,
 ) {
     val c = CalmTheme.colors
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(fr.synxio.player.ui.theme.calm.seasonalRadius(12))
 
     Box(
         modifier

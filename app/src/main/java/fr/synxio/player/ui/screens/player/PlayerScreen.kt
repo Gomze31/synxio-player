@@ -58,6 +58,7 @@ import fr.synxio.player.ui.design.IconAction
 import fr.synxio.player.ui.theme.calm.CalmMotion
 import fr.synxio.player.ui.theme.calm.Ambience
 import fr.synxio.player.ui.theme.calm.CalmTheme
+import fr.synxio.player.ui.theme.calm.SeasonalBackdrop
 import fr.synxio.player.ui.theme.calm.Space
 
 /**
@@ -86,6 +87,7 @@ fun PlayerScreen(
         )
         val colors = CalmTheme.colors
         Box(Modifier.matchParentSize().background(AuroraPalette.player(colors)).auroraLight(state.tint ?: colors.accent, .32f))
+        SeasonalBackdrop()
         val song = state.song
         if (song == null) {
             Column(Modifier.fillMaxSize().systemBarsPadding()) {

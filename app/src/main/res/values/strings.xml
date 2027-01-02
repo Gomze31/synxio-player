@@ -592,9 +592,9 @@
     <string name="a95_last">Fin (jj/mm)</string>
     <string name="a95_invalid_date">Vérifie les dates et le nom de l’événement.</string>
     <string name="a95_edit_dates">Dates personnelles</string>
-    <string name="a95_background">Fond de l’accueil</string>
+    <string name="a95_background">Fond de l’interface</string>
     <string name="a95_illustration">Illustration et vœux</string>
-    <string name="a95_motion">Animation légère</string>
+    <string name="a95_motion">Animations de saison et plein écran</string>
     <string name="a95_image">Choisir une image</string>
     <string name="a95_remove_image">Retirer l’image</string>
     <string name="a95_color">Couleur d’accent</string>
@@ -609,4 +609,5 @@
     <string name="a95_pink">Rose</string>
     <string name="a95_green">Vert</string>
     <string name="a95_keywords">Noël, Nouvel An, bonne année, Halloween, anniversaire, Saint-Valentin, saisons, automatique, événement</string>
+    <string name="season_play">Voir l’animation</string>
 </resources>
