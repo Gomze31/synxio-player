@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 9.5.0-dev.1 · 2027-01-02
+
+## Nouveautés
+
+- Sessions d’écoute locales nommées avec reprise de la position, de l’ordre aléatoire et des priorités.
+- Chapitres personnalisés pour les livres audio, avec navigation et minuterie de fin de chapitre.
+- Saisons et événements automatiques, choix manuel, vœux et personnalisation des ambiances depuis Apparence.
+
 ## 9.4.0 · 2027-01-01
 
 ## Nouveautés
