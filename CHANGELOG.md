@@ -1,5 +1,50 @@
 # Journal des modifications
 
+## 9.5.1 · 2027-01-02
+
+## Nouveautés
+
+- **Dix ambiances pour toute l’interface.** Les saisons, Noël, le Nouvel An, Halloween, la Saint-Valentin, l’anniversaire et l’événement personnel modifient les fonds, les couleurs, les dégradés et les formes des commandes. L’accueil, la bibliothèque, les réglages, la navigation et les deux lecteurs reprennent la même ambiance.
+- **Animations en plein écran.** Sur l’accueil, touche « Voir l’animation ». Les fusées du Nouvel An et des anniversaires éclatent en gerbes d’étincelles. Noël et l’hiver apportent des flocons, Halloween des chauves-souris et la Saint-Valentin des cœurs. Le printemps fait défiler des pétales, l’été des points lumineux et l’automne des feuilles. Les événements personnels s’accompagnent de confettis.
+- **Retour à l’écoute.** Le spectacle se termine après 12 secondes. Touche l’écran ou le bouton « Fermer » pour revenir immédiatement à l’accueil.
+- **Personnalisation.** Dans **Paramètres → Apparence → Saisons et événements**, le calendrier automatique reste actif par défaut. Choisis une ambiance pour régler sa couleur, son fond, ses illustrations et ses animations. Une image personnelle peut désormais habiller le fond de l’interface. Sélectionne « Thème habituel » pour revenir au style Synxio classique.
+
+## Corrections
+
+- Les boutons, les onglets, les curseurs et le mini-lecteur reprennent les couleurs de l’événement au lieu de conserver les dégradés violets de la 9.5.0.
+- Le mode noir conserve son fond noir. Les palettes claires et sombres ont été vérifiées avec les différentes couleurs d’accent.
+- Lorsque la réduction des mouvements est active dans Synxio ou Android, l’illustration reste fixe et la commande de lancement disparaît. Désactiver les illustrations retire aussi le bandeau vide de l’accueil.
+
+## Captures d’écran
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.1/site/assets/screens/fr/aurora-951-after-show.png" width="30%" alt="Nouvel An sur l’accueil">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.1/site/assets/screens/fr/aurora-951-celebration.png" width="30%" alt="Feux d’artifice en plein écran">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.1/site/assets/screens/fr/aurora-951-snow.png" width="30%" alt="Neige de Noël en plein écran">
+</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.1/site/assets/screens/fr/aurora-951-season-christmas.png" width="30%" alt="Accueil aux couleurs de Noël">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.1/site/assets/screens/fr/aurora-951-season-player.png" width="30%" alt="Lecteur de Noël">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.1/site/assets/screens/fr/aurora-951-season-light.png" width="30%" alt="Réglages de Noël en mode clair">
+</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.1/site/assets/screens/fr/aurora-951-spring.png" width="30%" alt="Printemps en mode clair">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.1/site/assets/screens/fr/aurora-951-season-library.png" width="30%" alt="Bibliothèque au printemps">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.1/site/assets/screens/fr/aurora-951-season-settings.png" width="30%" alt="Choix des ambiances">
+</p>
+
+[Explorer la galerie](https://gomze31.github.io/synxio-player/assets/screens/) · [Télécharger la galerie hors ligne](https://github.com/Gomze31/synxio-player/releases/download/v9.5.1/synxio-player-v9.5.1-screenshots.zip)
+
+Les dix nouvelles captures proviennent du build de développement sur Android 14 avec une bibliothèque de démonstration.
+
+## Installation
+
+[Android ARM64](https://github.com/Gomze31/synxio-player/releases/download/v9.5.1/synxio-player-v9.5.1-arm64-v8a.apk) · [APK universel](https://github.com/Gomze31/synxio-player/releases/download/v9.5.1/synxio-player-v9.5.1.apk) · [Wear OS](https://github.com/Gomze31/synxio-player/releases/download/v9.5.1/synxio-player-wear-v9.5.1.apk)
+
+Sur Android 9 ou ultérieur, installe l’APK sur la version officielle GitHub existante sans la désinstaller. Les variantes ARM 32 bits, x86 et x86_64 et les empreintes SHA-256 sont jointes.
+
+[Historique complet depuis la 9.5.0](https://github.com/Gomze31/synxio-player/compare/v9.5.0...v9.5.1)
+
 ## 9.5.0 · 2027-01-02
 
 ## Nouveautés
