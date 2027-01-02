@@ -1,5 +1,51 @@
 # Journal des modifications
 
+## 9.5.0 · 2027-01-02
+
+## Nouveautés
+
+- **Mes sessions.** Depuis l’accueil, touche « Mes sessions » puis « Enregistrer la file actuelle ». Donne un nom à ta session pour retrouver le titre en cours, sa position, l’ordre aléatoire, les répétitions et les titres « Lire ensuite ». Tu peux conserver jusqu’à 30 sessions sur l’appareil, les renommer, les actualiser ou les supprimer. Avant de reprendre une session, tu peux aussi enregistrer la file en cours.
+- **Chapitres personnalisés.** Dans le lecteur d’un livre audio, ouvre « Liste des chapitres » puis « Ajouter un chapitre ». Le lecteur propose la position actuelle. Saisis un nom et ajuste le début dans le fichier. Le crayon permet de renommer ou déplacer un repère. Tu peux supprimer un chapitre ajouté ou rétablir les chapitres d’origine. Le fichier audio reste intact.
+- **Saisons et événements.** Le changement automatique est activé par défaut. Dans **Paramètres → Apparence → Saisons et événements**, choisis une ambiance manuellement ou laisse le calendrier la sélectionner. Les quatre saisons alternent avec Noël du 15 au 26 décembre, le Nouvel An du 31 décembre au 3 janvier, la Saint-Valentin le 14 février et Halloween du 28 au 31 octobre.
+- **Dates et apparence personnelles.** Ajoute ton anniversaire et un événement annuel avec ses dates de début et de fin. L’anniversaire a priorité sur l’événement personnel, puis viennent les fêtes et les saisons. Chaque ambiance peut avoir sa propre couleur, son image de fond, ses illustrations, ses vœux et ses animations. Pour revenir au style habituel, sélectionne « Thème habituel ».
+
+## Corrections
+
+- La minuterie « Fin du chapitre » suit la position réelle du livre. Une pause suspend le décompte et un changement de vitesse ajuste le temps restant. Le lecteur s’arrête au repère du chapitre.
+- La reprise d’une session préserve les occurrences répétées et les priorités. Les fichiers indisponibles sont signalés avant la reprise. Si le titre en cours manque, la file actuelle est conservée.
+- Le nombre de titres d’une session s’affiche au singulier ou au pluriel en français et en anglais.
+- Les animations des ambiances respectent la réduction des mouvements dans Synxio et Android.
+
+## Captures d’écran
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.0/site/assets/screens/fr/aurora-95-newyear.png" width="30%" alt="Bonne année sur l’accueil">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.0/site/assets/screens/fr/aurora-95-christmas.png" width="30%" alt="Ambiance de Noël">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.0/site/assets/screens/fr/aurora-95-halloween.png" width="30%" alt="Ambiance Halloween">
+</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.0/site/assets/screens/fr/aurora-95-sessions.png" width="30%" alt="Sessions enregistrées">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.0/site/assets/screens/fr/aurora-95-session.png" width="30%" alt="Reprise et gestion d’une session">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.0/site/assets/screens/fr/aurora-95-calendar.png" width="30%" alt="Saisons et événements automatiques">
+</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.0/site/assets/screens/fr/aurora-95-editor.png" width="30%" alt="Création d’un chapitre">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.0/site/assets/screens/fr/aurora-95-chapters.png" width="30%" alt="Navigation dans les chapitres">
+  <img src="https://raw.githubusercontent.com/Gomze31/synxio-player/v9.5.0/site/assets/screens/fr/aurora-95-timer.png" width="30%" alt="Minuterie de fin de chapitre">
+</p>
+
+[Explorer la galerie](https://gomze31.github.io/synxio-player/assets/screens/) · [Télécharger la galerie hors ligne](https://github.com/Gomze31/synxio-player/releases/download/v9.5.0/synxio-player-v9.5.0-screenshots.zip)
+
+Les 11 nouvelles captures montrent la version de développement 9.5 sur Android 14 avec une bibliothèque de démonstration.
+
+## Installation
+
+[Android ARM64](https://github.com/Gomze31/synxio-player/releases/download/v9.5.0/synxio-player-v9.5.0-arm64-v8a.apk) · [APK universel](https://github.com/Gomze31/synxio-player/releases/download/v9.5.0/synxio-player-v9.5.0.apk) · [Wear OS](https://github.com/Gomze31/synxio-player/releases/download/v9.5.0/synxio-player-wear-v9.5.0.apk)
+
+Sur Android 9 ou ultérieur, installe l’APK sur la version officielle GitHub existante sans la désinstaller. Les variantes ARM 32 bits, x86 et x86_64 et les empreintes SHA-256 sont jointes.
+
+[Historique complet depuis la 9.4.0](https://github.com/Gomze31/synxio-player/compare/v9.4.0...v9.5.0)
+
 ## 9.5.0-dev.1 · 2027-01-02
 
 ## Nouveautés
