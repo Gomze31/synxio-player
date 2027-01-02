@@ -547,7 +547,7 @@
     <string name="a95_rename">Rename</string>
     <string name="a95_refresh">Update with current queue</string>
     <string name="a95_delete">Delete “%1$s”?</string>
-    <string name="a95_queue">%1$d tracks · %2$s</string>
+    <string name="a95_queue">%1$s · %2$s</string>
     <string name="a95_add_chapter">Add chapter</string>
     <string name="a95_edit_chapter">Edit chapter</string>
     <string name="a95_chapter_name">Chapter name</string>

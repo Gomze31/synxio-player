@@ -14,6 +14,7 @@ import fr.synxio.player.core.util.asDuration
 import fr.synxio.player.data.repo.SavedSession
 import fr.synxio.player.data.repo.SessionPreview
 import fr.synxio.player.ui.design.*
+import fr.synxio.player.ui.text.songsCount
 import fr.synxio.player.ui.theme.calm.CalmTheme
 import fr.synxio.player.ui.theme.calm.Space
 import fr.synxio.player.ui.viewmodel.AppViewModel
@@ -44,7 +45,7 @@ internal fun SavedSessions(vm: AppViewModel, dismiss: () -> Unit) {
                     val q = saved.queue
                     SecondaryButton(saved.name, { selected = saved }, Modifier.fillMaxWidth())
                     Text(
-                        stringResource(R.string.a95_queue, q.tracks.size, q.positionMs.asDuration()) + " · " + q.tracks[q.index].title,
+                        stringResource(R.string.a95_queue, songsCount(q.tracks.size), q.positionMs.asDuration()) + " · " + q.tracks[q.index].title,
                         style = CalmTheme.type.caption, color = CalmTheme.colors.inkMuted,
                     )
                 }
@@ -89,7 +90,7 @@ private fun SessionDetails(vm: AppViewModel, session: SavedSession, canSave: Boo
             Column(Modifier.padding(Space.screen).verticalScroll(androidx.compose.foundation.rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(Space.s)) {
                 Text(q.tracks[q.index].title, style = CalmTheme.type.title)
-                Text(stringResource(R.string.a95_queue, q.tracks.size, q.positionMs.asDuration()))
+                Text(stringResource(R.string.a95_queue, songsCount(q.tracks.size), q.positionMs.asDuration()))
                 if (result != null && result.missing.isNotEmpty()) {
                     Text(stringResource(R.string.a95_missing, result.missing.size), color = CalmTheme.colors.danger)
                     result.missing.take(5).forEach { Text(it.title, style = CalmTheme.type.caption) }

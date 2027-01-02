@@ -559,7 +559,7 @@
     <string name="a95_rename">Renommer</string>
     <string name="a95_refresh">Actualiser avec la file actuelle</string>
     <string name="a95_delete">Supprimer « %1$s » ?</string>
-    <string name="a95_queue">%1$d titres · %2$s</string>
+    <string name="a95_queue">%1$s · %2$s</string>
     <string name="a95_add_chapter">Ajouter un chapitre</string>
     <string name="a95_edit_chapter">Modifier le chapitre</string>
     <string name="a95_chapter_name">Nom du chapitre</string>
